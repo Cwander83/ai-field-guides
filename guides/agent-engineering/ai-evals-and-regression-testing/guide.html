@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AGENT ENGINEERING SERIES &bull; VERSION 1.0 &bull; NOVEMBER 2026</div>
+    <div class="brand-pill">AGENT ENGINEERING SERIES &bull; VERSION 1.1 &bull; NOVEMBER 2026</div>
     <h1>AI Evals &amp; <span>Regression Testing</span></h1>
     <p class="cover-sub">
       The practical engineering handbook for turning &ldquo;the output felt worse today&rdquo; into repeatable numbers&mdash;combining zero-cost code scorers, calibrated LLM judges, declarative <code>promptfoo</code> matrices, trajectory checks, and automated CI gates.
@@ -210,10 +210,10 @@
     </thead>
     <tbody>
       <tr>
-        <td style="padding:5px 8px;"><strong>Promptfoo</strong><br/><span style="color:#64748b;font-size:7.2pt;"><code>npx promptfoo@latest</code></span></td>
-        <td style="padding:5px 8px;">OSS CLI &amp; YAML runner (OpenAI acquisition announced Mar 2026; OSS maintained)</td>
+        <td style="padding:5px 8px;"><strong>Promptfoo (<code>v0.126+</code>)</strong><br/><span style="color:#64748b;font-size:7.2pt;">Pin version in CI</span></td>
+        <td style="padding:5px 8px;">MIT OSS CLI &amp; YAML runner (acquired by OpenAI Mar 2026; multi-provider OSS maintained)</td>
         <td style="padding:5px 8px;"><strong>Fastest CI gate.</strong> Declarative prompt &times; model matrices, code screens, <code>llm-rubric</code>, and built-in red-teaming.</td>
-        <td style="padding:5px 8px;">Zero platform fee; pay only raw model API tokens. Local JSON/HTML diff viewer.</td>
+        <td style="padding:5px 8px;">$0 platform fee (pay API tokens); check <code>derivedMetrics</code> strings on <code>0.126+</code> upgrades.</td>
       </tr>
       <tr>
         <td style="padding:5px 8px;"><strong>Braintrust</strong><br/><span style="color:#64748b;font-size:7.2pt;">Managed Eval Cloud</span></td>
@@ -237,7 +237,7 @@
         <td style="padding:5px 8px;"><strong>DeepEval / Custom <code>pytest</code></strong><br/><span style="color:#64748b;font-size:7.2pt;">Python Code Harnesses</span></td>
         <td style="padding:5px 8px;">Python test plugins &amp; plain <code>pytest</code> + JSONL fixtures</td>
         <td style="padding:5px 8px;">Full Python control: mock DBs/tools directly, run <code>GEval</code> or deterministic DAG rubrics inside standard <code>pytest</code>.</td>
-        <td style="padding:5px 8px;">Zero vendor lock-in; pair with a trace store once dataset passes ~50 cases. (Note: OpenAI Evals sunsets Nov 2026.)</td>
+        <td style="padding:5px 8px;">Zero lock-in; note OpenAI hosted Evals went read-only Oct 31 &amp; shuts down <strong>Nov 30, 2026</strong> (migrate to Promptfoo via <code>--no-cache</code>).</td>
       </tr>
     </tbody>
   </table>
@@ -539,7 +539,7 @@ def citation_and_abstention_screen(output: str, allowed_doc_ids: set[str]) -&gt;
   </p>
 
   <h3>Complete Worked Config (<code>evals/promptfooconfig.yaml</code>)</h3>
-  <pre class="code-block" style="font-size:7.15pt; line-height:1.37;"><code>description: Competitive audit report generator &mdash; PR regression suite
+  <pre class="code-block" style="font-size:7.0pt; line-height:1.29; padding:8px 11px;"><code>description: Competitive audit report generator &mdash; PR regression suite
 prompts:
   - file://prompts/audit-report.txt            # Production baseline prompt
   - file://prompts/audit-report.candidate.txt  # Single isolated change under test
@@ -582,19 +582,19 @@ tests:
     assert:
       - { type: python, value: file://evals/scorers/structure.py:citation_and_abstention_screen }</code></pre>
 
-  <div class="grid-2" style="margin-top:7px;">
-    <div class="card">
+  <div class="grid-2" style="margin-top:6px;">
+    <div class="card" style="padding:8px 11px;">
       <div class="card-title"><span class="num-badge">A</span> Essential CLI &amp; Sanity Checks</div>
-      <ul style="font-size:8.05pt; margin:3px 0 0 0;">
-        <li><strong>Run baseline &amp; branch diff:</strong> <code>npx promptfoo@latest eval -c evals/promptfooconfig.yaml</code> then inspect in <code>npx promptfoo@latest view</code>.</li>
-        <li><strong>Override judge cleanly:</strong> Pass <code>--grader openai:gpt-5-mini</code> when benchmarking candidate models.</li>
-        <li><strong>Scorer drift check:</strong> If scores changed between runs while generated outputs stayed byte-identical, <em>your scorer moved, not your app</em>.</li>
+      <ul style="font-size:7.95pt; margin:3px 0 0 0;">
+        <li><strong>Pin version in CI:</strong> Run <code>npx promptfoo@0.126.0 eval -c evals/promptfooconfig.yaml</code> (avoid floating <code>@latest</code> in release gates) and view in <code>promptfoo view</code>.</li>
+        <li><strong>Override judge cleanly:</strong> Pass <code>--grader openai:gpt-5-mini</code> (or <code>--no-cache</code> when validating OpenAI Evals migrations).</li>
+        <li><strong>Scorer drift check:</strong> If scores changed while outputs stayed byte-identical, <em>your scorer moved, not your app</em>.</li>
       </ul>
     </div>
-    <div class="card">
+    <div class="card" style="padding:8px 11px;">
       <div class="card-title"><span class="num-badge amber">B</span> Adversarial Red-Team Sweeps</div>
-      <ul style="font-size:8.05pt; margin:3px 0 0 0;">
-        <li><strong>Probe safety before launch:</strong> Run <code>npx promptfoo@latest redteam setup</code>, <code>run</code>, and <code>report</code> against your app endpoint.</li>
+      <ul style="font-size:7.95pt; margin:3px 0 0 0;">
+        <li><strong>Probe safety before launch:</strong> Run <code>npx promptfoo@0.126.0 redteam setup</code>, <code>run</code>, and <code>report</code> against your app endpoint.</li>
         <li><strong>Target real failure vectors:</strong> Generate automated probes for indirect prompt injection (poisoned competitor HTML), PII leakage, and unauthorized tool invocation.</li>
         <li><strong>Promote hits:</strong> Copy any successful jailbreak into <code>datasets/*.jsonl</code> as a permanent regression test.</li>
       </ul>

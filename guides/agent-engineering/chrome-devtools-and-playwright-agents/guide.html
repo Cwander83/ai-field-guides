@@ -171,23 +171,24 @@
     "chrome-devtools": {
       "command": "npx",
       "args": [
-        "chrome-devtools-mcp@latest",
+        "chrome-devtools-mcp@latest",  // v1.14.0+ (Nov 2026)
         "--categoryExtensions",
-        "--memoryDebugging"
+        "--memoryDebugging",
+        "--backgroundNewPages"
       ]
     }
   }
 }</code></pre>
       <p style="font-size:7.9pt; margin:0; color:#475569;">
-        <strong>Restart required:</strong> After adding <code>--categoryExtensions</code> (MV3 extension tools) or <code>--memoryDebugging</code> (heap diff tools), restart your MCP server or AI client. Note: <code>--slim</code> mode disables standard automation tools.
+        <strong>Restart required:</strong> Enable <code>--categoryExtensions</code>, <code>--memoryDebugging</code>, or <code>--backgroundNewPages</code> (keeps <code>new_page</code> tabs backgrounded in <code>v1.14+</code>), then restart your MCP client.
       </p>
     </div>
     <div>
       <h3 style="margin-top:2px;">2. Isolated Contexts vs. Persistent Profile &amp; Playwright</h3>
       <ul style="font-size:7.95pt; margin:3px 0 6px 0;">
-        <li><strong>Persistent Profile (Default):</strong> Great for reusing active developer logins, local dev servers, and live 401/403 session debugging via <code>list_pages</code> and <code>pageId</code>.</li>
-        <li><strong>Clean-Slate <code>isolatedContext</code>:</strong> Call <code>new_page</code> with <code>isolatedContext: "audit-1"</code> for zero-cookie GDPR banner checks or fresh auth flows; always call <code>close_page</code> afterward.</li>
-        <li><strong>Playwright Setup:</strong> Install <code>npm i -D @playwright/test</code> and run <code>npx playwright install chromium</code>. Tests execute headless by default.</li>
+        <li><strong>Persistent Profile (Default):</strong> Great for active dev logins, local servers, and 401/403 debugging via <code>list_pages</code>, <code>pageId</code>, and the built-in <code>inspect-in-devtools</code> skill.</li>
+        <li><strong>Clean-Slate <code>isolatedContext</code>:</strong> Call <code>new_page</code> with <code>isolatedContext: "audit-1"</code> for GDPR checks, abort/allow-origin network mocks (<code>v1.14+</code>), and clean auth flows.</li>
+        <li><strong>Playwright <code>v1.65+</code> Setup:</strong> Install <code>npm i -D @playwright/test</code> (supports Node 20+ &amp; Bun) and run <code>npx playwright install chromium</code>.</li>
       </ul>
       <pre class="code-block" style="font-size:7.0pt; line-height:1.33; margin:2px 0 0 0;"><code>npx playwright test -g "checkout flow" --trace on</code></pre>
     </div>
@@ -212,27 +213,27 @@
       </tr>
       <tr>
         <td><code>take_screenshot</code></td>
-        <td>Rendered raster pixels (PNG/JPEG)</td>
+        <td>Rendered raster pixels (PNG/JPEG, transparent OK)</td>
         <td>Visual layout checks, overlapping elements, gradient text legibility, and user-facing proof.</td>
         <td><strong>High vision tokens.</strong> Pass <code>filePath</code> to save large images to disk rather than inline payloads.</td>
       </tr>
       <tr>
         <td><code>get_css_styles</code></td>
-        <td>Matched CSS rules, cascade &amp; custom properties</td>
-        <td>Authoritative inspection of computed spacing, specificity conflicts, and theme variables.</td>
+        <td>Matched rules, computed styles &amp; resolved CSS vars</td>
+        <td>Authoritative inspection of computed spacing, specificity conflicts, and inline-resolved custom variables (<code>v1.14+</code>).</td>
         <td><strong>Targeted &amp; exact.</strong> Treat output as complete and authoritative before calling raw JS.</td>
       </tr>
       <tr>
         <td><code>evaluate_script</code></td>
-        <td>Live JS execution in page or service worker</td>
-        <td><code>PerformanceObserver</code> LCP entries, <code>cookieStore</code> checks, tap-target bounding boxes, or MV3 <code>serviceWorkerId</code>.</td>
+        <td>Live JS + service-worker network &amp; console logs</td>
+        <td><code>PerformanceObserver</code> LCP entries, <code>cookieStore</code> checks, tap-target boxes, or MV3 <code>serviceWorkerId</code>.</td>
         <td>Pass <code>pageId</code> for tabs, OR <code>serviceWorkerId</code> (omitting <code>pageId</code>) for extensions. Fails on <code>HttpOnly</code> cookies.</td>
       </tr>
       <tr>
-        <td><strong>Playwright</strong><br/><span style="color:#64748b;font-size:7pt;"><code>npx playwright test</code></span></td>
-        <td>Deterministic assertions, visual diffs &amp; traces</td>
-        <td>CI regression suites, <code>getByRole</code> auto-wait flows, <code>toHaveScreenshot()</code>, and Next.js <code>instant()</code> checks.</td>
-        <td>Run headless by default; target single files or <code>-g</code> filters during fast agent edit loops.</td>
+        <td><strong>Playwright <code>1.65</code></strong><br/><span style="color:#64748b;font-size:7pt;"><code>npx playwright test</code></span></td>
+        <td>Deterministic assertions, WebMCP, diffs &amp; traces</td>
+        <td>CI regression suites, <code>getByRole</code> + <code>locator.within()</code>, <code>toHaveScreenshot()</code>, WebMCP, and Next.js <code>instant()</code>.</td>
+        <td>Runs on Node or Bun; supports <code>onlyFailures</code> reports and targeted <code>-g</code> filters during fast edit loops.</td>
       </tr>
     </tbody>
   </table>
@@ -597,11 +598,11 @@ Object.values(r.audits).filter(a=&gt;a.score!==null&amp;&amp;a.score&lt;1)
     <div class="card">
       <div class="card-title"><span class="num-badge">1</span> Five Non-Negotiable Playwright Rules</div>
       <ol style="font-size:7.9pt; margin:2px 0 0 0;">
-        <li><strong>Headless by default:</strong> Run <code>npx playwright test</code> headless; pass <code>--headed</code> only when explicitly requested.</li>
+        <li><strong>Headless by default:</strong> Run <code>npx playwright test</code> headless on Node 20+ or Bun (<code>v1.65+</code>); pass <code>--headed</code> only when explicitly requested.</li>
         <li><strong>Targeted runs:</strong> Iterate fast with a file path or <code>-g "user logs in"</code> instead of running the whole suite on small edits.</li>
-        <li><strong>Trace on failure:</strong> Run with <code>--trace on</code> or inspect <code>test-results/</code> artifacts when a spec fails.</li>
-        <li><strong>User-facing locators:</strong> Prefer <code>getByRole</code>, <code>getByLabel</code>, <code>getByText</code>, and <code>getByTestId</code> over brittle CSS or XPath.</li>
-        <li><strong>Zero arbitrary sleeps:</strong> Use web-first auto-waiting assertions like <code>await expect(locator).toBeVisible()</code>&mdash;never <code>page.waitForTimeout()</code>.</li>
+        <li><strong>Trace on failure:</strong> Run with <code>--trace on</code>, inspect <code>test-results/</code>, or enable failure-only reports (<code>onlyFailures</code> in <code>v1.65+</code>).</li>
+        <li><strong>User-facing locators:</strong> Prefer <code>getByRole</code>, <code>getByLabel</code>, <code>locator.within()</code> (<code>v1.64+</code>), and <code>getByTestId</code> over brittle CSS or XPath.</li>
+        <li><strong>Zero arbitrary sleeps:</strong> Use web-first auto-waiting assertions (and WebMCP assertions in <code>v1.64+</code>)&mdash;never <code>page.waitForTimeout()</code>.</li>
       </ol>
     </div>
 

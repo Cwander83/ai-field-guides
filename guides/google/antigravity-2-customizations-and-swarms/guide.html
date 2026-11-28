@@ -545,9 +545,9 @@ SessionStart stdout: { "injectSteps": [{ "systemMessage": { "systemMessage": "Po
     <div class="card" style="padding:8px 10.5px; border-top:3px solid #0284c7;">
       <div class="card-title" style="font-size:9pt;"><span class="num-badge sky">2</span> Environment Vars &amp; Global MCP Prefixing</div>
       <ul style="font-size:7.8pt; margin:3px 0 0 0; padding-left:16px;">
-        <li><strong><code>PLUGIN_ROOT</code> &amp; <code>PLUGIN_DATA</code>:</strong> Both MCP servers and command hooks receive <code>PLUGIN_ROOT</code> (plugin directory) and <code>PLUGIN_DATA</code> (persistent state dir for installed plugins). Hooks run inside the plugin folder, so pass <code>./hooks/check.sh --cache "$PLUGIN_DATA"</code>.</li>
-        <li><strong>Prefix Global MCP Server Names:</strong> MCP server IDs share one global namespace across user config and every plugin. Always prefix servers (for example <code>strava-api</code>, never <code>db</code> or <code>search</code>).</li>
-        <li><strong>Transport Rule:</strong> Use Stdio or Streamable HTTP (<code>url</code> ending in <code>/mcp</code>). Legacy HTTP+SSE (<code>/sse</code>) is unsupported unless wrapped via <code>npx -y mcp-remote</code>.</li>
+        <li><strong><code>PLUGIN_ROOT</code> &amp; <code>PLUGIN_DATA</code>:</strong> Both MCP servers and hooks receive <code>PLUGIN_ROOT</code> and <code>PLUGIN_DATA</code>. Validate local dirs, <code>.zip</code>s, or GitHub URLs pre-install via <code>agy plugin validate</code> (<code>v1.5.11+</code>).</li>
+        <li><strong>Prefix Global MCP Server Names:</strong> MCP server IDs share one global namespace across user config and plugins. Prefix servers (e.g., <code>strava-api</code>); custom HTTP headers are scoped strictly to the server&rsquo;s origin (<code>v1.5.9+</code>).</li>
+        <li><strong>Transport &amp; Admin Controls:</strong> Use Stdio or Streamable HTTP (<code>/mcp</code>). Orgs can govern plugins via <code>pluginControls</code> (<code>pluginsDisabled</code>, <code>marketplaceDisabled</code>) in managed <code>admin_settings.json</code>.</li>
       </ul>
     </div>
   </div>
@@ -628,8 +628,8 @@ SessionStart stdout: { "injectSteps": [{ "systemMessage": { "systemMessage": "Po
   </div>
 
   <div class="callout" style="margin:2px 0 0 0; padding:6.5px 11px; font-size:7.95pt;">
-    <div class="callout-title">Keep <code>main</code> Quiet with <code>#channels</code> &amp; Switch Quota-Exhausted Workers with <code>swarm{action:"model"}</code></div>
-    Above ~8 workers or 2+ work areas, create scoped areas (<code>swarm{action:"channel", op:"create", channel:"api"}</code>) and wake an entire area via <code>@#api</code> instead of noisy <code>@all</code>. If a worker hits quota exhaustion, switch it via <code>swarm{action:"model", name:"..."}</code> (leaving <code>model</code> unset uses yours)&mdash;<strong>never</strong> <code>kill</code> and re-<code>add</code> it, which discards its conversation.
+    <div class="callout-title">Keep <code>main</code> Quiet with <code>#channels</code> &amp; Switch Models Cleanly (<code>v2.33+</code>)</div>
+    Above ~8 workers or 2+ areas, create scoped channels (<code>swarm{action:"channel", op:"create", channel:"api"}</code>) and wake an area via <code>@#api</code> instead of noisy <code>@all</code>. Business &amp; Enterprise plans now support <code>/swarm</code> and UI plugin panels (<code>v2.33+</code>); switch quota-hit workers via <code>swarm{action:"model", name:"..."}</code> (or pair Gemini 4 Neon + Hydrogen with <strong>Orchestrator</strong>) instead of killing their context.
   </div>
 
   <footer class="page-footer"><span>Antigravity 2.0 Customizations, Skills &amp; Swarms &bull; Complete Field Guide</span><span>Page 8 of 12</span></footer>
@@ -715,23 +715,23 @@ SessionStart stdout: { "injectSteps": [{ "systemMessage": { "systemMessage": "Po
       <div class="card-title" style="font-size:9pt;"><span class="num-badge">1</span> Four Tool Execution Policies</div>
       <ul style="font-size:7.85pt; margin:3px 0 0 0; padding-left:16px;">
         <li><strong><code>always-proceed</code>:</strong> Auto-runs commands without prompts (reserve for trusted, disposable environments).</li>
-        <li><strong><code>proceed-in-sandbox</code>:</strong> Runs terminal commands inside a restricted sandbox automatically, pausing only when an action escapes sandbox boundaries.</li>
+        <li><strong><code>proceed-in-sandbox</code>:</strong> Runs terminal commands inside a restricted sandbox (<code>v1.5.10+</code> blocks <code>~/.config</code>, <code>AppData\Roaming</code>, and <code>~/.git-credentials</code> by default), pausing only on escapes.</li>
         <li><strong><code>request-review</code>:</strong> Prompts for user confirmation before running commands outside explicit allowlists.</li>
         <li><strong><code>strict</code>:</strong> Requires explicit approval across sensitive tool operations.</li>
       </ul>
     </div>
 
     <div class="card" style="padding:8px 10.5px; border-top:3px solid #0284c7;">
-      <div class="card-title" style="font-size:9pt;"><span class="num-badge sky">2</span> Global vs. Project-Level Overrides</div>
+      <div class="card-title" style="font-size:9pt;"><span class="num-badge sky">2</span> Global, Project &amp; Admin Overrides</div>
       <ul style="font-size:7.85pt; margin:3px 0 0 0; padding-left:16px;">
-        <li><strong>Project Priority:</strong> Active project settings override global defaults for <strong>File Access Policy</strong>, <strong>Internet Access Policy</strong>, <strong>Sandbox Mode</strong>, <strong>Auto-Execution Policy</strong>, and scoped <strong>Permission Grants</strong>.</li>
+        <li><strong>Project &amp; Org Policies:</strong> Project settings override global defaults; Enterprise <code>admin_settings.json</code> (<code>v2.33+</code>) enforces permission ceilings, locks Remote Control, and toggles <code>pluginControls</code>.</li>
         <li><strong>Boundary Controls:</strong> Set <strong>Non-Workspace File Access</strong> and <strong>Internet Access</strong> independently to <code>allow</code>, <code>ask</code>, or <code>deny</code>.</li>
         <li><strong>Allowlists &amp; Denylists:</strong> Pair <strong>Command Allowlist / Denylist</strong> with the <strong>Browser Allowlist</strong> so web tools only touch approved domains.</li>
       </ul>
     </div>
   </div>
 
-  <h3 style="margin:2px 0 4px 0;">Programmatic Governance via the Antigravity Python SDK</h3>
+  <h3 style="margin:2px 0 4px 0;">Programmatic Governance via the Antigravity Python SDK (<code>v0.1.24+</code>)</h3>
   <table class="clean-table" style="font-size:7.75pt; margin:2px 0 7px 0;">
     <thead>
       <tr>
@@ -742,24 +742,24 @@ SessionStart stdout: { "injectSteps": [{ "systemMessage": { "systemMessage": "Po
     </thead>
     <tbody>
       <tr>
-        <td><strong>Wheel Installation</strong></td>
+        <td><strong>Wheel &amp; Default Model</strong></td>
         <td><code>pip install google-antigravity</code></td>
-        <td>Includes the compiled platform runtime binary inside PyPI wheels; always install via <code>pip</code> rather than raw source copying.</td>
+        <td>Includes compiled runtime binary; defaults to <code>gemini-4-hydrogen</code> (<code>v0.1.24+</code>) with <code>ThinkingLevel.EXTRA_HIGH</code> (<code>xhigh</code>) support.</td>
       </tr>
       <tr>
-        <td><strong>Read-Only Default</strong></td>
-        <td><code>LocalAgentConfig(system_instructions=...)</code></td>
-        <td>Omitting <code>capabilities</code> locks the agent into <strong>read-only mode</strong> by default&mdash;ideal for log triage and code review bots.</td>
+        <td><strong>Read-Only / On-Device</strong></td>
+        <td><code>LocalAgentConfig</code> / <code>LiteRTAgentConfig</code></td>
+        <td>Omitting <code>capabilities</code> locks read-only mode; <code>LiteRTAgentConfig</code> adds local vision + multi-turn KV prefix caching.</td>
       </tr>
       <tr>
         <td><strong>Write Capabilities</strong></td>
         <td><code>capabilities=CapabilitiesConfig()</code></td>
-        <td>Explicitly opts into write and execution tools (<code>run_command</code>, <code>edit_file</code>) inside the async <code>Agent(config)</code> context manager.</td>
+        <td>Explicitly opts into write and execution tools (<code>run_command</code>, <code>edit_file</code>); <code>canonical_path</code> normalizes <code>..</code> traversal in hooks.</td>
       </tr>
       <tr>
-        <td><strong>Live Audit &amp; TUI</strong></td>
-        <td><code>response.thoughts</code> / <code>tool_calls</code> / <code>run_interactive_loop</code></td>
-        <td>Inspect every thought delta and strongly-typed <code>ToolCall(name, args)</code> event in real time, or embed an interactive terminal loop.</td>
+        <td><strong>Live Audit &amp; Workflows</strong></td>
+        <td><code>response.thoughts</code> / <code>tool_calls</code> / <code>run_workflow</code></td>
+        <td>Inspect every thought delta and typed <code>ToolCall</code> event live, or fan out Python subagent workflows via <code>run_workflow</code> (<code>v1.5.9+</code>).</td>
       </tr>
     </tbody>
   </table>

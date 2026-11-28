@@ -13,13 +13,13 @@
     <div class="brand-pill">VERCEL &amp; FULL-STACK AI APPLICATIONS &bull; FIELD GUIDE</div>
     <h1>Next.js <span>Cache Components</span> &amp; Partial Prefetching</h1>
     <p class="cover-sub">
-      The complete 12-page visual field guide to instant App Shells, deterministic <code>&quot;use cache&quot;</code> boundaries, granular <code>&lt;Suspense&gt;</code> streaming, zero-regression Partial Prefetching, and automated <code>@next/playwright</code> <code>instant()</code> locks in Next.js 16.3+.
+      The complete 12-page visual field guide to instant App Shells, deterministic <code>&quot;use cache&quot;</code> boundaries, <code>ensureStatic</code>, granular <code>&lt;Suspense&gt;</code> streaming, Partial Prefetching (<code>navigation()</code>/<code>prefetch()</code>), and <code>@next/playwright</code> <code>instant()</code> locks in Next.js 16.4+.
     </p>
     <div class="cover-badges">
-      <span class="cover-badge">Next.js 16.3+ App Router</span>
-      <span class="cover-badge">use cache &amp; cacheLife</span>
+      <span class="cover-badge">Next.js 16.4+ App Router</span>
+      <span class="cover-badge">use cache &amp; ensureStatic</span>
       <span class="cover-badge">Granular Suspense</span>
-      <span class="cover-badge">Incremental Codemods</span>
+      <span class="cover-badge">next upgrade --agent</span>
       <span class="cover-badge">Partial Prefetching</span>
       <span class="cover-badge">@next/playwright instant()</span>
     </div>
@@ -54,7 +54,7 @@
 
   <h2 class="page-title">Instant Static Shell + Streamed Request Holes</h2>
   <p class="page-lead">
-    Traditional SSR makes the user wait for the slowest database query before painting a single pixel. Turning on <code>cacheComponents: true</code> flips that default: every App Router route prerenders an immediate <strong>App Shell</strong> and streams request-specific holes into <code>&lt;Suspense&gt;</code>.
+    Traditional SSR makes the user wait for the slowest database query before painting a single pixel. Turning on <code>cacheComponents: true</code> (now enabled by default in Next.js 16.4 <code>create-next-app</code> and slated to be default in Next.js 17) prerenders an instant <strong>App Shell</strong> and streams request-specific holes into <code>&lt;Suspense&gt;</code>.
   </p>
 
   <h3>Quick Navigation</h3>
@@ -78,7 +78,7 @@
     <svg viewBox="0 0 710 205" width="100%" height="205" xmlns="http://www.w3.org/2000/svg">
       <!-- Left: Next.js App Router Route -->
       <rect x="8" y="16" width="174" height="154" rx="8" fill="#0a261e" stroke="#34d399" stroke-width="1.6"/>
-      <text x="95" y="34" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">NEXT.JS 16.3+ ROUTE TREE</text>
+      <text x="95" y="34" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">NEXT.JS 16.4+ ROUTE TREE</text>
       <text x="95" y="49" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">cacheComponents: true</text>
       <rect x="20" y="60" width="150" height="32" rx="5" fill="#05130f" stroke="#059669" stroke-width="1"/>
       <text x="95" y="74" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="700">Layouts &amp; Static Chrome</text>
@@ -146,8 +146,8 @@
       <p style="font-size:7.9pt; margin:0;">Since Next.js 16.2, full App Router guides live directly inside <code>node_modules/next/dist/docs/</code> (e.g., <code>01-app/02-guides/migrating-to-cache-components.md</code>). Use <code>find node_modules/next/dist/docs -name &apos;*.md&apos;</code> to read exact API recipes offline.</p>
     </div>
     <div class="card">
-      <div class="card-title"><span class="num-badge teal">2</span> Auto-Generated <code>AGENTS.md</code> Index</div>
-      <p style="font-size:7.9pt; margin:0;">Working on an older tree or want coding agents grounded in exact Next.js 16.3+ rules? Run <code>npx @next/codemod@latest agents-md</code> to populate <code>.next-docs/</code> and write a compact framework index straight into your repository&rsquo;s <code>AGENTS.md</code>.</p>
+      <div class="card-title"><span class="num-badge teal">2</span> Agent Upgrades &amp; <code>AGENTS.md</code> Index</div>
+      <p style="font-size:7.9pt; margin:0;">In Next.js 16.4+, run <code>npx next@canary upgrade --agent=latest</code> for agent-guided upgrades, or <code>npx @next/codemod@latest agents-md</code> to write a compact version-matched docs index into <code>AGENTS.md</code>.</p>
     </div>
   </div>
 
@@ -163,21 +163,21 @@
 <section class="page">
   <div class="page-header">
     <span class="section-tag">02 &bull; Prerequisites, Flag Migration &amp; Strategy</span>
-    <span>Upgrading to Next.js 16.3+, Config Cleanup &amp; Adoption Paths</span>
+    <span>Upgrading to Next.js 16.4+, Config Cleanup &amp; Adoption Paths</span>
   </div>
 
   <h2 class="page-title">Prerequisites, Flag Migration &amp; Strategy Matrix</h2>
   <p class="page-lead">
-    Before flipping <code>cacheComponents: true</code>, verify that your project runs Next.js 16.3+ App Router and strip out legacy route-segment flags that conflict with fine-grained prerendering.
+    Next.js 16.4 (with <strong>React 19.3</strong> and Nov 2026 security patch <code>16.4.5+</code>) promotes Cache Components + Partial Prefetching to the default model for new apps. Upgrade first and strip legacy route-segment flags.
   </p>
 
   <div class="grid-2" style="margin-bottom:6px;">
     <div class="card-mint" style="border-top:3px solid #059669;">
-      <div class="card-title"><span class="num-badge">1</span> Upgrade to Next.js 16.3+ &amp; Check App Tree</div>
-      <pre class="code-block" style="margin:2px 0 4px 0; padding:5.5px 8px; font-size:6.85pt; line-height:1.33;"><code># Upgrade Next.js, React, and codemods together
-npx @next/codemod@latest upgrade latest
-npx next --version   # Must be 16.3.0 or newer</code></pre>
-      <p style="font-size:7.75pt; margin:0; color:#334155;">Cache Components applies to <code>app/</code> (or <code>src/app/</code>). If both folders exist, Next.js builds <code>app/</code> and silently ignores <code>src/app/</code>. Hybrid <code>pages/</code> routes continue working untouched.</p>
+      <div class="card-title"><span class="num-badge">1</span> Upgrade to Next.js 16.4+ &amp; Check App Tree</div>
+      <pre class="code-block" style="margin:2px 0 4px 0; padding:5.5px 8px; font-size:6.85pt; line-height:1.33;"><code># Agent-guided upgrade (or npm install next@latest)
+npx next@canary upgrade --agent=latest
+npx next --version   # Target 16.4.5+ (Nov 2026)</code></pre>
+      <p style="font-size:7.75pt; margin:0; color:#334155;">Cache Components applies to <code>app/</code> (or <code>src/app/</code>). Set <code>experimental.agentUpgrade: &apos;security&apos;</code> for auto upgrade nudges. Hybrid <code>pages/</code> routes keep working untouched.</p>
     </div>
 
     <div class="card" style="border-top:3px solid #e11d48;">
@@ -190,11 +190,12 @@ npx next --version   # Must be 16.3.0 or newer</code></pre>
     </div>
   </div>
 
-  <pre class="code-block" style="padding:5.5px 9px; font-size:6.95pt; margin:0 0 6px 0;"><code>// next.config.ts — clean Next.js 16.3+ baseline (delete experimental.dynamicIO first!)
+  <pre class="code-block" style="padding:5.5px 9px; font-size:6.95pt; margin:0 0 6px 0;"><code>// next.config.ts — clean Next.js 16.4+ baseline (default in create-next-app!)
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: true,   // Now part of the unified Cache Components model
 }
 export default nextConfig</code></pre>
 
@@ -583,17 +584,17 @@ agent-browser --session &quot;$SESSION&quot; --restore --enable react-devtools o
     </div>
 
     <div>
-      <pre class="code-block" style="margin:0 0 5px 0; padding:5.5px 8px; font-size:6.8pt; line-height:1.33;"><code>// next.config.ts (after Cache Components is green)
-export default {
-  cacheComponents: true,
-  partialPrefetching: true,
-}
+      <pre class="code-block" style="margin:0 0 5px 0; padding:5.5px 8px; font-size:6.8pt; line-height:1.33;"><code>// Next.js 16.4: lock static routes + defer heavy cached data
+export const ensureStatic = &apos;navigation&apos; // or &apos;prefetch&apos; | &apos;shell&apos;
 
-# Strip temporary route exports cleanly after flag flip:
-npx @next/codemod@canary remove-partial-prefetch ./app</code></pre>
+import { navigation, prefetch } from &apos;next/cache&apos;
+async function Thread({ id }: { id: string }) {
+  await navigation() // exclude from prefetch; load on nav
+  return &lt;Messages rows={await getThread(id)} /&gt;
+}</code></pre>
       <div class="callout amber" style="margin:0; padding:6px 9px; font-size:7.65pt;">
-        <div class="callout-title" style="font-size:8.1pt;">Catching <code>instant-shell-url-data</code> Insights</div>
-        Often fires on <code>generateStaticParams</code> routes where <code>params</code> is already inside <code>&lt;Suspense&gt;</code>, but awaited too high above the URL-specific leaf&mdash;tying the shared App Shell to a single URL. Push the <code>await params</code> down into its own leaf boundary.
+        <div class="callout-title" style="font-size:8.1pt;">Catching <code>instant-shell-url-data</code> &amp; Prefetch Bloat</div>
+        Push <code>await params</code> into a leaf <code>&lt;Suspense&gt;</code> boundary so the shared shell stays URL-agnostic, and call <code>await navigation()</code> or <code>await prefetch()</code> (Next.js 16.4+) to defer heavy subtrees until click or explicit prefetch.
       </div>
     </div>
   </div>
@@ -617,7 +618,7 @@ npx @next/codemod@canary remove-partial-prefetch ./app</code></pre>
 
   <h2 class="page-title">5 Real-World Copy-Paste Recipes</h2>
   <p class="page-lead" style="margin-bottom:6px;">
-    Drop these five production-tested patterns straight into Next.js 16.3+ App Router codebases. Every recipe respects non-blocking shell composition and clean mutation boundaries.
+    Drop these five production-tested patterns straight into Next.js 16.4+ App Router codebases. Every recipe respects non-blocking shell composition, <code>ensureStatic</code> guarantees, and clean mutation boundaries.
   </p>
 
   <table class="clean-table" style="font-size:7.45pt; margin-bottom:6px;">
@@ -650,9 +651,9 @@ npx @next/codemod@canary remove-partial-prefetch ./app</code></pre>
         <td><code>async function Catalog({ cat }: { cat: string }) { &apos;use cache&apos;; cacheLife(&apos;hours&apos;); cacheTag(&apos;cat-&apos; + cat); return &lt;Grid items={await getItems(cat)} /&gt;; }</code><br/>In your Server Action: mutate DB, then call <code>updateTag(&apos;cat-&apos; + cat)</code> and verify under <code>next start</code>.</td>
       </tr>
       <tr>
-        <td><strong>5. Opted-In <code>&lt;Link prefetch={true}&gt;</code> Dashboard</strong><br/><span style="color:#d97706; font-weight:600;">Pre-Click URL Data</span></td>
-        <td><code>prefetch = &apos;partial&apos;</code><br/><code>partialPrefetching: true</code><br/><code>&quot;use cache&quot;</code> URL slice</td>
-        <td>Mark destination with <code>export const prefetch = &apos;partial&apos;</code> while auditing; move cached URL-keyed summary into <code>&quot;use cache&quot;</code> behind <code>&lt;Link href={'/org/' + id} prefetch={true}&gt;</code>; verify with <code>instant()</code> under <code>next start</code>, then run <code>remove-partial-prefetch</code>.</td>
+        <td><strong>5. Opted-In Prefetch + <code>ensureStatic</code> Lock</strong><br/><span style="color:#d97706; font-weight:600;">Next.js 16.4 Control</span></td>
+        <td><code>ensureStatic</code><br/><code>partialPrefetching: true</code><br/><code>await navigation()</code></td>
+        <td>Add <code>export const ensureStatic = &apos;navigation&apos;</code> on marketing/blog layouts to fail builds on accidental dynamic reads; behind <code>&lt;Link prefetch={true}&gt;</code>, call <code>await navigation()</code> in heavy child components to skip prefetch bloat.</td>
       </tr>
     </tbody>
   </table>
