@@ -158,7 +158,7 @@
       <ul style="font-size:7.75pt; margin:3px 0 0 0; padding-left:15px;">
         <li><strong>Install Extension:</strong> Add <em>Claude in Chrome</em> from the Chrome Web Store, sign into the exact workspace org used by your CLI or app, and pin the side panel icon.</li>
         <li><strong>Bridge Claude Code:</strong> Launch with <code>claude --chrome</code> or run <code>/chrome</code> inside an active session to inspect pairing status and open tabs.</li>
-        <li><strong>Bridge Claude Desktop:</strong> In Desktop settings, switch the Chrome extension policy from <em>Block extension</em> to <strong>Allow extension</strong> so Chat and Cowork sessions can drive tabs.</li>
+        <li><strong>Bridge Claude Desktop:</strong> Cowork defaults to its zero-install <strong>built-in browser</strong>; set Chrome policy to <strong>Allow extension</strong> for signed-in Chrome tabs (Chrome only).</li>
         <li><strong>macOS Host Tip:</strong> Desktop registers <code>com.anthropic.claude_browser_extension</code> while CLI uses <code>com.anthropic.claude_code_browser_extension</code>&mdash;keep the active bridge primary.</li>
       </ul>
     </div>
@@ -233,8 +233,8 @@
   </table>
 
   <div class="callout emerald" style="margin:2px 0 0 0; padding:7px 11px; font-size:8.15pt;">
-    <div class="callout-title">Rule of Thumb: Use Chrome for Live Auth State, Memory for Earned Insight</div>
-    Never spend hours writing brittle login scripts just to inspect one failing dashboard request—attach Claude in Chrome to your already-signed-in tab, fix the bug, and let Claude record the verified invariant in <code>/memories</code> or <code>MEMORY.md</code>.
+    <div class="callout-title">Rule of Thumb: Chrome for Your Logins, Built-In Browser or Computer Use Otherwise</div>
+    Use <strong>Claude in Chrome</strong> for authenticated tabs, Desktop&rsquo;s <strong>built-in browser</strong> for clean unauthenticated browsing, and Desktop <strong>Computer Use</strong> (Team/Enterprise beta Nov 20) for native OS apps&mdash;then save verified invariants in <code>/memories</code>.
   </div>
 
   <div class="page-footer"><span>Claude in Chrome &amp; Persistent Memory &bull; Complete How-To Guide</span><span class="page-num">Page 3 of 12</span></div>
@@ -917,9 +917,9 @@ def resolve_memory_path(raw_path: str) -&gt; Path:
       </p>
     </div>
     <div class="card" style="padding:8.5px 11px;">
-      <div class="card-title" style="font-size:8.95pt;"><span class="num-badge amber">4</span> Day 5: Idle Dream Consolidation</div>
+      <div class="card-title" style="font-size:8.95pt;"><span class="num-badge amber">4</span> Day 5: Dream &amp; Monthly Recap</div>
       <p style="font-size:7.95pt; margin:0;">
-        Once 24+ hours and 5+ sessions pass, Auto-Dream sweeps <code>.jsonl</code> logs, anchors relative timestamps, deletes deprecated route notes, and keeps <code>MEMORY.md</code> crisp.
+        Auto-Dream prunes stale notes at 24h + 5 sessions, while <strong>Monthly Recap</strong> (<em>Reflect</em>, GA Nov 24) summarizes Claude Code &amp; Cowork trends across web, desktop, and mobile (toggling Memory off hides Recap).
       </p>
     </div>
   </div>
@@ -955,8 +955,8 @@ def resolve_memory_path(raw_path: str) -&gt; Path:
     <tbody>
       <tr>
         <td><strong>1. &ldquo;Browser extension is not connected&rdquo;</strong></td>
-        <td>Claude.app vs. CLI native messaging host conflict, or CLI and Chrome signed into different orgs.</td>
-        <td>Verify matching workspace orgs in extension &amp; CLI, inspect <code>/chrome</code> status, or make <code>com.anthropic.claude_code_browser_extension</code> primary on macOS.</td>
+        <td>Claude.app vs. CLI host conflict, org mismatch, or stale CLI before the Nov 24 reconnect fix.</td>
+        <td>Update Claude Code (fixes stuck &ldquo;not connected&rdquo; drops), match workspace orgs, inspect <code>/chrome</code>, or keep <code>com.anthropic.claude_code_browser_extension</code> primary.</td>
       </tr>
       <tr>
         <td><strong>2. Site blocked despite global &ldquo;Allow all&rdquo;</strong></td>

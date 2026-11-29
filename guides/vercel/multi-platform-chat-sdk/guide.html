@@ -217,7 +217,7 @@ npm i chat @chat-adapter/slack @chat-adapter/state-redis</code></pre>
     <tbody>
       <tr>
         <td><strong>Primary Sweet Spot</strong></td>
-        <td>Multi-platform bots inside Next.js, Hono, Nitro, or Nuxt apps sharing one handler codebase.</td>
+        <td>Multi-platform bots (<code>chat@4.45+</code>) in Next.js, Hono, Nitro, Nuxt, or plain standalone Node servers (no Vercel deploy required).</td>
         <td>Single-platform edge cases needing esoteric socket-mode APIs outside standard messaging.</td>
         <td>Greenfield, filesystem-first durable internal agents where Slack is one of several agent channels.</td>
       </tr>
@@ -431,8 +431,8 @@ bot.onSlashCommand("/triage", async (event) =&gt; { /* modal or card */ });</cod
   </div>
 
   <div class="callout emerald" style="margin:2px 0 6px 0;">
-    <div class="callout-title">Declarative Cards &amp; Modals Compile to Native Platform Components</div>
-    Use Chat SDK&rsquo;s built-in <code>Card</code>, <code>Button</code>, and <code>Modal</code> helpers instead of raw JSON payloads. On Slack they render as interactive Block Kit; on Microsoft Teams they emit Adaptive Cards; on GitHub or Linear they automatically render clean Markdown summaries with action links.
+    <div class="callout-title">Declarative Cards &amp; Streaming Generative UI via <code>@json-render/chat</code> (Nov 2026)</div>
+    Use Chat SDK&rsquo;s <code>Card</code>/<code>Modal</code> helpers—or stream validated generative UI specs (tables, charts, buttons) with <code>@json-render/chat</code> at a 500ms edit cadence. Specs compile natively to Slack Block Kit &amp; Teams Adaptive Cards, auto-degrade past platform limits, and raise structured <code>CardSpecError</code>s on invalid fields.
   </div>
 
   <div class="figure-box" style="margin:2px 0 0 0;">
@@ -524,7 +524,7 @@ bot.onSlashCommand("/triage", async (event) =&gt; { /* modal or card */ });</cod
 
   <div class="callout amber" style="margin:2px 0 0 0;">
     <div class="callout-title">Pro Tip: Bound Agent Loops With <code>stopWhen: isStepCount(N)</code></div>
-    Never rely on legacy <code>maxSteps</code> (removed in AI SDK 5+). Pass <code>stopWhen: isStepCount(6)</code> to <code>ToolLoopAgent</code> so runaway tool calls terminate predictably before exhausting platform response windows.
+    Never rely on legacy <code>maxSteps</code> (removed since AI SDK 5; use <code>stopWhen</code> in AI SDK 7). Pass <code>stopWhen: isStepCount(6)</code> to <code>ToolLoopAgent</code> so runaway tool calls terminate predictably before exhausting platform response windows.
   </div>
 
   <div class="page-footer"><span>Multi-Platform Bots With Vercel Chat SDK &bull; Complete Field Guide</span><span class="page-num">Page 6 of 12</span></div>

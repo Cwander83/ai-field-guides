@@ -787,9 +787,8 @@ accepted_risks: ["internal_health_port_8081: non-routable VPC probe, no auth req
     <div class="card" style="padding:8px 10.5px; border-top:3px solid #1d4ed8;">
       <div class="card-title" style="font-size:9pt;"><span class="num-badge">1</span> Enterprise Code Privacy &amp; Scopes</div>
       <ul style="font-size:7.85pt; margin:3px 0 0 0; padding-left:16px;">
-        <li><strong>Zero Training Guarantee:</strong> On Claude Enterprise, repository source code, Threat Models, and vulnerability findings are <strong>never</strong> used to train Anthropic models.</li>
-        <li><strong>Read-Scoped Scanning:</strong> The Claude GitHub App (Cloud &amp; GHES) and GitLab tokens require only scoped repository read access for baseline and continuous commit scans.</li>
-        <li><strong>Immutable Audit Logs:</strong> Every severity override, Threat Model edit, and auditor dismissal rationale is timestamped and exportable to your SIEM via the Management API.</li>
+        <li><strong>Zero Data Retention + EFS (Beta, Nov 23):</strong> <strong>Enterprise Frontier Safeguards (EFS)</strong> brings BYO storage (your Amazon S3 or GCS bucket with customer-managed keys), zero Anthropic/cloud retention, no human operator review, and automated multi-turn Safety Cases to SIEMs across Claude Platform, AWS/Bedrock, and Google Cloud (Microsoft Foundry coming soon).</li>
+        <li><strong>Read-Scoped Scanning &amp; Audit Logs:</strong> GitHub App (Cloud/GHES) and GitLab tokens need only scoped read access; every Threat Model edit and dismissal is logged via the Management API.</li>
       </ul>
     </div>
     <div class="card" style="padding:8px 10.5px; border-top:3px solid #e11d48;">
@@ -833,9 +832,9 @@ accepted_risks: ["internal_health_port_8081: non-routable VPC probe, no auth req
       </tr>
       <tr>
         <td><strong>Data Training &amp; Compliance</strong></td>
-        <td>Zero training + immutable dismissal audit logs + SIEM webhooks.</td>
+        <td>Zero training, optional <strong>EFS ZDR</strong> (BYO S3/GCS) + SIEM Safety Cases.</td>
         <td>Tier-specific usage logging &amp; responsible disclosure SLA.</td>
-        <td>Enterprise zero-training + Inference Hooks / MCP allowlists.</td>
+        <td>Enterprise zero-training, EFS ZDR beta &amp; MCP allowlists.</td>
       </tr>
     </tbody>
   </table>
@@ -843,7 +842,7 @@ accepted_risks: ["internal_health_port_8081: non-routable VPC probe, no auth req
   <div class="card-dark" style="padding:8px 11.5px; margin-bottom:6px;">
     <div class="card-title" style="font-size:8.9pt; color:#7dd3fc; margin-bottom:2.5px;">Best Practice: Decouple Read-Only Detection from Human-Reviewed Patching</div>
     <p style="font-size:7.8pt; color:#e2e8f0; margin:0; line-height:1.38;">
-      Keep your continuous scanning GitHub App strictly <strong>read-only</strong> so autonomous scanning infrastructure can never push code unilaterally. Let engineers inspect findings via the <strong>Claude Security MCP connector</strong> inside Claude Code, generate patches locally, and open standard pull requests gated by peer review and CI tests.
+      Keep your continuous scanning GitHub App strictly <strong>read-only</strong> so autonomous scanning infrastructure can never push code unilaterally. Let engineers inspect findings via the <strong>Claude Security MCP connector</strong> inside Claude Code, generate patches locally, and gate PR merges through peer review, CI tests, or policy-scoped <strong>Claude Ship</strong> workflows.
     </p>
   </div>
 
@@ -961,9 +960,9 @@ accepted_risks: ["internal_health_port_8081: non-routable VPC probe, no auth req
       </p>
     </div>
     <div class="card" style="padding:7.5px 10px;">
-      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge sky">3</span> Claude Code + MCP &rarr; Verified Patch</div>
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge sky">3</span> Claude Code + MCP &amp; Claude Ship</div>
       <p style="font-size:7.85pt; margin:0;">
-        Developers open Claude Code, pull live findings over the <strong>Claude Security MCP</strong> connector, write a failing exploit test first, and ship minimal cross-repo patches with confidence.
+        Developers pull live findings in Claude Code via <strong>Claude Security MCP</strong>, write a failing exploit test, and invoke <strong>Claude Ship</strong> (<code>/ship</code>, beta Nov 23: Code Review, PR Steward &amp; policy-gated Claude Approvals) to review and land fixes faster.
       </p>
     </div>
     <div class="card" style="padding:7.5px 10px;">

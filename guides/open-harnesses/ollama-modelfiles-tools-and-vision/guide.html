@@ -440,8 +440,8 @@ MESSAGE user "SSO login returns HTTP 403 for EU users."
 MESSAGE assistant {"queue":"auth","severity":"high","needs_logs":true}</code></pre>
 
   <div class="callout emerald" style="margin:2px 0 0 0; padding:6px 10px; font-size:7.9pt;">
-    <div class="callout-title">Always Audit Inherited Templates With <code>ollama show --modelfile</code></div>
-    Never guess how a base model formats tool tags or system blocks. Run <code>ollama show --modelfile qwen3:8b</code> first, copy only the sections you intend to customize, and leave the base <code>TEMPLATE</code> intact so native tool calling keeps working.
+    <div class="callout-title">Audit Templates With <code>ollama show --modelfile</code> (Plus <code>CAPABILITY</code> &amp; <code>typical_p</code>)</div>
+    Run <code>ollama show --modelfile qwen3:8b</code> before customizing, and leave the base <code>TEMPLATE</code> intact for tool calling. Modern Ollama (<code>v0.35&ndash;v0.40.18</code>) also supports Modelfile <code>CAPABILITY</code> declarations (including <code>/v1/systemone</code> decision models like <code>autotrust-jev</code>) and deprecated legacy <code>typical_p</code>.
   </div>
 
   <div class="page-footer"><span>Ollama Modelfiles, Tool Calling, Vision &amp; Server Tuning &bull; Complete How-To Guide</span><span class="page-num">Page 5 of 12</span></div>
@@ -526,8 +526,8 @@ for _ in range(4):  # Cap loop turns for safety
 
   <div class="grid-2" style="gap:10px; margin-top:2px;">
     <div class="callout amber" style="margin:0; padding:7px 10px; font-size:7.9pt;">
-      <div class="callout-title">Separate Tool Turns From Strict <code>format</code> Turns</div>
-      Passing <code>tools</code> and a strict JSON Schema <code>format</code> in the exact same call can confuse tool-call token emission on some models. Gather facts across tool turns first, then omit <code>tools</code> on the final turn with <code>format: schema</code> to serialize clean JSON.
+      <div class="callout-title">Separate Tool Turns From Strict <code>format</code> Turns (v0.40.17+)</div>
+      Gather facts across tool turns first, then omit <code>tools</code> on the final turn with <code>format: schema</code>. Ollama <code>v0.40.17</code> preserves JSON Schema keywords cleanly (and <code>v0.40.16</code> fixed <code>/v1/responses</code> truncation).
     </div>
     <div class="callout sky" style="margin:0; padding:7px 10px; font-size:7.9pt;">
       <div class="callout-title">Control Reasoning Traces With <code>think</code></div>
@@ -674,19 +674,19 @@ console.log(active.models.map((m) =&gt; m.name));</code></pre>
         <td><strong>Top pick for receipts, invoices &amp; UI screenshots.</strong> Exceptional dense text OCR, multi-column tables, and bounding accuracy.</td>
       </tr>
       <tr>
-        <td><code>gemma3</code></td>
+        <td><code>inkling-2-mini</code></td>
+        <td><code>26B (5.4B act.)</code></td>
+        <td><strong>All-in-one vision + tools + thinking (<code>v0.40.17+</code>).</strong> MoE speed with accelerated Apple Silicon Metal decode in <code>v0.40.18</code>.</td>
+      </tr>
+      <tr>
+        <td><code>gemma4</code> / <code>gemma3</code></td>
         <td><code>4B / 12B / 27B</code></td>
-        <td><strong>Best all-around lightweight multimodal.</strong> Crisp speed on 16&ndash;32 GB laptops with strong chart and diagram comprehension.</td>
+        <td><strong>Lightweight multimodal (MLX-default on Mac).</strong> Crisp speed on 16&ndash;32 GB laptops with strong chart &amp; diagram reading.</td>
       </tr>
       <tr>
-        <td><code>llama3.2-vision</code></td>
-        <td><code>11B / 90B</code></td>
-        <td>Strong general visual reasoning and chart Q&amp;A; verify recent Ollama runtime compatibility for legacy Mllama builds.</td>
-      </tr>
-      <tr>
-        <td><code>llava</code> / <code>minicpm-v</code></td>
-        <td><code>7B&ndash;13B / 8B</code></td>
-        <td>Compact baseline image captioning and low-VRAM edge OCR; pair with JSON Schema <code>format</code> for structured fields.</td>
+        <td><code>llama3.2-vision</code> / <code>llava</code></td>
+        <td><code>7B&ndash;13B / 11B</code></td>
+        <td>General visual Q&amp;A and compact edge OCR; pair with JSON Schema <code>format</code> and concurrent vision serving (<code>v0.40.15+</code>).</td>
       </tr>
     </tbody>
   </table>
@@ -804,13 +804,12 @@ receipt = Receipt.model_validate_json(res.message.content)</code></pre>
 
   <div class="grid-2" style="gap:10px; margin-bottom:7px;">
     <div class="card" style="padding:8px 10px; border-top:3px solid #ea580c;">
-      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge">1</span> Parallel Concurrency VRAM Math</div>
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge">1</span> Parallel Concurrency &amp; <code>v0.40.18</code> Backends</div>
       <p style="font-size:7.8pt; margin:0 0 4px 0;">
-        Raising <code>OLLAMA_NUM_PARALLEL=4</code> shares one copy of model weights in VRAM, but allocates <strong>four independent KV cache slots</strong>:
+        Raising <code>OLLAMA_NUM_PARALLEL=4</code> shares weights while allocating 4 KV slots: <code>VRAM &approx; Weights + (KV &times; N)</code>. Enable <code>FLASH_ATTENTION=1</code> &amp; <code>q8_0</code> KV before scaling!
       </p>
       <p style="font-size:7.8pt; margin:0;">
-        <code>Total VRAM &approx; Weights + (Single_KV &times; NUM_PARALLEL) + Runtime</code><br/>
-        Pair <code>OLLAMA_FLASH_ATTENTION=1</code> and <code>OLLAMA_KV_CACHE_TYPE=q8_0</code> before increasing parallel slots so 4 concurrent 16K sessions do not push layers onto CPU RAM!
+        <code>v0.40.15&ndash;18</code> adds concurrent Apple Silicon &amp; vision GGUF serving, Windows-on-ARM CUDA 13.5, and drops legacy Jetson JetPack 5.
       </p>
     </div>
     <div class="card" style="padding:8px 10px; border-top:3px solid #e11d48;">

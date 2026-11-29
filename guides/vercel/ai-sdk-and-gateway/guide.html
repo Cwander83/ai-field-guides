@@ -829,11 +829,11 @@ const blob = await put('renders/icon.png', Buffer.from(files[0].uint8Array), { a
     </div>
 
     <div class="card">
-      <div class="card-title"><span class="num-badge">!</span> Privacy, Prompt Caching &amp; Safety IDs</div>
+      <div class="card-title"><span class="num-badge">!</span> Audited ZDR, Regional Controls &amp; Caching</div>
       <ul style="font-size:7.75pt; margin:3px 0 0 0;">
-        <li><strong>Zero Data Retention &amp; No Training:</strong> Pass <code>zeroDataRetention: true</code> and <code>disallowPromptTraining: true</code> under <code>providerOptions.gateway</code>, or check <code>zdr</code> / <code>no_training</code> fields in <code>/v1/models</code>.</li>
-        <li><strong>Prompt Caching (<code>caching: 'auto'</code>):</strong> Injects provider prompt-cache markers on explicit-caching hosts (like Anthropic) for multi-turn prefixes&mdash;never use non-existent <code>cacheControl</code> response caching.</li>
-        <li><strong><code>safetyIdentifier</code>:</strong> Send an opaque hashed end-user ID (&le;64 chars) so provider abuse filters isolate one user instead of your whole team.</li>
+        <li><strong>Audited ZDR &amp; Canary Audits (Nov 23):</strong> Enable the team-wide <strong>Audited ZDR</strong> tier (independently audited providers like Baseten, Modal, Wafer) backed by continuous canary ZDR probes, plus per-call <code>zeroDataRetention: true</code>.</li>
+        <li><strong>Sovereignty &amp; Private Routing:</strong> Pin <strong>Regional inference</strong> (US/EU/AU/JP), filter by provider HQ, route self-hosted endpoints as <code>private/&lt;slug&gt;</code>, or manage rules via <strong>Vercel MCP</strong> (Nov 25).</li>
+        <li><strong>Prompt Caching &amp; <code>safetyIdentifier</code>:</strong> Pass <code>caching: 'auto'</code> for multi-turn prefixes and an opaque user ID (&le;64 chars) to isolate abuse flags.</li>
       </ul>
     </div>
   </div>
@@ -866,7 +866,7 @@ const blob = await put('renders/icon.png', Buffer.from(files[0].uint8Array), { a
     </tbody>
   </table>
 
-  <pre class="code-block" style="padding:5px 9px; font-size:6.85pt; margin:0;"><code># Inspect team budgets, credit balance &amp; usage report directly from terminal
+  <pre class="code-block" style="padding:5px 9px; font-size:6.85pt; margin:0;"><code># Inspect team budgets, credit balance &amp; usage report directly from terminal (400+ catalog models)
 vercel ai-gateway budgets list &amp;&amp; vercel ai-gateway budgets list --defaults
 curl -fsSL "https://ai-gateway.vercel.sh/v1/credits" -H "Authorization: Bearer $AI_GATEWAY_API_KEY"</code></pre>
 
@@ -957,7 +957,7 @@ curl -fsSL "https://ai-gateway.vercel.sh/v1/credits" -H "Authorization: Bearer $
   <div class="grid-2" style="margin-bottom:6px;">
     <div class="card">
       <div class="card-title"><span class="num-badge teal">1</span> Upgrading <code>ToolLoopAgent</code> to <code>WorkflowAgent</code></div>
-      <p style="font-size:7.9pt; margin:0;">When an agent job exceeds a single HTTP request (waiting on external webhooks, human approvals, or multi-minute scraping), swap to <code>WorkflowAgent</code> from <code>@ai-sdk/workflow</code> on Workflow 5 (replacing legacy <code>DurableAgent</code>). Plain <code>provider/model</code> Gateway strings and <code>isStepCount</code> keep working identically.</p>
+      <p style="font-size:7.9pt; margin:0;">When an agent job exceeds a single HTTP request (webhooks, approvals, or parallel fan-outs), swap to <code>WorkflowAgent</code> on <code>workflow@5.8+</code> (rebuilt engine cutting inter-step p75 latency 12&times; and 256-step fan-out overhead 14&times;). Plain <code>provider/model</code> strings keep working identically.</p>
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge indigo">2</span> Delivering Across Web &amp; Messaging Channels</div>

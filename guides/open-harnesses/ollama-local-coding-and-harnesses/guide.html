@@ -176,28 +176,28 @@
         <td style="padding:3.5px 7px;">Qwen2.5-Coder-7B fine-tune powering Continue&rsquo;s proactive multi-line Next Edit diff overlays.</td>
       </tr>
       <tr>
-        <td style="padding:3.5px 7px;"><code>qwen2.5-coder:14b</code> / <code>32b</code></td>
-        <td style="padding:3.5px 7px;"><code>~11&ndash;24 GB</code></td>
-        <td style="padding:3.5px 7px;">Dense Daily Coder</td>
-        <td style="padding:3.5px 7px;">Reliable across 40+ languages; crisp Aider <code>diff</code> / <code>whole</code> edits on 24&ndash;64 GB rigs.</td>
+        <td style="padding:3.5px 7px;"><code>mimo-v2.6</code> (9B) / <code>qwen2.5-coder:14b</code></td>
+        <td style="padding:3.5px 7px;"><code>~7&ndash;12 GB</code></td>
+        <td style="padding:3.5px 7px;">Fast Daily Coder</td>
+        <td style="padding:3.5px 7px;">Compact code weights (<code>mimo-v2.6</code> added in <code>v0.40.15</code>) for crisp Aider diffs on 16&ndash;32 GB rigs.</td>
       </tr>
       <tr>
-        <td style="padding:3.5px 7px;"><code>qwen3-coder:30b</code> (MoE)</td>
-        <td style="padding:3.5px 7px;"><code>~21&ndash;26 GB</code></td>
-        <td style="padding:3.5px 7px;">Agentic File Coder</td>
-        <td style="padding:3.5px 7px;">MoE decode speed with 256K native context support; pairs with <code>480b-cloud</code> for huge repos.</td>
+        <td style="padding:3.5px 7px;"><code>qwen3-coder:30b</code> / <code>inkling-2-mini</code></td>
+        <td style="padding:3.5px 7px;"><code>~18&ndash;26 GB</code></td>
+        <td style="padding:3.5px 7px;">Agentic MoE Coder</td>
+        <td style="padding:3.5px 7px;">Fast MoE decode (<code>inkling-2-mini</code>: 26B/5.4B active vision+tools+thinking; faster Metal in <code>v0.40.18</code>).</td>
       </tr>
       <tr>
-        <td style="padding:3.5px 7px;"><code>devstral-small-2</code> (24B)</td>
-        <td style="padding:3.5px 7px;"><code>~17&ndash;22 GB</code></td>
-        <td style="padding:3.5px 7px;">SWE Tool Loops</td>
-        <td style="padding:3.5px 7px;">Apache 2.0 Mistral + All Hands AI weights built for terminal navigation and tool calls.</td>
+        <td style="padding:3.5px 7px;"><code>devstral-small-2</code> / <code>ripple-preview</code></td>
+        <td style="padding:3.5px 7px;"><code>~17&ndash;42 GB</code></td>
+        <td style="padding:3.5px 7px;">SWE &amp; Heavy Coding</td>
+        <td style="padding:3.5px 7px;">24B tool-loop weights (<code>devstral</code>) or 65B dense <code>ripple-preview</code> (<code>v0.40.16</code>) for workstation GPUs/Macs.</td>
       </tr>
       <tr>
-        <td style="padding:3.5px 7px;"><code>deepseek-r1:14b</code> / <code>32b</code></td>
+        <td style="padding:3.5px 7px;"><code>deepseek-r1:14b</code> / <code>qwen3.8</code></td>
         <td style="padding:3.5px 7px;"><code>~11&ndash;24 GB</code></td>
         <td style="padding:3.5px 7px;">Local Architect</td>
-        <td style="padding:3.5px 7px;">Thinking-token reasoning shines as Aider&rsquo;s <code>--architect</code> planner paired with Qwen coder.</td>
+        <td style="padding:3.5px 7px;">MLX-default on Apple Silicon (<code>v0.40+</code>) with concurrent Mac serving (<code>v0.40.17</code>) &amp; lower RAM footprint.</td>
       </tr>
       <tr>
         <td style="padding:3.5px 7px;"><code>nomic-embed-text</code></td>
@@ -259,8 +259,8 @@
   </table>
 
   <div class="callout amber" style="margin:2px 0 0 0; padding:6px 10px; font-size:7.85pt;">
-    <div class="callout-title">60-Second Fast Track: Try <code>ollama launch</code> Before Hand-Editing Configs</div>
-    Modern Ollama includes <code>ollama launch</code>, wiring local or Ollama-cloud models directly into coding tools without manual JSON. Run <code>ollama launch opencode</code> (or <code>ollama launch claude</code> / <code>codex</code>), or pass <code>--config</code> to generate settings without starting a session.
+    <div class="callout-title">60-Second Fast Track: <code>ollama launch</code> (v0.40.18+) Before Hand-Editing Configs</div>
+    Bare <code>ollama</code> opens an interactive launcher, and <code>ollama launch</code> wires local or cloud weights straight into <code>opencode</code>, <code>claude</code> (now with lazy MCP loading in <code>v0.40.17+</code>), <code>codex</code>, or Kimi Code CLI&mdash;pass <code>--config</code> to write settings cleanly.
   </div>
 
   <div class="page-footer"><span>Ollama Local Coding, Hybrid Harnesses &amp; Private LAN &bull; Complete How-To Guide</span><span class="page-num">Page 3 of 12</span></div>
@@ -338,7 +338,7 @@
             <span style="color:#c084fc; font-size:6.3pt;">Architect + Editor</span>
           </div>
           <div style="font-family:'SF Mono', Menlo, monospace; font-size:6.25pt; color:#f3e8ff; line-height:1.36;">
-            architect: true &bull; model: claude-sonnet-4-5<br/>
+            architect: true &bull; model: claude-sonnet-5-5<br/>
             editor-model: <strong>ollama_chat/</strong>qwen3-coder-32k<br/>
             # .aider.model.settings.yml -&gt; extra_params: { num_ctx: 32768 }
           </div>
@@ -513,7 +513,7 @@ ollama ps</code></pre>
       <h3 style="margin:2px 0 3px 0; font-size:9.8pt;">2. Aider (<code>.aider.conf.yml</code> + Model Settings)</h3>
       <pre class="code-block" style="font-size:6.8pt; line-height:1.34;"><code># .aider.conf.yml (project root or $HOME)
 architect: true
-model: anthropic/claude-sonnet-4-5
+model: anthropic/claude-sonnet-5-5
 editor-model: ollama_chat/qwen3-coder-32k
 edit-format: diff
 map-tokens: 4096
