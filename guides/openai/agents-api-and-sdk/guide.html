@@ -168,22 +168,22 @@
 
   <div class="grid-2" style="margin-bottom:6px;">
     <div class="card-indigo" style="border-top:3px solid #4f46e5;">
-      <div class="card-title"><span class="num-badge">1</span> Python SDK (<code>openai-agents</code>)</div>
+      <div class="card-title"><span class="num-badge">1</span> Python SDK (<code>openai-agents</code> 0.24+ / 1.0a)</div>
       <pre class="code-block" style="margin:3px 0 4px 0; padding:6px 8px; font-size:7pt;"><code># Core SDK + Redis distributed session extra
 pip install "openai-agents[redis]"
 
 # Verify version &amp; export credentials
 export OPENAI_API_KEY="sk-..."</code></pre>
-      <p style="font-size:7.8pt; margin:0; color:#334155;">Requires Python 3.10+. Uses Pydantic v2 for strict tool schemas and async <code>asyncio</code> execution via <code>Runner.run()</code>.</p>
+      <p style="font-size:7.8pt; margin:0; color:#334155;">Python 3.10+ with Pydantic v2 schemas &amp; async <code>Runner.run()</code> (<code>1.0.0a1</code> preview adds <code>openai</code> v3 + opt-in Codex provider).</p>
     </div>
     <div class="card" style="border-top:3px solid #0891b2;">
-      <div class="card-title"><span class="num-badge cyan">2</span> TypeScript SDK (<code>@openai/agents</code>)</div>
+      <div class="card-title"><span class="num-badge cyan">2</span> TypeScript SDK (<code>@openai/agents</code> 0.21+)</div>
       <pre class="code-block" style="margin:3px 0 4px 0; padding:6px 8px; font-size:7pt;"><code># Core SDK + Zod v3/v4 schema validation
 npm install @openai/agents zod
 
 # Works on Node 22+, Deno, Bun &amp; Edge runtimes
 export OPENAI_API_KEY="sk-..."</code></pre>
-      <p style="font-size:7.8pt; margin:0; color:#334155;">First-class TypeScript types infer <code>finalOutput</code> directly from your Zod schema with zero manual type casting.</p>
+      <p style="font-size:7.8pt; margin:0; color:#334155;">Infers <code>finalOutput</code> from Zod, tracks nested <code>TokenDetails</code>, and pairs with <code>ModalSandboxClient</code> (replacing Runloop).</p>
     </div>
   </div>
 
@@ -237,12 +237,12 @@ export OPENAI_API_KEY="sk-..."</code></pre>
     <tbody>
       <tr>
         <td><strong>Execution &amp; State</strong></td>
-        <td>Managed server-side harness; OpenAI persists durable Sessions, sandbox environments, and compaction automatically.</td>
+        <td>Managed harness with durable Sessions, pre-warmed sandboxes (billed only on active turns), and default <code>compaction.async</code>.</td>
         <td>Runs inside your own API server, worker queue, or CLI using <code>SQLiteSession</code> or <code>RedisSession</code>.</td>
       </tr>
       <tr>
         <td><strong>Custom Local Code</strong></td>
-        <td>Connects via remote MCP servers, webhooks, or client-side tool callbacks.</td>
+        <td>Dynamic mid-session tool/MCP updates, Artifact SDK skills, and <code>review: "auto_review"</code> permission gates.</td>
         <td>Direct in-process access to private VPC databases, local files, internal SDKs, and custom middleware.</td>
       </tr>
       <tr>
@@ -252,7 +252,7 @@ export OPENAI_API_KEY="sk-..."</code></pre>
       </tr>
       <tr>
         <td><strong>Best Fit</strong></td>
-        <td>Async background jobs, web/mobile copilot backends, and teams minimizing DevOps overhead.</td>
+        <td>Scheduled automations (<code>v1/agents/automations</code>), async copilot backends, and zero-DevOps teams.</td>
         <td>Latency-sensitive microservices, private VPC tooling, complex multi-model routing, and custom eval harnesses.</td>
       </tr>
     </tbody>
@@ -798,8 +798,13 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
       </tr>
       <tr>
         <td><strong>Flagship Reasoning Tier</strong></td>
-        <td><code>model="gpt-6.2-astra"</code> / <code>gpt-5.4</code></td>
-        <td>Reserved strictly for complex specialist synthesis, multi-step code diagnostics, and high-stakes financial/policy planning.</td>
+        <td><code>model="gpt-6.2-astra"</code> / <code>gpt-6.2-sol</code></td>
+        <td>Deep synthesis, Healthcare configs, and complex tool-calling workflows (tool calling requires the <strong>Responses API</strong>; <code>chat-latest</code> updated Nov 24).</td>
+      </tr>
+      <tr>
+        <td><strong>Async Windows &amp; Ultrafast</strong></td>
+        <td><code>background=True</code> (<code>2h</code> / <code>8h</code>) &bull; <code>ultrafast</code></td>
+        <td>Save <strong>30% (2-hr)</strong> or <strong>40% (8-hr)</strong> on Responses API background windows (replacing legacy Flex on new models), or set <code>service_tier="ultrafast"</code> for live turns.</td>
       </tr>
       <tr>
         <td><strong>Sensitive Data Scrubbing</strong></td>
@@ -810,8 +815,8 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
   </table>
 
   <div class="callout amber" style="margin:0;">
-    <div class="callout-title">Dynamic Routing Rule: Pair <code>gpt-6.1-sol</code> Routers With Flagship Specialists</div>
-    Running a single flagship model for guardrails, routing, and formatting wastes up to 70% of spend and doubles time-to-first-token. Put <code>gpt-6.1-sol</code> on routers, guardrails, and lightweight tools, and hand off only genuinely hard reasoning turns to flagship models.
+    <div class="callout-title">Dynamic Routing Rule: Pair <code>gpt-6.1-sol</code> Routers With <code>gpt-6.2-astra</code> Specialists</div>
+    Running a single flagship model for guardrails, routing, and formatting wastes up to 70% of spend. Put <code>gpt-6.1-sol</code> on routers/guardrails, reserve <code>gpt-6.2-astra</code> for hard reasoning, and route non-urgent batch agents to 2h/8h background completion windows.
   </div>
 
   <div class="page-footer"><span>OpenAI Agents API &amp; SDK &bull; Complete How-To Guide</span><span class="page-num">Page 10 of 12</span></div>

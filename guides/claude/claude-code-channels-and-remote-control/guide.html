@@ -541,17 +541,15 @@ Bun.serve({
     </div>
   </div>
 
-  <pre class="code-block" style="margin:2px 0 7px 0;"><code># Dedicated Remote Control server managing up to 8 isolated worktree sessions
-claude remote-control --name "MacStudio-Main" --spawn worktree --capacity 8
+  <pre class="code-block" style="margin:2px 0 7px 0;"><code># Dedicated Remote Control server with centralized --settings &amp; 8 worktree slots (v2.1.327+)
+claude remote-control --name "MacStudio-Main" --spawn worktree --capacity 8 \
+  --settings ~/.claude/rc-ops-settings.json
 
 # ~/.claude/settings.json — Auto-enable Remote Control &amp; OS sandbox on startup
-{
-  "remoteControlAtStartup": true,
-  "sandbox": { "enabled": true }
-}</code></pre>
+{ "remoteControlAtStartup": true, "sandbox": { "enabled": true } }</code></pre>
 
   <h3 style="margin:3px 0 4px 0;">Remote Control CLI Flags &amp; Interactive Controls</h3>
-  <table class="clean-table" style="font-size:7.75pt; margin:3px 0 7px 0;">
+  <table class="clean-table" style="font-size:7.7pt; margin:3px 0 7px 0;">
     <thead>
       <tr>
         <th style="width:28%;">Command / Setting</th>
@@ -566,9 +564,9 @@ claude remote-control --name "MacStudio-Main" --spawn worktree --capacity 8
         <td>Always-on workstation waiting to spawn multiple tasks from your phone.</td>
       </tr>
       <tr>
-        <td><code>/rc</code> or <code>--remote-control</code></td>
-        <td>Promotes your current interactive terminal session into a live synced remote stream.</td>
-        <td>You kicked off a long migration at your desk and need to leave for a commute.</td>
+        <td><code>--settings &lt;file-or-json&gt;</code></td>
+        <td>Applies centralized permission/sandbox config to every spawned RC session (<code>v2.1.327+</code>).</td>
+        <td>Locking uniform guardrails across shared dev boxes without editing global files.</td>
       </tr>
       <tr>
         <td><code>--spawn worktree</code> / <code>w</code> key</td>
@@ -576,21 +574,21 @@ claude remote-control --name "MacStudio-Main" --spawn worktree --capacity 8
         <td>Running 2+ parallel bug fixes or PR experiments without file collisions.</td>
       </tr>
       <tr>
-        <td><code>--capacity &lt;N&gt;</code></td>
-        <td>Caps maximum concurrent remote sessions hosted by one daemon (default limit: 32).</td>
-        <td>Keeping CPU, Docker, and local test-runner memory predictable on laptops.</td>
+        <td><code>--capacity &lt;N&gt;</code> &amp; <code>/rc</code></td>
+        <td>Caps concurrent remote slots (default 32); <code>/rc</code> promotes an open CLI session live.</td>
+        <td>Keeping memory predictable and handing off active desktop runs mid-flight.</td>
       </tr>
       <tr>
-        <td><code>Spacebar</code> (QR Toggle)</td>
-        <td>Displays a terminal QR code linking directly to your session inside the iOS/Android app.</td>
-        <td>Fast zero-typing handoff from desktop monitor to smartphone in two seconds.</td>
+        <td><code>Spacebar</code> &amp; Held Messages</td>
+        <td>Toggles mobile pairing QR; select <strong>&ldquo;Always deliver&rdquo;</strong> for held cross-session messages (<code>v2.1.332+</code>).</td>
+        <td>Instant phone pairing + seamless multi-session coordination (with cloud-drop warnings).</td>
       </tr>
     </tbody>
   </table>
 
-  <div class="callout sky" style="margin:2px 0 0 0; padding:6.5px 11px; font-size:8.1pt;">
-    <div class="callout-title">Updated Sandbox Config: Use <code>sandbox.enabled</code> Instead of Removed CLI Flags</div>
-    Older CLI flags like <code>--sandbox</code> and <code>--no-sandbox</code> on <code>claude remote-control</code> have been removed and now exit with an error. Enable OS-level sandboxing persistently via <code>/config</code> or <code>"sandbox": { "enabled": true }</code> in <code>.claude/settings.json</code>.
+  <div class="callout sky" style="margin:2px 0 0 0; padding:6.5px 11px; font-size:8.05pt;">
+    <div class="callout-title">Updated Sandbox Config &amp; Live Status Sync (<code>v2.1.329–2.1.332</code>)</div>
+    Removed CLI flags <code>--sandbox</code> / <code>--no-sandbox</code> exit with an error&mdash;enable <code>"sandbox": { "enabled": true }</code> in settings or via <code>--settings</code>. Recent builds also stream live dialog/MCP wait states and <code>/compact</code> status cleanly to Desktop &amp; VS Code and reconnect automatically after host sleep.
   </div>
 
   <div class="page-footer"><span>Claude Code Channels, Remote Control &amp; Dispatch &bull; Field Guide</span><span class="page-num">Page 7 of 12</span></div>
@@ -780,11 +778,11 @@ tmux attach -t claude-bridge</code></pre>
   </table>
 
   <div class="card-dark" style="padding:8px 12px; margin-bottom:6px;">
-    <div class="card-title" style="font-size:8.8pt; color:#fb923c; margin-bottom:3px;">Enterprise Governance &amp; Admin Checklist</div>
-    <p style="font-size:7.8pt; color:#ffedd5; margin:0; line-height:1.38;">
-      1. Leave <code>channelsEnabled</code> disabled for sensitive regulated repos until custom webhook servers pass security review. &nbsp;
-      2. Disable <code>remoteControlAtStartup</code> on shared build hosts so engineers opt in consciously with <code>/rc</code>. &nbsp;
-      3. Route public OSS triage or untrusted PR analysis into ephemeral <code>claude --cloud</code> sandboxes and audit activity via the Enterprise Compliance API.
+    <div class="card-title" style="font-size:8.8pt; color:#fb923c; margin-bottom:3px;">Enterprise Governance, Self-Hosted Runners &amp; <code>oat02-</code> Token Scrubbing</div>
+    <p style="font-size:7.75pt; color:#ffedd5; margin:0; line-height:1.38;">
+      1. Leave <code>channelsEnabled</code> off for regulated repos until webhook bridges pass review, and disable <code>remoteControlAtStartup</code> on shared build hosts. &nbsp;
+      2. Configure private fleet workers via <code>claude self-hosted-runner setup</code> (interactive hidden key prompt), pinning checkouts with <code>--repository-folder</code> (at <code>--capacity 1</code>) and <code>--start-dir</code> (<code>SELF_HOSTED_RUNNER_START_DIR</code>). &nbsp;
+      3. Update log scrubbers and proxy regexes: <code>CLAUDE_CODE_OAUTH_TOKEN</code> prefixes now end in <strong><code>oat02-</code></strong> as well as <code>oat01-</code> (<code>v2.1.331+</code>).
     </p>
   </div>
 
@@ -921,11 +919,11 @@ tmux attach -t claude-bridge</code></pre>
   </div>
 
   <h2 class="page-title">Troubleshooting Clinic &amp; Pre-Flight Checklist</h2>
-  <p class="page-lead" style="margin-bottom:6px;">
+  <p class="page-lead" style="margin-bottom:5px;">
     Use this clinic whenever channel alerts drop silently, Remote Control shows offline on your phone, or sandbox flags fail&mdash;followed by a 6-point pre-flight check before leaving a bridge unattended.
   </p>
 
-  <table class="clean-table" style="font-size:7.55pt; margin:2px 0 7px 0;">
+  <table class="clean-table" style="font-size:7.45pt; margin:2px 0 5px 0;">
     <thead>
       <tr>
         <th style="width:27%;">Symptom / Issue</th>
@@ -935,9 +933,9 @@ tmux attach -t claude-bridge</code></pre>
     </thead>
     <tbody>
       <tr>
-        <td><strong>1. Channel messages arrive in Telegram/Discord but Claude ignores them</strong></td>
-        <td>Session closed, started without <code>--channels</code> flag, or sender absent from <code>access.json</code>.</td>
-        <td>Launch inside <code>tmux</code> with <code>claude --channels plugin:&lt;name&gt;@claude-plugins-official</code>, run <code>/&lt;plugin&gt;:access pair &lt;code&gt;</code>, and check <code>allowFrom</code> IDs.</td>
+        <td><strong>1. Channel messages arrive in chat but Claude ignores them</strong></td>
+        <td>Session closed, missing <code>--channels</code> flag, or sender absent from <code>access.json</code>.</td>
+        <td>Launch inside <code>tmux</code> with <code>claude --channels plugin:&lt;name&gt;@claude-plugins-official</code>, run <code>/&lt;plugin&gt;:access pair &lt;code&gt;</code>, and check <code>allowFrom</code>.</td>
       </tr>
       <tr>
         <td><strong>2. Official channel plugin fails to start</strong></td>
@@ -951,18 +949,18 @@ tmux attach -t claude-bridge</code></pre>
       </tr>
       <tr>
         <td><strong>4. <code>claude remote-control</code> exits on <code>--sandbox</code> or auth error</strong></td>
-        <td><code>--sandbox</code>/<code>--no-sandbox</code> CLI flags removed, or authenticated only with raw API key.</td>
-        <td>Remove the deprecated CLI flag, set <code>"sandbox": { "enabled": true }</code> in <code>.claude/settings.json</code> (plus <code>"autoAllowBashIfSandboxed": true</code> on <code>v2.1.325+</code>), and run <code>claude auth login</code>.</td>
+        <td><code>--sandbox</code>/<code>--no-sandbox</code> flags removed, or authenticated only with raw API key.</td>
+        <td>Set <code>"sandbox": { "enabled": true }</code> (plus <code>autoAllowBashIfSandboxed: true</code>) via <code>.claude/settings.json</code> or <code>--settings</code>, and run <code>claude auth login</code>.</td>
       </tr>
       <tr>
         <td><strong>5. Mobile <code>Code</code> tab shows session offline</strong></td>
-        <td>Host laptop entered sleep, terminal exited, or <code>remoteControlAtStartup</code> is false.</td>
+        <td>Host slept, terminal exited, or <code>remoteControlAtStartup</code> is false.</td>
         <td>Run inside persistent <code>tmux</code> on an awake host/VPS, toggle <code>/rc</code> in session, or enable <code>"remoteControlAtStartup": true</code> via <code>/config</code>.</td>
       </tr>
       <tr>
         <td><strong>6. Parallel remote runs overwrite each other&rsquo;s edits</strong></td>
         <td>Server mode defaulted to <code>same-dir</code> instead of isolated Git worktrees.</td>
-        <td>Start server with <code>claude remote-control --spawn worktree</code> (or press <code>w</code>) so every remote task gets its own <code>.claude/worktrees/&lt;name&gt;</code> branch.</td>
+        <td>Start server with <code>claude remote-control --spawn worktree</code> (or press <code>w</code>) so every task gets its own <code>.claude/worktrees/&lt;name&gt;</code> branch.</td>
       </tr>
       <tr>
         <td><strong>7. Dispatch unavailable in Cowork desktop setup</strong></td>
@@ -972,11 +970,11 @@ tmux attach -t claude-bridge</code></pre>
     </tbody>
   </table>
 
-  <h3 style="margin:3px 0 4px 0;">6-Point Channels &amp; Remote Control Pre-Flight Checklist</h3>
+  <h3 style="margin:2px 0 3px 0;">6-Point Channels &amp; Remote Control Pre-Flight Checklist</h3>
   <div class="check-grid">
     <div class="check-item">
       <span class="check-box">&#10003;</span>
-      <div><strong>1. Verify Runtime &amp; Plan Auth:</strong> Confirm <code>bun</code> installed for plugins, <code>claude.ai</code> subscription login for Remote Control, and org <code>channelsEnabled</code> active.</div>
+      <div><strong>1. Verify Runtime &amp; Plan Auth:</strong> Confirm <code>bun</code> installed for plugins, <code>claude.ai</code> login for Remote Control, and org <code>channelsEnabled</code> active.</div>
     </div>
     <div class="check-item">
       <span class="check-box">&#10003;</span>
@@ -984,11 +982,11 @@ tmux attach -t claude-bridge</code></pre>
     </div>
     <div class="check-item">
       <span class="check-box">&#10003;</span>
-      <div><strong>3. Enable OS Sandbox &amp; Deny Globs:</strong> Set <code>sandbox.enabled: true</code> (and <code>autoAllowBashIfSandboxed</code> on <code>v2.1.325+</code>) and deny <code>~/.ssh/**</code>, <code>~/.aws/**</code>, and <code>**/.env*</code> in <code>.claude/settings.json</code>.</div>
+      <div><strong>3. Enable OS Sandbox &amp; Deny Globs:</strong> Set <code>sandbox.enabled: true</code> (and <code>autoAllowBashIfSandboxed</code>) and deny <code>~/.ssh/**</code>, <code>~/.aws/**</code>, and <code>**/.env*</code>.</div>
     </div>
     <div class="check-item">
       <span class="check-box">&#10003;</span>
-      <div><strong>4. Isolate Parallel Runs in Worktrees:</strong> Launch Remote Control with <code>--spawn worktree</code> and cap slots with <code>--capacity</code> so tasks never collide.</div>
+      <div><strong>4. Isolate Parallel Runs in Worktrees:</strong> Launch Remote Control with <code>--spawn worktree</code>, <code>--settings</code>, and <code>--capacity</code> so tasks never collide.</div>
     </div>
     <div class="check-item">
       <span class="check-box">&#10003;</span>
@@ -1000,7 +998,7 @@ tmux attach -t claude-bridge</code></pre>
     </div>
   </div>
 
-  <div class="callout emerald" style="margin:6px 0 0 0; padding:6.5px 11px; font-size:8.05pt;">
+  <div class="callout emerald" style="margin:4px 0 0 0; padding:5.5px 10px; font-size:7.95pt;">
     <div class="callout-title">Final Takeaway: Local Fidelity, Mobile Reach, Hardened Boundaries</div>
     You never have to choose between full local repository context and remote freedom. By pairing event-driven Channels, outbound-TLS Remote Control, Git worktree isolation, and strict OS sandboxing, your engineering loop keeps moving safely wherever you are.
   </div>

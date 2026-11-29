@@ -492,19 +492,19 @@ claude agents --cwd .           # Add --json --all to script status dashboards i
 
   <div class="grid-2" style="margin-bottom:7px;">
     <div class="card">
-      <div class="card-title"><span class="num-badge">A</span> Fleet Orchestration: <code>claude agents</code> &amp; <code>/subtask</code></div>
+      <div class="card-title"><span class="num-badge">A</span> Fleet Orchestration: <code>claude agents</code>, <code>/tasks</code> &amp; <code>/subtask</code></div>
       <ul style="font-size:7.8pt; margin:2px 0 0 0;">
         <li><strong>Project Personas (<code>.claude/agents/</code>):</strong> Define scoped subagents (e.g., <code>reviewer.md</code>, <code>migrator.md</code>) with explicit model tiers and allowed tools.</li>
         <li><strong><code>/subtask</code> Delegation:</strong> Offload verbose log searches or test shards so raw 20k-token stack traces never pollute your primary <code>/goal</code> context.</li>
-        <li><strong><code>claude agents</code> Dashboard:</strong> Inspect every background worker across worktrees from one terminal UI, or run <code>claude agents --json --all</code> for CI polling.</li>
+        <li><strong><code>claude agents</code> &amp; <code>/tasks</code> (<code>v2.1.329+</code>):</strong> Monitor worktrees across the repo via <code>claude agents</code>, or run <code>/tasks</code> in-session to inspect scheduled tasks, <code>/loop</code> wakeups, active <code>/goal</code>, and conversation forks (press <code>x</code> to stop one after confirmation).</li>
       </ul>
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge cyan">B</span> Safe Navigation: <code>/resume</code>, <code>/fork</code>, <code>/branch</code>, <code>/rewind</code></div>
       <ul style="font-size:7.8pt; margin:2px 0 0 0;">
-        <li><strong>CLI-to-Desktop <code>/resume</code>:</strong> Kick off three loops from your terminal, then call <code>/resume</code> inside Claude Code Desktop to inspect diffs and file trees visually.</li>
+        <li><strong>CLI-to-Desktop <code>/resume</code>:</strong> Kick off loops locally (or convert <code>/schedule</code> / <code>/loop</code> into a <strong>cloud scheduled task</strong>; <code>/routines</code> alias still works), then open <code>/resume</code> in Desktop.</li>
         <li><strong><code>/fork</code> vs. <code>/branch</code>:</strong> Use <code>/fork</code> to spawn a background side-experiment while staying put; use <code>/branch &lt;name&gt;</code> when you want to switch into the new fork immediately.</li>
-        <li><strong>Atomic <code>/rewind</code> (<code>Esc + Esc</code>):</strong> Rolls back <em>both</em> conversation turns and Claude&rsquo;s file edits in lockstep to any prior checkpoint.</li>
+        <li><strong>Atomic <code>/rewind</code> &amp; Worktree Confirm:</strong> <code>/rewind</code> (<code>Esc + Esc</code>) reverts chat + file edits together, while <code>v2.1.327+</code> prompts before discarding uncommitted worktree changes.</li>
       </ul>
     </div>
   </div>
@@ -518,6 +518,11 @@ tools: Read, Grep, Glob, Bash
 ---
 Run only read-only checks and test commands. Never modify source files or add .skip/.only flags.
 Return exact exit codes, failed test names, and minimal stack lines back to the parent session.</code></pre>
+
+  <div class="callout sky" style="margin:0 0 6px 0; padding:6.5px 11px;">
+    <div class="callout-title">Cloud Gateway Code Mode (<code>v2.1.331+</code>): Multi-Cloud Terminal Loops</div>
+    Terminal sessions using <strong>Code Mode</strong> now run natively across Amazon Bedrock, Google Cloud&rsquo;s Agent Platform, Microsoft Foundry, and Claude Platform on AWS&mdash;streaming OpenTelemetry events and metrics alongside <code>/goal</code> loops.
+  </div>
 
   <div class="callout emerald" style="margin:2px 0 0 0;">
     <div class="callout-title">Pro Recovery Playbook: When a <code>/goal</code> Loop Drifts on Turn 8</div>
@@ -666,8 +671,8 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
 4. If external secrets, staging access, or ambiguous product decisions block progress, halt and report BLOCKED.</code></pre>
 
   <div class="callout sky" style="margin:3px 0 0 0;">
-    <div class="callout-title">Pair Loops With Deterministic Hooks or Mods for 100% Enforcement</div>
-    Prompt rules inside <code>CLAUDE.md</code> cover 95% of cases, while deterministic pre-tool hooks (blocking <code>git push --force</code> or edits to <code>.env.production</code>) make critical boundaries unbreakable even on turn twenty.
+    <div class="callout-title">Deterministic Hooks &amp; Cloud Auto-Mode Controls (<code>v2.1.331–2.1.332</code>)</div>
+    Pair <code>CLAUDE.md</code> rules with deterministic hooks: block <code>git push --force</code> via <code>PreToolUse</code>, gate inline skill shell snippets (<code>!`cmd`</code>) with <code>PreSkillShellCommand</code>, and enforce <code>"onFailure": "block"</code> on <code>mcp_tool</code> hooks. Interactive <strong>Auto Mode</strong> is now on by default across Bedrock Mantle, Google Cloud Agent Platform, Foundry, and Claude apps gateway (<code>disableAutoMode: "disable"</code> to opt out; set <code>CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME=1</code> to trim schemas on <code>claude -p --resume</code>).
   </div>
 
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 10 of 12</span></div>

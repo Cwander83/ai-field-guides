@@ -551,9 +551,9 @@ Push proactive updates only on blockers or test completion, then reconcile branc
     <div class="card" style="padding:8px 11px; border-top:3px solid #0284c7;">
       <div class="card-title" style="font-size:9pt;"><span class="num-badge sky">1</span> Background MCP Tasks (Non-Blocking)</div>
       <ul style="font-size:7.85pt; margin:3px 0 0 0; padding-left:16px;">
-        <li><strong>Automatic Async Offload:</strong> When a connected MCP server triggers a long-running operation&mdash;such as a cloud container build, BigQuery warehouse export, CI test matrix, or game-engine asset import&mdash;Claude Code moves it to the <strong>Background MCP Tray</strong> inside the Session Rail HUD.</li>
-        <li><strong>Keep Coding While It Runs:</strong> Your local terminal, VS Code editor, and Coordinator chat stay completely responsive so you can review diffs, answer worker questions, or edit docs in parallel.</li>
-        <li><strong>Completion Notification:</strong> Once the MCP job resolves, the Coordinator receives a concise summary payload and resumes the dependent step automatically.</li>
+        <li><strong>Automatic Async Offload:</strong> When a connected MCP server triggers a long-running operation&mdash;such as a cloud container build, BigQuery warehouse export, or CI test matrix&mdash;Claude Code moves it to the <strong>Background MCP Tray</strong> inside the Session Rail HUD.</li>
+        <li><strong>MCP-Delivered Skills (Beta, <code>v2.1.332+</code>):</strong> Connected MCP servers can also ship reusable Skills that surface directly as <code>server:skill</code> in your <code>/</code> menu (guarded by <code>PreSkillShellCommand</code> hooks).</li>
+        <li><strong>Completion Notification:</strong> Your terminal, VS Code editor, and Coordinator chat stay responsive until the MCP job resolves and resumes dependent steps.</li>
       </ul>
     </div>
     <div class="card" style="padding:8px 11px; border-top:3px solid #4d7c0f;">
@@ -567,9 +567,9 @@ Push proactive updates only on blockers or test completion, then reconcile branc
   </div>
 
   <div class="card-dark" style="padding:8.5px 12px; margin-bottom:6px;">
-    <div class="card-title" style="font-size:8.9pt; color:#bef264; margin-bottom:3px;">Golden Habit: Keep Background MCP Logs Compact</div>
+    <div class="card-title" style="font-size:8.9pt; color:#bef264; margin-bottom:3px;">Golden Habit: Keep Background MCP Logs &amp; Worktree Rules Compact</div>
     <p style="font-size:7.85pt; color:#e2e8f0; margin:0; line-height:1.4;">
-      Configure custom MCP servers and build wrappers to return structured summaries (status, duration, artifact URL, and the final 20 lines of any failure trace) rather than streaming 10,000 lines of raw compiler noise back into the Coordinator thread. Use <code>read-only diagnostic links</code> whenever a teammate needs to inspect the full verbose build trace.
+      Configure custom MCP servers to return structured summaries (status, duration, artifact URL, and final 20 failure lines) rather than raw compiler noise, and use <code>read-only diagnostic links</code> for full traces. Note that <code>v2.1.332+</code> automatically deduplicates <code>CLAUDE.md</code> and rules when entering or resuming <code>.claude/worktrees</code> via <code>EnterWorktree</code>.
     </p>
   </div>
 
@@ -743,11 +743,11 @@ Push proactive updates only on blockers or test completion, then reconcile branc
       </ul>
     </div>
     <div class="card" style="padding:8px 11px; border-top:3px solid #0284c7;">
-      <div class="card-title" style="font-size:9pt;"><span class="num-badge sky">2</span> Enterprise Policy &amp; Gateway Controls</div>
-      <ul style="font-size:7.85pt; margin:3px 0 0 0; padding-left:16px;">
-        <li><strong>Org-Wide Auto-Mode Templates:</strong> Platform teams publish centralized JSON rulesets constraining allowable shell patterns, package registries, and network domains across all repositories.</li>
-        <li><strong>Zero Model Training Guarantee:</strong> On Team and Enterprise plans, Project source files, Coordinator threads, and worker branch diffs are never used for model training.</li>
-        <li><strong>Cloud Sovereign Routing:</strong> Enterprise orgs can pin Coordinator and cloud worker inference to Anthropic Enterprise, AWS Bedrock, Google Cloud Vertex AI, or Microsoft Foundry endpoints.</li>
+      <div class="card-title" style="font-size:9pt;"><span class="num-badge sky">2</span> Enterprise Policy, Cloud Aliases &amp; <code>/ship</code></div>
+      <ul style="font-size:7.8pt; margin:3px 0 0 0; padding-left:16px;">
+        <li><strong>Org Sign-In &amp; Zero Training:</strong> Enterprise Admin Console orgs sign in directly via <code>claude auth login</code> (<code>v2.1.330+</code>), with zero model training on Team/Enterprise threads or diffs.</li>
+        <li><strong>Cloud Model Aliases (<code>v2.1.332+</code>):</strong> <code>sonnet</code> resolves to <strong>Sonnet 5.5</strong> on Google Cloud Agent Platform, Microsoft Foundry &amp; Claude apps gateway (<code>opus</code> &rarr; <strong>Opus 5.5</strong> on Foundry; <code>sonnet</code> &rarr; <strong>Sonnet 5</strong> on Bedrock Mantle; direct-API Sonnet 4.5 retires Nov 30).</li>
+        <li><strong>Claude Ship (<code>/ship</code>, Beta):</strong> Policy-gated PR delivery uniting <strong>Code Review (GA)</strong>, <strong>PR Steward</strong>, and <strong>Claude Approvals</strong> before merge.</li>
       </ul>
     </div>
   </div>
