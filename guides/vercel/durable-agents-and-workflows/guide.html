@@ -439,9 +439,9 @@ export async function onboardWorkflow(orgId: string) {
 }
 // Launch in home region (or pin): await start(onboardWorkflow, [orgId], { region: "fra1" });</code></pre>
 
-  <div class="callout emerald" style="margin:2px 0 6px 0;">
-    <div class="callout-title">Workflow 5.2+ Engine &amp; Version-Matched Docs (<code>node_modules/workflow/docs/</code>)</div>
-    Workflow 5 executes sequential/parallel steps inline (fewer queue hops), uses incremental replay (25&times; lower late-run overhead), and streams over WebSockets by default. Always check <code>node_modules/workflow/docs/</code> and batch 1,000+ item loops to keep runs lean.
+  <div class="callout emerald" style="margin:2px 0 5px 0;">
+    <div class="callout-title">Workflow 5.8+ Speculative Engine &amp; Bundled Docs (<code>node_modules/workflow/docs/</code>)</div>
+    <code>workflow@5.8+</code> cuts step-to-step overhead 12&times; (<code>7 ms</code> p75) and 256-step fan-outs 14&times; via speculative execution: key side effects on <code>getStepMetadata().stepId</code>, set <code>fn.maxRetries = 0</code> on non-idempotent steps, and batch 1,000+ item loops.
   </div>
 
   <div class="figure-box" style="margin:2px 0 0 0;">
@@ -506,7 +506,7 @@ export async function supportWorkflow(prompt: string) {
 │   └── schedules/        # Recurring agent tasks
 └── app/page.tsx          # Frontend via useEveAgent()</code></pre>
       <p style="font-size:7.55pt; margin:4px 0 0 0; color:#334155;">
-        Connect React UIs with <code>useEveAgent</code>, inspect live production traces via <code>vercel agent-runs</code>, and check <code>node_modules/eve/docs/</code>.
+        Wire UIs via <code>useEveAgent</code>, use <code>eve/schedules</code> + <code>eve__subscribe</code> channel/MCP events (<code>eve 1.6</code>), run local <code>HostSandbox</code>, and trace via <code>vercel agent-runs</code>.
       </p>
     </div>
   </div>
@@ -564,9 +564,9 @@ export async function supportWorkflow(prompt: string) {
     <div class="card" style="border-top:3px solid #0284c7;">
       <div class="card-title"><span class="num-badge sky">2</span> Vercel Sandbox (<code>@vercel/sandbox</code> v2)</div>
       <ul style="font-size:7.75pt; margin:2px 0 0 0;">
-        <li><strong>Named &amp; Persistent:</strong> <code>Sandbox.getOrCreate({ name })</code> auto-snapshots on stop and restores the Ubuntu filesystem (Node 24, Python 3.14, Bun) on resume.</li>
-        <li><strong>Untrusted Isolation:</strong> Pass <code>networkPolicy: &quot;deny-all&quot;</code>, a short <code>timeout</code>, and <code>persistent: false</code> when running arbitrary user or LLM code.</li>
-        <li><strong>Credential Brokering:</strong> Firewall <code>transform</code> rules inject auth headers on egress so secrets never enter VM memory.</li>
+        <li><strong>Named &amp; Persistent:</strong> <code>Sandbox.getOrCreate({ name })</code> auto-snapshots on stop and restores Ubuntu (Node 24, Python 3.14, Bun) on resume.</li>
+        <li><strong>Lifecycle Webhooks:</strong> Subscribe to <code>sandbox.session.started</code>, <code>expiring</code> (1m warning), and <code>stopped</code> to extend active agent runs without polling.</li>
+        <li><strong>Isolation &amp; Egress:</strong> Set <code>networkPolicy: &quot;deny-all&quot;</code> for untrusted code, or inject secrets at egress via firewall <code>transform</code> rules.</li>
       </ul>
     </div>
   </div>
@@ -614,8 +614,8 @@ async function runUntrustedPython(code: string) {
   </div>
 
   <div class="callout violet" style="margin:2px 0 0 0;">
-    <div class="callout-title">Sandbox Gotchas &amp; AI Gateway Inside MicroVMs</div>
-    <code>runCommand()</code> executes directly without a shell&mdash;wrap pipes or redirects inside <code>[&quot;bash&quot;, &quot;-c&quot;, &quot;...&quot;]</code>, and always check <code>res.exitCode</code> (non-zero exits do not throw). To let agents inside a Sandbox call AI Gateway without embedding API keys, forward or broker <code>VERCEL_OIDC_TOKEN</code> to <code>https://ai-gateway.vercel.sh</code>. Read full specs inside <code>node_modules/@vercel/sandbox</code> docs.
+    <div class="callout-title">Sandbox Gotchas, Lifecycle Hooks &amp; AI Gateway OIDC</div>
+    <code>runCommand()</code> executes without a shell (wrap pipes in <code>[&quot;bash&quot;, &quot;-c&quot;, &quot;...&quot;]</code>) and non-zero <code>res.exitCode</code> does not throw. Use <code>defineHook()</code> (or Vercel MCP) on <code>sandbox.session.expiring</code> to extend busy sessions cleanly, and broker <code>VERCEL_OIDC_TOKEN</code> to <code>https://ai-gateway.vercel.sh</code> so microVMs hold zero static API keys.
   </div>
 
   <div class="page-footer"><span>Vercel Durable Agents, Workflows &amp; Queues &bull; Complete How-To Guide</span><span class="page-num">Page 7 of 12</span></div>

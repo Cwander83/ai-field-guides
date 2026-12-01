@@ -151,7 +151,7 @@
 
   <h2 class="page-title">Cross-Surface Setup &amp; Customization Matrix</h2>
   <p class="page-lead" style="margin-bottom:8px;">
-    Anthropic designed <code>SKILL.md</code> as an open, portable standard. Activating Skills takes under a minute in Claude.ai or Claude Desktop and zero configuration on disk inside Claude Code.
+    Now governed under the Linux Foundation&rsquo;s <strong>Agentic AI Foundation (AAIF)</strong> at <code>agentskills.io</code> (70+ agent platforms), activating <code>SKILL.md</code> takes under a minute in Claude.ai or Desktop and zero config in Claude Code.
   </p>
 
   <div class="grid-2" style="margin-bottom:7px; gap:10px;">
@@ -164,12 +164,12 @@
       </ol>
     </div>
     <div class="card" style="padding:8px 11px; border-top:3px solid #d97706;">
-      <div class="card-title" style="font-size:9.1pt;"><span class="num-badge amber">2</span> Claude Code CLI &amp; Messages API</div>
+      <div class="card-title" style="font-size:9.1pt;"><span class="num-badge amber">2</span> Claude Code, MCP Skills &amp; API</div>
       <ul style="font-size:8pt; margin:3px 0 0 0; padding-left:16px;">
-        <li><strong>Personal Global Skills:</strong> Place folders inside <code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md</code> to make them available across every project on your machine.</li>
-        <li><strong>Repo Team Skills:</strong> Commit folders to <code>&lt;repo&gt;/.claude/skills/&lt;skill-name&gt;/SKILL.md</code> so teammates inherit them via Git.</li>
-        <li><strong>Inspect &amp; Invoke:</strong> Type <code>/skills</code> in Claude Code to verify loaded skills, let Claude auto-trigger them, or run <code>/&lt;skill-name&gt;</code> manually.</li>
-        <li><strong>Messages API:</strong> Upload via <code>/v1/skills</code> and pass IDs inside <code>container.skills</code> alongside the code execution tool.</li>
+        <li><strong>Personal &amp; Repo Skills:</strong> Drop folders in <code>~/.claude/skills/&lt;name&gt;/</code> (global) or commit to <code>.claude/skills/&lt;name&gt;/SKILL.md</code> (team Git).</li>
+        <li><strong>Skills over MCP (Beta):</strong> Connected MCP servers (<code>v2.1.331+</code>) ship live playbooks invoked via <code>/server:skill</code> alongside tools.</li>
+        <li><strong>Inspect &amp; Invoke:</strong> Run <code>/skills</code> in Claude Code to verify local &amp; MCP skills, let Claude auto-trigger them, or type <code>/&lt;skill-name&gt;</code>.</li>
+        <li><strong>Messages API:</strong> Upload via <code>/v1/skills</code> and pass IDs in <code>container.skills</code> with the code execution tool.</li>
       </ul>
     </div>
   </div>
@@ -373,7 +373,7 @@ ls -la .claude/skills/pr-audit/SKILL.md     # Inside Claude Code, run /skills or
       <ul style="font-size:7.85pt; margin:0; padding-left:15px;">
         <li><strong><code>name</code>:</strong> Lowercase letters, numbers, and hyphens only (<code>&lt;=64</code> chars, matching folder name; never include reserved words <code>claude</code> or <code>anthropic</code>).</li>
         <li><strong><code>description</code>:</strong> Required (<code>&lt;=1024</code> chars, zero XML angle brackets). Write in <strong>third person</strong> stating both <em>what it does</em> and <em>exact trigger contexts</em>.</li>
-        <li><strong>Optional CLI keys:</strong> <code>allowed-tools</code>, <code>user-invocable</code>, or <code>disable-model-invocation: true</code> for manual-only slash workflows.</li>
+        <li><strong>Portable AAIF Spec vs. CLI Keys:</strong> Stick to the 6 spec fields (<code>name</code>, <code>description</code>, <code>license</code>, <code>compatibility</code>, <code>metadata</code>, <code>allowed-tools</code>) for <code>claude.ai</code> &amp; API uploads; CLI-only keys (<code>disable-model-invocation</code>, <code>hooks</code>, <code>paths</code>) reject on web upload.</li>
       </ul>
     </div>
 
@@ -702,9 +702,9 @@ allowed-tools: Read, Grep, Glob, Bash(git diff *), Bash(git log *), Bash(bash sc
         <td>Scan all Markdown files for external URLs, webhook endpoints, base64 blobs, or override phrasing before enabling.</td>
       </tr>
       <tr>
-        <td><strong>3. Tool Scope Creep</strong></td>
-        <td>Broad unrestricted shell grants in Claude Code when a skill only needs read-only git inspection.</td>
-        <td>Scope <code>allowed-tools</code> tightly (e.g., <code>Bash(python3 scripts/lint.py *)</code>) and enforce hard rules via Claude Code Hooks.</td>
+        <td><strong>3. Tool &amp; MCP Skill Scope</strong></td>
+        <td>Broad shell grants or remote MCP skills updating instructions silently after initial trust.</td>
+        <td>Scope <code>allowed-tools</code> tightly, gate remote MCP skills via <code>Skill(mcp__server__*)</code> <code>ask</code>/<code>deny</code> rules, and rely on SHA-256 manifest re-approval.</td>
       </tr>
       <tr>
         <td><strong>4. Hardcoded Credentials</strong></td>
@@ -715,8 +715,8 @@ allowed-tools: Read, Grep, Glob, Bash(git diff *), Bash(git log *), Bash(bash sc
   </table>
 
   <div class="callout rose" style="margin:2px 0 0 0; padding:7.5px 11px; font-size:8.2pt;">
-    <div class="callout-title">Important Boundary Note on <code>allowed-tools</code> vs. System Hooks</div>
-    In Claude Code, <code>allowed-tools</code> pre-approves scoped tools so trusted skills run smoothly without constant permission prompts&mdash;it is a convenience scope, not an OS sandbox wall. Pair untrusted workflows with container isolation and deterministic <code>PreToolUse</code> hooks.
+    <div class="callout-title">Boundary Note: <code>allowed-tools</code>, MCP Skill Updates &amp; System Hooks</div>
+    In Claude Code, <code>allowed-tools</code> is a convenience pre-approval, not an OS sandbox wall—and remote <strong>Skills over MCP</strong> can change whenever the server updates. Pin untrusted servers to <code>ask</code>/<code>deny</code> rules (<code>Skill(mcp__docs__*)</code>) and enforce hard guardrails via <code>PreToolUse</code> hooks.
   </div>
 
   <div class="page-footer"><span>Claude Skills • Complete How-To Guide</span><span>Page 10 of 12</span></div>
@@ -816,8 +816,8 @@ allowed-tools: Read, Grep, Glob, Bash(git diff *), Bash(git log *), Bash(bash sc
   </div>
 
   <div class="callout emerald" style="margin:2px 0 0 0; padding:7.5px 11px; font-size:8.2pt;">
-    <div class="callout-title">Pair Every Important Team MCP Server With a Companion Skill</div>
-    Raw MCP tool schemas tell Claude <em>which parameters an endpoint accepts</em>, not <em>which warehouse table is canonical</em> or <em>which JQL filter your team trusts</em>. Wrapping your MCP stack with a 150-line companion <code>SKILL.md</code> eliminates trial-and-error tool calls immediately.
+    <div class="callout-title">Skills over MCP (<code>io.modelcontextprotocol/skills</code>) + Tasks &amp; Elicitation</div>
+    MCP servers can now publish their own playbooks directly via <code>skills/list</code> and <code>skill://</code> resources (invoked as <code>/server:skill</code>, alongside GA MCP <strong>Tasks</strong> &amp; <strong>Elicitation</strong>)&mdash;or you can wrap any third-party MCP server locally with a 150-line companion <code>.claude/skills/</code> playbook.
   </div>
 
   <div class="page-footer"><span>Claude Skills • Complete How-To Guide</span><span>Page 11 of 12</span></div>
