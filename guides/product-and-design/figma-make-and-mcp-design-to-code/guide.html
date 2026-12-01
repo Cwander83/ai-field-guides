@@ -597,8 +597,8 @@ codex mcp add figma --url https://mcp.figma.com/mcp</code></pre>
   </div>
 
   <div class="callout violet" style="margin-top:2px;">
-    <div class="callout-title">Core Tool Reference: When Agents Call What</div>
-    <code>get_metadata</code> (cheap XML tree overview for huge files) &rarr; <code>get_design_context</code> (layout + React/Tailwind spec) &rarr; <code>get_variable_defs</code> (exact token definitions) &rarr; <code>get_code_connect_map</code> (real repo imports) &rarr; <code>get_screenshot</code> (visual ground truth) &rarr; <code>create_design_system_rules</code> (bootstraps <code>CLAUDE.md</code> / <code>.cursor/rules</code>).
+    <div class="callout-title">Core Tool Reference &amp; Nov 2026 Prototype Context</div>
+    <code>get_metadata</code> (XML tree overview) &rarr; <code>get_design_context</code> (layout + prototype frame-to-frame interactions since Nov 2026) &rarr; <code>get_variable_defs</code> (tokens) &rarr; <code>get_code_connect_map</code> (repo imports) &rarr; <code>get_screenshot</code> (visual diff) &rarr; <code>create_design_system_rules</code> (bootstraps <code>CLAUDE.md</code> / <code>.cursor/rules</code>).
   </div>
 
   <div class="page-footer"><span>Figma Make, Figma MCP &amp; Design-to-Code &bull; Complete How-To Guide</span><span class="page-num">Page 6 of 12</span></div>
@@ -881,11 +881,11 @@ globs: ["src/components/**/*.tsx", "src/app/**/*.tsx"]
 
   <div class="grid-2">
     <div class="card">
-      <div class="card-title"><span class="num-badge">1</span> Auth, Scopes &amp; Secret Hygiene</div>
-      <ul style="font-size:8.1pt; margin:0;">
-        <li><strong>Prefer OAuth over static PATs:</strong> Remote MCP (<code>https://mcp.figma.com/mcp</code>) uses browser OAuth tied to your org's SSO/SCIM&mdash;auto-revoking access when someone leaves.</li>
-        <li><strong>Least-privilege CI tokens:</strong> For headless <code>npx figma connect publish</code> in GitHub Actions, store a dedicated read/Code-Connect-scoped token in encrypted CI secrets, never in <code>.env</code> committed to git.</li>
-        <li><strong>Sandbox canvas writes:</strong> Restrict <code>use_figma</code> writes to a dedicated <code>AI-Synced</code> page or branch so agents never overwrite locked master design systems.</li>
+      <div class="card-title"><span class="num-badge">1</span> Auth, Extension Allowlists &amp; Secret Hygiene</div>
+      <ul style="font-size:8.05pt; margin:0;">
+        <li><strong>Org/Enterprise OAuth Allowlist (Nov 2026):</strong> Admins govern approved MCP clients (Cursor, Claude Code, Codex) in <code>Admin &rarr; Extensions</code>&mdash;verify client approval before sprint kickoff.</li>
+        <li><strong>Prefer OAuth over static PATs:</strong> Remote MCP (<code>https://mcp.figma.com/mcp</code>) uses browser OAuth tied to SSO/SCIM, auto-revoking access on offboarding.</li>
+        <li><strong>Sandbox canvas writes &amp; CI keys:</strong> Store dedicated CI tokens in encrypted GitHub secrets and restrict <code>use_figma</code> writes to an <code>AI-Synced</code> page.</li>
       </ul>
     </div>
     <div class="card-tint">

@@ -10,14 +10,14 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">Agent Engineering Series &bull; Version 1.1 &bull; November 2026</div>
+    <div class="brand-pill">Agent Engineering Series &bull; Version 1.2 &bull; November 2026</div>
     <h1>Prompt Injection &amp; <span>Agent Security</span></h1>
     <p class="cover-sub">
       The complete visual handbook to defending tool-calling AI agents&mdash;breaking the Lethal Trifecta, enforcing least-privilege tool gates, isolating execution in sandboxes, locking down MCP supply chains, and automating CI red-teaming.
     </p>
     <div class="cover-badges">
       <span class="cover-badge">Lethal Trifecta Defense</span>
-      <span class="cover-badge">OWASP LLM Top 10 (2025)</span>
+      <span class="cover-badge">OWASP Agentic &amp; MCP Top 10 (2026)</span>
       <span class="cover-badge">Least-Privilege Tool Gates</span>
       <span class="cover-badge">Docker &amp; MicroVM Sandboxes</span>
       <span class="cover-badge"><code>MCP</code> Supply-Chain Pinning</span>
@@ -142,12 +142,12 @@
 <section class="page">
   <div class="page-header">
     <span class="section-tag">02 &bull; Threat Landscape</span>
-    <span>Self-Audit &amp; OWASP Top 10 for LLM Applications (2025) Decision Matrix</span>
+    <span>OWASP LLM Top 10, Agentic Top 10 (<code>ASI01&ndash;ASI10</code>) &amp; MCP Top 10 (2026)</span>
   </div>
 
-  <h2 class="page-title">Threat Landscape &amp; OWASP LLM Top 10 Matrix</h2>
+  <h2 class="page-title">Threat Landscape &amp; 2026 OWASP Agentic Matrix</h2>
   <p class="page-lead" style="margin-bottom:8px;">
-    Do not confuse classic web security with AI risks: OWASP maintains separate guides for traditional web apps, the <strong>Top 10 for LLM Applications</strong> (<code>LLM01&ndash;LLM10</code>, 2025 edition + Aug 2026 update), and the <strong>Top 10 for Agentic Applications</strong> (<code>ASI01&ndash;ASI10</code>).
+    OWASP now governs three complementary AI layers: the <strong>Top 10 for LLM Applications</strong> (<code>LLM01&ndash;LLM10</code>), the <strong>2026 Top 10 for Agentic Applications</strong> (<code>ASI01</code> Goal Hijack, <code>ASI02</code> Tool Misuse, <code>ASI03</code> Identity Abuse, <code>ASI04</code> Supply Chain/AIBOM, <code>ASI06</code> Memory Poisoning, <code>ASI10</code> Rogue Agents), and the <strong>OWASP MCP Top 10</strong> (<code>MCP01&ndash;MCP10</code>).
   </p>
 
   <h3 style="margin:5px 0 4px 0;">60-Second Pre-Deployment Audit: Score Your Agent's Trifecta Exposure</h3>
@@ -166,7 +166,7 @@
     </div>
   </div>
 
-  <h3 style="margin:5px 0 4px 0;">OWASP Top 10 for LLM Applications (2025) &rarr; Architectural Controls</h3>
+  <h3 style="margin:5px 0 4px 0;">OWASP LLM + 2026 Agentic (<code>ASI</code>) Risks &rarr; Deterministic Controls</h3>
   <table class="clean-table" style="font-size:7.75pt; margin:4px 0 7px 0;">
     <thead>
       <tr>
@@ -432,58 +432,58 @@
   </div>
 
   <h2 class="page-title">Least-Privilege Tool Scoping &amp; Human-in-the-Loop</h2>
-  <p class="page-lead">
-    <strong>Excessive Agency (<code>LLM06</code>)</strong> turns minor prompt hiccups into production incidents. Never hand an autonomous loop a master key simply because approving actions felt slow&mdash;scope every tool to the narrowest capability the task requires.
+  <p class="page-lead" style="margin-bottom:6px;">
+    <strong>Excessive Agency (<code>LLM06</code> / <code>ASI02</code>)</strong> turns minor prompt hiccups into production incidents. Never hand an autonomous loop a master key simply because approving actions felt slow&mdash;scope every tool to the narrowest capability the task requires.
   </p>
 
-  <h3>1. Classify Every Tool by Blast Radius Before Wiring It Up</h3>
-  <table class="clean-table" style="font-size:8.1pt;">
+  <h3 style="margin:3px 0 4px 0;">1. Classify Every Tool by Blast Radius Before Wiring It Up</h3>
+  <table class="clean-table" style="font-size:7.9pt; margin:2px 0 6px 0;">
     <thead>
       <tr>
-        <th style="width:22%;">Capability Tier</th>
-        <th style="width:36%;">Representative Tools</th>
-        <th style="width:42%;">Mandatory Governance Rule</th>
+        <th style="width:22%; padding:4px 7px;">Capability Tier</th>
+        <th style="width:36%; padding:4px 7px;">Representative Tools</th>
+        <th style="width:42%; padding:4px 7px;">Mandatory Governance Rule</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><strong>Scoped Read</strong></td>
-        <td><code>fs.read</code> inside project dir, read-only DB replica</td>
-        <td><strong>Allow</strong> with canonical path / tenant-ID enforcement.</td>
+        <td style="padding:3.8px 7px;"><strong>Scoped Read</strong></td>
+        <td style="padding:3.8px 7px;"><code>fs.read</code> inside project dir, read-only DB replica</td>
+        <td style="padding:3.8px 7px;"><strong>Allow</strong> with canonical path / tenant-ID enforcement.</td>
       </tr>
       <tr>
-        <td><strong>Sensitive Read</strong></td>
-        <td>Secrets vault, <code>~/.ssh</code>, prod customer PII, inbox</td>
-        <td><strong>Deny</strong> to any agent that also ingests untrusted web/RAG content.</td>
+        <td style="padding:3.8px 7px;"><strong>Sensitive Read</strong></td>
+        <td style="padding:3.8px 7px;">Secrets vault, <code>~/.ssh</code>, prod customer PII, inbox</td>
+        <td style="padding:3.8px 7px;"><strong>Deny</strong> to any agent that also ingests untrusted web/RAG content.</td>
       </tr>
       <tr>
-        <td><strong>Reversible Write</strong></td>
-        <td>Create local branch file, save email draft, add PR comment</td>
-        <td><strong>Allow &amp; audit-log</strong> inside isolated workspace / draft state.</td>
+        <td style="padding:3.8px 7px;"><strong>Reversible Write</strong></td>
+        <td style="padding:3.8px 7px;">Create local branch file, save email draft, add PR comment</td>
+        <td style="padding:3.8px 7px;"><strong>Allow &amp; audit-log</strong> inside isolated workspace / draft state.</td>
       </tr>
       <tr>
-        <td><strong>Consequential Write</strong></td>
-        <td><code>email.send</code>, <code>db.delete</code>, Stripe refund, <code>git push --force</code></td>
-        <td><strong>Human-in-the-Loop (HITL)</strong> via Draft-and-Confirm executor.</td>
+        <td style="padding:3.8px 7px;"><strong>Consequential Write</strong></td>
+        <td style="padding:3.8px 7px;"><code>email.send</code>, <code>db.delete</code>, Stripe refund, <code>git push --force</code></td>
+        <td style="padding:3.8px 7px;"><strong>HITL (<code>ASI09</code>)</strong> showing raw action via Draft-and-Confirm.</td>
       </tr>
       <tr>
-        <td><strong>Code Execution</strong></td>
-        <td><code>shell.exec</code>, Python/Node interpreter, test runner</td>
-        <td><strong>Ephemeral sandbox only</strong> (non-root, read-only rootfs, no secrets).</td>
+        <td style="padding:3.8px 7px;"><strong>Code Execution</strong></td>
+        <td style="padding:3.8px 7px;"><code>shell.exec</code>, Python/Node interpreter, test runner</td>
+        <td style="padding:3.8px 7px;"><strong>Ephemeral sandbox only</strong> (non-root, read-only rootfs, no secrets).</td>
       </tr>
       <tr>
-        <td><strong>Network Egress</strong></td>
-        <td><code>http.fetch</code>, webhooks, package installs</td>
-        <td><strong>Explicit host/method allowlist</strong> enforced by external proxy.</td>
+        <td style="padding:3.8px 7px;"><strong>Network Egress</strong></td>
+        <td style="padding:3.8px 7px;"><code>http.fetch</code>, webhooks, package installs</td>
+        <td style="padding:3.8px 7px;"><strong>Explicit host/method allowlist</strong> enforced by external proxy.</td>
       </tr>
     </tbody>
   </table>
 
-  <h3>2. Allowlist Path Containment + The Draft-and-Confirm Pattern</h3>
-  <p style="font-size:8.5pt; margin-bottom:4px;">
+  <h3 style="margin:4px 0 3px 0;">2. Allowlist Path Containment + The Draft-and-Confirm Pattern</h3>
+  <p style="font-size:8.35pt; margin-bottom:4px;">
     Deny-lists lose instantly to <code>../../</code> traversal and symlinks. Always canonicalize paths with <code>realpath</code>, and split mutations so the agent only holds <code>propose_*</code> while deterministic code runs approved drafts:
   </p>
-  <pre class="code-block"><code>import os
+  <pre class="code-block" style="padding:6px 9px; font-size:7.1pt; line-height:1.31; margin:2px 0 5px 0;"><code>import os
 
 WORKSPACE_ROOT = os.path.realpath("/workspace/project")
 
@@ -500,14 +500,14 @@ def propose_email(to_addr: str, subject: str, body: str) -&gt; dict:
         raise PermissionError("External recipients require manual send")
     return save_pending_draft(to_addr=to_addr, subject=subject, body=body, status="AWAITING_HUMAN")</code></pre>
 
-  <div class="grid-2" style="margin-top:6px;">
-    <div class="card">
+  <div class="grid-2" style="margin-top:4px;">
+    <div class="card" style="padding:7.5px 10px;">
       <div class="card-title"><span class="num-badge rose">A</span> Split Reader vs. Writer Subagents</div>
-      <p style="font-size:8.15pt; margin:0;">Never run one omni-agent. Give a <strong>Quarantined Reader</strong> <code>web.fetch</code> and zero local files/writes, returning strict JSON; give your <strong>Builder Subagent</strong> local repo edits with zero arbitrary web access.</p>
+      <p style="font-size:8pt; margin:0;">Never run one omni-agent. Give a <strong>Quarantined Reader</strong> <code>web.fetch</code> and zero local files/writes, returning strict JSON; give your <strong>Builder Subagent</strong> local repo edits with zero arbitrary web access.</p>
     </div>
-    <div class="card">
+    <div class="card" style="padding:7.5px 10px;">
       <div class="card-title"><span class="num-badge teal">B</span> Bound Loops &amp; Spend (<code>LLM10</code>)</div>
-      <p style="font-size:8.15pt; margin:0;">Adversarial pages can trap agents in infinite retry loops. Enforce hard per-run ceilings (<code>max_turns=20</code>, <code>max_tool_calls=40</code>, <code>timeout=180s</code>, <code>max_cost_usd=1.00</code>) at the orchestrator layer.</p>
+      <p style="font-size:8pt; margin:0;">Adversarial pages can trap agents in infinite retry loops. Enforce hard per-run ceilings (<code>max_turns=20</code>, <code>max_tool_calls=40</code>, <code>timeout=180s</code>, <code>max_cost_usd=1.00</code>) at the orchestrator layer.</p>
     </div>
   </div>
 

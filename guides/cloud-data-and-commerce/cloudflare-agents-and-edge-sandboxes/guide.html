@@ -155,7 +155,7 @@
 
   <div class="callout" style="margin-top:6px;">
     <div class="callout-title">Why This Matters in Late 2026</div>
-    Durable Objects gained a Free tier (2025), Containers &amp; Sandbox SDK 1.0 reached GA and were rebuilt around native <code>ctx.container</code> (Sep 2026), and <code>@cloudflare/workers-oauth-provider</code> v1.x (Oct 2026) standardized OAuth 2.1 for remote MCP servers&mdash;making Cloudflare a complete single-vendor runtime for production AI agents.
+    Durable Objects gained a Free tier (2025), Containers &amp; Sandbox SDK 1.0 rebuilt around native <code>ctx.container</code> (Sep 2026), <strong>Artifacts</strong> opened DO-backed Git remotes for agents + <code>@cloudflare/workers-oauth-provider</code> v1.x shipped OAuth 2.1 MCP (Oct 2026), and <strong>Search for Agents</strong> added one-toggle <code>/.well-known/search</code> + HTTP <code>QUERY</code> endpoints (Nov 25, 2026).
   </div>
 
   <div class="page-footer">
@@ -176,65 +176,65 @@
     Cloudflare&rsquo;s AI stack is modular: each primitive solves one durability, inference, retrieval, or isolation boundary cleanly. Use this matrix to map every agent workload to its exact primitive without overpaying for idle compute.
   </p>
 
-  <table class="clean-table" style="font-size:7.65pt; margin:3px 0 6px 0;">
+  <table class="clean-table" style="font-size:7.6pt; margin:3px 0 6px 0;">
     <thead>
       <tr>
-        <th style="width:18%; padding:4.5px 7px;">Primitive</th>
-        <th style="width:24%; padding:4.5px 7px;">Best-Fit Workload</th>
-        <th style="width:23%; padding:4.5px 7px;">State &amp; Execution Model</th>
-        <th style="width:18%; padding:4.5px 7px;">Pricing &amp; Free Tier</th>
-        <th style="width:17%; padding:4.5px 7px;">Avoid Using For</th>
+        <th style="width:18%; padding:4px 7px;">Primitive</th>
+        <th style="width:24%; padding:4px 7px;">Best-Fit Workload</th>
+        <th style="width:23%; padding:4px 7px;">State &amp; Execution Model</th>
+        <th style="width:18%; padding:4px 7px;">Pricing &amp; Free Tier</th>
+        <th style="width:17%; padding:4px 7px;">Avoid Using For</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td style="padding:4px 7px;"><strong>Agents SDK</strong><br/><code>agents</code> + DO</td>
-        <td style="padding:4px 7px;">Per-user/room stateful agents, live chat, UI state sync, MCP servers, crons.</td>
-        <td style="padding:4px 7px;">Single-threaded DO; embedded SQLite, hibernatable WS, <code>schedule()</code>, <code>runFiber()</code>.</td>
-        <td style="padding:4px 7px;">DO Free tier; Paid bills requests + active duration + SQLite.</td>
-        <td style="padding:4px 7px;">Heavy video encoding or multi-GB ML training.</td>
+        <td style="padding:3.8px 7px;"><strong>Agents SDK</strong><br/><code>agents</code> + DO</td>
+        <td style="padding:3.8px 7px;">Per-user/room stateful agents, live chat, UI state sync, MCP servers, crons.</td>
+        <td style="padding:3.8px 7px;">Single-threaded DO; embedded SQLite, hibernatable WS, <code>schedule()</code>, <code>runFiber()</code>.</td>
+        <td style="padding:3.8px 7px;">DO Free tier; Paid bills requests + active duration + SQLite.</td>
+        <td style="padding:3.8px 7px;">Heavy video encoding or multi-GB ML training.</td>
       </tr>
       <tr>
-        <td style="padding:4px 7px;"><strong>Workflows</strong><br/><code>WorkflowEntrypoint</code></td>
-        <td style="padding:4px 7px;">Multi-step pipelines: doc ingest, fan-out, retries, multi-day human approvals.</td>
-        <td style="padding:4px 7px;">Step-checkpointed (<code>step.do</code>, <code>sleep</code>, <code>waitForEvent</code>); survives deploys.</td>
-        <td style="padding:4px 7px;">Active CPU only ($0 sleeping); Free ~3M req/mo.</td>
-        <td style="padding:4px 7px;">Sub-50ms live WS streaming to browsers.</td>
+        <td style="padding:3.8px 7px;"><strong>Workflows</strong><br/><code>WorkflowEntrypoint</code></td>
+        <td style="padding:3.8px 7px;">Multi-step pipelines: doc ingest, fan-out, retries, multi-day human approvals.</td>
+        <td style="padding:3.8px 7px;">Step-checkpointed (<code>step.do</code>, <code>sleep</code>, <code>waitForEvent</code>); survives deploys.</td>
+        <td style="padding:3.8px 7px;">Active CPU only ($0 sleeping); Free ~3M req/mo.</td>
+        <td style="padding:3.8px 7px;">Sub-50ms live WS streaming to browsers.</td>
       </tr>
       <tr>
-        <td style="padding:4px 7px;"><strong>Workers AI</strong><br/><code>env.AI.run()</code></td>
-        <td style="padding:4px 7px;">Fast serverless open models (50+ LLMs, embeddings, vision, Llama Guard).</td>
-        <td style="padding:4px 7px;">Stateless GPU inference via binding, OpenAI REST, or AI Gateway.</td>
-        <td style="padding:4px 7px;"><strong>10k Neurons/day free</strong>; $0.011 / 1k Neurons paid.</td>
-        <td style="padding:4px 7px;">Frontier reasoning needing Claude/GPT/Gemini.</td>
+        <td style="padding:3.8px 7px;"><strong>Workers AI</strong><br/><code>env.AI.run()</code></td>
+        <td style="padding:3.8px 7px;">Fast serverless open models (50+ LLMs, embeddings, vision, Llama Guard).</td>
+        <td style="padding:3.8px 7px;">Stateless GPU inference via binding, OpenAI REST, or AI Gateway.</td>
+        <td style="padding:3.8px 7px;"><strong>10k Neurons/day free</strong>; $0.011 / 1k Neurons paid.</td>
+        <td style="padding:3.8px 7px;">Frontier reasoning needing Claude/GPT/Gemini.</td>
       </tr>
       <tr>
-        <td style="padding:4px 7px;"><strong>AI Gateway</strong><br/>Control Plane</td>
-        <td style="padding:4px 7px;">Proxy for Workers AI + 24+ LLMs: caching, fallbacks, rate limits, DLP.</td>
-        <td style="padding:4px 7px;">Universal OpenAI/Anthropic REST &amp; <code>dynamic/&lt;route&gt;</code>; zero-deploy swaps.</td>
-        <td style="padding:4px 7px;">Core routing/cache <strong>free</strong>; Unified Billing +5% credit fee.</td>
-        <td style="padding:4px 7px;">Custom stateful app logic (keep in Worker/DO).</td>
+        <td style="padding:3.8px 7px;"><strong>AI Gateway</strong><br/>Control Plane</td>
+        <td style="padding:3.8px 7px;">Proxy for Workers AI + 24+ LLMs: caching, fallbacks, rate limits, DLP.</td>
+        <td style="padding:3.8px 7px;">Universal OpenAI/Anthropic REST &amp; <code>dynamic/&lt;route&gt;</code>; zero-deploy swaps.</td>
+        <td style="padding:3.8px 7px;">Core routing/cache <strong>free</strong>; Unified Billing +5% credit fee.</td>
+        <td style="padding:3.8px 7px;">Custom stateful app logic (keep in Worker/DO).</td>
       </tr>
       <tr>
-        <td style="padding:4px 7px;"><strong>Vectorize &amp; AI Search</strong></td>
-        <td style="padding:4px 7px;"><strong>Vectorize:</strong> custom RAG. <strong>AI Search</strong> (ex-AutoRAG): managed R2 RAG + MCP.</td>
-        <td style="padding:4px 7px;">Global vector index or turnkey R2-to-index continuous re-indexing.</td>
-        <td style="padding:4px 7px;">Usage-based queried dimensions &amp; stored vectors.</td>
-        <td style="padding:4px 7px;">Transactional chat ledgers (use DO SQLite).</td>
+        <td style="padding:3.8px 7px;"><strong>Vectorize &amp; AI Search</strong></td>
+        <td style="padding:3.8px 7px;"><strong>Vectorize:</strong> custom RAG. <strong>Search for Agents:</strong> <code>/.well-known/search</code> + R2/zone RAG.</td>
+        <td style="padding:3.8px 7px;">Global vector index or 1-toggle zone/R2 Markdown chunks via <code>GET</code> &amp; <code>QUERY</code> (RFC 10008).</td>
+        <td style="padding:3.8px 7px;">Included AI Search/Vectorize Free quotas + usage overages.</td>
+        <td style="padding:3.8px 7px;">Transactional chat ledgers (use DO SQLite).</td>
       </tr>
       <tr>
-        <td style="padding:4px 7px;"><strong>Container Sandboxes</strong><br/><code>ctx.container</code></td>
-        <td style="padding:4px 7px;">Untrusted Python, Node, Bash, Git repos, compilers requiring full Linux.</td>
-        <td style="padding:4px 7px;">DO owns Linux container via <code>ctx.container</code>; runtime image, beta snapshots.</td>
-        <td style="padding:4px 7px;">Workers Paid; active vCPU, RAM, disk &amp; snapshots.</td>
-        <td style="padding:4px 7px;">Pure JS/TS transforms (use Dynamic Workers).</td>
+        <td style="padding:3.8px 7px;"><strong>Container Sandboxes</strong><br/><code>ctx.container</code></td>
+        <td style="padding:3.8px 7px;">Untrusted Python, Node, Bash, Git repos, compilers requiring full Linux.</td>
+        <td style="padding:3.8px 7px;">DO owns Linux container via <code>ctx.container</code>; runtime image, beta snapshots.</td>
+        <td style="padding:3.8px 7px;">Workers Paid; active vCPU, RAM, disk &amp; snapshots.</td>
+        <td style="padding:3.8px 7px;">Pure JS/TS transforms (use Dynamic Workers).</td>
       </tr>
       <tr>
-        <td style="padding:4px 7px;"><strong>Dynamic Workers</strong><br/>Isolates</td>
-        <td style="padding:4px 7px;">AI-generated JS/TS &ldquo;Code Mode&rdquo; tools with 100x faster cold starts.</td>
-        <td style="padding:4px 7px;">Ephemeral V8 isolates with strict capability bindings, zero host access.</td>
-        <td style="padding:4px 7px;">Workers compute pricing; ~ms startup overhead.</td>
-        <td style="padding:4px 7px;">Native C/Python binaries or apt packages.</td>
+        <td style="padding:3.8px 7px;"><strong>Dynamic Workers</strong><br/>Isolates</td>
+        <td style="padding:3.8px 7px;">AI-generated JS/TS &ldquo;Code Mode&rdquo; tools with 100x faster cold starts.</td>
+        <td style="padding:3.8px 7px;">Ephemeral V8 isolates with strict capability bindings, zero host access.</td>
+        <td style="padding:3.8px 7px;">Workers compute pricing; ~ms startup overhead.</td>
+        <td style="padding:3.8px 7px;">Native C/Python binaries or apt packages.</td>
       </tr>
     </tbody>
   </table>
@@ -246,8 +246,8 @@
       <p style="font-size:7.85pt; margin:0;">Keep the user&rsquo;s live WebSocket in an <strong>Agent DO</strong> for &lt;50ms streaming and state sync. Spawn a <strong>Workflow</strong> for multi-minute audits or retries and push updates back to the Agent via RPC.</p>
     </div>
     <div class="card-indigo" style="padding:7px 10px;">
-      <div class="card-title"><span class="num-badge indigo">B</span> Agent DO + <code>ctx.container</code> Sandbox</div>
-      <p style="font-size:7.85pt; margin:0;">Your Agent DO holds conversation memory in SQLite and starts its attached Linux container via <code>this.ctx.container</code>, snapshotting disk state before sleeping to preserve Git checkouts.</p>
+      <div class="card-title"><span class="num-badge indigo">B</span> Agent DO + <code>ctx.container</code> + Artifacts Git</div>
+      <p style="font-size:7.85pt; margin:0;">Fork an isolated Git remote per agent run with <strong>Cloudflare Artifacts</strong> (<code>env.ARTIFACTS</code>, open beta Oct 2026), run edits inside <code>this.ctx.container</code>, and auto-deploy branch pushes to Worker Previews.</p>
     </div>
   </div>
 

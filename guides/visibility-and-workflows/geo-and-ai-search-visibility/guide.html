@@ -154,22 +154,22 @@
   </div>
 
   <h2 class="page-title">AI Search Engines, Crawler Roles &amp; Citation Matrix</h2>
-  <p class="page-lead" style="margin-bottom:8px;">
+  <p class="page-lead" style="margin-bottom:6px;">
     Not every AI bot does the same job. Blocking model training crawlers protects your archive without hurting live citations&mdash;unless you accidentally block real-time search bots or ship client-side JavaScript that crawlers cannot execute.
   </p>
 
-  <div class="grid-2" style="margin-bottom:8px; gap:11px;">
-    <div class="card" style="padding:8.5px 11px; border-top:3px solid #0d9488;">
-      <div class="card-title" style="font-size:9.1pt;"><span class="num-badge">1</span> Training Bots vs. Live Search Bots</div>
-      <ul style="font-size:7.9pt; margin:3px 0 0 0; padding-left:16px;">
+  <div class="grid-2" style="margin-bottom:6px; gap:10px;">
+    <div class="card" style="padding:7px 10px; border-top:3px solid #0d9488;">
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge">1</span> Training Bots vs. Live Search Bots</div>
+      <ul style="font-size:7.8pt; margin:2px 0 0 0; padding-left:16px;">
         <li><strong>Training Crawlers:</strong> <code>GPTBot</code> (OpenAI), <code>ClaudeBot</code> (Anthropic), <code>Google-Extended</code> (Gemini training), and <code>CCBot</code> gather corpus data for future weights.</li>
         <li><strong>Live Search &amp; Citation Bots:</strong> <code>OAI-SearchBot</code>, <code>Claude-SearchBot</code>, <code>PerplexityBot</code>, and <code>Googlebot</code> fetch current pages to answer live user prompts with clickable citations.</li>
         <li><strong>The Golden Rule:</strong> Blocking <code>GPTBot</code> or <code>Google-Extended</code> does not penalize live search visibility&mdash;blocking <code>OAI-SearchBot</code> or <code>Googlebot</code> erases your citations.</li>
       </ul>
     </div>
-    <div class="card" style="padding:8.5px 11px; border-top:3px solid #0284c7;">
-      <div class="card-title" style="font-size:9.1pt;"><span class="num-badge sky">2</span> User-Triggered Fetchers &amp; WAF Traps</div>
-      <ul style="font-size:7.9pt; margin:3px 0 0 0; padding-left:16px;">
+    <div class="card" style="padding:7px 10px; border-top:3px solid #0284c7;">
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge sky">2</span> User-Triggered Fetchers &amp; WAF Traps</div>
+      <ul style="font-size:7.8pt; margin:2px 0 0 0; padding-left:16px;">
         <li><strong>On-Demand Fetchers:</strong> <code>ChatGPT-User</code>, <code>Claude-User</code>, and <code>Perplexity-User</code> fire dynamically when a person pastes your URL into an active chat prompt.</li>
         <li><strong>The CDN Override Trap:</strong> One-click &ldquo;Block AI Scrapers&rdquo; toggles in Cloudflare or edge WAFs often block <code>OAI-SearchBot</code> and <code>PerplexityBot</code> with 403 errors even when <code>robots.txt</code> says <code>Allow: /</code>.</li>
         <li><strong>JavaScript Blind Spot:</strong> Most AI crawlers parse initial raw HTML only; content rendered solely via client-side React or Vue hydration stays invisible.</li>
@@ -177,57 +177,57 @@
     </div>
   </div>
 
-  <h3 style="margin:3px 0 4px 0; font-size:10.5pt;">2026 Generative Engine Citation &amp; Crawler Decision Matrix</h3>
-  <table class="clean-table" style="font-size:7.65pt; margin:3px 0 8px 0;">
+  <h3 style="margin:2px 0 3px 0; font-size:10.3pt;">2026 Generative Engine Citation &amp; Crawler Decision Matrix</h3>
+  <table class="clean-table" style="font-size:7.55pt; margin:2px 0 6px 0;">
     <thead>
       <tr>
-        <th style="width:18%;">AI Engine</th>
-        <th style="width:20%;">Search vs. Training Bots</th>
-        <th style="width:22%;">Primary Retrieval &amp; Grounding</th>
-        <th style="width:19%;">HTML / JS Execution</th>
-        <th style="width:21%;">Top Citation &amp; Tracking Signals</th>
+        <th style="width:18%; padding:4px 7px;">AI Engine</th>
+        <th style="width:20%; padding:4px 7px;">Search vs. Training Bots</th>
+        <th style="width:22%; padding:4px 7px;">Primary Retrieval &amp; Grounding</th>
+        <th style="width:19%; padding:4px 7px;">HTML / JS Execution</th>
+        <th style="width:21%; padding:4px 7px;">Top Citation &amp; Tracking Signals</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><strong>ChatGPT Search</strong><br/><em>OpenAI</em></td>
-        <td>Search: <code>OAI-SearchBot</code><br/>Train: <code>GPTBot</code><br/>User: <code>ChatGPT-User</code></td>
-        <td>Real-time web retrieval anchored by Bing &amp; OpenAI search index + authoritative directories.</td>
-        <td>Reads <strong>raw HTML only</strong> (fetches static payload; does not run client JS).</td>
-        <td>Answer-first structure, clear facts; tags clicks via <code>utm_source=chatgpt.com</code>.</td>
+        <td style="padding:3.8px 7px;"><strong>ChatGPT Search</strong><br/><em>OpenAI</em></td>
+        <td style="padding:3.8px 7px;">Search: <code>OAI-SearchBot</code><br/>Train: <code>GPTBot</code><br/>User: <code>ChatGPT-User</code></td>
+        <td style="padding:3.8px 7px;">Real-time web retrieval anchored by Bing &amp; OpenAI search index + authoritative directories.</td>
+        <td style="padding:3.8px 7px;">Reads <strong>raw HTML only</strong> (fetches static payload; does not run client JS).</td>
+        <td style="padding:3.8px 7px;">Answer-first structure, clear facts; tags clicks via <code>utm_source=chatgpt.com</code>.</td>
       </tr>
       <tr>
-        <td><strong>Perplexity</strong><br/><em>Answer Engine</em></td>
-        <td>Search: <code>PerplexityBot</code><br/>User: <code>Perplexity-User</code></td>
-        <td>Real-time multi-source search index emphasizing primary stats, freshness &amp; community consensus.</td>
-        <td>Reads <strong>raw text/HTML</strong> rapidly for sub-second RAG chunking.</td>
-        <td>Prominent numbered inline footnotes, hard metrics; tracks cleanly via <code>perplexity.ai</code>.</td>
+        <td style="padding:3.8px 7px;"><strong>Perplexity</strong><br/><em>Answer Engine</em></td>
+        <td style="padding:3.8px 7px;">Search: <code>PerplexityBot</code><br/>User: <code>Perplexity-User</code></td>
+        <td style="padding:3.8px 7px;">Real-time multi-source search index emphasizing primary stats, freshness &amp; community consensus.</td>
+        <td style="padding:3.8px 7px;">Reads <strong>raw text/HTML</strong> rapidly for sub-second RAG chunking.</td>
+        <td style="padding:3.8px 7px;">Prominent numbered inline footnotes, hard metrics; tracks cleanly via <code>perplexity.ai</code>.</td>
       </tr>
       <tr>
-        <td><strong>Google AI Overviews</strong><br/><em>&amp; AI Mode</em></td>
-        <td>Search: <code>Googlebot</code><br/>Gemini Train: <code>Google-Extended</code></td>
-        <td>Core Google ranking index, E-E-A-T authority, Knowledge Graph, Reddit &amp; YouTube consensus.</td>
-        <td>Evergreen Chromium renderer (queues JS, but SSR indexes much faster).</td>
-        <td>Organic top-10 foundation + schema clarity; track combined impressions in <strong>Search Console Gen AI Reports</strong> (+ AI Control toggle).</td>
+        <td style="padding:3.8px 7px;"><strong>Google AI Overviews</strong><br/><em>&amp; AI Mode</em></td>
+        <td style="padding:3.8px 7px;">Search: <code>Googlebot</code><br/>Gemini Train: <code>Google-Extended</code></td>
+        <td style="padding:3.8px 7px;">Core Search index + query fan-out (2.5B+ AIO / 1B+ AI Mode users; Nov 2026 Core Update shifts citations).</td>
+        <td style="padding:3.8px 7px;">Evergreen Chromium renderer (queues JS, but SSR indexes much faster).</td>
+        <td style="padding:3.8px 7px;">Oct&ndash;Nov 2026 higher inline source links + <strong>GSC Gen AI Reports</strong> (record organic vs. up to 4 AI Mode ads).</td>
       </tr>
       <tr>
-        <td><strong>Claude Web Search</strong><br/><em>Anthropic</em></td>
-        <td>Search: <code>Claude-SearchBot</code><br/>Train: <code>ClaudeBot</code><br/>User: <code>Claude-User</code></td>
-        <td>Semantic web retrieval favoring deep, structured guides, technical docs &amp; primary research.</td>
-        <td>Ingests <strong>static HTML responses</strong>; ignores dynamically injected DOM nodes.</td>
-        <td>Coherent topic depth, <code>/llms.txt</code> clarity, named sources; refers as <code>claude.ai</code>.</td>
+        <td style="padding:3.8px 7px;"><strong>Claude Web Search</strong><br/><em>Anthropic</em></td>
+        <td style="padding:3.8px 7px;">Search: <code>Claude-SearchBot</code><br/>Train: <code>ClaudeBot</code><br/>User: <code>Claude-User</code></td>
+        <td style="padding:3.8px 7px;">Semantic web retrieval favoring deep, structured guides, technical docs &amp; primary research.</td>
+        <td style="padding:3.8px 7px;">Ingests <strong>static HTML responses</strong>; ignores dynamically injected DOM nodes.</td>
+        <td style="padding:3.8px 7px;">Coherent topic depth, <code>/llms.txt</code> clarity, named sources; refers as <code>claude.ai</code>.</td>
       </tr>
       <tr>
-        <td><strong>Google Gemini</strong><br/><em>Assistant &amp; App</em></td>
-        <td>Grounding: <code>Googlebot</code><br/>Train/Opt: <code>Google-Extended</code></td>
-        <td>Google Search grounding + Google Workspace/Maps/Shopping &amp; Wikidata entity graphs.</td>
-        <td>Chromium index via Googlebot; structured JSON-LD disambiguates entities.</td>
-        <td>Consistent <code>Organization</code> &amp; <code>Product</code> schema + <code>gemini.google.com</code> referrals.</td>
+        <td style="padding:3.8px 7px;"><strong>Google Gemini</strong><br/><em>Assistant &amp; App</em></td>
+        <td style="padding:3.8px 7px;">Grounding: <code>Googlebot</code><br/>Train/Opt: <code>Google-Extended</code></td>
+        <td style="padding:3.8px 7px;">Google Search grounding + Google Workspace/Maps/Shopping &amp; Wikidata entity graphs.</td>
+        <td style="padding:3.8px 7px;">Chromium index via Googlebot; structured JSON-LD disambiguates entities.</td>
+        <td style="padding:3.8px 7px;">Consistent <code>Organization</code> &amp; <code>Product</code> schema + <code>gemini.google.com</code> referrals.</td>
       </tr>
     </tbody>
   </table>
 
-  <div class="callout emerald" style="margin:2px 0 0 0; padding:7.5px 11px; font-size:8.2pt;">
+  <div class="callout emerald" style="margin:2px 0 0 0; padding:6.5px 10px; font-size:8.05pt;">
     <div class="callout-title">Recommended Day-One Policy: Open Search Bots, Verify SSR, Baseline 25 Prompts</div>
     Keep <code>OAI-SearchBot</code>, <code>PerplexityBot</code>, <code>Claude-SearchBot</code>, and <code>Googlebot</code> explicitly allowed in both <code>robots.txt</code> and your CDN firewall, confirm via <code>curl</code> that your pages render full prose without JavaScript, and record a baseline citation score across 25 unbranded buyer prompts.
   </div>
@@ -603,32 +603,32 @@ AFTER (Answer-First GEO Capsule - Built for Instant Extraction):
   </p>
 
   <div class="figure-box">
-    <img class="showcase-img" src="assets/showcase_2.jpg" alt="Deep space orbital graph of glowing cyan and golden concentric tracks linking faceted crystal entity nodes around a central anchor" style="width:100%; height:245px; object-fit:cover; object-position:center; display:block;" />
+    <img class="showcase-img" src="assets/showcase_2.jpg" alt="Deep space orbital graph of glowing cyan and golden concentric tracks linking faceted crystal entity nodes around a central anchor" style="width:100%; height:204px; object-fit:cover; object-position:center; display:block;" />
     <div class="figure-caption">
       <strong>Machine-Readable Entity Graphs in Pure HTML:</strong> Embedding connected <code>@graph</code> JSON-LD directly in Server-Side Rendered HTML lets <code>OAI-SearchBot</code>, <code>Claude-SearchBot</code>, and <code>PerplexityBot</code> map every entity node on the first pass without executing JavaScript.
     </div>
   </div>
 
-  <div class="grid-2" style="gap:10px; margin-bottom:6px;">
-    <div class="card" style="padding:7.5px 10px; border-top:3px solid #0d9488;">
-      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge">1</span> Four Core GEO Schema Types</div>
-      <ul style="font-size:7.75pt; margin:3px 0 0 0; padding-left:15px;">
+  <div class="grid-2" style="gap:10px; margin-bottom:5px;">
+    <div class="card" style="padding:7px 10px; border-top:3px solid #0d9488;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge">1</span> Four Core GEO Schema Types</div>
+      <ul style="font-size:7.7pt; margin:2px 0 0 0; padding-left:15px;">
         <li><code>Organization</code>: Global entity anchor with <code>@id</code>, logo, and external <code>sameAs</code> URIs.</li>
         <li><code>Product</code> + <code>Offer</code>: Exact pricing, currency, stock, and <code>priceValidUntil</code> for buyer prompts.</li>
         <li><code>FAQPage</code>: Question-and-answer pairs mirroring visible on-page copy verbatim.</li>
         <li><code>Article</code>: Explicit <code>author</code> entity, <code>publisher</code>, and fresh ISO <code>dateModified</code>.</li>
       </ul>
     </div>
-    <div class="card" style="padding:7.5px 10px; border-top:3px solid #0284c7;">
-      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge sky">2</span> Pre-Deploy Raw HTML Parity Check</div>
-      <p style="font-size:7.75pt; margin:2px 0 4px 0;">
+    <div class="card" style="padding:7px 10px; border-top:3px solid #0284c7;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge sky">2</span> Pre-Deploy Raw HTML Parity Check</div>
+      <p style="font-size:7.7pt; margin:2px 0 4px 0;">
         Never trust Chrome DevTools alone. Fetch the page as a search bot via <code>curl</code> to confirm prose, tables, and JSON-LD arrive before any script runs:
       </p>
-      <pre class="code-block" style="margin:0; padding:5px 7px; font-size:6.85pt;"><code>curl -sA "OAI-SearchBot/1.0" https://acmecloud.io/pricing | grep -E "ld\+json|199\.00"</code></pre>
+      <pre class="code-block" style="margin:0; padding:4.5px 7px; font-size:6.8pt;"><code>curl -sA "OAI-SearchBot/1.0" https://acmecloud.io/pricing | grep -E "ld\+json|199\.00"</code></pre>
     </div>
   </div>
 
-  <pre class="code-block" style="margin:2px 0 4px 0; font-size:7.05pt; line-height:1.34;"><code>&lt;script type="application/ld+json"&gt;
+  <pre class="code-block" style="margin:2px 0 0 0; padding:5.5px 8.5px; font-size:6.95pt; line-height:1.28;"><code>&lt;script type="application/ld+json"&gt;
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -935,9 +935,9 @@ Sitemap: https://acmecloud.io/sitemap.xml</code></pre>
     </div>
   </div>
 
-  <div class="callout" style="margin:3px 0 0 0; padding:8px 12px; font-size:8.2pt;">
-    <div class="callout-title">GEO Meets Agent-Ready Web: Serve Both Search Engines and Browser Agents</div>
-    Clean semantic HTML, SSR rendering, and root <code>/llms.txt</code> summaries work double duty&mdash;maximizing inline citations inside generative search engines today while making your docs and pricing instantly legible to autonomous coding and research agents.
+  <div class="callout" style="margin:3px 0 0 0; padding:8px 12px; font-size:8.15pt;">
+    <div class="callout-title">GEO Meets Agent-Ready Web: <code>/llms.txt</code> + <code>/.well-known/search</code> (Nov 2026)</div>
+    Clean SSR HTML, root <code>/llms.txt</code> summaries, and Cloudflare&rsquo;s <strong>Search for Agents</strong> (<code>/.well-known/search</code> with <code>agent:endpoint</code> meta tags and HTTP <code>QUERY</code> RFC 10008, Nov 25, 2026) work double duty&mdash;winning inline AI search citations while giving coding and browser agents instant semantic site retrieval.
   </div>
 
   <div class="page-footer"><span>GEO &amp; AI Search Visibility &bull; Complete How-To Guide</span><span class="page-num">Page 11 of 12</span></div>

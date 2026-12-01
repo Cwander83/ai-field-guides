@@ -181,88 +181,88 @@
   </div>
 
   <h2 class="page-title">Exact File Paths, Precedence &amp; Quirks Across 7 AI Harnesses</h2>
-  <p class="page-lead">
+  <p class="page-lead" style="margin-bottom:6px;">
     Every major coding agent now supports <code>AGENTS.md</code> and the open <code>SKILL.md</code> format, but each harness still has distinct <strong>precedence rules</strong>, <strong>scoped-rule syntax</strong>, and <strong>MCP config keys</strong>. Use this verified late-2026 reference matrix before designing your repo&rsquo;s portability layer.
   </p>
 
-  <table class="clean-table">
+  <table class="clean-table" style="font-size:7.65pt; margin:2px 0 5px 0;">
     <thead>
       <tr>
-        <th style="width:14%;">Tool / Harness</th>
-        <th style="width:28%;">Instructions &amp; Precedence</th>
-        <th style="width:24%;">SKILL.md Discovery Paths</th>
-        <th style="width:34%;">MCP Config Path &amp; Key Quirks</th>
+        <th style="width:14%; padding:4px 7px;">Tool / Harness</th>
+        <th style="width:28%; padding:4px 7px;">Instructions &amp; Precedence</th>
+        <th style="width:24%; padding:4px 7px;">SKILL.md Discovery Paths</th>
+        <th style="width:34%; padding:4px 7px;">MCP Config Path &amp; Key Quirks</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><strong>Claude Code</strong><br/><span class="status-pill st-shim">Thin Shim</span></td>
-        <td>1. <code>CLAUDE.md</code> (highest)<br/>2. <code>AGENTS.md</code> (native in v2.1.277+ if no <code>CLAUDE.md</code>)<br/>3. <code>.claude/rules/*.md</code> (<code>paths:</code>)</td>
-        <td><code>.claude/skills/</code><br/><code>.agents/skills/</code><br/><code>~/.claude/skills/</code> (global)</td>
-        <td>Root <code>.mcp.json</code> (key: <code>mcpServers</code>, supports <code>${VAR}</code> &amp; <code>${VAR:-default}</code>). Also reads user <code>~/.claude.json</code>.</td>
+        <td style="padding:3.8px 7px;"><strong>Claude Code</strong><br/><span class="status-pill st-shim">Thin Shim</span></td>
+        <td style="padding:3.8px 7px;">1. <code>CLAUDE.md</code> (highest)<br/>2. <code>AGENTS.md</code> (native in v2.1.277+ if no <code>CLAUDE.md</code>)<br/>3. <code>.claude/rules/*.md</code> (<code>paths:</code>)</td>
+        <td style="padding:3.8px 7px;"><code>.claude/skills/</code><br/><code>.agents/skills/</code><br/><code>~/.claude/skills/</code> (global)</td>
+        <td style="padding:3.8px 7px;">Root <code>.mcp.json</code> (key: <code>mcpServers</code>, supports <code>${VAR}</code> &amp; <code>${VAR:-default}</code>). Also reads user <code>~/.claude.json</code>.</td>
       </tr>
       <tr>
-        <td><strong>Cursor</strong><br/><span class="status-pill st-native">Native</span></td>
-        <td>1. <code>.cursor/rules/*.mdc</code> (glob/always)<br/>2. <code>AGENTS.md</code> (root &amp; nested)<br/><em>Legacy <code>.cursorrules</code> deprecated</em></td>
-        <td><code>.agents/skills/</code><br/><code>.cursor/skills/</code><br/><code>.claude/skills/</code> (compat)</td>
-        <td><code>.cursor/mcp.json</code> (key: <code>mcpServers</code>, <code>url</code> for remote HTTP). Symlink or sync directly from root <code>.mcp.json</code>.</td>
+        <td style="padding:3.8px 7px;"><strong>Cursor</strong><br/><span class="status-pill st-native">Native</span></td>
+        <td style="padding:3.8px 7px;">1. <code>.cursor/rules/*.mdc</code> (glob/always)<br/>2. <code>AGENTS.md</code> (root &amp; nested)<br/><em>Legacy <code>.cursorrules</code> deprecated</em></td>
+        <td style="padding:3.8px 7px;"><code>.agents/skills/</code><br/><code>.cursor/skills/</code><br/><code>.claude/skills/</code> (compat)</td>
+        <td style="padding:3.8px 7px;"><code>.cursor/mcp.json</code> (key: <code>mcpServers</code>, <code>url</code> for remote HTTP). Symlink or sync directly from root <code>.mcp.json</code>.</td>
       </tr>
       <tr>
-        <td><strong>GitHub Copilot</strong><br/><span class="status-pill st-native">Native</span></td>
-        <td>1. <code>.github/copilot-instructions.md</code><br/>2. <code>AGENTS.md</code> (root &amp; nested)<br/>3. <code>.github/instructions/*.instructions.md</code> (<code>applyTo:</code>)</td>
-        <td><code>.agents/skills/</code><br/><code>.github/skills/</code><br/><code>.claude/skills/</code> (compat)</td>
-        <td>Root <code>.mcp.json</code> (<code>mcpServers</code>, Nov 2026 Copilot/VS Code) or <code>.vscode/mcp.json</code> (key: <code>servers</code> + <code>${input:...}</code>).</td>
+        <td style="padding:3.8px 7px;"><strong>GitHub Copilot</strong><br/><span class="status-pill st-native">Native</span></td>
+        <td style="padding:3.8px 7px;">1. <code>.github/copilot-instructions.md</code><br/>2. <code>AGENTS.md</code> (root &amp; nested)<br/>3. <code>.github/instructions/*.instructions.md</code> (<code>applyTo:</code>)</td>
+        <td style="padding:3.8px 7px;"><code>.agents/skills/</code><br/><code>.github/skills/</code><br/><code>.claude/skills/</code> (compat)</td>
+        <td style="padding:3.8px 7px;">Root <code>.mcp.json</code> (<code>mcpServers</code>, Nov 2026 Copilot/VS Code) or <code>.vscode/mcp.json</code> (key: <code>servers</code> + <code>${input:...}</code>).</td>
       </tr>
       <tr>
-        <td><strong>Codex CLI &amp; Cloud</strong><br/><span class="status-pill st-native">Native</span></td>
-        <td>1. <code>AGENTS.override.md</code> (local)<br/>2. <code>AGENTS.md</code> (root &rarr; nested dir chain, deepest wins)</td>
-        <td><code>.agents/skills/</code><br/><code>.codex/skills/</code><br/><code>~/.agents/skills/</code></td>
-        <td><code>.codex/config.toml</code> (TOML <code>[mcp_servers.&lt;name&gt;]</code> tables). Generate from canonical <code>.mcp.json</code> via sync script.</td>
+        <td style="padding:3.8px 7px;"><strong>Codex CLI &amp; Cloud</strong><br/><span class="status-pill st-native">Native</span></td>
+        <td style="padding:3.8px 7px;">1. <code>AGENTS.override.md</code> (local)<br/>2. <code>AGENTS.md</code> (root &rarr; nested dir chain, deepest wins)</td>
+        <td style="padding:3.8px 7px;"><code>.agents/skills/</code><br/><code>.codex/skills/</code><br/><code>~/.agents/skills/</code></td>
+        <td style="padding:3.8px 7px;"><code>.codex/config.toml</code> (TOML <code>[mcp_servers.&lt;name&gt;]</code> tables). Generate from canonical <code>.mcp.json</code> via sync script.</td>
       </tr>
       <tr>
-        <td><strong>Windsurf / Devin</strong><br/><span class="status-pill st-native">Native</span></td>
-        <td>1. <code>AGENTS.md</code> (Devin Local &amp; Windsurf)<br/>2. <code>.windsurf/rules/*.md</code><br/><em>Legacy <code>.windsurfrules</code> deprecated</em></td>
-        <td><code>.agents/skills/</code><br/><code>.windsurf/skills/</code><br/>Devin CLI skill loader</td>
-        <td><code>~/.codeium/windsurf/mcp_config.json</code> (<code>mcpServers</code>, uses <strong><code>serverUrl</code></strong> instead of <code>url</code> for remote HTTP).</td>
+        <td style="padding:3.8px 7px;"><strong>Devin Desktop / Windsurf</strong><br/><span class="status-pill st-native">Native</span></td>
+        <td style="padding:3.8px 7px;">1. <code>AGENTS.md</code> (Devin Local)<br/>2. <code>.devin/rules/*.md</code> &amp; <code>.windsurf/rules/*.md</code></td>
+        <td style="padding:3.8px 7px;"><code>.agents/skills/</code><br/><code>.devin/skills/</code> &amp; <code>.windsurf/skills/</code></td>
+        <td style="padding:3.8px 7px;"><code>.devin/mcp_config.json</code> or <code>~/.config/devin/mcp_config.json</code> (uses <strong><code>serverUrl</code></strong> instead of <code>url</code> for HTTP).</td>
       </tr>
       <tr>
-        <td><strong>OpenCode</strong><br/><span class="status-pill st-native">Native</span></td>
-        <td>1. <code>AGENTS.md</code> (primary)<br/>2. <code>CLAUDE.md</code> (automatic fallback if <code>AGENTS.md</code> absent)</td>
-        <td><code>.agents/skills/</code><br/><code>.opencode/skills/</code><br/><code>~/.config/opencode/skills/</code></td>
-        <td>Root <code>opencode.json</code> (key: <code>mcp</code>, uses <code>type: "local" | "remote"</code> and <code>command: [...]</code> array). Sync from <code>.mcp.json</code>.</td>
+        <td style="padding:3.8px 7px;"><strong>OpenCode</strong><br/><span class="status-pill st-native">Native</span></td>
+        <td style="padding:3.8px 7px;">1. <code>AGENTS.md</code> (primary)<br/>2. <code>CLAUDE.md</code> (automatic fallback if <code>AGENTS.md</code> absent)</td>
+        <td style="padding:3.8px 7px;"><code>.agents/skills/</code><br/><code>.opencode/skills/</code><br/><code>~/.config/opencode/skills/</code></td>
+        <td style="padding:3.8px 7px;">Root <code>opencode.json</code> (key: <code>mcp</code>, uses <code>type: "local" | "remote"</code> and <code>command: [...]</code> array). Sync from <code>.mcp.json</code>.</td>
       </tr>
       <tr>
-        <td><strong>Antigravity</strong><br/><span class="status-pill st-native">Native</span></td>
-        <td>1. <code>AGENTS.md</code> (workspace)<br/>2. <code>.agents/rules/</code> (glob/always)<br/>3. <code>~/.gemini/GEMINI.md</code> (global)</td>
-        <td><code>.agents/skills/</code> (workspace)<br/><code>~/.agent/skills/</code> (global)</td>
-        <td>Root <code>.mcp.json</code> / Antigravity MCP config (key: <code>mcpServers</code>, native stdio &amp; Streamable HTTP + OAuth).</td>
+        <td style="padding:3.8px 7px;"><strong>Antigravity</strong><br/><span class="status-pill st-native">Native</span></td>
+        <td style="padding:3.8px 7px;">1. <code>AGENTS.md</code> (workspace)<br/>2. <code>.agents/rules/</code> (glob/always)<br/>3. <code>~/.gemini/GEMINI.md</code> (global)</td>
+        <td style="padding:3.8px 7px;"><code>.agents/skills/</code> (workspace)<br/><code>~/.agent/skills/</code> (global)</td>
+        <td style="padding:3.8px 7px;">Root <code>.mcp.json</code> / Antigravity MCP config (key: <code>mcpServers</code>, native stdio &amp; Streamable HTTP + OAuth).</td>
       </tr>
     </tbody>
   </table>
 
   <div class="grid-2" style="margin-top:4px;">
-    <div class="card">
+    <div class="card" style="padding:7px 10px;">
       <div class="card-title"><span class="num-badge emerald">!</span> The Universal Convergence Path</div>
-      <p style="font-size:8.1pt; margin-bottom:4px;">Notice the clear convergence across all seven harnesses in late 2026:</p>
-      <ul style="font-size:8pt; margin:0;">
+      <p style="font-size:8pt; margin-bottom:3px;">Notice the clear convergence across all seven harnesses in late 2026:</p>
+      <ul style="font-size:7.9pt; margin:0;">
         <li><strong>Instructions:</strong> <code>AGENTS.md</code> at root + nested package dirs.</li>
         <li><strong>Skills:</strong> <code>.agents/skills/&lt;skill-name&gt;/SKILL.md</code> is now read natively by all 7 tools (zero symlink needed for skills!).</li>
-        <li><strong>MCP:</strong> Root <code>.mcp.json</code> with <code>mcpServers</code> is the de facto canonical source, with thin generated targets only for TOML/schema outliers (Codex, OpenCode, Windsurf).</li>
+        <li><strong>MCP:</strong> Root <code>.mcp.json</code> with <code>mcpServers</code> is the canonical source, with thin generated targets only for TOML/schema outliers.</li>
       </ul>
     </div>
-    <div class="card-coral">
+    <div class="card-coral" style="padding:7px 10px;">
       <div class="card-title"><span class="num-badge coral">?</span> Precedence Gotchas to Watch</div>
-      <ul style="font-size:8pt; margin:0;">
-        <li><strong>Claude Code shadow:</strong> If a stale <code>CLAUDE.md</code> exists alongside <code>AGENTS.md</code>, Claude Code prioritizes <code>CLAUDE.md</code>. Fix: replace <code>CLAUDE.md</code> with a 1-line <code>@AGENTS.md</code> import or symlink.</li>
-        <li><strong>Copilot double-loading:</strong> If both <code>.github/copilot-instructions.md</code> and <code>AGENTS.md</code> contain full rules, Copilot injects both and wastes context.</li>
-        <li><strong>Windsurf <code>serverUrl</code>:</strong> Copying a remote MCP block with <code>"url"</code> into Windsurf silently fails unless mapped to <code>"serverUrl"</code>.</li>
+      <ul style="font-size:7.9pt; margin:0;">
+        <li><strong>Claude Code shadow:</strong> A stale <code>CLAUDE.md</code> overrides <code>AGENTS.md</code>. Replace <code>CLAUDE.md</code> with a 1-line <code>@AGENTS.md</code> import or symlink.</li>
+        <li><strong>Copilot double-loading:</strong> Full prose in both <code>.github/copilot-instructions.md</code> and <code>AGENTS.md</code> injects twice and wastes context.</li>
+        <li><strong>Devin/Windsurf <code>serverUrl</code>:</strong> Remote HTTP blocks using <code>"url"</code> fail silently unless mapped to <code>"serverUrl"</code>.</li>
       </ul>
     </div>
   </div>
 
-  <div class="callout" style="margin-top:6px;">
+  <div class="callout" style="margin-top:5px; padding:6.5px 10px;">
     <div class="callout-title">Rule of Thumb: Canonical Standards First, Adapter Shims Second</div>
-    Never author business logic or coding standards inside tool-specific directories (<code>.cursor/rules/</code>, <code>.windsurf/rules/</code>, <code>.github/copilot-instructions.md</code>). Keep 100% of team knowledge in <code>AGENTS.md</code>, <code>.agents/skills/</code>, and <code>.mcp.json</code>, and treat tool-specific files strictly as thin pointers or CI-generated projections.
+    Never author business logic or coding standards inside tool-specific directories (<code>.cursor/rules/</code>, <code>.devin/rules/</code>, <code>.github/copilot-instructions.md</code>). Keep 100% of team knowledge in <code>AGENTS.md</code>, <code>.agents/skills/</code>, and <code>.mcp.json</code>, and treat tool-specific files strictly as thin pointers or CI-generated projections.
   </div>
 
   <div class="page-footer">
@@ -654,10 +654,10 @@ Follow `packages/db/AGENTS.md`.</code></pre>
         <td>Run <code>pnpm mcp:sync</code> to emit TOML from <code>.mcp.json</code> (auto-checked in CI).</td>
       </tr>
       <tr>
-        <td><strong>Windsurf / OpenCode</strong></td>
-        <td><code>mcp_config.json</code> / <code>opencode.json</code></td>
+        <td><strong>Devin Desktop / OpenCode</strong></td>
+        <td><code>.devin/mcp_config.json</code> / <code>opencode.json</code></td>
         <td><code>mcpServers</code> / <code>mcp</code></td>
-        <td>Sync script maps <code>url &rarr; serverUrl</code> (Windsurf) and <code>type: "remote"</code> (OpenCode).</td>
+        <td>Sync script maps <code>url &rarr; serverUrl</code> (Devin/Windsurf) and <code>type: "remote"</code> (OpenCode).</td>
       </tr>
     </tbody>
   </table>

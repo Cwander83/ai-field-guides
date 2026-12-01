@@ -153,9 +153,9 @@ npm install @google/genai
     </div>
   </div>
 
-  <div class="callout amber" style="margin: 5px 0 8px 0;">
-    <div class="callout-title">Strict SDK Lock: Never Install Legacy Packages</div>
-    The legacy <code>google-generativeai</code> (Python) and <code>@google/generative-ai</code> (JavaScript) packages are permanently retired. They lack the Gemini 3.8 Live protocol fields and the Interactions steps schema required by Gemini Omni 1.2 Flash.
+  <div class="callout amber" style="margin: 4px 0 6px 0; padding: 6.5px 10px;">
+    <div class="callout-title">Strict SDK &amp; Model Lock (Nov 2026 Retirements)</div>
+    Legacy <code>google-generativeai</code> / <code>@google/generative-ai</code> SDKs and <code>gemini-3.1-flash-live-preview</code> (retired Nov 17, 2026) are gone&mdash;standardize on <code>gemini-3.8-live</code>, <code>gemini-3.8-flash-tts</code>, and GA <code>gemini-omni-1.2-flash</code>.
   </div>
 
   <h3>Late-2026 Live &amp; Omni Model Matrix</h3>
@@ -194,9 +194,9 @@ npm install @google/genai
         <td>Use <code>TranslationConfig</code> + audio transcriptions.</td>
       </tr>
       <tr>
-        <td><code>gemini-omni-1.2-flash</code></td>
+        <td><code>gemini-omni-1.2-flash</code> <em>(GA)</em></td>
         <td>Interactions API</td>
-        <td>3s&ndash;15s video creation, keyframe interpolation, edits &amp; 30s extensions.</td>
+        <td>GA Nov 2026: 3s&ndash;15s 4K video, keyframes, edits &amp; 30s extensions.</td>
         <td>Natural-language asset binding; <code>ffmpeg</code> prep.</td>
       </tr>
     </tbody>
@@ -625,66 +625,66 @@ session.sendRealtimeInput({ audioStreamEnd: <span class="kw">true</span> });
     <span>Gemini 3.8 Live &amp; Omni 1.2 Flash Studio</span>
   </div>
 
-  <h2 class="page-title">5 Real-World Copy-Paste Production Recipes</h2>
-  <p class="page-lead">
+  <h2 class="page-title" style="margin-bottom: 3px;">5 Real-World Copy-Paste Production Recipes</h2>
+  <p class="page-lead" style="margin-bottom: 6px; font-size: 8.6pt; line-height: 1.32;">
     Drop these five proven patterns directly into your Python, TypeScript, or CLI pipelines—each tuned to late-2026 SDK signatures and safe parameter limits.
   </p>
 
-  <table class="clean-table" style="font-size: 8pt;">
+  <table class="clean-table" style="font-size: 7.15pt; line-height: 1.26; table-layout: fixed; word-break: break-word; margin: 0 0 5px 0;">
     <thead>
       <tr>
-        <th style="width: 22%;">Recipe &amp; Model</th>
-        <th style="width: 30%;">Goal &amp; Trigger</th>
-        <th style="width: 48%;">Copy-Paste Snippet / Command</th>
+        <th style="width: 19%; padding: 3.5px 6px;">Recipe &amp; Model</th>
+        <th style="width: 21%; padding: 3.5px 6px;">Goal &amp; Trigger</th>
+        <th style="width: 60%; padding: 3.5px 6px;">Copy-Paste Snippet / Command</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><strong>1. Extended Thinking Voice Support Agent</strong><br/><code>gemini-3.8-live-extended-thinking</code></td>
-        <td>Look up orders in CRM asynchronously while speaking warm conversational fillers, finishing only on <code>IDLE</code>.</td>
-        <td>
-          <code>tool = types.FunctionDeclaration(name="get_order", behavior="NON_BLOCKING", ...)</code><br/>
-          <code>cfg = types.LiveConnectConfig(response_modalities=["AUDIO"], thinking_config=types.ThinkingConfig(thinking_level="medium"), tools=[types.Tool(function_declarations=[tool])])</code><br/>
-          Send tool output via <code>session.send_tool_response(...)</code>; wait for <code>interaction_status == "IDLE"</code>.
+        <td style="padding: 3.5px 6px;"><strong>1. Extended Thinking Voice Support Agent</strong><br/><code style="font-size: 6.7pt;">gemini-3.8-live-extended-thinking</code></td>
+        <td style="padding: 3.5px 6px;">Look up orders in CRM asynchronously while speaking warm fillers, finishing on <code style="font-size: 6.8pt;">IDLE</code>.</td>
+        <td style="padding: 3.5px 6px;">
+          <code style="font-size: 6.85pt;">tool = types.FunctionDeclaration(name="get_order", behavior="NON_BLOCKING", ...)</code><br/>
+          <code style="font-size: 6.85pt;">cfg = types.LiveConnectConfig(response_modalities=["AUDIO"], thinking_config=types.ThinkingConfig(thinking_level="medium"), tools=[types.Tool(function_declarations=[tool])])</code><br/>
+          Send tool output via <code style="font-size: 6.85pt;">session.send_tool_response(...)</code>; wait for <code style="font-size: 6.85pt;">interaction_status == "IDLE"</code>.
         </td>
       </tr>
       <tr>
-        <td><strong>2. Hybrid VAD Bilingual Translator</strong><br/><code>gemini-3.5-live-translate-preview</code></td>
-        <td>Simultaneous speech-to-speech interpretation across 70+ languages with instant turn flush on mic pause.</td>
-        <td>
-          <code>cfg = types.LiveConnectConfig(response_modalities=["AUDIO"], translation_config=types.TranslationConfig(target_language_code="ja", echo_target_language=True), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())</code><br/>
-          On client silence: <code>await session.send_realtime_input(audio_stream_end=True)</code>.
+        <td style="padding: 3.5px 6px;"><strong>2. Hybrid VAD Bilingual Translator</strong><br/><code style="font-size: 6.7pt;">gemini-3.5-live-translate-preview</code></td>
+        <td style="padding: 3.5px 6px;">Simultaneous speech-to-speech interpretation across 70+ languages with turn flush on mic pause.</td>
+        <td style="padding: 3.5px 6px;">
+          <code style="font-size: 6.85pt;">cfg = types.LiveConnectConfig(response_modalities=["AUDIO"], translation_config=types.TranslationConfig(target_language_code="ja", echo_target_language=True), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())</code><br/>
+          On client silence: <code style="font-size: 6.85pt;">await session.send_realtime_input(audio_stream_end=True)</code>.
         </td>
       </tr>
       <tr>
-        <td><strong>3. Two-Frame Loop &rarr; 1080p Timeline</strong><br/><code>gemini-omni-1.2-flash</code></td>
-        <td>Create an 8s looping hero product clip, then extend it into a 1080p multi-scene showcase with new talent.</td>
-        <td>
-          <code>./scripts/video/generate_video.py "Smooth 360 orbit" --first-frame watch.png --last-frame watch.png --duration 8 --resolution 1080p --output media/watch_loop.mp4</code><br/>
-          <code>./scripts/video/generate_video.py "Extend this video: [0-5s] model from the reference image lifts the watch [5-10s] macro dial gleam" --extend media/watch_loop.mp4 --image model.png --duration 10 --resolution 1080p --output media/watch_story.mp4</code>
+        <td style="padding: 3.5px 6px;"><strong>3. Two-Frame Loop &rarr; 1080p Timeline</strong><br/><code style="font-size: 6.7pt;">gemini-omni-1.2-flash</code></td>
+        <td style="padding: 3.5px 6px;">Create an 8s looping hero product clip, then extend into a 1080p multi-scene showcase with talent.</td>
+        <td style="padding: 3.5px 6px;">
+          <code style="font-size: 6.85pt;">./scripts/video/generate_video.py "Smooth 360 orbit" --first-frame watch.png --last-frame watch.png --duration 8 --resolution 1080p --output media/watch_loop.mp4</code><br/>
+          <code style="font-size: 6.85pt;">./scripts/video/generate_video.py "Extend this video: [0-5s] model from the reference image lifts the watch [5-10s] macro dial gleam" --extend media/watch_loop.mp4 --image model.png --duration 10 --resolution 1080p --output media/watch_story.mp4</code>
         </td>
       </tr>
       <tr>
-        <td><strong>4. Stateful Wardrobe Swap + Score Regen</strong><br/><code>gemini-omni-1.2-flash</code></td>
-        <td>Swap clothing via <code>previous_interaction_id</code>, then strip audio on a local clip to compose a brand-new soundtrack.</td>
-        <td>
-          <code>res2 = client.interactions.create(model="gemini-omni-1.2-flash", previous_interaction_id=res1.id, input=[{"type":"image","uri":coat_uri,"mime_type":"image/png"}, {"type":"text","text":"Replace the jacket with the crimson coat from the reference image. Keep everything else the same."}])</code><br/>
-          <code>./scripts/video/generate_video.py "Transform lighting to neon noir; upbeat synthwave score" --video media/scene.mp4 --strip-audio --output media/noir.mp4</code>
+        <td style="padding: 3.5px 6px;"><strong>4. Stateful Wardrobe Swap + Score Regen</strong><br/><code style="font-size: 6.7pt;">gemini-omni-1.2-flash</code></td>
+        <td style="padding: 3.5px 6px;">Swap clothing via <code style="font-size: 6.8pt;">previous_interaction_id</code>, then strip audio on a clip for a fresh soundtrack.</td>
+        <td style="padding: 3.5px 6px;">
+          <code style="font-size: 6.85pt;">res2 = client.interactions.create(model="gemini-omni-1.2-flash", previous_interaction_id=res1.id, input=[{"type": "image", "uri": coat_uri, "mime_type": "image/png"}, {"type": "text", "text": "Replace the jacket with the crimson coat from the reference image. Keep everything else the same."}])</code><br/>
+          <code style="font-size: 6.85pt;">./scripts/video/generate_video.py "Transform lighting to neon noir; upbeat synthwave score" --video media/scene.mp4 --strip-audio --output media/noir.mp4</code>
         </td>
       </tr>
       <tr>
-        <td><strong>5. Parallel Omni Batch + Files Uploader</strong><br/><code>gemini-omni-1.2-flash</code></td>
-        <td>Pre-upload assets to <code>ACTIVE</code> and execute mixed generation, interpolation, and editing jobs concurrently.</td>
-        <td>
-          <code>./scripts/upload_file.py hero.png</code> &rarr; wait for <code>ACTIVE</code> URI<br/>
-          <code>./scripts/video/generate_video.py --batch jobs.json --concurrency 3</code><br/>
-          Each entry in <code>jobs.json</code> declares <code>prompt</code>, <code>duration</code>, <code>resolution</code>, optional <code>first_frame</code>/<code>last_frame</code>/<code>image</code>/<code>video_reference</code>, and <code>output</code>.
+        <td style="padding: 3.5px 6px;"><strong>5. Parallel Omni Batch + Files Uploader</strong><br/><code style="font-size: 6.7pt;">gemini-omni-1.2-flash</code></td>
+        <td style="padding: 3.5px 6px;">Pre-upload assets to <code style="font-size: 6.8pt;">ACTIVE</code> and run mixed generation, interpolation, and edit jobs concurrently.</td>
+        <td style="padding: 3.5px 6px;">
+          <code style="font-size: 6.85pt;">./scripts/upload_file.py hero.png</code> &rarr; wait for <code style="font-size: 6.85pt;">ACTIVE</code> URI<br/>
+          <code style="font-size: 6.85pt;">./scripts/video/generate_video.py --batch jobs.json --concurrency 3</code><br/>
+          Each entry in <code style="font-size: 6.85pt;">jobs.json</code> declares <code style="font-size: 6.85pt;">prompt</code>, <code style="font-size: 6.85pt;">duration</code>, <code style="font-size: 6.85pt;">resolution</code>, optional <code style="font-size: 6.85pt;">first_frame</code> / <code style="font-size: 6.85pt;">last_frame</code> / <code style="font-size: 6.85pt;">image</code> / <code style="font-size: 6.85pt;">video_reference</code>, and <code style="font-size: 6.85pt;">output</code>.
         </td>
       </tr>
     </tbody>
   </table>
 
-  <div class="callout magenta" style="margin: 4px 0 0 0; padding: 8px 12px;">
+  <div class="callout magenta" style="margin: 3px 0 0 0; padding: 6px 10px; font-size: 7.9pt; line-height: 1.3;">
     <div class="callout-title">Why These 5 Recipes Never Fail in Production</div>
     Notice how Recipe 1 pairs <code>behavior="NON_BLOCKING"</code> with <code>interaction_status</code>, Recipe 3 omits <code>--task</code> so <code>--image</code> works during extension, and Recipe 4 uses <code>--strip-audio</code> so Omni generates a fresh score instead of preserving the original track.
   </div>
