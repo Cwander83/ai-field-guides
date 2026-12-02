@@ -178,20 +178,20 @@ opencode models         # List all resolved model IDs</code></pre>
     <tbody>
       <tr>
         <td><strong>Anthropic / OpenAI</strong></td>
-        <td><code>anthropic/claude-sonnet-4-5</code><br/><code>openai/gpt-5</code></td>
-        <td>Complex multi-file refactors, architectural <code>Plan</code> blueprints, deep debugging</td>
+        <td><code>anthropic/claude-opus-5-5</code><br/><code>openai/gpt-6.2-sol</code></td>
+        <td>Complex multi-file refactors, architectural <code>Plan</code> blueprints, deep debugging (v2.4.2+ tuned prompts)</td>
         <td>Direct API key or supported Pro/Max OAuth flows</td>
       </tr>
       <tr>
         <td><strong>Google Gemini</strong></td>
-        <td><code>google/gemini-2.5-pro</code><br/><code>google/gemini-2.5-flash</code></td>
+        <td><code>google/gemini-3-pro</code><br/><code>google/gemini-3-flash</code></td>
         <td>1M-token monorepo sweeps, large log analysis, ultra-fast <code>small_model</code></td>
         <td>AI Studio API key or Vertex AI enterprise IAM</td>
       </tr>
       <tr>
         <td><strong>OpenCode Zen</strong></td>
-        <td><code>opencode/claude-sonnet-4-5</code></td>
-        <td>Zero-setup curated coding models benchmarked specifically for the OpenCode harness</td>
+        <td><code>opencode/claude-sonnet-5</code></td>
+        <td>Zero-setup curated coding models benchmarked specifically for the OpenCode v2.4+ harness</td>
         <td>Single unified pay-as-you-go balance via <code>/connect</code></td>
       </tr>
       <tr>
@@ -204,8 +204,8 @@ opencode models         # List all resolved model IDs</code></pre>
   </table>
 
   <div class="callout amber">
-    <div class="callout-title">Config Precedence Order (Highest Wins)</div>
-    OpenCode merges settings cleanly from general to specific: <strong>1. Remote org defaults</strong> &rarr; <strong>2. Global <code>~/.config/opencode/opencode.json</code></strong> &rarr; <strong>3. Env var <code>OPENCODE_CONFIG</code></strong> &rarr; <strong>4. Project root <code>opencode.json</code></strong>. Commit project rules and model roles to Git while keeping API keys strictly in <code>auth.json</code> or <code>{env:VAR_NAME}</code> references.
+    <div class="callout-title">Config Precedence &amp; v2.4+ Percentage Compaction Buffer</div>
+    OpenCode merges settings from general to specific: <strong>1. Remote org defaults</strong> &rarr; <strong>2. Global <code>~/.config/opencode/opencode.json</code></strong> &rarr; <strong>3. <code>OPENCODE_CONFIG</code></strong> &rarr; <strong>4. Project <code>opencode.json</code></strong> (JSON/JSONC). Set <code>"compaction": {"buffer": "20%"}</code> so one rule adapts cleanly across every model&rsquo;s context window; keep API keys strictly in <code>auth.json</code> or <code>{env:VAR}</code>.
   </div>
 
   <div class="page-footer">
