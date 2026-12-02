@@ -181,8 +181,8 @@
         <td><code>prompt_tokens_details.cached_tokens</code></td>
       </tr>
       <tr>
-        <td><strong>Gemini Implicit</strong><br/><span style="font-size:7.4pt; color:#64748b;">Gemini 2.5 / 3 / 4</span></td>
-        <td>Always on by default (min 2,048 tok on 2.5; 4,096 tok on 3.x / 4.x)</td>
+        <td><strong>Gemini Implicit</strong><br/><span style="font-size:7.4pt; color:#64748b;">Gemini 3 / 4</span></td>
+        <td>Always on by default (min 4,096 tok on Gemini 3.x / 4.x; 2,048 on 2.5)</td>
         <td>Zero storage fee; ~90% hit discount (best-effort)</td>
         <td>Auto-managed (up to ~24h Cloud window)</td>
         <td><code>usage_metadata.cached_content_token_count</code></td>
@@ -202,7 +202,7 @@
     <div class="card">
       <div class="card-title"><span class="num-badge">1</span> Migrating Legacy <code>gen_ai.system</code></div>
       <p style="font-size:8.2pt; margin:0 0 4px 0;">
-        OpenTelemetry GenAI conventions carry Development status and replace <code>gen_ai.system</code> with <code>gen_ai.provider.name</code> (<code>anthropic</code>, <code>openai</code>, <code>gcp.vertex_ai</code>).
+        In June 2026 (<code>v1.42.0</code>), OTel moved all <code>gen_ai.*</code> and MCP specs to <code>semantic-conventions-genai</code>, replacing <code>gen_ai.system</code> with <code>gen_ai.provider.name</code> (<code>anthropic</code>, <code>openai</code>, <code>gcp.vertex_ai</code>).
       </p>
       <p style="font-size:7.9pt; color:#475569; margin:0;">
         Set <code>OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental</code> and normalize attributes inside your Collector.
@@ -359,32 +359,32 @@
     <span>Agentic Observability &amp; Prompt Caching</span>
   </div>
 
-  <h2 class="page-title">OpenTelemetry GenAI Spans, Metrics &amp; Subagent Propagation</h2>
-  <p class="page-lead">
+  <h2 class="page-title" style="margin-bottom:3px;">OpenTelemetry GenAI Spans, Metrics &amp; Subagent Propagation</h2>
+  <p class="page-lead" style="margin-bottom:6px; font-size:8.6pt; line-height:1.32;">
     Vendor-neutral <code>gen_ai.*</code> spans let your agents switch between Anthropic, OpenAI, and Gemini without rewriting telemetry pipelines, while W3C trace propagation keeps distributed subagent trees intact.
   </p>
 
-  <div class="grid-3" style="margin-bottom: 6px;">
-    <div class="card">
-      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge">1</span> <code>invoke_agent</code></div>
-      <p style="font-size:7.9pt; margin:0;">Marks agent or subagent boundaries with <code>gen_ai.agent.name</code>, <code>gen_ai.agent.id</code>, and <code>gen_ai.conversation.id</code>.</p>
+  <div class="grid-3" style="margin-bottom: 5px;">
+    <div class="card" style="padding:7px 9px;">
+      <div class="card-title" style="font-size:8.7pt; margin-bottom:2px;"><span class="num-badge">1</span> <code>invoke_agent</code></div>
+      <p style="font-size:7.8pt; margin:0; line-height:1.32;">Marks agent or subagent boundaries with <code>gen_ai.agent.name</code>, <code>gen_ai.agent.id</code>, and <code>gen_ai.conversation.id</code>.</p>
     </div>
-    <div class="card">
-      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge amber">2</span> <code>chat</code> Model Spans</div>
-      <p style="font-size:7.9pt; margin:0;">Records <code>gen_ai.usage.*</code> token attributes, <code>gen_ai.response.finish_reasons</code> (<code>stop</code>, <code>tool_calls</code>, <code>length</code>), and TTFT histograms.</p>
+    <div class="card" style="padding:7px 9px;">
+      <div class="card-title" style="font-size:8.7pt; margin-bottom:2px;"><span class="num-badge amber">2</span> <code>chat</code> Model Spans</div>
+      <p style="font-size:7.8pt; margin:0; line-height:1.32;">Records <code>gen_ai.usage.*</code> token attributes, <code>gen_ai.response.finish_reasons</code> (<code>stop</code>, <code>tool_calls</code>, <code>length</code>), and TTFT histograms.</p>
     </div>
-    <div class="card">
-      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge teal">3</span> <code>execute_tool</code></div>
-      <p style="font-size:7.9pt; margin:0;">Wraps tool calls and MCP requests with <code>gen_ai.tool.name</code> and <code>gen_ai.tool.call.id</code> to isolate external latency.</p>
+    <div class="card" style="padding:7px 9px;">
+      <div class="card-title" style="font-size:8.7pt; margin-bottom:2px;"><span class="num-badge teal">3</span> <code>execute_tool</code></div>
+      <p style="font-size:7.8pt; margin:0; line-height:1.32;">Wraps tool calls and MCP requests with <code>gen_ai.tool.name</code> and <code>gen_ai.tool.call.id</code> to isolate external latency.</p>
     </div>
   </div>
 
-  <h3>Propagating Context Across Subagent &amp; MCP Boundaries</h3>
-  <p style="font-size:8.4pt; margin:0 0 4px 0;">
-    When an orchestrator delegates work over an HTTP webhook, task queue, or Model Context Protocol (MCP) tool call, automatic thread-local context is lost. Always inject the active W3C <code>traceparent</code> into payload metadata (such as MCP <code>_meta</code>) and extract it before creating child spans, or derive deterministic trace IDs from a shared correlation key.
+  <h3 style="margin:4px 0 3px 0;">Propagating Context Across Subagent &amp; MCP Boundaries</h3>
+  <p style="font-size:8.1pt; margin:0 0 3px 0; line-height:1.32;">
+    When an orchestrator delegates work over an HTTP webhook, task queue, or MCP tool call, automatic thread-local context is lost. Inject active W3C <code>traceparent</code> into payload metadata (such as MCP <code>params._meta</code>) and extract it before creating child spans.
   </p>
 
-  <pre><code>// TypeScript: Register Vercel AI SDK Telemetry + Subagent MCP Trace Propagation
+  <pre style="padding:6px 9px; font-size:7.1pt; line-height:1.28; margin:2px 0 5px 0;"><code>// TypeScript: Register Vercel AI SDK Telemetry + Subagent MCP Trace Propagation
 import { registerTelemetry } from "ai";
 import { context, propagation } from "@opentelemetry/api";
 import { NodeSDK } from "@opentelemetry/sdk-node";
@@ -396,7 +396,6 @@ export function register() {
   new NodeSDK({ spanProcessors: [new LangfuseSpanProcessor()] }).start();
   registerTelemetry(new LangfuseVercelAiSdkIntegration());
 }
-
 // 2. Inject W3C traceparent into MCP _meta before handing off to a subagent
 export function buildMcpHandoffParams(toolArgs: Record&lt;string, unknown&gt;) {
   const carrier: Record&lt;string, string&gt; = {};
@@ -404,12 +403,12 @@ export function buildMcpHandoffParams(toolArgs: Record&lt;string, unknown&gt;) {
   return { ...toolArgs, _meta: { traceparent: carrier.traceparent, tracestate: carrier.tracestate } };
 }</code></pre>
 
-  <h3>Attaching Trace-Linked Evaluation Scores (Langfuse &amp; Arize AX)</h3>
-  <p style="font-size:8.4pt; margin:0 0 4px 0;">
-    Tracing only tells you what happened; evaluation scores tell you whether it worked. Both Langfuse and Arize AX ingest <code>gen_ai.*</code> or OpenInference spans and let online evaluators write correctness, groundedness, and cache-efficiency scores directly back onto each <code>trace_id</code>.
+  <h3 style="margin:4px 0 3px 0;">Attaching Trace-Linked Evaluation Scores (Langfuse &amp; Arize AX)</h3>
+  <p style="font-size:8.1pt; margin:0 0 3px 0; line-height:1.32;">
+    Tracing shows what happened; eval scores show whether it worked. Langfuse and Arize AX ingest <code>gen_ai.*</code> or OpenInference spans and write correctness, groundedness, and cache-efficiency scores directly onto each <code>trace_id</code>.
   </p>
 
-  <pre><code># Python: Record Trace-Linked Online Eval Scores Back to Trace ID
+  <pre style="padding:6px 9px; font-size:7.1pt; line-height:1.28; margin:2px 0 5px 0;"><code># Python: Record Trace-Linked Online Eval Scores Back to Trace ID
 eval_payload = {
     "trace_id": span_context.trace_id_hex,
     "scores": [
@@ -420,7 +419,7 @@ eval_payload = {
 }
 observability_client.score_trace(**eval_payload)</code></pre>
 
-  <div class="callout emerald" style="margin-top: 4px;">
+  <div class="callout emerald" style="margin-top: 3px; padding: 6.5px 10px; font-size: 7.9pt; line-height: 1.3;">
     <div class="callout-title">Key Metric Instruments to Dashboard First</div>
     Pair span attributes with OpenTelemetry metric histograms: <code>gen_ai.server.time_to_first_token</code> (p95 cold prefill vs warm cache), <code>gen_ai.server.time_per_output_token</code> (streaming throughput), and <code>gen_ai.client.token.usage</code> broken down by token type (<code>input</code>, <code>output</code>, <code>cache_read</code>, <code>reasoning</code>).
   </div>

@@ -170,10 +170,10 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Postgres + RLS</strong><br/><code>public</code> / <code>app</code></td>
+        <td><strong>Postgres 17+ &amp; RLS</strong><br/><code>public</code> / <code>app</code></td>
         <td>Agent state, thread history, tool audit logs, multi-tenant records</td>
-        <td>InitPlan <code>(select auth.uid())</code>, partial B-Tree indexes, JSONB</td>
-        <td>Row-Level Security + <code>security invoker</code> views</td>
+        <td>InitPlan <code>(select auth.uid())</code>, explicit Data API <code>GRANT</code>s (Oct 30, 2026+), JSONB</td>
+        <td>Row-Level Security + <code>security invoker</code> views + Skills over MCP</td>
         <td>Using <code>service_role</code> in user-facing agent APIs</td>
       </tr>
       <tr>
@@ -228,8 +228,8 @@
   </div>
 
   <div class="callout amber" style="margin-top:7px;">
-    <div class="callout-title">Latency Budget Rule of Thumb for Voice &amp; Interactive Agents</div>
-    Target <strong>&lt; 60 ms</strong> total database round-trip for agent RAG retrieval: ~5 ms Supavisor transaction checkout, ~15 ms indexed RLS + HNSW/GIN hybrid search, and ~20 ms network/serialization. If your RPC exceeds 150 ms, run <code>EXPLAIN (ANALYZE, BUFFERS)</code>&mdash;90% of slowdowns come from an unindexed RLS column or an unwrapped <code>auth.uid()</code> call.
+    <div class="callout-title">Late-2026 Breaking Change &amp; Latency Budget (&lt; 60 ms RAG Target)</div>
+    Since <strong>Oct 30, 2026</strong>, new <code>public</code> tables are no longer auto-exposed to the Data API&mdash;issue explicit <code>GRANT</code> statements alongside RLS policies, and use Supabase&rsquo;s <strong>Skills over MCP</strong> (Nov 2026) to confirm paid project creation or destructive SQL. Keep RAG round-trips under <strong>60 ms</strong> by indexing RLS columns and wrapping <code>(select auth.uid())</code>.
   </div>
 
   <div class="page-footer"><span>Supabase &amp; Postgres for AI Agents &bull; Complete How-To Guide</span><span class="page-num">Page 3 of 12</span></div>
