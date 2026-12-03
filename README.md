@@ -4,11 +4,11 @@
 
 Every handbook in this repository is authored as a self-contained **12-page visual handbook**—complete with custom editorial illustrations, annotated UI tours, vector architecture diagrams, color-coded prompt formulas, real-world recipes, and troubleshooting cheat sheets—alongside its editable HTML/CSS source so any guide can be updated in seconds as tools evolve.
 
-> **Read Online at [twelve-pages.com](https://twelve-pages.com)** — Browse all 91 handbooks in a clean, mobile-friendly web reader or download any 12-page magazine PDF in one click.
+> **Read Online at [twelve-pages.com](https://twelve-pages.com)** — Browse all 95 handbooks in a clean, mobile-friendly web reader or download any 12-page magazine PDF in one click.
 
 <!-- STATS:START -->
-![Library Size](https://img.shields.io/badge/Library-91%20Guides-2563eb?style=for-the-badge)
-![Illustrated Pages](https://img.shields.io/badge/Total-1092%20Pages-059669?style=for-the-badge)
+![Library Size](https://img.shields.io/badge/Library-95%20Guides-2563eb?style=for-the-badge)
+![Illustrated Pages](https://img.shields.io/badge/Total-1140%20Pages-059669?style=for-the-badge)
 ![Ecosystems](https://img.shields.io/badge/Scope-13%20Ecosystems-7c3aed?style=for-the-badge)
 ![Format](https://img.shields.io/badge/Format-PDF%20%2B%20HTML%2FCSS-ea580c?style=for-the-badge)
 <!-- STATS:END -->
@@ -645,7 +645,7 @@ Publication-grade 12-page visual handbooks for generative music, studio voice/av
 </table>
 
 ### AI Search Visibility, Agentic Web & Workflows
-Publication-grade 12-page visual handbooks for Generative Engine Optimization (GEO), AI search citations, agent-ready websites with is-agentic, llms.txt & WebMCP, and bot-free meeting capture pipelines with Granola.
+Publication-grade 12-page visual handbooks for Generative Engine Optimization (GEO), Google Business Profile & AI local SEO, agentic technical SEO audits, data-driven programmatic SEO, AI search monitoring & citation attribution, agent-ready websites with WebMCP, and bot-free meeting pipelines.
 
 <table>
   <tr>
@@ -674,6 +674,42 @@ Publication-grade 12-page visual handbooks for Generative Engine Optimization (G
       <p>Capture meetings silently without call bots in Granola—merging rough human bullets with local transcripts, custom templates, Ask Granola folder Q&amp;A, Recipes, and Slack, Linear, MCP, and Obsidian _inbox/ sync.</p>
       <p><code>Granola</code> &middot; <code>Meeting Pipelines</code> &middot; <code>Ask Granola</code></p>
       <p><a href="guides/visibility-and-workflows/granola-bot-free-meetings-and-pipelines/Bot_Free_Meeting_Notes_and_Action_Pipelines_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/visibility-and-workflows/granola-bot-free-meetings-and-pipelines">&#128736; Editable Source</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="guides/visibility-and-workflows/google-business-profile-and-ai-local-seo/Google_Business_Profile_and_AI_Local_SEO_Complete_How_To_Guide.pdf"><img src="guides/visibility-and-workflows/google-business-profile-and-ai-local-seo/cover.png" alt="Google Business Profile &amp; AI Local SEO Cover" width="100%" /></a>
+      <h3><a href="guides/visibility-and-workflows/google-business-profile-and-ai-local-seo/Google_Business_Profile_and_AI_Local_SEO_Complete_How_To_Guide.pdf">Google Business Profile &amp; AI Local SEO</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Dominate the Google Map Pack and local AI recommendations across ChatGPT, Gemini Maps, and Perplexity using policy-safe GBP audits, review mining, voice-locked reply workflows, LocalBusiness JSON-LD, and 7x7 geo-grid attribution.</p>
+      <p><code>GBP &amp; Map Pack</code> &middot; <code>Local AI SEO</code> &middot; <code>Reviews &amp; Citations</code></p>
+      <p><a href="guides/visibility-and-workflows/google-business-profile-and-ai-local-seo/Google_Business_Profile_and_AI_Local_SEO_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/visibility-and-workflows/google-business-profile-and-ai-local-seo">&#128736; Editable Source</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="guides/visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes/AI_Technical_SEO_Audits_and_PR_Fixes_Complete_How_To_Guide.pdf"><img src="guides/visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes/cover.png" alt="AI Technical SEO Audits &amp; Automated PR Fixes Cover" width="100%" /></a>
+      <h3><a href="guides/visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes/AI_Technical_SEO_Audits_and_PR_Fixes_Complete_How_To_Guide.pdf">AI Technical SEO Audits &amp; Automated PR Fixes</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Turn Google Search Console API/MCP data, Screaming Frog CLI crawls, and edge logs into agentic fix PRs—resolving crawl budget waste, redirect chains, canonical conflicts, SSR/CWV defects, and CI SEO regression gates.</p>
+      <p><code>Technical SEO</code> &middot; <code>GSC &amp; Crawl Ops</code> &middot; <code>Automated PRs</code></p>
+      <p><a href="guides/visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes/AI_Technical_SEO_Audits_and_PR_Fixes_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes">&#128736; Editable Source</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="guides/visibility-and-workflows/programmatic-seo-and-data-driven-pages/Programmatic_SEO_and_Data_Driven_Pages_Complete_How_To_Guide.pdf"><img src="guides/visibility-and-workflows/programmatic-seo-and-data-driven-pages/cover.png" alt="Programmatic SEO &amp; Data-Driven Pages Cover" width="100%" /></a>
+      <h3><a href="guides/visibility-and-workflows/programmatic-seo-and-data-driven-pages/Programmatic_SEO_and_Data_Driven_Pages_Complete_How_To_Guide.pdf">Programmatic SEO &amp; Data-Driven Pages</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Build high-converting, spam-resilient programmatic landing pages—combining defensible datasets, modular templates, fact-grounded AI slots, hub-and-spoke internal linking, anti-slop CI evals, and graduated cohort rollouts.</p>
+      <p><code>Programmatic SEO</code> &middot; <code>Data Templates</code> &middot; <code>Quality Gates</code></p>
+      <p><a href="guides/visibility-and-workflows/programmatic-seo-and-data-driven-pages/Programmatic_SEO_and_Data_Driven_Pages_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/visibility-and-workflows/programmatic-seo-and-data-driven-pages">&#128736; Editable Source</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution/AI_Search_Monitoring_and_Citation_Attribution_Complete_How_To_Guide.pdf"><img src="guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution/cover.png" alt="AI Search Monitoring &amp; Citation Attribution Cover" width="100%" /></a>
+      <h3><a href="guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution/AI_Search_Monitoring_and_Citation_Attribution_Complete_How_To_Guide.pdf">AI Search Monitoring &amp; Citation Attribution</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Measure real AI Share of Voice with stratified multi-run prompt panels, query Cloudflare/Vercel AI crawler logs in DuckDB, configure GA4 AI channels and dark-AI attribution, and catch brand hallucinations before they cost pipeline.</p>
+      <p><code>AI Monitoring</code> &middot; <code>Crawler Logs</code> &middot; <code>Citation Attribution</code></p>
+      <p><a href="guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution/AI_Search_Monitoring_and_Citation_Attribution_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution">&#128736; Editable Source</a></p>
     </td>
     <td width="50%"></td>
   </tr>
@@ -999,6 +1035,10 @@ Publication-grade 12-page visual handbooks for modern AI-first code editors and 
 | **GEO & AI Search Visibility** — Win inline citations across ChatGPT Search, Perplexity, Google AI Overviews & AI Mode, Claude, and Gemini using Answer-First prose capsules, JSON-LD schema, SSR parity, /.well-known/search endpoints, and Share-of-Voice KPIs. | AI Search Visibility, Agentic Web & Workflows | `v1.2` | `2026-11` | 12 | [PDF](guides/visibility-and-workflows/geo-and-ai-search-visibility/Generative_Engine_Optimization_and_AI_Visibility_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/geo-and-ai-search-visibility) |
 | **Agent-Ready Websites & WebMCP** — Audit sites 0-100 with is-agentic, publish /llms.txt maps and Accept: text/markdown content negotiation, expose browser-native WebMCP tools, and enforce human-in-the-loop safety gates. | AI Search Visibility, Agentic Web & Workflows | `v1.2` | `2026-11` | 12 | [PDF](guides/visibility-and-workflows/agent-ready-websites-and-webmcp/Agent_Ready_Websites_is_agentic_and_WebMCP_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/agent-ready-websites-and-webmcp) |
 | **Bot-Free Meeting Notes & Action Pipelines** — Capture meetings silently without call bots in Granola—merging rough human bullets with local transcripts, custom templates, Ask Granola folder Q&A, Recipes, and Slack, Linear, MCP, and Obsidian _inbox/ sync. | AI Search Visibility, Agentic Web & Workflows | `v1.2` | `2026-11` | 12 | [PDF](guides/visibility-and-workflows/granola-bot-free-meetings-and-pipelines/Bot_Free_Meeting_Notes_and_Action_Pipelines_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/granola-bot-free-meetings-and-pipelines) |
+| **Google Business Profile & AI Local SEO** — Dominate the Google Map Pack and local AI recommendations across ChatGPT, Gemini Maps, and Perplexity using policy-safe GBP audits, review mining, voice-locked reply workflows, LocalBusiness JSON-LD, and 7x7 geo-grid attribution. | AI Search Visibility, Agentic Web & Workflows | `v1.0` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/google-business-profile-and-ai-local-seo/Google_Business_Profile_and_AI_Local_SEO_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/google-business-profile-and-ai-local-seo) |
+| **AI Technical SEO Audits & Automated PR Fixes** — Turn Google Search Console API/MCP data, Screaming Frog CLI crawls, and edge logs into agentic fix PRs—resolving crawl budget waste, redirect chains, canonical conflicts, SSR/CWV defects, and CI SEO regression gates. | AI Search Visibility, Agentic Web & Workflows | `v1.0` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes/AI_Technical_SEO_Audits_and_PR_Fixes_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes) |
+| **Programmatic SEO & Data-Driven Pages** — Build high-converting, spam-resilient programmatic landing pages—combining defensible datasets, modular templates, fact-grounded AI slots, hub-and-spoke internal linking, anti-slop CI evals, and graduated cohort rollouts. | AI Search Visibility, Agentic Web & Workflows | `v1.0` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/programmatic-seo-and-data-driven-pages/Programmatic_SEO_and_Data_Driven_Pages_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/programmatic-seo-and-data-driven-pages) |
+| **AI Search Monitoring & Citation Attribution** — Measure real AI Share of Voice with stratified multi-run prompt panels, query Cloudflare/Vercel AI crawler logs in DuckDB, configure GA4 AI channels and dark-AI attribution, and catch brand hallucinations before they cost pipeline. | AI Search Visibility, Agentic Web & Workflows | `v1.0` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution/AI_Search_Monitoring_and_Citation_Attribution_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution) |
 | **OpenCode TUI, Plan/Build Agents & Multi-Model Routing** — Master OpenCode v2.4+—switching cleanly between read-only Plan and full-access Build modes with Tab, routing 75+ models (Claude Opus 5.5, GPT-6.2, Gemini 3, Ollama) in opencode.json with percentage compaction buffers, native LSP diagnostics, and Git /undo snapshots. | Open Harnesses, AI Terminals & Local Models | `v1.2` | `2026-12` | 12 | [PDF](guides/open-harnesses/opencode-tui-agents-and-routing/OpenCode_TUI_Agents_and_Routing_Complete_How_To_Guide.pdf) &middot; [Source](guides/open-harnesses/opencode-tui-agents-and-routing) |
 | **OpenCode Plugins, Custom Tools, Servers & CI** — Extend OpenCode into a programmable engineering platform—authoring Zod-typed .opencode/tools/ modules, intercepting calls via @opencode-ai/plugin hooks, enforcing permission firewalls, running headless opencode serve daemons, and automating PRs in GitHub Actions. | Open Harnesses, AI Terminals & Local Models | `v1.2` | `2026-11` | 12 | [PDF](guides/open-harnesses/opencode-plugins-tools-and-ci/OpenCode_Plugins_Tools_and_CI_Complete_How_To_Guide.pdf) &middot; [Source](guides/open-harnesses/opencode-plugins-tools-and-ci) |
 | **Aider & Block Goose Terminal Harnesses** — Master two flagship open-source terminal harnesses—pairing Aider's tree-sitter PageRank Repo Map, /architect dual-model splits, and atomic Git commits with Block Goose's native MCP extensions, Lead/Worker routing, and reusable YAML Recipes. | Open Harnesses, AI Terminals & Local Models | `v1.2` | `2026-11` | 12 | [PDF](guides/open-harnesses/aider-and-goose-terminal-harnesses/Aider_and_Block_Goose_Terminal_Harnesses_Complete_How_To_Guide.pdf) &middot; [Source](guides/open-harnesses/aider-and-goose-terminal-harnesses) |

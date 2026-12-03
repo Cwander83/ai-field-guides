@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Search Monitoring &amp; Citation Attribution: The Complete Field Guide</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">AI VISIBILITY TELEMETRY &amp; ATTRIBUTION &bull; FIELD GUIDE</div>
+    <h1>AI Search Monitoring &amp; <span>Citation Attribution</span></h1>
+    <p class="cover-sub">
+      The engineering and analytics playbook for measuring real AI Search performance&mdash;combining multi-run prompt panels, DuckDB edge crawler logs, GA4 custom AI channels, hallucination diff audits, and dark-AI attribution to tie citations directly to pipeline and revenue.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">Prompt Panel SOV</span>
+      <span class="cover-badge">Crawler Log SQL</span>
+      <span class="cover-badge">GA4 AI Channels</span>
+      <span class="cover-badge">Hallucination Audits</span>
+      <span class="cover-badge">Dark-AI Attribution</span>
+      <span class="cover-badge">Revenue ROI</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="Deep midnight navy telemetry command visual with glowing cyan and magenta citation streams and radar arcs" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Measure Real Share of Voice</div>
+      <div class="cover-stat-desc">Run stratified 50&ndash;150 prompt panels across ChatGPT, Perplexity, Google AI Mode, and Claude with multi-run variance scoring.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Audit AI Crawler Logs</div>
+      <div class="cover-stat-desc">Query Cloudflare, Vercel, and CDN logs in DuckDB to catch silent 403/429 WAF blocks and track which URLs bots fetch most.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Prove Pipeline Impact</div>
+      <div class="cover-stat-desc">Pair GA4 custom AI channel groups with self-reported attribution and landing-page conversion rates to tie citations to revenue.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: TOC & 4-LAYER TELEMETRY STACK ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Mental Model &amp; Telemetry Stack</span>
+    <span>AI Search Monitoring &amp; Citation Attribution</span>
+  </div>
+
+  <h2 class="page-title">The 4-Layer AI Visibility Telemetry Stack</h2>
+  <p class="page-lead">
+    Traditional rank trackers fail in generative search because LLM answers are probabilistic, zero-click heavy, and invisible to standard analytics. Reliable measurement requires triangulating four distinct telemetry layers&mdash;from synthetic prompt panels down to edge server logs and CRM pipeline attribution.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. Mental Model: 4-Layer Telemetry Stack</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Hallucination &amp; Stale-Source Audits</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. AI Bot, UA &amp; Referrer Taxonomy</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. 5 Copy-Paste Monitoring Recipes</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Annotated AI Telemetry HUD Tour</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Connecting Citations to Revenue ROI</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. Statistically Sound Prompt Panels</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Automated Weekly AI Ops Loop</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Edge Crawler Log Analysis (DuckDB)</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. Troubleshooting &amp; Pre-Flight</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. GA4 AI Channels &amp; Dark-AI Lift</strong></span><span class="toc-pg">p. 7</span></div>
+    <div class="toc-item"><span><strong>Golden Rule: Triangulate All 4 Layers</strong></span><span class="toc-pg">All</span></div>
+  </div>
+
+  <h3>How the Four Telemetry Layers Connect to Ground Truth</h3>
+  <p style="font-size:8.6pt;">
+    Each layer answers a question the others cannot see. Prompt panels measure <em>brand presence</em>; server logs verify <em>crawler reachability</em>; GA4 and self-reported fields capture <em>human visits</em>; and CRM joins prove <em>commercial return</em>.
+  </p>
+
+  <div class="figure-box" style="background:#040d21; padding:9px 12px; border-color:#0891b2;">
+    <svg viewBox="0 0 700 186" width="100%" height="186" xmlns="http://www.w3.org/2000/svg">
+      <!-- Layer 1 -->
+      <rect x="6" y="14" width="154" height="158" rx="9" fill="#071733" stroke="#06b6d4" stroke-width="1.6"/>
+      <text x="83" y="32" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="700">LAYER 1 &bull; SYNTHETIC</text>
+      <text x="83" y="48" text-anchor="middle" fill="#ffffff" font-size="9.3" font-weight="800">Prompt Panel SOV</text>
+      <rect x="16" y="59" width="134" height="45" rx="5" fill="#0b2247" stroke="#0891b2" stroke-width="0.9"/>
+      <text x="83" y="75" text-anchor="middle" fill="#cffafe" font-size="7.3" font-weight="700">50&ndash;150 Buyer Prompts</text>
+      <text x="83" y="88" text-anchor="middle" fill="#94a3b8" font-size="6.8">3&ndash;5 runs per engine/week</text>
+      <rect x="16" y="112" width="134" height="48" rx="5" fill="#0b2247" stroke="#22d3ee" stroke-width="0.9"/>
+      <text x="83" y="129" text-anchor="middle" fill="#cffafe" font-size="7.3" font-weight="700">Citation &amp; Fact Diff</text>
+      <text x="83" y="142" text-anchor="middle" fill="#94a3b8" font-size="6.8">0&ndash;3 rubric + hallucination check</text>
+
+      <!-- Arrow 1 -> 2 -->
+      <path d="M160 93 L178 93" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="176,88 184,93 176,98" fill="#22d3ee"/>
+
+      <!-- Layer 2 -->
+      <rect x="185" y="14" width="156" height="158" rx="9" fill="#071733" stroke="#0284c7" stroke-width="1.6"/>
+      <text x="263" y="32" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">LAYER 2 &bull; INFRASTRUCTURE</text>
+      <text x="263" y="48" text-anchor="middle" fill="#ffffff" font-size="9.3" font-weight="800">Edge Crawler Logs</text>
+      <rect x="195" y="59" width="136" height="45" rx="5" fill="#0b2247" stroke="#0284c7" stroke-width="0.9"/>
+      <text x="263" y="75" text-anchor="middle" fill="#e0f2fe" font-size="7.3" font-weight="700">CDN / WAF Logpush</text>
+      <text x="263" y="88" text-anchor="middle" fill="#94a3b8" font-size="6.8">DuckDB SQL on JSONL/Parquet</text>
+      <rect x="195" y="112" width="136" height="48" rx="5" fill="#0b2247" stroke="#38bdf8" stroke-width="0.9"/>
+      <text x="263" y="129" text-anchor="middle" fill="#e0f2fe" font-size="7.3" font-weight="700">Status &amp; Fetch Map</text>
+      <text x="263" y="142" text-anchor="middle" fill="#94a3b8" font-size="6.8">200 vs 403/429 + top URLs</text>
+
+      <!-- Arrow 2 -> 3 -->
+      <path d="M341 93 L359 93" stroke="#ec4899" stroke-width="2"/>
+      <polygon points="357,88 365,93 357,98" fill="#ec4899"/>
+
+      <!-- Layer 3 -->
+      <rect x="366" y="14" width="156" height="158" rx="9" fill="#1b0e2e" stroke="#ec4899" stroke-width="1.6"/>
+      <text x="444" y="32" text-anchor="middle" fill="#f9a8d4" font-size="7.5" font-weight="700">LAYER 3 &bull; WEB ANALYTICS</text>
+      <text x="444" y="48" text-anchor="middle" fill="#ffffff" font-size="9.1" font-weight="800">Referral &amp; Dark-AI</text>
+      <rect x="376" y="59" width="136" height="45" rx="5" fill="#2b1445" stroke="#db2777" stroke-width="0.9"/>
+      <text x="444" y="75" text-anchor="middle" fill="#fce7f3" font-size="7.3" font-weight="700">GA4 Custom AI Channel</text>
+      <text x="444" y="88" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Regex + UTM referral capture</text>
+      <rect x="376" y="112" width="136" height="48" rx="5" fill="#2b1445" stroke="#f472b6" stroke-width="0.9"/>
+      <text x="444" y="129" text-anchor="middle" fill="#fce7f3" font-size="7.3" font-weight="700">Dark-AI Self-Report</text>
+      <text x="444" y="142" text-anchor="middle" fill="#cbd5e1" font-size="6.8">HDYHAU + branded search lift</text>
+
+      <!-- Arrow 3 -> 4 -->
+      <path d="M522 93 L540 93" stroke="#10b981" stroke-width="2"/>
+      <polygon points="538,88 546,93 538,98" fill="#10b981"/>
+
+      <!-- Layer 4 -->
+      <rect x="547" y="14" width="147" height="158" rx="9" fill="#062321" stroke="#10b981" stroke-width="1.6"/>
+      <text x="620" y="32" text-anchor="middle" fill="#6ee7b7" font-size="7.5" font-weight="700">LAYER 4 &bull; COMMERCIAL</text>
+      <text x="620" y="48" text-anchor="middle" fill="#ffffff" font-size="9.1" font-weight="800">Assisted Pipeline</text>
+      <rect x="557" y="59" width="127" height="45" rx="5" fill="#0b3630" stroke="#10b981" stroke-width="0.9"/>
+      <text x="620" y="75" text-anchor="middle" fill="#d1fae5" font-size="7.3" font-weight="700">High-Intent CVR</text>
+      <text x="620" y="88" text-anchor="middle" fill="#a7f3d0" font-size="6.8">2&ndash;4x vs generic blog traffic</text>
+      <rect x="557" y="112" width="127" height="48" rx="5" fill="#0b3630" stroke="#34d399" stroke-width="0.9"/>
+      <text x="620" y="129" text-anchor="middle" fill="#d1fae5" font-size="7.3" font-weight="700">Board Revenue ROI</text>
+      <text x="620" y="142" text-anchor="middle" fill="#a7f3d0" font-size="6.8">Rev/session + closed-won $</text>
+    </svg>
+  </div>
+
+  <div class="callout magenta" style="margin:4px 0 0 0;">
+    <div class="callout-title">Why Single-Run Prompt Checks Mislead&mdash;And Why Triangulation Gives Ground Truth</div>
+    Typing a query into ChatGPT once on your laptop is telemetry noise: personalization history, model temperature, and live search reranking can swing brand placement by 30+ percentage points between runs. Only by combining <strong>multi-run prompt panels</strong> (share of voice), <strong>raw edge crawler logs</strong> (did bots actually fetch HTTP 200?), and <strong>GA4 + CRM attribution</strong> (did cited URLs convert buyers?) do you get decision-grade truth.
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 2 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 3: AI BOT, UA & REFERRER TAXONOMY MATRIX ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; Bot, User-Agent &amp; Referrer Taxonomy</span>
+    <span>Crawler Verification, Referrer Patterns &amp; GA4 Tracking</span>
+  </div>
+
+  <h2 class="page-title">AI Bot, User-Agent &amp; Referrer Taxonomy Matrix</h2>
+  <p class="page-lead" style="margin-bottom:6px;">
+    Accurate attribution starts with separating three distinct bot classes in your server logs and understanding exactly how each answer engine passes&mdash;or strips&mdash;HTTP referrers and UTM tags when users click through to your site.
+  </p>
+
+  <div class="grid-2" style="margin-bottom:6px; gap:10px;">
+    <div class="card" style="padding:7px 10px; border-top:3px solid #0284c7;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge">1</span> Live Search vs. Training vs. User-Fetchers</div>
+      <ul style="font-size:7.65pt; margin:2px 0 0 0; padding-left:15px;">
+        <li><strong>Live Search Indexers:</strong> <code>OAI-SearchBot</code>, <code>PerplexityBot</code>, <code>Claude-SearchBot</code>, and <code>Googlebot</code> crawl continuously to power live citation cards.</li>
+        <li><strong>Foundation Training Bots:</strong> <code>GPTBot</code>, <code>ClaudeBot</code>, and <code>Google-Extended</code> harvest corpus text for future model weights&mdash;not real-time answers.</li>
+        <li><strong>On-Demand User-Fetchers:</strong> <code>ChatGPT-User</code>, <code>Claude-User</code>, and <code>Perplexity-User</code> fetch a URL live when a human asks an assistant to read your page.</li>
+      </ul>
+    </div>
+    <div class="card" style="padding:7px 10px; border-top:3px solid #db2777;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge magenta">2</span> Referrer Stripping &amp; The Dark-AI Gap</div>
+      <ul style="font-size:7.65pt; margin:2px 0 0 0; padding-left:15px;">
+        <li><strong>Native Mobile &amp; Desktop Apps:</strong> iOS, Android, and macOS assistant apps frequently strip <code>document.referrer</code>, dumping clicks into GA4 <code>(direct) / (none)</code>.</li>
+        <li><strong>Zero-Click Synthesis:</strong> Buyers read a 4-bullet comparison inside Claude or Google AI Mode, then open a new tab and type your brand URL directly.</li>
+        <li><strong>Attribution Fix:</strong> Capture explicit web referrers/UTMs in GA4 while tracking dark-AI lift via self-reported form fields and branded query spikes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin:2px 0 3px 0; font-size:10.1pt;">2026 AI Search Engine Telemetry &amp; Referrer Matrix</h3>
+  <table class="clean-table" style="font-size:7.35pt; margin:2px 0 6px 0;">
+    <thead>
+      <tr>
+        <th style="width:17%; padding:4.5px 6.5px;">AI Engine</th>
+        <th style="width:21%; padding:4.5px 6.5px;">User-Agent Tokens</th>
+        <th style="width:20%; padding:4.5px 6.5px;">IP / Verification</th>
+        <th style="width:20%; padding:4.5px 6.5px;">Referrer / UTM Pattern</th>
+        <th style="width:22%; padding:4.5px 6.5px;">GA4 Tracking Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding:4px 6.5px;"><strong>OpenAI / ChatGPT Search</strong></td>
+        <td style="padding:4px 6.5px;">Search: <code>OAI-SearchBot</code><br/>User: <code>ChatGPT-User</code><br/>Train: <code>GPTBot</code></td>
+        <td style="padding:4px 6.5px;">Published JSON IP ranges at <code>openai.com/searchbot.json</code>; verify ASN + CIDR.</td>
+        <td style="padding:4px 6.5px;">Appends <code>utm_source=chatgpt.com</code>; web referrer <code>chatgpt.com</code>.</td>
+        <td style="padding:4px 6.5px;">High tracking fidelity on web; mobile app clicks still rely on UTM survival across redirects.</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 6.5px;"><strong>Perplexity</strong></td>
+        <td style="padding:4px 6.5px;">Search: <code>PerplexityBot</code><br/>User: <code>Perplexity-User</code></td>
+        <td style="padding:4px 6.5px;">Published CIDR JSON at <code>perplexity.ai/perplexitybot.json</code>; verify IP range.</td>
+        <td style="padding:4px 6.5px;">Clean HTTP referrer <code>perplexity.ai</code> on desktop web; no default UTM tag.</td>
+        <td style="padding:4px 6.5px;">Default GA4 lumps into generic Referral; must match via Custom AI Channel regex.</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 6.5px;"><strong>Google AI Overviews &amp; AI Mode</strong></td>
+        <td style="padding:4px 6.5px;">Search: <code>Googlebot</code><br/>Train: <code>Google-Extended</code></td>
+        <td style="padding:4px 6.5px;">Reverse + forward DNS (<code>*.googlebot.com</code>) and published Google IP JSON.</td>
+        <td style="padding:4px 6.5px;">Standard <code>google.com</code> organic referrer; text-fragment <code>#:~:text=</code> hints.</td>
+        <td style="padding:4px 6.5px;">Blends into Organic Search in GA4; use <strong>GSC Gen AI Reports</strong> for AIO/AI Mode impressions.</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 6.5px;"><strong>Anthropic / Claude Search</strong></td>
+        <td style="padding:4px 6.5px;">Search: <code>Claude-SearchBot</code><br/>User: <code>Claude-User</code><br/>Train: <code>ClaudeBot</code></td>
+        <td style="padding:4px 6.5px;">Verify against Anthropic&rsquo;s documented outbound IP ranges + UA token match.</td>
+        <td style="padding:4px 6.5px;">Web referrer <code>claude.ai</code> on browser clicks; desktop/mobile apps strip referrer.</td>
+        <td style="padding:4px 6.5px;">Capture <code>claude\.ai</code> in GA4 regex; expect 40&ndash;60% dark-AI leakage from desktop app users.</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 6.5px;"><strong>Google Gemini App</strong></td>
+        <td style="padding:4px 6.5px;">Ground: <code>Googlebot</code><br/>Opt-out: <code>Google-Extended</code></td>
+        <td style="padding:4px 6.5px;">Standard Googlebot IP verification; shares Google Search grounding infra.</td>
+        <td style="padding:4px 6.5px;">Web referrer <code>gemini.google.com</code>; Android/iOS app often drops to Direct.</td>
+        <td style="padding:4px 6.5px;">Include <code>gemini\.google\.com</code> in GA4 AI Channel; preserve UTMs on any redirect hops.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout emerald" style="margin:2px 0 0 0; padding:6.5px 10px; font-size:7.95pt;">
+    <div class="callout-title">Log Hygiene Rule: Always Verify IP Ranges Before Trusting User-Agent Strings</div>
+    Cheap scrapers routinely spoof <code>OAI-SearchBot</code> or <code>Googlebot</code> headers. Join your CDN logs against official provider CIDR lists (or Cloudflare&rsquo;s <code>VerifiedBot</code> flag) so spoofed scrapers never pollute your AI crawler reachability metrics.
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 3 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 4: ANNOTATED TELEMETRY HUD TOUR ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Annotated Interface Tour</span>
+    <span>Inside an AI Visibility &amp; Attribution Telemetry HUD</span>
+  </div>
+
+  <h2 class="page-title">Annotated Tour: AI Visibility &amp; Attribution Telemetry HUD</h2>
+  <p class="page-lead" style="margin-bottom:6px;">
+    A production monitoring command center unifies seven live telemetry panels&mdash;connecting multi-engine Share of Voice directly to edge bot HTTP status codes, hallucination alerts, GA4 referral conversions, and dark-AI self-reported lift.
+  </p>
+
+  <div class="ui-window" style="margin-bottom:7px;">
+    <!-- Top Window Bar -->
+    <div class="ui-topbar">
+      <div class="ui-dots">
+        <span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span>
+        <span style="margin-left:7px; font-weight:700; color:#cffafe; white-space:nowrap;">Telemetry HUD &bull; acmecloud.io &bull; 120-Prompt Panel (4 Runs/Wk)</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:5px; font-size:6.6pt; white-space:nowrap;">
+        <span class="hud-chip" style="background:#0e7490; border:1px solid #22d3ee; color:#ecfeff;">Weighted SOV: 36.4% <span class="callout-pin">1</span></span>
+        <span class="hud-chip" style="background:#831843; border:1px solid #f472b6; color:#fdf2f8;">2 Hallucinations <span class="callout-pin">5</span></span>
+        <span class="hud-chip" style="background:#065f46; border:1px solid #34d399; color:#ecfdf5;">+$184k AI Pipe <span class="callout-pin">6</span></span>
+      </div>
+    </div>
+
+    <!-- Main Split View -->
+    <div style="display:grid; grid-template-columns: 48% 52%; min-height:264px;">
+      <!-- Left Column: SOV, Citations, Hallucinations -->
+      <div style="border-right:1px solid #155e75; padding:7px 9px; display:flex; flex-direction:column; justify-content:space-between; background:#040d21; gap:5px;">
+        <!-- Panel 1: Multi-Engine SOV Trend -->
+        <div class="hud-card" style="border-left:3px solid #06b6d4;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+            <strong style="color:#67e8f9;">Multi-Engine SOV Trend (30d) <span class="callout-pin">1</span></strong>
+            <span style="color:#34d399; font-size:6.3pt; font-weight:700;">+5.8% MoM</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:3px; font-size:6.3pt; text-align:center;">
+            <div style="background:#0a1e40; padding:2.5px; border-radius:4px;"><span style="color:#94a3b8;">ChatGPT</span><br/><strong style="color:#22d3ee;">41.2%</strong></div>
+            <div style="background:#0a1e40; padding:2.5px; border-radius:4px;"><span style="color:#94a3b8;">Perplexity</span><br/><strong style="color:#22d3ee;">44.8%</strong></div>
+            <div style="background:#0a1e40; padding:2.5px; border-radius:4px;"><span style="color:#94a3b8;">AI Mode</span><br/><strong style="color:#f472b6;">28.5%</strong></div>
+            <div style="background:#0a1e40; padding:2.5px; border-radius:4px;"><span style="color:#94a3b8;">Claude</span><br/><strong style="color:#34d399;">31.1%</strong></div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Citation Position & Link Rate -->
+        <div class="hud-card" style="border-left:3px solid #38bdf8;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+            <strong style="color:#7dd3fc;">Citation Position &amp; Link Rate <span class="callout-pin">2</span></strong>
+            <span style="color:#67e8f9; font-size:6.3pt; font-weight:700;">68% Linked</span>
+          </div>
+          <span style="color:#cbd5e1;">Tier-3 Primary Winner: <strong>24%</strong> &bull; Tier-2 Linked Cite: <strong>44%</strong> &bull; Tier-1 Unlinked: <strong>19%</strong> &bull; Avg Footnote Rank: <strong>#1.8</strong></span>
+        </div>
+
+        <!-- Panel 5: Brand Hallucination Watchlist -->
+        <div class="hud-card" style="border-left:3px solid #ec4899; background:#1c0c24;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+            <strong style="color:#f9a8d4;">Brand Hallucination Watchlist <span class="callout-pin">5</span></strong>
+            <span style="color:#fbbf24; font-size:6.3pt; font-weight:700;">Action Required</span>
+          </div>
+          <span style="color:#fce7f3;"><strong>Drift #1:</strong> ChatGPT quotes <code>$99/mo</code> (actual: <code>$199/mo</code>) &larr; cited stale G2 2024 review.<br/><strong>Drift #2:</strong> Claude omits HIPAA BAA support &larr; missing in <code>/security</code> SSR HTML.</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Crawler Status, Top URLs, GA4 & Dark-AI -->
+      <div style="padding:7px 9px; background:#06132b; display:flex; flex-direction:column; justify-content:space-between; gap:5px;">
+        <!-- Panel 3: AI Crawler HTTP Status -->
+        <div class="hud-card" style="border-color:#0284c7;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+            <strong style="color:#67e8f9;">AI CRAWLER HTTP STATUS (7D LOGS) <span class="callout-pin">3</span></strong>
+            <span style="background:#be185d; color:#fff; padding:1px 5px; border-radius:999px; font-size:6.1pt; font-weight:700;">403 Spike on /docs</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; font-size:6.35pt;">
+            <div style="background:#062b24; border:1px solid #10b981; border-radius:4px; padding:3px 5px; color:#d1fae5;"><strong>200 OK</strong><br/>84,210 (94.1%)</div>
+            <div style="background:#2d0e22; border:1px solid #ec4899; border-radius:4px; padding:3px 5px; color:#fce7f3;"><strong>403 WAF</strong><br/>3,920 (4.4%)</div>
+            <div style="background:#2b1e08; border:1px solid #f59e0b; border-radius:4px; padding:3px 5px; color:#fef3c7;"><strong>429 / 404</strong><br/>1,340 (1.5%)</div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Top Bot-Fetched URLs -->
+        <div class="hud-card" style="border-color:#0891b2;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+            <strong style="color:#7dd3fc;">TOP BOT-FETCHED URLS <span class="callout-pin">4</span></strong>
+            <span style="color:#94a3b8; font-size:6.2pt;">OAI + Perplexity + Claude</span>
+          </div>
+          <div style="color:#cbd5e1; font-size:6.45pt; line-height:1.38;">
+            1. <code>/pricing</code> &mdash; 14,820 hits (200 OK) &bull; Cited in 38 prompts<br/>
+            2. <code>/guides/soc2-benchmarks</code> &mdash; 11,490 hits (200 OK) &bull; Cited in 29 prompts<br/>
+            3. <code>/docs/api-limits</code> &mdash; 6,110 hits (<span style="color:#f472b6; font-weight:700;">403 WAF Block</span>) &bull; 0 citations
+          </div>
+        </div>
+
+        <!-- Panels 6 & 7: GA4 & Dark-AI -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+          <div class="hud-card" style="border-left:3px solid #10b981; background:#062321;">
+            <strong style="color:#6ee7b7; display:block; margin-bottom:2px;">GA4 AI Conversions <span class="callout-pin">6</span></strong>
+            <span style="color:#d1fae5; font-size:6.45pt;">1,420 AI sessions &bull; <strong>4.8% CVR</strong> (3.1x blog avg) &bull; 68 demo requests</span>
+          </div>
+          <div class="hud-card" style="border-left:3px solid #f472b6; background:#230d29;">
+            <strong style="color:#f9a8d4; display:block; margin-bottom:2px;">Dark-AI Lift <span class="callout-pin">7</span></strong>
+            <span style="color:#fce7f3; font-size:6.45pt;"><strong>29%</strong> of new demos cite ChatGPT/Perplexity in HDYHAU (+41% QoQ)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7-Point Legend -->
+  <div class="grid-2" style="gap:5.5px 11px; font-size:7.85pt;">
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">1</span> <strong>Multi-Engine SOV Trend:</strong> Tracks rolling 30-day weighted Share of Voice across ChatGPT, Perplexity, AI Mode, and Claude using multi-run averages to filter noise.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">2</span> <strong>Citation Position &amp; Link Rate:</strong> Distinguishes clickable footnote citations (Tier 2/3) from plain unlinked mentions (Tier 1) and tracks average footnote slot rank.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">3</span> <strong>AI Crawler HTTP Status:</strong> Splits verified bot requests by <code>200 OK</code> vs. silent <code>403</code> WAF blocks and <code>429</code> rate limits before citations collapse.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">4</span> <strong>Top Bot-Fetched URLs:</strong> Surfaces which pricing, docs, and benchmark URLs bots crawl most&mdash;and exposes high-demand pages accidentally returning 403/404.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">5</span> <strong>Brand Hallucination Watchlist:</strong> Diffs live AI answers against <code>brand_facts.json</code> to flag wrong pricing, deprecated tiers, or missing compliance claims with root-cause URLs.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">6</span> <strong>GA4 AI Referral Conversions:</strong> Measures sessions, demo conversion rate, and landing-page revenue attributed to your Custom AI Search channel group.
+    </div>
+  </div>
+  <div class="card-tint" style="padding:5.5px 10px; margin-top:5.5px; font-size:7.85pt;">
+    <span class="callout-pin">7</span> <strong>Dark-AI Self-Reported Lift:</strong> Captures zero-click and stripped-referrer conversions via CRM &ldquo;How did you hear about us?&rdquo; responses paired with branded search query correlation.
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 4 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 5: STATISTICALLY SOUND PROMPT PANEL ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; Prompt Panel Engineering</span>
+    <span>Stratified Sampling, Multi-Run Variance &amp; 4-Tier Scoring</span>
+  </div>
+
+  <h2 class="page-title">Designing a Statistically Sound Prompt Panel</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Ad-hoc prompt testing creates false alarms and vanity wins. A defensible Share of Voice (SOV) benchmark requires a frozen, buyer-stratified panel of 50&ndash;150 unbranded prompts executed across multiple replicates every week.
+  </p>
+
+  <h3 style="margin:2px 0 4px 0;">Step 1: Stratify 50&ndash;150 Prompts Across Three Buyer Intent Tiers</h3>
+  <div class="grid-3" style="margin-bottom:7px; gap:9px;">
+    <div class="card" style="border-top:3px solid #06b6d4; padding:7.5px 10px;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge cyan">1</span> Awareness (25%)</div>
+      <p style="font-size:7.65pt; margin:0 0 3px 0;"><strong>15&ndash;35 prompts</strong> capturing category definitions, problem diagnosis, and methodology questions.</p>
+      <p style="font-size:7.2pt; color:#475569; margin:0;"><em>Ex: &ldquo;How do mid-market SaaS teams reduce SOC2 log retention costs?&rdquo;</em></p>
+    </div>
+    <div class="card" style="border-top:3px solid #db2777; padding:7.5px 10px;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge magenta">2</span> Consideration / Vs. (45%)</div>
+      <p style="font-size:7.65pt; margin:0 0 3px 0;"><strong>25&ndash;70 prompts</strong> covering category shortlists, &ldquo;best tools for X,&rdquo; and direct competitor comparisons.</p>
+      <p style="font-size:7.2pt; color:#475569; margin:0;"><em>Ex: &ldquo;Best Datadog alternatives for Kubernetes log analytics under $500/mo.&rdquo;</em></p>
+    </div>
+    <div class="card" style="border-top:3px solid #10b981; padding:7.5px 10px;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge emerald">3</span> High-Intent / Local (30%)</div>
+      <p style="font-size:7.65pt; margin:0 0 3px 0;"><strong>15&ndash;45 prompts</strong> testing pricing, compliance, integrations, regional availability, and migration fit.</p>
+      <p style="font-size:7.2pt; color:#475569; margin:0;"><em>Ex: &ldquo;Does Acme Cloud offer EU data residency and HIPAA BAA on Team plans?&rdquo;</em></p>
+    </div>
+  </div>
+
+  <div class="card-dark" style="padding:8px 11px; margin-bottom:7px;">
+    <div class="card-title" style="font-size:8.8pt; color:#22d3ee; margin-bottom:3px;">Step 2: Run 3&ndash;5 Replicates Per Prompt to Smooth LLM Stochasticity</div>
+    <p style="font-size:7.75pt; color:#cbd5e1; margin:0; line-height:1.38;">
+      Even at low decoding temperatures, live search RAG pipelines inject nondeterminism from dynamic web retrieval, query fan-out ordering, and real-time reranking. Execute each prompt <strong>3 to 5 times</strong> in clean, stateless sessions (no account memory, fixed geo/locale) and average the score. Report a <strong>95% confidence band</strong> or 4-week rolling mean so leadership only reacts to statistically significant shifts (&ge;5&ndash;7 percentage points), not single-run coin flips.
+    </p>
+  </div>
+
+  <h3 style="margin:2px 0 4px 0;">Step 3: Apply the 4-Tier Citation Scoring Rubric (0&ndash;3 Scale)</h3>
+  <table class="clean-table" style="font-size:7.6pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:18%;">Tier &amp; Score</th>
+        <th style="width:34%;">Observed Model Output</th>
+        <th style="width:24%;">Commercial Signal</th>
+        <th style="width:24%;">Weighted SOV Formula</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="p-tag p-t0">Tier 0: Absent</span></td>
+        <td>Brand is neither named in prose nor linked in footnotes; rivals own the entire answer.</td>
+        <td>Zero visibility; buyer shortlist excludes you completely.</td>
+        <td><code>0 pts</code> (0% credit)</td>
+      </tr>
+      <tr>
+        <td><span class="p-tag p-t1">Tier 1: Unlinked</span></td>
+        <td>Brand is named in a list or comparison sentence, but no clickable URL points to your domain.</td>
+        <td>Drives dark-AI branded search awareness, but zero direct click referral.</td>
+        <td><code>1 pt</code> (33% credit)</td>
+      </tr>
+      <tr>
+        <td><span class="p-tag p-t2">Tier 2: Linked Cite</span></td>
+        <td>Brand is mentioned with an inline footnote or source card linking directly to your owned URL.</td>
+        <td>High-trust validation plus measurable GA4 referral click opportunity.</td>
+        <td><code>2 pts</code> (67% credit)</td>
+      </tr>
+      <tr>
+        <td><span class="p-tag p-t3">Tier 3: Primary Winner</span></td>
+        <td>Explicitly recommended as top pick or &ldquo;best for [ICP]&rdquo; with a linked citation and accurate facts.</td>
+        <td>Maximum conversion intent; directly generates shortlist demos and trials.</td>
+        <td><code>3 pts</code> (100% max credit)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="gap:10px; margin-top:2px;">
+    <div class="callout" style="margin:0; padding:6.5px 10px; font-size:7.85pt;">
+      <div class="callout-title">Weighted Visibility Score Equation</div>
+      <code>Weighted SOV = Sum(Tier Scores across N*R runs) / (3 * N * R) * 100</code>. Track both <strong>Presence %</strong> (Tier &ge; 1) and <strong>Weighted SOV %</strong> so you spot when you keep mentions but lose clickable links.
+    </div>
+    <div class="callout amber" style="margin:0; padding:6.5px 10px; font-size:7.85pt;">
+      <div class="callout-title">Panel Freeze Discipline</div>
+      Freeze your core 50&ndash;150 prompts for an entire quarter so trendlines stay apples-to-apples. Add new emerging buyer queries into a separate <code>expansion_cohort</code> tag rather than mutating the baseline.
+    </div>
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 5 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 6: SERVER & EDGE CRAWLER LOG ANALYSIS IN DUCKDB ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Edge Crawler Telemetry</span>
+    <span>Ingesting Cloudflare, Vercel &amp; Nginx Logs Into DuckDB</span>
+  </div>
+
+  <h2 class="page-title">Server &amp; Edge Crawler Log Analysis in DuckDB</h2>
+  <p class="page-lead" style="margin-bottom:6px;">
+    Prompt panels tell you what AI models say; server logs tell you what AI bots actually saw. Loading compressed CDN logs directly into <strong>DuckDB</strong> lets you query millions of bot requests in seconds with zero warehouse ETL overhead.
+  </p>
+
+  <!-- Inline SVG Log Pipeline Diagram -->
+  <div class="figure-box" style="background:#040d21; padding:8px 12px; border-color:#0891b2; margin-bottom:7px;">
+    <svg viewBox="0 0 700 132" width="100%" height="132" xmlns="http://www.w3.org/2000/svg">
+      <!-- Box 1: Edge Sources -->
+      <rect x="6" y="12" width="152" height="108" rx="8" fill="#071733" stroke="#06b6d4" stroke-width="1.5"/>
+      <text x="82" y="29" text-anchor="middle" fill="#67e8f9" font-size="7.3" font-weight="700">1. EDGE LOG SOURCES</text>
+      <rect x="16" y="38" width="132" height="22" rx="4" fill="#0c254d" stroke="#0891b2" stroke-width="0.8"/>
+      <text x="82" y="52" text-anchor="middle" fill="#e0f2fe" font-size="7">Cloudflare Logpush (S3/R2)</text>
+      <rect x="16" y="65" width="132" height="22" rx="4" fill="#0c254d" stroke="#0891b2" stroke-width="0.8"/>
+      <text x="82" y="79" text-anchor="middle" fill="#e0f2fe" font-size="7">Vercel Log Drains (NDJSON)</text>
+      <rect x="16" y="92" width="132" height="22" rx="4" fill="#0c254d" stroke="#0891b2" stroke-width="0.8"/>
+      <text x="82" y="106" text-anchor="middle" fill="#e0f2fe" font-size="7">Nginx / ALB Access Logs</text>
+
+      <!-- Arrow -->
+      <path d="M158 66 L180 66" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="178,61 186,66 178,71" fill="#22d3ee"/>
+
+      <!-- Box 2: DuckDB Engine -->
+      <rect x="187" y="12" width="166" height="108" rx="8" fill="#180d2e" stroke="#ec4899" stroke-width="1.6"/>
+      <text x="270" y="29" text-anchor="middle" fill="#f9a8d4" font-size="7.3" font-weight="700">2. DUCKDB IN-PROCESS SQL</text>
+      <text x="270" y="47" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">read_json_auto() / Parquet</text>
+      <text x="270" y="64" text-anchor="middle" fill="#cbd5e1" font-size="6.9">Classify UA into Search / Train / User</text>
+      <text x="270" y="78" text-anchor="middle" fill="#cbd5e1" font-size="6.9">Join Verified CIDR IP Ranges</text>
+      <text x="270" y="92" text-anchor="middle" fill="#cbd5e1" font-size="6.9">Group by URL, Status, TTFB</text>
+      <rect x="206" y="99" width="128" height="15" rx="3" fill="#2b1445" stroke="#f472b6" stroke-width="0.8"/>
+      <text x="270" y="109" text-anchor="middle" fill="#fbcfe8" font-size="6.4" font-weight="700">10M rows queried in &lt;2 sec</text>
+
+      <!-- Arrow -->
+      <path d="M353 66 L375 66" stroke="#ec4899" stroke-width="2"/>
+      <polygon points="373,61 381,66 373,71" fill="#ec4899"/>
+
+      <!-- Box 3: 4 Diagnostic Views -->
+      <rect x="382" y="12" width="312" height="108" rx="8" fill="#062321" stroke="#10b981" stroke-width="1.5"/>
+      <text x="538" y="29" text-anchor="middle" fill="#6ee7b7" font-size="7.3" font-weight="700">3. FOUR HIGH-SIGNAL CRAWLER AUDITS</text>
+      <rect x="393" y="38" width="140" height="34" rx="5" fill="#0b3630" stroke="#10b981" stroke-width="0.8"/>
+      <text x="463" y="52" text-anchor="middle" fill="#d1fae5" font-size="7" font-weight="700">Silent WAF 403 / 429</text>
+      <text x="463" y="64" text-anchor="middle" fill="#a7f3d0" font-size="6.3">Catch edge blocks vs robots.txt</text>
+
+      <rect x="543" y="38" width="140" height="34" rx="5" fill="#0b3630" stroke="#06b6d4" stroke-width="0.8"/>
+      <text x="613" y="52" text-anchor="middle" fill="#cffafe" font-size="7" font-weight="700">Bot vs. Human URL Gap</text>
+      <text x="613" y="64" text-anchor="middle" fill="#a5f3fc" font-size="6.3">Compare bot fetch vs GA4 clicks</text>
+
+      <rect x="393" y="79" width="140" height="34" rx="5" fill="#0b3630" stroke="#f472b6" stroke-width="0.8"/>
+      <text x="463" y="93" text-anchor="middle" fill="#fce7f3" font-size="7" font-weight="700">Crawl Waste Detector</text>
+      <text x="463" y="105" text-anchor="middle" fill="#fbcfe8" font-size="6.3">404s, redirect loops, ?utm= traps</text>
+
+      <rect x="543" y="79" width="140" height="34" rx="5" fill="#0b3630" stroke="#fbbf24" stroke-width="0.8"/>
+      <text x="613" y="93" text-anchor="middle" fill="#fef3c7" font-size="7" font-weight="700">Freshness &amp; TTFB SLA</text>
+      <text x="613" y="105" text-anchor="middle" fill="#fde68a" font-size="6.3">Flag p95 latency &gt; 800 ms</text>
+    </svg>
+    <div class="figure-caption">
+      <strong>Zero-ETL Edge Log Telemetry:</strong> Stream Cloudflare Logpush or Vercel JSONL files to R2/S3 and run DuckDB SQL directly over remote Parquet/JSONL partitions without provisioning a heavy SIEM cluster.
+    </div>
+  </div>
+
+  <h3 style="margin:2px 0 4px 0;">Four Questions Every Crawler Log Audit Must Answer</h3>
+  <div class="grid-2" style="gap:8px; margin-bottom:7px;">
+    <div class="card" style="padding:7px 10px; border-left:3px solid #ec4899;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge magenta">1</span> Silent 403 / 429 WAF Blocks</div>
+      <p style="font-size:7.65pt; margin:0;">
+        Cloudflare Bot Fight Mode, AWS WAF, and rate-limiters often return <code>403 Forbidden</code> or <code>429 Too Many Requests</code> to <code>OAI-SearchBot</code> or <code>PerplexityBot</code> even when <code>robots.txt</code> allows them. Alert immediately if non-200 error rates exceed 2%.
+      </p>
+    </div>
+    <div class="card" style="padding:7px 10px; border-left:3px solid #06b6d4;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge cyan">2</span> Bot-Fetched vs. Human-Visited Ratio</div>
+      <p style="font-size:7.65pt; margin:0;">
+        Join top bot-fetched URLs against GA4 human landing pages. A page with 8,000 <code>PerplexityBot</code> hits but near-zero human sessions signals either heavy zero-click extraction or weak CTA/citation framing that needs Answer-First refinement.
+      </p>
+    </div>
+    <div class="card" style="padding:7px 10px; border-left:3px solid #f59e0b;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge amber">3</span> Crawl Waste on 404s &amp; Query Params</div>
+      <p style="font-size:7.65pt; margin:0;">
+        Measure what share of AI bot requests hit broken <code>404</code> paths, multi-hop <code>301/302</code> chains, or faceted URL parameters (<code>?sort=</code>, <code>?page=9</code>). Clean canonicals and 301s redirect bot budget back to commercial money pages.
+      </p>
+    </div>
+    <div class="card" style="padding:7px 10px; border-left:3px solid #10b981;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge emerald">4</span> Crawl-to-Citation Latency</div>
+      <p style="font-size:7.65pt; margin:0;">
+        After updating pricing or shipping a new benchmark report, check how many hours pass before <code>OAI-SearchBot</code> and <code>Claude-SearchBot</code> re-fetch the URL with <code>200 OK</code>&mdash;giving you a leading indicator before prompt SOV moves.
+      </p>
+    </div>
+  </div>
+
+  <pre class="code-block" style="margin:2px 0 0 0; font-size:6.85pt; line-height:1.30;"><code>-- Quick DuckDB check: Compare Bot Fetch Volume vs. Error Rate &amp; Crawl Waste on Query Parameters
+SELECT
+  regexp_extract(ClientRequestUserAgent, '(OAI-SearchBot|ChatGPT-User|PerplexityBot|Claude-SearchBot|GPTBot)') AS bot,
+  COUNT(*) AS total_hits,
+  ROUND(100.0 * COUNT(*) FILTER (WHERE EdgeResponseStatus = 200) / COUNT(*), 1) AS pct_200,
+  COUNT(*) FILTER (WHERE EdgeResponseStatus IN (403, 429)) AS waf_blocked,
+  COUNT(*) FILTER (WHERE EdgeResponseStatus = 404 OR ClientRequestURI LIKE '%?%') AS waste_hits
+FROM read_json_auto('s3://logs-bucket/cloudflare/2026-11/*.json.gz')
+WHERE bot != '' GROUP BY 1 ORDER BY total_hits DESC;</code></pre>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 6 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 7: GA4 CUSTOM AI CHANNEL GROUPS & DARK-AI ATTRIBUTION ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; Web Analytics &amp; Dark-AI Attribution</span>
+    <span>GA4 Custom AI Channel Groups &amp; Zero-Click Lift Measurement</span>
+  </div>
+
+  <h2 class="page-title">GA4 Custom AI Channel Groups &amp; Dark-AI Attribution</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Out of the box, Google Analytics 4 scatters AI search referrals across generic <code>Referral</code>, <code>Organic Search</code>, and <code>Direct</code>. Fixing attribution takes two coordinated mechanisms: a clean GA4 Custom Channel Group for click-throughs, plus dark-AI capture for zero-click buyers.
+  </p>
+
+  <div class="grid-2" style="gap:10px; margin-bottom:7px;">
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #0284c7;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge">1</span> 4-Step GA4 Custom Channel Setup</div>
+      <ol style="font-size:7.65pt; margin:2px 0 0 0; padding-left:16px;">
+        <li>Open <strong>Admin &rarr; Data display &rarr; Channel groups</strong> and duplicate the Default Channel Group into <code>Custom + AI Search</code>.</li>
+        <li>Click <strong>Add new channel</strong> named <code>AI Search &amp; Assistants</code>.</li>
+        <li>Set condition: <strong>Source</strong> &rarr; <em>matches regex</em> &rarr; paste the exact pattern below (add <code>OR Page referrer matches regex</code> as backup).</li>
+        <li><strong>Critical:</strong> Reorder <code>AI Search &amp; Assistants</code> <strong>above</strong> <code>Referral</code> and <code>Organic Search</code> so GA4 evaluates it first.</li>
+      </ol>
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #db2777;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge magenta">2</span> Capturing Dark-AI Conversions</div>
+      <ul style="font-size:7.65pt; margin:2px 0 0 0; padding-left:15px;">
+        <li><strong>Self-Reported Attribution (HDYHAU):</strong> Add an optional free-text <em>&ldquo;How did you hear about us?&rdquo;</em> field on demo/signup forms (never a radio dropdown that biases answers).</li>
+        <li><strong>Automated NLP Tagging:</strong> Tag CRM responses containing <code>chatgpt</code>, <code>perplexity</code>, <code>claude</code>, <code>gemini</code>, or <code>ai search</code> into an <code>ai_assisted = true</code> flag.</li>
+        <li><strong>Branded Search Lift Correlation:</strong> Overlay weekly unbranded AI SOV spikes against GSC branded query impressions and Direct homepage traffic.</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre class="code-block" style="margin:2px 0 7px 0; font-size:7.1pt; line-height:1.35;"><code># GA4 Custom Channel Group — "AI Search &amp; Assistants" Exact Source Regex (Place ABOVE Referral)
+^(.*\.)?(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|grok\.com|you\.com)$</code></pre>
+
+  <h3 style="margin:2px 0 4px 0;">Measurable vs. Dark-AI Attribution Signal Map</h3>
+  <table class="clean-table" style="font-size:7.55pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:22%;">Buyer Journey Path</th>
+        <th style="width:25%;">How GA4 Sees It Today</th>
+        <th style="width:28%;">How to Capture Cleanly</th>
+        <th style="width:25%;">Metric to Report</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Web AI Footnote Click</strong><br/><em>ChatGPT / Perplexity / Claude</em></td>
+        <td><code>chatgpt.com</code> (UTM) or generic <code>Referral</code> bucket.</td>
+        <td>GA4 Custom Channel <code>AI Search &amp; Assistants</code> ordered above Referral.</td>
+        <td>AI Referral Sessions, Key Event CVR &amp; Rev/Session.</td>
+      </tr>
+      <tr>
+        <td><strong>Mobile App Click</strong><br/><em>iOS / Android Assistants</em></td>
+        <td>Stripped referrer lands in <code>(direct) / (none)</code>.</td>
+        <td>Preserve <code>utm_source=chatgpt.com</code> across redirects + HDYHAU form field.</td>
+        <td>Self-Reported AI Demo Share (% of total demos).</td>
+      </tr>
+      <tr>
+        <td><strong>Zero-Click Research &rarr; Direct</strong><br/><em>Read AI answer, typed brand</em></td>
+        <td><code>Direct</code> or <code>Organic Branded</code> visit hours/days later.</td>
+        <td>Correlate 4-week SOV gains with branded search lift + CRM HDYHAU notes.</td>
+        <td>Branded Search Lift + Dark-AI Assisted Pipeline $.</td>
+      </tr>
+      <tr>
+        <td><strong>Google AI Overviews / Mode</strong><br/><em>Inline Search Citation</em></td>
+        <td>Blended into standard <code>google / organic</code>.</td>
+        <td>Export <strong>GSC Gen AI Performance Reports</strong> weekly into DuckDB warehouse.</td>
+        <td>Gen AI Page Impressions + Deep-URL Organic CVR.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout emerald" style="margin:2px 0 0 0; padding:6.5px 10px; font-size:7.95pt;">
+    <div class="callout-title">Redirect Hygiene Check: Don&rsquo;t Strip <code>utm_source=chatgpt.com</code> on Edge Redirects</div>
+    Trailing-slash redirects, <code>http &rarr; https</code> upgrades, and locale routers (<code>/pricing &rarr; /en-us/pricing</code>) frequently drop query strings. Test <code>curl -I "https://yoursite.com/pricing?utm_source=chatgpt.com"</code> to verify query parameters survive every redirect hop.
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 7 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 8: BRAND HALLUCINATION & STALE-SOURCE AUDITS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Factual Accuracy &amp; Root-Cause Audits</span>
+    <span>Canonical brand_facts.json &amp; Third-Party Source Tracing</span>
+  </div>
+
+  <h2 class="page-title">Brand Hallucination &amp; Stale-Source Root-Cause Audits</h2>
+  <p class="page-lead" style="margin-bottom:6px;">
+    Winning a citation is counterproductive if an AI assistant tells buyers your software costs 3x its real price, lacks SOC2 compliance, or no longer integrates with Snowflake. Automated fact-checking against a single canonical truth file catches and fixes drift before it leaks pipeline.
+  </p>
+
+  <div class="grid-2" style="gap:10px; margin-bottom:6px;">
+    <div>
+      <h3 style="margin:0 0 4px 0; font-size:9.6pt;">1. Maintain a Canonical <code>brand_facts.json</code></h3>
+      <p style="font-size:7.7pt; margin:0 0 4px 0;">
+        Store version-controlled ground-truth specs in Git so your weekly prompt-audit pipeline can run an automated LLM-as-a-Judge diff against every captured AI response:
+      </p>
+      <pre class="code-block" style="margin:0; font-size:6.65pt; line-height:1.28;"><code>{
+  "brand": "Acme Cloud",
+  "verified_at": "2026-11-15",
+  "pricing_tiers": {
+    "Team": "$199/mo (up to 250 GB/mo)",
+    "Enterprise": "Custom annual + dedicated VPC"
+  },
+  "compliance": ["SOC2 Type II", "ISO 27001", "HIPAA BAA"],
+  "key_integrations": ["Kubernetes", "Snowflake", "Datadog", "AWS S3"],
+  "deprecated_claims": ["$99 Starter tier (retired 2024)", "On-prem only"]
+}</code></pre>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <h3 style="margin:0; font-size:9.6pt;">2. Trace Which Cited URL Injected the Error</h3>
+      <div class="card" style="padding:6.5px 9px; border-left:3px solid #db2777;">
+        <div class="card-title" style="font-size:8.4pt;">Step A: Extract All Cited Domains</div>
+        <p style="font-size:7.5pt; margin:0;">When the diff flags a contradiction (e.g., wrong price or missing feature), parse every footnote URL returned in that exact answer.</p>
+      </div>
+      <div class="card" style="padding:6.5px 9px; border-left:3px solid #0284c7;">
+        <div class="card-title" style="font-size:8.4pt;">Step B: Grep Cited Pages for the Stale String</div>
+        <p style="font-size:7.5pt; margin:0;">Fetch each cited URL to identify whether the error came from your own outdated docs, an old G2 listing, a 2024 Reddit thread, or model parametric memory.</p>
+      </div>
+      <div class="card" style="padding:6.5px 9px; border-left:3px solid #10b981;">
+        <div class="card-title" style="font-size:8.4pt;">Step C: Remediate at the Root &amp; Re-Verify</div>
+        <p style="font-size:7.5pt; margin:0;">Update the third-party directory, publish an explicit Answer-First correction on your owned SSR page, and track re-crawl in DuckDB logs.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin:2px 0 4px 0;">Common AI Hallucination Sources &amp; Remediation Playbook</h3>
+  <table class="clean-table" style="font-size:7.45pt; margin:2px 0 6px 0;">
+    <thead>
+      <tr>
+        <th style="width:22%;">Hallucination Type</th>
+        <th style="width:28%;">Typical Root-Cause Source</th>
+        <th style="width:26%;">Verification Method</th>
+        <th style="width:24%;">Fastest Permanent Fix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Outdated Pricing Tier</strong><br/><em>Quotes 2024 price</em></td>
+        <td>Stale G2 / Capterra profile, old launch blog post, or JS-only pricing table.</td>
+        <td><code>curl</code> raw HTML of <code>/pricing</code> + audit top 5 cited review sites.</td>
+        <td>SSR <code>Product</code>/<code>Offer</code> JSON-LD + update G2/Crunchbase + 301 old pricing blogs.</td>
+      </tr>
+      <tr>
+        <td><strong>Missing Compliance</strong><br/><em>&ldquo;Does not support HIPAA&rdquo;</em></td>
+        <td>Trust center gated behind login or PDF-only security whitepaper.</td>
+        <td>Check if <code>/security</code> renders plain HTML text without login wall.</td>
+        <td>Publish public SSR <code>/security</code> page with 50-word Answer-First compliance table.</td>
+      </tr>
+      <tr>
+        <td><strong>Ghost Integration</strong><br/><em>Invents or omits connector</em></td>
+        <td>Deprecated GitHub README or unmaintained partner marketplace page.</td>
+        <td>Cross-check cited URL against <code>brand_facts.json</code> integration list.</td>
+        <td>Archive dead repos, add canonical <code>/integrations</code> HTML matrix + <code>/llms.txt</code> index.</td>
+      </tr>
+      <tr>
+        <td><strong>Competitor Conflation</strong><br/><em>Mixes similarly named brand</em></td>
+        <td>Weak entity disambiguation; missing Wikidata Q-ID or <code>sameAs</code> graph.</td>
+        <td>Inspect <code>Organization</code> JSON-LD and Wikidata entity descriptions.</td>
+        <td>Unify <code>@id</code> + <code>sameAs</code> links across owned site, Wikidata, GitHub, and LinkedIn.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout magenta" style="margin:2px 0 0 0; padding:6.5px 10px; font-size:7.9pt;">
+    <div class="callout-title">Severity Triage Rule: Fix High-Intent Commercial Drift Within 72 Hours</div>
+    Score every detected hallucination by commercial blast radius: <strong>P0 (Critical)</strong> = wrong pricing, false security/compliance claim, or &ldquo;discontinued&rdquo; status; <strong>P1 (High)</strong> = missing flagship integration; <strong>P2 (Low)</strong> = minor founding date or HQ nuance. Route P0 alerts straight to Slack.
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 8 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 9: 5 COPY-PASTE MONITORING & ATTRIBUTION RECIPES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Ready-to-Run Telemetry Library</span>
+    <span>5 Copy-Paste SQL, Regex, JSON &amp; Audit Prompt Recipes</span>
+  </div>
+
+  <h2 class="page-title">5 Copy-Paste Monitoring &amp; Attribution Recipes</h2>
+  <p class="page-lead" style="margin-bottom:5px;">
+    Drop these five production snippets straight into DuckDB, Google Analytics 4, your scheduled prompt runner, and your weekly executive Slack digest.
+  </p>
+
+  <h3 style="margin:2px 0 2px 0; font-size:8.9pt;"><span class="num-badge">1</span> DuckDB AI Crawler Health &amp; 403/429 Detector SQL</h3>
+  <pre class="code-block" style="margin:0 0 5px 0; padding:4.5px 8px; font-size:6.55pt; line-height:1.25;"><code>SELECT date_trunc('day', EdgeStartTimestamp) AS day, ClientRequestURI AS url,
+  regexp_extract(ClientRequestUserAgent, '(OAI-SearchBot|PerplexityBot|Claude-SearchBot|Googlebot)') AS bot,
+  COUNT(*) AS reqs, COUNT(*) FILTER (WHERE EdgeResponseStatus = 200) AS ok_200,
+  COUNT(*) FILTER (WHERE EdgeResponseStatus IN (403, 429)) AS blocked_403_429
+FROM read_parquet('s3://edge-logs/cf/2026-11/*.parquet')
+WHERE bot != '' GROUP BY 1, 2, 3 HAVING blocked_403_429 &gt; 10 ORDER BY blocked_403_429 DESC LIMIT 25;</code></pre>
+
+  <h3 style="margin:2px 0 2px 0; font-size:8.9pt;"><span class="num-badge cyan">2</span> GA4 Custom AI Channel Group Regex Pattern (Source &amp; Referrer)</h3>
+  <pre class="code-block" style="margin:0 0 5px 0; padding:4.5px 8px; font-size:6.55pt; line-height:1.25;"><code># Place "AI Search &amp; Assistants" ABOVE Default Referral in GA4 Admin -&gt; Channel Groups
+^(.*\.)?(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|grok\.com|you\.com)$</code></pre>
+
+  <h3 style="margin:2px 0 2px 0; font-size:8.9pt;"><span class="num-badge magenta">3</span> Ground-Truth <code>brand_facts.json</code> Hallucination Diff Prompt</h3>
+  <pre class="code-block" style="margin:0 0 5px 0; padding:4.5px 8px; font-size:6.55pt; line-height:1.25;"><code>SYSTEM: You are a strict factual auditor. Compare the AI_ANSWER against BRAND_FACTS_JSON.
+Return ONLY valid JSON: {"accurate": bool, "severity": "NONE|P0|P1|P2", "drifts": [{"claim": str,
+"expected": str, "cited_url": str|null}]}. Flag any pricing, compliance, or integration mismatch.
+USER: BRAND_FACTS_JSON={{facts_json}} | CITED_URLS={{urls}} | AI_ANSWER={{answer_text}}</code></pre>
+
+  <h3 style="margin:2px 0 2px 0; font-size:8.9pt;"><span class="num-badge emerald">4</span> Multi-Run Prompt Panel JSON Schema &amp; Weighted SOV Scorer</h3>
+  <pre class="code-block" style="margin:0 0 5px 0; padding:4.5px 8px; font-size:6.55pt; line-height:1.25;"><code>{"run_id": "2026-W47", "prompt_id": "comp_014", "tier": "consideration", "engine": "perplexity",
+ "replicate": 3, "brand_score": 2, "cited_urls": ["https://acmecloud.io/pricing"],
+ "footnote_rank": 2, "competitors_named": ["RivalCorp", "OpenMetric"], "hallucination_p0": false}
+# Python SOV: weighted_sov = sum(r["brand_score"] for r in runs) / (3 * len(runs)) * 100</code></pre>
+
+  <h3 style="margin:2px 0 2px 0; font-size:8.9pt;"><span class="num-badge amber">5</span> Weekly Executive AI SOV &amp; Pipeline Digest Prompt</h3>
+  <pre class="code-block" style="margin:0 0 5px 0; padding:4.5px 8px; font-size:6.55pt; line-height:1.25;"><code>Summarize this week's DuckDB AI Telemetry JSON in &lt;140 words for leadership:
+1) 4-Engine Weighted SOV delta vs 4-week rolling mean (flag only shifts &gt;= 5 pts).
+2) Any P0/P1 brand hallucinations + the exact third-party URL to fix this week.
+3) Top 3 bot-fetched URLs with 403/429 WAF errors. 4) GA4 AI Referral + HDYHAU pipeline $.</code></pre>
+
+  <div class="callout" style="margin:3px 0 0 0; padding:6px 10px; font-size:7.8pt;">
+    <div class="callout-title">Automation Tip: Version Every Prompt &amp; Schema Alongside Your DuckDB SQL</div>
+    Store all five artifacts inside a single <code>/telemetry/ai-search/</code> repo directory so engineering, content, and revenue ops share one reproducible pipeline with auditable Git diffs whenever prompts or regex rules evolve.
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 9 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 10: CONNECTING AI CITATIONS TO PIPELINE & REVENUE ROI ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Commercial Impact &amp; Executive Reporting</span>
+    <span>Conversion Intent, Assisted Pipeline &amp; Board-Ready ROI</span>
+  </div>
+
+  <h2 class="page-title">Connecting AI Citations to Pipeline &amp; Revenue ROI</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    AI search will rarely match the raw top-of-funnel click volume of legacy SEO blog posts&mdash;and judging it on traffic volume misses the point. Because buyers complete early filtering inside ChatGPT, Perplexity, or Claude, visitors who click a citation arrive pre-qualified and convert at <strong>2&ndash;4x higher rates</strong>.
+  </p>
+
+  <!-- 4-KPI Highlight Strip -->
+  <div class="grid-4" style="margin-bottom:7px;">
+    <div class="kpi-box">
+      <div class="kpi-val">2&ndash;4x</div>
+      <div class="kpi-lbl">Higher demo/trial CVR vs. generic organic blog visits</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-val magenta">30&ndash;55%</div>
+      <div class="kpi-lbl">Share of AI-influenced deals arriving via Dark-AI Direct</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-val emerald">$3.80+</div>
+      <div class="kpi-lbl">Higher pipeline value per session on cited landing URLs</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-val">-22%</div>
+      <div class="kpi-lbl">Shorter sales cycle when buyers pre-vet specs in AI</div>
+    </div>
+  </div>
+
+  <!-- Inline SVG Comparison Chart: Volume vs Conversion & Revenue per Session -->
+  <div class="figure-box" style="background:#040d21; padding:8px 12px; border-color:#0891b2; margin-bottom:7px;">
+    <svg viewBox="0 0 700 128" width="100%" height="128" xmlns="http://www.w3.org/2000/svg">
+      <text x="14" y="18" fill="#67e8f9" font-size="7.6" font-weight="700">WHY VOLUME ALONE MISLEADS: GENERIC ORGANIC BLOG VS. AI CITATION REFERRALS (ILLUSTRATIVE B2B BENCHMARK)</text>
+
+      <!-- Left Chart: Conversion Rate -->
+      <text x="14" y="42" fill="#cbd5e1" font-size="7.2" font-weight="700">Demo / Signup Conversion Rate</text>
+      <text x="14" y="61" fill="#94a3b8" font-size="6.9">Generic Blog</text>
+      <rect x="86" y="51" width="72" height="14" rx="3" fill="#334155"/>
+      <text x="164" y="61" fill="#cbd5e1" font-size="7" font-weight="700">1.4%</text>
+
+      <text x="14" y="83" fill="#a5f3fc" font-size="6.9" font-weight="700">AI Search Cite</text>
+      <rect x="86" y="73" width="215" height="14" rx="3" fill="#06b6d4"/>
+      <text x="307" y="83" fill="#22d3ee" font-size="7.3" font-weight="800">4.6% (3.3x)</text>
+
+      <text x="14" y="105" fill="#fbcfe8" font-size="6.9" font-weight="700">AI + HDYHAU</text>
+      <rect x="86" y="95" width="232" height="14" rx="3" fill="#ec4899"/>
+      <text x="324" y="105" fill="#f472b6" font-size="7.3" font-weight="800">5.1% (3.6x)</text>
+
+      <!-- Divider -->
+      <line x1="364" y1="28" x2="364" y2="118" stroke="#155e75" stroke-width="1"/>
+
+      <!-- Right Chart: Pipeline Revenue per 1,000 Sessions -->
+      <text x="380" y="42" fill="#cbd5e1" font-size="7.2" font-weight="700">Qualified Pipeline per 1,000 Sessions</text>
+      <text x="380" y="61" fill="#94a3b8" font-size="6.9">Generic Blog</text>
+      <rect x="456" y="51" width="64" height="14" rx="3" fill="#334155"/>
+      <text x="526" y="61" fill="#cbd5e1" font-size="7" font-weight="700">$18k</text>
+
+      <text x="380" y="83" fill="#a5f3fc" font-size="6.9" font-weight="700">AI Search Cite</text>
+      <rect x="456" y="73" width="176" height="14" rx="3" fill="#10b981"/>
+      <text x="638" y="83" fill="#34d399" font-size="7.3" font-weight="800">$62k</text>
+
+      <text x="380" y="105" fill="#fde68a" font-size="6.9" font-weight="700">Cited Pricing</text>
+      <rect x="456" y="95" width="204" height="14" rx="3" fill="#0284c7"/>
+      <text x="666" y="105" fill="#7dd3fc" font-size="7.3" font-weight="800">$78k</text>
+    </svg>
+  </div>
+
+  <h3 style="margin:2px 0 4px 0;">Monthly Board-Ready AI Revenue Scorecard (Zero Vanity Numbers)</h3>
+  <table class="clean-table" style="font-size:7.45pt; margin:2px 0 6px 0;">
+    <thead>
+      <tr>
+        <th style="width:23%;">Board Metric</th>
+        <th style="width:33%;">Exact Calculation</th>
+        <th style="width:22%;">Why Executives Care</th>
+        <th style="width:22%;">Vanity Metric Replaced</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>AI-Attributed Pipeline $</strong></td>
+        <td>CRM opps where <code>channel = AI Search</code> OR <code>hdyhau_tag = AI</code>.</td>
+        <td>Ties AI citations directly to qualified pipeline &amp; closed-won ARR.</td>
+        <td>Raw AI mention counts with no commercial tie-in.</td>
+      </tr>
+      <tr>
+        <td><strong>Landing-Page Rev / Session</strong></td>
+        <td><code>Attributed Revenue / AI Sessions</code> grouped by top cited landing URL.</td>
+        <td>Shows which docs, pricing, or benchmark pages earn real buyers.</td>
+        <td>Total sitewide pageviews across low-intent blog posts.</td>
+      </tr>
+      <tr>
+        <td><strong>High-Intent Weighted SOV</strong></td>
+        <td>4-week rolling Weighted SOV on <em>Consideration + High-Intent</em> prompts only.</td>
+        <td>Measures competitive win rate where shortlist decisions happen.</td>
+        <td>Single-run branded prompt screenshots.</td>
+      </tr>
+      <tr>
+        <td><strong>Assisted Conversion Share</strong></td>
+        <td>% of closed-won deals with an AI touch or cited-URL view pre-demo.</td>
+        <td>Quantifies multi-touch influence across longer B2B buying cycles.</td>
+        <td>Last-click-only GA4 referral counts.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout emerald" style="margin:2px 0 0 0; padding:6.5px 10px; font-size:7.9pt;">
+    <div class="callout-title">Reporting Rule: Never Double-Count GA4 Referrals and Self-Reported HDYHAU</div>
+    Deduplicate at the CRM Opportunity ID level: if a prospect clicked a <code>perplexity.ai</code> citation <em>and</em> typed &ldquo;Perplexity&rdquo; into the demo form, count the deal once under <code>AI-Attributed Pipeline</code> while tagging both signals for channel confidence.
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 10 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 11: AUTOMATED WEEKLY AI VISIBILITY OPS LOOP ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Automated Weekly Ops Loop</span>
+    <span>Cron Telemetry, DuckDB Warehouse, Slack Alerts &amp; Fix Queue</span>
+  </div>
+
+  <h2 class="page-title">Automated Weekly AI Visibility Ops Loop</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Manual spreadsheets die after month two. Wire your prompt runner, CDN log sync, and Search Console exports into a lightweight DuckDB warehouse that automatically fires Slack alerts and populates a prioritized content/GEO fix queue every Monday morning.
+  </p>
+
+  <!-- Inline SVG Weekly Ops Loop -->
+  <div class="figure-box" style="background:#040d21; padding:9px 12px; border-color:#0891b2; margin-bottom:8px;">
+    <svg viewBox="0 0 700 188" width="100%" height="188" xmlns="http://www.w3.org/2000/svg">
+      <!-- Col 1: Automated Ingest (3 stacked boxes) -->
+      <rect x="8" y="10" width="166" height="48" rx="7" fill="#071733" stroke="#06b6d4" stroke-width="1.4"/>
+      <text x="91" y="27" text-anchor="middle" fill="#67e8f9" font-size="7.3" font-weight="700">CRON PROMPT RUNNER</text>
+      <text x="91" y="40" text-anchor="middle" fill="#e2e8f0" font-size="6.9">50&ndash;150 prompts x 4 runs</text>
+      <text x="91" y="51" text-anchor="middle" fill="#94a3b8" font-size="6.4">ChatGPT, Perplexity, AI Mode, Claude</text>
+
+      <rect x="8" y="68" width="166" height="48" rx="7" fill="#071733" stroke="#0284c7" stroke-width="1.4"/>
+      <text x="91" y="85" text-anchor="middle" fill="#7dd3fc" font-size="7.3" font-weight="700">EDGE LOG SYNC</text>
+      <text x="91" y="98" text-anchor="middle" fill="#e2e8f0" font-size="6.9">Cloudflare / Vercel / Nginx</text>
+      <text x="91" y="109" text-anchor="middle" fill="#94a3b8" font-size="6.4">Verified bot hits + 403/429 codes</text>
+
+      <rect x="8" y="126" width="166" height="48" rx="7" fill="#071733" stroke="#10b981" stroke-width="1.4"/>
+      <text x="91" y="143" text-anchor="middle" fill="#6ee7b7" font-size="7.3" font-weight="700">GSC GEN AI + GA4 + CRM</text>
+      <text x="91" y="156" text-anchor="middle" fill="#e2e8f0" font-size="6.9">AI Impressions &amp; Referrals</text>
+      <text x="91" y="167" text-anchor="middle" fill="#94a3b8" font-size="6.4">GA4 AI Channel + HDYHAU opps</text>
+
+      <!-- Arrows Col 1 -> Col 2 -->
+      <path d="M174 34 L204 82" stroke="#06b6d4" stroke-width="1.8"/>
+      <path d="M174 92 L204 92" stroke="#0284c7" stroke-width="1.8"/>
+      <path d="M174 150 L204 102" stroke="#10b981" stroke-width="1.8"/>
+      <polygon points="201,87 209,92 201,97" fill="#22d3ee"/>
+
+      <!-- Col 2: DuckDB Warehouse -->
+      <rect x="210" y="24" width="148" height="136" rx="9" fill="#180d2e" stroke="#ec4899" stroke-width="1.8"/>
+      <text x="284" y="43" text-anchor="middle" fill="#f9a8d4" font-size="7.5" font-weight="700">CENTRAL STORE</text>
+      <text x="284" y="59" text-anchor="middle" fill="#ffffff" font-size="9.6" font-weight="800">DuckDB Warehouse</text>
+      <rect x="221" y="70" width="126" height="24" rx="4" fill="#2b1445" stroke="#db2777" stroke-width="0.9"/>
+      <text x="284" y="85" text-anchor="middle" fill="#fce7f3" font-size="6.9">Rolling 4-Wk SOV Table</text>
+      <rect x="221" y="100" width="126" height="24" rx="4" fill="#2b1445" stroke="#db2777" stroke-width="0.9"/>
+      <text x="284" y="115" text-anchor="middle" fill="#fce7f3" font-size="6.9">brand_facts.json Diffs</text>
+      <rect x="221" y="130" width="126" height="24" rx="4" fill="#2b1445" stroke="#db2777" stroke-width="0.9"/>
+      <text x="284" y="145" text-anchor="middle" fill="#fce7f3" font-size="6.9">URL Crawl + Pipeline Join</text>
+
+      <!-- Arrow Col 2 -> Col 3 -->
+      <path d="M358 92 L380 92" stroke="#ec4899" stroke-width="2"/>
+      <polygon points="378,87 386,92 378,97" fill="#ec4899"/>
+
+      <!-- Col 3: Slack Alerts -->
+      <rect x="387" y="24" width="142" height="136" rx="9" fill="#1f1122" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="458" y="43" text-anchor="middle" fill="#fde68a" font-size="7.4" font-weight="700">AUTOMATED ALERTS</text>
+      <text x="458" y="59" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Slack Triage Bot</text>
+      <text x="458" y="79" text-anchor="middle" fill="#fca5a5" font-size="7" font-weight="700">P0 Hallucination Alert</text>
+      <text x="458" y="92" text-anchor="middle" fill="#cbd5e1" font-size="6.5">Price/compliance drift &gt; 0</text>
+      <text x="458" y="112" text-anchor="middle" fill="#f9a8d4" font-size="7" font-weight="700">WAF 403/429 Spike</text>
+      <text x="458" y="125" text-anchor="middle" fill="#cbd5e1" font-size="6.5">Bot error rate &gt; 2% on /docs</text>
+      <text x="458" y="145" text-anchor="middle" fill="#67e8f9" font-size="7" font-weight="700">SOV Drop &ge; 6 pts</text>
+
+      <!-- Arrow Col 3 -> Col 4 -->
+      <path d="M529 92 L551 92" stroke="#10b981" stroke-width="2"/>
+      <polygon points="549,87 557,92 549,97" fill="#10b981"/>
+
+      <!-- Col 4: Fix Queue -->
+      <rect x="558" y="24" width="134" height="136" rx="9" fill="#062321" stroke="#10b981" stroke-width="1.6"/>
+      <text x="625" y="43" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">ACTION SPRINT</text>
+      <text x="625" y="59" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Content / GEO Queue</text>
+      <text x="625" y="80" text-anchor="middle" fill="#d1fae5" font-size="6.9">&bull; Unblock WAF rules</text>
+      <text x="625" y="96" text-anchor="middle" fill="#d1fae5" font-size="6.9">&bull; Fix stale G2 / docs</text>
+      <text x="625" y="112" text-anchor="middle" fill="#d1fae5" font-size="6.9">&bull; Upgrade SSR capsules</text>
+      <text x="625" y="128" text-anchor="middle" fill="#d1fae5" font-size="6.9">&bull; Refresh JSON-LD</text>
+      <text x="625" y="148" text-anchor="middle" fill="#34d399" font-size="6.6" font-weight="700">Re-verify next Monday</text>
+
+      <!-- Feedback Loop Arrow -->
+      <path d="M625 160 L625 180 L91 180 L91 174" fill="none" stroke="#22d3ee" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <polygon points="87,176 91,170 95,176" fill="#22d3ee"/>
+    </svg>
+  </div>
+
+  <h3 style="margin:2px 0 4px 0;">Weekly &amp; Monthly AI Visibility Ops Cadence</h3>
+  <table class="clean-table" style="font-size:7.5pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:15%;">Cadence</th>
+        <th style="width:20%;">Primary Owner</th>
+        <th style="width:39%;">Automated Check &amp; Review Ritual</th>
+        <th style="width:26%;">Concrete Output</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Daily (Auto)</strong></td>
+        <td>Infra / Platform</td>
+        <td>DuckDB edge log query checks verified AI search bots for <code>403/429</code> spikes and SSR TTFB &gt; 800 ms.</td>
+        <td>Instant Slack alert + WAF allowlist fix within 24h.</td>
+      </tr>
+      <tr>
+        <td><strong>Weekly (Mon)</strong></td>
+        <td>Growth / GEO Lead</td>
+        <td>Review 4-engine multi-run SOV panel, P0/P1 hallucination diffs, and top bot-fetched URLs vs. GA4 clicks.</td>
+        <td>3&ndash;5 prioritized tickets in Content/GEO Fix Queue.</td>
+      </tr>
+      <tr>
+        <td><strong>Monthly</strong></td>
+        <td>Marketing + RevOps</td>
+        <td>Join GA4 AI Search channel + CRM HDYHAU opps + GSC Gen AI impressions into Board Revenue Scorecard.</td>
+        <td>Executive ROI deck + landing-page CVR roadmap.</td>
+      </tr>
+      <tr>
+        <td><strong>Quarterly</strong></td>
+        <td>Product + Brand</td>
+        <td>Audit <code>brand_facts.json</code>, refresh off-site directories (G2, Wikidata, GitHub), and expand prompt cohort.</td>
+        <td>Updated truth file + frozen next-quarter prompt panel.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin:2px 0 0 0; padding:6.5px 10px; font-size:7.9pt;">
+    <div class="callout-title">Keep the Stack Lightweight: DuckDB + GitHub Actions Beats Bloated SaaS</div>
+    A single scheduled GitHub Action running a Python prompt runner + DuckDB SQL script over S3/R2 logs costs under $40/month in API and compute fees&mdash;giving you full raw data ownership and zero vendor lock-in.
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 11 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 12: TROUBLESHOOTING CLINIC & TELEMETRY PRE-FLIGHT ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; Diagnostics &amp; Telemetry Pre-Flight</span>
+    <span>Troubleshooting Clinic &amp; 8-Point Launch Verification</span>
+  </div>
+
+  <h2 class="page-title">Troubleshooting Clinic &amp; Telemetry Pre-Flight</h2>
+  <p class="page-lead" style="margin-bottom:6px;">
+    Diagnose the four most common AI monitoring and attribution failures rapidly&mdash;then lock in your measurement stack with the 8-point telemetry pre-flight checklist before reporting numbers to leadership.
+  </p>
+
+  <table class="clean-table" style="font-size:7.45pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:25%;">Symptom / Failure</th>
+        <th style="width:28%;">Root Cause</th>
+        <th style="width:47%;">Fast Diagnostic &amp; Permanent Fix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. AI traffic showing up as Direct in GA4</strong></td>
+        <td>Custom AI channel missing or ordered <em>below</em> Referral; mobile apps strip referrers; redirects drop <code>utm_source</code>.</td>
+        <td>Move <code>AI Search &amp; Assistants</code> regex channel above Referral, preserve UTMs on all 301/302 edge redirects, and add a free-text HDYHAU field on demo forms.</td>
+      </tr>
+      <tr>
+        <td><strong>2. Wild week-to-week SOV swings (&plusmn;20 pts)</strong></td>
+        <td>Single-run prompt checks, logged-in account memory bias, or rotating prompts mid-quarter.</td>
+        <td>Freeze a 50&ndash;150 prompt panel, run 3&ndash;5 stateless replicates per prompt, and chart 4-week rolling Weighted SOV with a &ge;5-pt significance threshold.</td>
+      </tr>
+      <tr>
+        <td><strong>3. <code>OAI-SearchBot</code> hitting 403 despite <code>robots.txt</code> Allow</strong></td>
+        <td>Cloudflare Bot Fight Mode, AWS WAF managed rules, or rate-limiters override <code>robots.txt</code> at the network edge.</td>
+        <td>Query DuckDB logs by status code + IP CIDR, whitelist verified <code>OAI-SearchBot</code>, <code>PerplexityBot</code>, and <code>Claude-SearchBot</code> in WAF rules, and verify <code>200 OK</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>4. Persistent pricing hallucination across engines</strong></td>
+        <td>Stale third-party directories (old G2/Capterra/blogs) contradict your site, or pricing table renders only via client JS.</td>
+        <td>Run a <code>brand_facts.json</code> diff to extract the exact cited URL injecting the old price, update those third-party profiles, and serve SSR <code>Offer</code> JSON-LD.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin:3px 0 4px 0;">8-Point AI Search Telemetry Pre-Flight Checklist</h3>
+  <div class="check-grid">
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>1. Stratified Prompt Panel Frozen:</strong> 50&ndash;150 unbranded buyer prompts balanced across Awareness, Consideration, and High-Intent tiers.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>2. Multi-Run Replicates Active:</strong> 3&ndash;5 stateless runs per prompt scored on the 0&ndash;3 Citation Rubric with 4-week rolling averages.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>3. Edge Logs Syncing to DuckDB:</strong> Cloudflare, Vercel, or Nginx logs ingested daily with verified AI bot IP CIDR classification.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>4. WAF 403/429 Alerting Live:</strong> Automated Slack alert triggers whenever verified live search bots exceed a 2% non-200 error rate.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>5. GA4 AI Channel Ordered First:</strong> Custom <code>AI Search &amp; Assistants</code> regex placed above Referral; redirect UTM retention verified.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>6. Dark-AI HDYHAU Field Live:</strong> Free-text self-reported source on demo/trial forms auto-tagged into CRM <code>ai_assisted</code> pipeline.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>7. <code>brand_facts.json</code> Diff Running:</strong> Weekly LLM-as-a-Judge audit flags P0 pricing, compliance, or integration drift with cited root URLs.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>8. Board Scorecard Deduplicated:</strong> Monthly reporting ties AI referrals + dark-AI opps to revenue per session without double-counting.</div>
+    </div>
+  </div>
+
+  <div class="callout emerald" style="margin:7px 0 0 0; padding:6.5px 10px; font-size:7.9pt;">
+    <div class="callout-title">Final Takeaway: What Gets Triangulated Gets Funded</div>
+    Teams that rely on random ChatGPT screenshots struggle to defend AI search budgets. Teams that pair statistically sound prompt panels with DuckDB crawler logs, clean GA4 AI channels, and deduplicated CRM pipeline turn AI visibility into a measurable, repeatable revenue engine.
+  </div>
+
+  <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 12 of 12</span></div>
+</section>
+
+</body>
+</html>
