@@ -495,15 +495,15 @@
 
   <div class="grid-2" style="margin-top:4px;">
     <div class="card-tint">
-      <div class="card-title">CIMD vs. DCR: Why 2026 Favors CIMD</div>
-      <p style="font-size:7.9pt; margin:0;"><strong>Dynamic Client Registration (DCR)</strong> can pollute your IdP with thousands of anonymous client rows. <strong>CIMD</strong> lets an MCP client host a static JSON file at <code>https://app.co/oauth/client-metadata.json</code> as its <code>client_id</code>. Always guard CIMD fetches against SSRF and pin <code>redirect_uris</code>.</p>
+      <div class="card-title">MCP 2026-07-28: CIMD Standard &amp; DCR Deprecation</div>
+      <p style="font-size:7.9pt; margin:0;">MCP <strong>2026-07-28</strong> formally deprecates <strong>DCR</strong> (earliest removal <code>2027-07-28</code>) in favor of <strong>CIMD</strong> (<code>draft-03</code>), where a client hosts static JSON at its HTTPS <code>client_id</code> URL. Guard CIMD fetches against SSRF, pin <code>redirect_uris</code>, and adopt stable <code>ext-auth</code> extensions (<strong>ID-JAG</strong> &amp; <strong>Client Credentials</strong>).</p>
     </div>
     <div class="card-crimson">
       <div class="card-title">Mandatory Security Invariants</div>
       <ul style="font-size:7.9pt; margin:0; padding-left:15px;">
         <li><strong>PKCE S256 only</strong>&mdash;reject <code>plain</code> and un-PKCE'd flows.</li>
         <li><strong>Strict <code>aud</code> match</strong>&mdash;reject tokens minted for other APIs.</li>
-        <li><strong>No wildcard redirects</strong>&mdash;exact scheme, host, and path.</li>
+        <li><strong>Rotate public refresh tokens</strong> &amp; ban wildcard redirects.</li>
       </ul>
     </div>
   </div>
