@@ -183,7 +183,7 @@
     <div class="card-warm" style="border-top:3px solid #c2410c;">
       <div class="card-title"><span class="num-badge">1</span> Runtime Prerequisites</div>
       <ul style="font-size:8.1pt; margin:3px 0 0 0;">
-        <li><strong>Version Floors:</strong> CLI <code>v2.1.287+</code>, Desktop Code tab <code>v2.1.286+</code>, or VS Code extension <code>v2.1.299+</code> (in the VS Code chat panel, hooks run but <code>ui.render</code> requires the terminal/Desktop tab or <code>v2.1.299+</code>).</li>
+        <li><strong>Version Floors &amp; Dec 2026:</strong> CLI <code>v2.1.287+</code> (<code>v2.1.337+</code> adds direct GitHub URL plugin/mod installs), Desktop <code>v2.1.286+</code> (custom Code-tab themes), or VS Code <code>v2.1.299+</code>.</li>
         <li><strong>Zero Build Chain Needed:</strong> Native <code>.ts</code> and <code>.js</code> ES modules load directly without Webpack, Vite, or <code>node_modules</code>.</li>
         <li><strong>Built-In Validator:</strong> Run <code>claude plugin validate ./my-mod</code> to trigger static capability scanning before enabling any mod.</li>
       </ul>
@@ -458,49 +458,49 @@ claude plugin validate ./my-guardrail-mod            # Audits $ API usage, block
   </div>
 
   <h2 class="page-title">The Mods API (<code>$</code>), Zero-NPM Rule &amp; <code>/commands</code></h2>
-  <p class="page-lead">
+  <p class="page-lead" style="margin-bottom:5px; font-size:8.65pt;">
     Inside a mod, standard Node globals like <code>require('fs')</code>, <code>process.env</code>, and external <code>npm</code> packages are intentionally off-limits. Instead, every host action flows through the structured <strong><code>$</code> Mods API</strong> so Claude Code can statically audit what a plugin touches before it ever runs.
   </p>
 
-  <h3>Core Namespaces Inside the <code>$</code> Capability Handle</h3>
-  <div class="grid-3" style="margin-bottom:7px;">
-    <div class="card" style="border-top:2.5px solid #ea580c;">
-      <div class="card-title"><code>$.ui</code> &amp; Layout</div>
-      <p style="font-size:7.85pt; margin:0;">Trigger <code>$.ui.toast()</code> alerts, pin <code>$.ui.status()</code> text, open <code>$.ui.open()</code> panes, and resolve <code>Box</code>/<code>Text</code> trees via <code>$.ui.resolve(e)</code>.</p>
+  <h3 style="margin:4px 0 4px 0;">Core Namespaces Inside the <code>$</code> Capability Handle</h3>
+  <div class="grid-3" style="margin-bottom:5px; gap:7px;">
+    <div class="card" style="padding:6px 8px; border-top:2.5px solid #ea580c;">
+      <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;"><code>$.ui</code> &amp; Layout</div>
+      <p style="font-size:7.5pt; line-height:1.3; margin:0;">Trigger <code>$.ui.toast()</code> alerts, pin <code>$.ui.status()</code> text, open <code>$.ui.open()</code> panes, and resolve <code>Box</code>/<code>Text</code> trees via <code>$.ui.resolve(e)</code>.</p>
     </div>
-    <div class="card" style="border-top:2.5px solid #d97706;">
-      <div class="card-title"><code>$.state</code> &amp; <code>$.timer</code></div>
-      <p style="font-size:7.85pt; margin:0;">Persist reactive key-value state across reloads (<code>$.state.get/set</code> or <code>atom()</code>) and schedule clean session-scoped intervals.</p>
+    <div class="card" style="padding:6px 8px; border-top:2.5px solid #d97706;">
+      <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;"><code>$.state</code> &amp; <code>$.timer</code></div>
+      <p style="font-size:7.5pt; line-height:1.3; margin:0;">Persist reactive key-value state across reloads (<code>$.state.get/set</code> or <code>atom()</code>) and schedule clean session-scoped intervals.</p>
     </div>
-    <div class="card" style="border-top:2.5px solid #0891b2;">
-      <div class="card-title"><code>$.fs</code> &amp; <code>$.process</code></div>
-      <p style="font-size:7.85pt; margin:0;">Read workspace metadata or execute quick binaries (<code>$.process.run(['git', 'status'])</code>) safely without spawning a shell.</p>
+    <div class="card" style="padding:6px 8px; border-top:2.5px solid #0891b2;">
+      <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;"><code>$.fs</code> &amp; <code>$.process</code></div>
+      <p style="font-size:7.5pt; line-height:1.3; margin:0;">Read workspace metadata or execute quick binaries (<code>$.process.run(['git', 'status'])</code>) safely without spawning a shell.</p>
     </div>
-    <div class="card" style="border-top:2.5px solid #059669;">
-      <div class="card-title"><code>$.command</code></div>
-      <p style="font-size:7.85pt; margin:0;">Register custom autocomplete slash commands on <code>session.start</code> with argument hints and instant local execution.</p>
+    <div class="card" style="padding:6px 8px; border-top:2.5px solid #059669;">
+      <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;"><code>$.command</code></div>
+      <p style="font-size:7.5pt; line-height:1.3; margin:0;">Register custom autocomplete slash commands on <code>session.start</code> with argument hints and instant local execution.</p>
     </div>
-    <div class="card" style="border-top:2.5px solid #7c3aed;">
-      <div class="card-title"><code>$.model</code></div>
-      <p style="font-size:7.85pt; margin:0;">Run lightweight sidecar completions (e.g., Haiku classification or prompt cleanup) without polluting the main chat transcript.</p>
+    <div class="card" style="padding:6px 8px; border-top:2.5px solid #7c3aed;">
+      <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;"><code>$.model</code></div>
+      <p style="font-size:7.5pt; line-height:1.3; margin:0;">Run lightweight sidecar completions (e.g., Haiku classification or prompt cleanup) without polluting the main chat transcript.</p>
     </div>
-    <div class="card" style="border-top:2.5px solid #e11d48;">
-      <div class="card-title"><code>$.session</code></div>
-      <p style="font-size:7.85pt; margin:0;">Inspect token usage, active model tier, working directory, and cache timestamps to power real-time status gauges.</p>
+    <div class="card" style="padding:6px 8px; border-top:2.5px solid #e11d48;">
+      <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;"><code>$.session</code></div>
+      <p style="font-size:7.5pt; line-height:1.3; margin:0;">Inspect token usage, active model tier, working directory, and cache timestamps to power real-time status gauges.</p>
     </div>
   </div>
 
-  <div class="callout amber" style="margin:2px 0 7px 0;">
-    <div class="callout-title">Why External <code>npm</code> Packages, React &amp; WASM Binaries Are Blocked</div>
+  <div class="callout amber" style="margin:2px 0 5px 0; padding:6px 9px; font-size:7.85pt; line-height:1.34;">
+    <div class="callout-title" style="margin-bottom:2px;">Why External <code>npm</code> Packages, React &amp; WASM Binaries Are Blocked</div>
     When you run <code>claude plugin validate</code> or install a third-party mod, Claude Code&rsquo;s <strong>static capability scanner</strong> parses the abstract syntax tree of <code>register.ts</code> to list every <code>$</code> namespace and event hook the mod uses (for example: <em>reads files via <code>$.fs</code>, intercepts <code>tool.call</code>, makes zero network calls</em>). Allowing opaque <code>node_modules</code> trees, React reconcilers, or compiled <code>.wasm</code> blobs would blind static analysis and hide supply-chain attacks. Keep mods pure, lean TypeScript&mdash;and delegate heavy SDK work to an MCP server.
   </div>
 
-  <h3>Building Zero-LLM-Latency Slash Commands with <code>command.run</code></h3>
-  <p style="font-size:8.45pt;">
+  <h3 style="margin:4px 0 3px 0;">Building Zero-LLM-Latency Slash Commands with <code>command.run</code></h3>
+  <p style="font-size:8.1pt; margin:0 0 4px 0;">
     Markdown slash commands send a prompt to Claude and wait seconds for token generation. Mod-registered commands intercept <code>command.run</code> locally and return instant results in under a millisecond at <strong>zero token cost</strong>:
   </p>
 
-  <pre class="code-block" style="padding:6.5px 9px; font-size:7.05pt; line-height:1.35;"><code>export function register(on: any) {
+  <pre class="code-block" style="padding:5px 8px; font-size:6.85pt; line-height:1.28; margin:2px 0 5px 0;"><code>export function register(on: any) {
   // Register /checkpoint in Claude Code's slash-command autocomplete menu on startup
   on('session.start', async ($: any, e: any, next: any) => {
     await $.command.register({
@@ -523,8 +523,8 @@ claude plugin validate ./my-guardrail-mod            # Audits $ API usage, block
   });
 }</code></pre>
 
-  <div class="callout emerald" style="margin:3px 0 0 0;">
-    <div class="callout-title">Hybrid Pattern: Local Fast-Path First, Optional Sidecar Model Second</div>
+  <div class="callout emerald" style="margin:2px 0 0 0; padding:5.5px 9px; font-size:7.85pt; line-height:1.34;">
+    <div class="callout-title" style="margin-bottom:2px;">Hybrid Pattern: Local Fast-Path First, Optional Sidecar Model Second</div>
     Inside <code>command.run</code>, handle deterministic checks (Git state, port checks, regex lint) in pure TypeScript first, and call <code>$.model.complete({ model: 'haiku', prompt })</code> only when natural-language synthesis is needed.
   </div>
 

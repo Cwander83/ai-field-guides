@@ -190,32 +190,32 @@
         <td>Preserves reading order and merged table spans cleanly on local hardware.</td>
       </tr>
       <tr>
-        <td><strong>Docling VLM</strong><br/><span style="font-size:7.1pt; color:#64748b;">Granite-Docling 258M</span></td>
+        <td><strong>Docling VLM</strong><br/><span style="font-size:7.1pt; color:#64748b;">Granite Docling V2 (500M/2B)</span></td>
         <td>Complex math, dense scans, chart-heavy PDFs</td>
-        <td>Apple MPS or NVIDIA GPU recommended</td>
+        <td>Local Mac (MPS) or NVIDIA GPU; open weights</td>
         <td>Compact DocTags, Markdown, HTML</td>
-        <td>End-to-end vision parsing replaces multi-step OCR chaining; heavier VRAM footprint.</td>
+        <td>Nov 2026 V2 open models replace multi-step OCR chaining; runs locally even on Mac.</td>
       </tr>
       <tr>
-        <td><strong>Crawl4AI (CSS)</strong><br/><span style="font-size:7.1pt; color:#64748b;">v0.9.5 JsonCssExtraction</span></td>
+        <td><strong>Crawl4AI (CSS)</strong><br/><span style="font-size:7.1pt; color:#64748b;">v0.9.6 JsonCssExtraction</span></td>
         <td>Repeated catalog cards, docs, tables, SPAs</td>
-        <td>Local Playwright or Crawl4AI Cloud; 0 LLM tokens</td>
+        <td>Local Playwright or Crawl4AI Cloud (MCP); 0 LLM tokens</td>
         <td>Structured JSON + <code>fit_markdown</code></td>
         <td>Blazing fast and deterministic once CSS or XPath selectors are mapped.</td>
       </tr>
       <tr>
-        <td><strong>Crawl4AI (LLM)</strong><br/><span style="font-size:7.1pt; color:#64748b;">v0.9.5 + Docker API</span></td>
+        <td><strong>Crawl4AI (LLM)</strong><br/><span style="font-size:7.1pt; color:#64748b;">v0.9.6 + Cloud / Docker</span></td>
         <td>Irregular layouts, articles, mixed prose pages</td>
         <td>Local Playwright + LLM API tokens</td>
         <td>Pydantic JSON + pruned Markdown</td>
-        <td>Handles changing DOM shapes flexibly; hardened v0.9+ Docker API &amp; <code>CacheMode</code> enum.</td>
+        <td>Handles changing DOM shapes flexibly; hardened v0.9.6 Docker API, Cloud MCP &amp; <code>CacheMode</code>.</td>
       </tr>
       <tr>
         <td><strong>Firecrawl v2 Cloud</strong><br/><span style="font-size:7.1pt; color:#64748b;">5 Endpoints + Alexandria</span></td>
         <td>Hard-to-scrape sites, sitemaps, 550+ data providers</td>
         <td>Managed credits (1/scrape, 2/search); 2-day cache</td>
-        <td>Markdown, JSON, Alexandria records, Interact</td>
-        <td>Scrape, Crawl, Map, Search, Interact persistent logins, and Alexandria Research Index.</td>
+        <td>Markdown, JSON, Alexandria records &amp; Skills</td>
+        <td>Scrape, Crawl, Map, Search, Interact logins, Alexandria Skills (Dec 2026) &amp; Dev/Research Index.</td>
       </tr>
       <tr>
         <td><strong>Firecrawl Self-Host</strong><br/><span style="font-size:7.1pt; color:#64748b;">Docker Compose</span></td>
@@ -230,22 +230,22 @@
   <h3>Quick Installation &amp; Runtime Sizing</h3>
   <div class="grid-2" style="margin-bottom: 6px;">
     <div class="card">
-      <div class="card-title"><span class="num-badge">1</span><span>Local Python Stack (Docling + Crawl4AI v0.9.5)</span></div>
+      <div class="card-title"><span class="num-badge">1</span><span>Local Python Stack (Docling + Crawl4AI v0.9.6)</span></div>
       <p style="font-size:8.1pt; margin:0 0 4px 0;">
-        Install both open-source toolkits in Python 3.10+ (or deploy the hardened Crawl4AI v0.9+ Docker API / Crawl4AI Cloud) and initialize Playwright binaries:
+        Install both open-source toolkits in Python 3.10+ (or deploy the hardened Crawl4AI v0.9.6 Docker API / hosted Crawl4AI Cloud with MCP) and initialize Playwright binaries:
       </p>
       <p style="font-size:7.9pt; margin:0 0 4px 0;">
-        <code>pip install docling "crawl4ai&gt;=0.9.5" pydantic</code><br/>
+        <code>pip install docling "crawl4ai&gt;=0.9.6" pydantic</code><br/>
         <code>crawl4ai-setup</code>
       </p>
       <p style="font-size:7.8pt; color:#475569; margin:0;">
-        <strong>Sizing tip:</strong> Standard Docling runs comfortably on 4&ndash;8 GB RAM; Apple Silicon MPS or CUDA GPUs cut <code>Granite-Docling</code> and <code>TableFormer</code> page latency by 4x&ndash;8x.
+        <strong>Sizing tip:</strong> Standard Docling runs comfortably on 4&ndash;8 GB RAM; Apple Silicon MPS or CUDA GPUs run <code>Granite Docling V2</code> (<code>500M</code>/<code>2B</code>) locally at 4x&ndash;8x speed.
       </p>
     </div>
     <div class="card">
-      <div class="card-title"><span class="num-badge teal">2</span><span>Firecrawl v2 SDK, Alexandria &amp; MCP Server</span></div>
+      <div class="card-title"><span class="num-badge teal">2</span><span>Firecrawl v2 SDK, Alexandria Skills &amp; MCP</span></div>
       <p style="font-size:8.1pt; margin:0 0 4px 0;">
-        Connect agents to Firecrawl&rsquo;s 5 endpoints and <strong>Firecrawl Alexandria</strong> (550+ official data providers &amp; 3M+ arXiv/GitHub Research Index) via the SDK or <code>@firecrawl/firecrawl-mcp-server</code>:
+        Connect agents to Firecrawl&rsquo;s 5 endpoints, <strong>Alexandria Skills</strong> (Dec 2026), and the Developer/Research Index (550+ providers, 3M+ arXiv/GitHub) via SDK or <code>@firecrawl/firecrawl-mcp-server</code>:
       </p>
       <p style="font-size:7.9pt; margin:0 0 4px 0;">
         <code>pip install firecrawl</code><br/>
