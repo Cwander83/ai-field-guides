@@ -4,11 +4,11 @@
 
 Every handbook in this repository is authored as a self-contained **12-page visual handbook**—complete with custom editorial illustrations, annotated UI tours, vector architecture diagrams, color-coded prompt formulas, real-world recipes, and troubleshooting cheat sheets—alongside its editable HTML/CSS source so any guide can be updated in seconds as tools evolve.
 
-> **Read Online at [twelve-pages.com](https://twelve-pages.com)** — Browse all 95 handbooks in a clean, mobile-friendly web reader or download any 12-page magazine PDF in one click.
+> **Read Online at [twelve-pages.com](https://twelve-pages.com)** — Browse all 103 handbooks in a clean, mobile-friendly web reader or download any 12-page magazine PDF in one click.
 
 <!-- STATS:START -->
-![Library Size](https://img.shields.io/badge/Library-95%20Guides-2563eb?style=for-the-badge)
-![Illustrated Pages](https://img.shields.io/badge/Total-1140%20Pages-059669?style=for-the-badge)
+![Library Size](https://img.shields.io/badge/Library-103%20Guides-2563eb?style=for-the-badge)
+![Illustrated Pages](https://img.shields.io/badge/Total-1236%20Pages-059669?style=for-the-badge)
 ![Ecosystems](https://img.shields.io/badge/Scope-13%20Ecosystems-7c3aed?style=for-the-badge)
 ![Format](https://img.shields.io/badge/Format-PDF%20%2B%20HTML%2FCSS-ea580c?style=for-the-badge)
 <!-- STATS:END -->
@@ -20,7 +20,7 @@ Every handbook in this repository is authored as a self-contained **12-page visu
 Click any cover card or **Read / Download PDF** link below to view the full handbook directly in GitHub or download a local copy.
 
 <!-- CATALOG:START -->
-**Jump to Ecosystem:** [Google AI & Creative Studios](#google-ai--creative-studios) &bull; [Anthropic Claude & Workspace Studios](#anthropic-claude--workspace-studios) &bull; [OpenAI Codex, Agents & Realtime Studios](#openai-codex-agents--realtime-studios) &bull; [Vercel & Full-Stack AI Applications](#vercel--full-stack-ai-applications) &bull; [AI Agent Engineering & Architecture](#ai-agent-engineering--architecture) &bull; [Obsidian & AI Knowledge Systems](#obsidian--ai-knowledge-systems) &bull; [AI Music, Cinema & Presentation Studios](#ai-music-cinema--presentation-studios) &bull; [AI Search Visibility, Agentic Web & Workflows](#ai-search-visibility-agentic-web--workflows) &bull; [Open Harnesses, AI Terminals & Local Models](#open-harnesses-ai-terminals--local-models) &bull; [AI Desktop, OS Power Workflows & Personal Ops](#ai-desktop-os-power-workflows--personal-ops) &bull; [AI Product, Design & Team Workspaces](#ai-product-design--team-workspaces) &bull; [AI Backends, Databases & Agent Commerce](#ai-backends-databases--agent-commerce) &bull; [AI Code Editors & Agentic IDEs](#ai-code-editors--agentic-ides)
+**Jump to Ecosystem:** [Google AI & Creative Studios](#google-ai-creative-studios) &bull; [Anthropic Claude & Workspace Studios](#anthropic-claude-workspace-studios) &bull; [OpenAI Codex, Agents & Realtime Studios](#openai-codex-agents-realtime-studios) &bull; [Vercel & Full-Stack AI Applications](#vercel-full-stack-ai-applications) &bull; [AI Agent Engineering & Architecture](#ai-agent-engineering-architecture) &bull; [Obsidian & AI Knowledge Systems](#obsidian-ai-knowledge-systems) &bull; [AI Music, Cinema & Presentation Studios](#ai-music-cinema-presentation-studios) &bull; [AI Search Visibility, Agentic Web & Workflows](#ai-search-visibility-agentic-web-workflows) &bull; [Open Harnesses, AI Terminals & Local Models](#open-harnesses-ai-terminals-local-models) &bull; [AI Desktop, OS Power Workflows & Personal Ops](#ai-desktop-os-power-workflows-personal-ops) &bull; [AI Product, Design & Team Workspaces](#ai-product-design-team-workspaces) &bull; [AI Backends, Databases & Agent Commerce](#ai-backends-databases-agent-commerce) &bull; [AI Code Editors & Agentic IDEs](#ai-code-editors-agentic-ides)
 
 ### Google AI & Creative Studios
 Publication-grade 12-page visual handbooks covering Google AI Ultra's creative studios, Google ADK & Agent2Agent (A2A) protocol, Antigravity 2.0 customizations & swarms, Gemini 3.8 Live & Omni 1.2 Flash voice/video pipelines, agentic Firebase & Android CLI workflows, and autonomous browser agents.
@@ -243,7 +243,7 @@ Publication-grade 12-page visual handbooks for Anthropic's agentic coding, auton
       <a href="guides/claude/claude-duet/Claude_Duet_Complete_How_To_Guide.pdf"><img src="guides/claude/claude-duet/cover.png" alt="Claude Duet Cover" width="100%" /></a>
       <h3><a href="guides/claude/claude-duet/Claude_Duet_Complete_How_To_Guide.pdf">Claude Duet</a></h3>
       <p><sub><strong>v1.3</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
-      <p>Operating Anthropic's proactive Opus 5.5 cloud chief of staff—delivering Morning Briefs, persistent Cloud VM and headless browser sweeps, topic Channels, and Human-in-the-Loop approval gates.</p>
+      <p>Operating Anthropic&#x27;s proactive Opus 5.5 cloud chief of staff—delivering Morning Briefs, persistent Cloud VM and headless browser sweeps, topic Channels, and Human-in-the-Loop approval gates.</p>
       <p><code>Claude Duet</code> &middot; <code>Proactive Cloud VM</code> &middot; <code>Morning Briefs</code></p>
       <p><a href="guides/claude/claude-duet/Claude_Duet_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/claude/claude-duet">&#128736; Editable Source</a></p>
     </td>
@@ -293,7 +293,7 @@ Publication-grade 12-page visual handbooks for Anthropic's agentic coding, auton
       <p><code>Claude in Chrome</code> &middot; <code>Persistent Memory</code> &middot; <code>Auto-Dream</code></p>
       <p><a href="guides/claude/claude-in-chrome-and-persistent-memory/Claude_in_Chrome_and_Persistent_Memory_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/claude/claude-in-chrome-and-persistent-memory">&#128736; Editable Source</a></p>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top"></td>
   </tr>
 </table>
 
@@ -346,7 +346,7 @@ Publication-grade 12-page visual handbooks for OpenAI's agentic developer and wo
       <p><code>ChatGPT Projects</code> &middot; <code>Project Memory</code> &middot; <code>Deep Research</code></p>
       <p><a href="guides/openai/chatgpt-projects-memory-and-deep-research/ChatGPT_Projects_Memory_and_Deep_Research_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/openai/chatgpt-projects-memory-and-deep-research">&#128736; Editable Source</a></p>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top"></td>
   </tr>
 </table>
 
@@ -393,7 +393,7 @@ Publication-grade 12-page visual handbooks for building production full-stack AI
 </table>
 
 ### AI Agent Engineering & Architecture
-Practical 12-page visual handbooks for context engineering, multi-agent orchestration, Orca workspaces & parallel Git worktrees, production MCP servers, Chrome DevTools & Playwright browser agents, document & web scraping pipelines (Docling, Crawl4AI & Firecrawl), OpenTelemetry & prompt caching, structured outputs & state machines, voice-first coding, vector RAG, security, evals, System One decisions, and local on-device AI.
+Practical 12-page visual handbooks for context engineering, multi-agent orchestration, Orca workspaces & parallel Git worktrees, production MCP servers, real-time meeting agents (Recall.ai, LiveKit & Pipecat), Chrome DevTools & Playwright browser agents, document & web scraping pipelines (Docling, Crawl4AI & Firecrawl), OpenTelemetry & prompt caching, structured outputs & state machines, voice-first coding, vector RAG, security, evals, System One decisions, and local on-device AI.
 
 <table>
   <tr>
@@ -540,6 +540,17 @@ Practical 12-page visual handbooks for context engineering, multi-agent orchestr
       <p><a href="guides/agent-engineering/ai-document-and-web-scraping-pipelines/AI_Document_and_Web_Scraping_Pipelines_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/agent-engineering/ai-document-and-web-scraping-pipelines">&#128736; Editable Source</a></p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="guides/agent-engineering/meeting-agents-recall-livekit-and-pipecat/Building_Meeting_Agents_Recall_LiveKit_and_Pipecat_Complete_How_To_Guide.pdf"><img src="guides/agent-engineering/meeting-agents-recall-livekit-and-pipecat/cover.png" alt="Building Meeting Agents with Recall.ai, LiveKit &amp; Pipecat Cover" width="100%" /></a>
+      <h3><a href="guides/agent-engineering/meeting-agents-recall-livekit-and-pipecat/Building_Meeting_Agents_Recall_LiveKit_and_Pipecat_Complete_How_To_Guide.pdf">Building Meeting Agents with Recall.ai, LiveKit &amp; Pipecat</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>An end-to-end engineering handbook for building real-time AI meeting participants that join Zoom, Google Meet, Microsoft Teams, and Webex with Recall.ai, orchestrate sub-500ms voice and tool loops via LiveKit Agents or Pipecat, and deploy safely with enterprise consent and waiting-room controls.</p>
+      <p><code>Meeting Agents</code> &middot; <code>Voice AI</code> &middot; <code>Real-Time Pipelines</code></p>
+      <p><a href="guides/agent-engineering/meeting-agents-recall-livekit-and-pipecat/Building_Meeting_Agents_Recall_LiveKit_and_Pipecat_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/agent-engineering/meeting-agents-recall-livekit-and-pipecat">&#128736; Editable Source</a></p>
+    </td>
+    <td width="50%" valign="top"></td>
+  </tr>
 </table>
 
 ### Obsidian & AI Knowledge Systems
@@ -595,7 +606,7 @@ Publication-grade 12-page visual handbooks for turning Obsidian vaults into AI-n
       <a href="guides/obsidian/obsidian-capture-and-multimodal-pipelines/Obsidian_Capture_and_Multimodal_Pipelines_Complete_How_To_Guide.pdf"><img src="guides/obsidian/obsidian-capture-and-multimodal-pipelines/cover.png" alt="Obsidian Multimodal Capture &amp; Pipelines Cover" width="100%" /></a>
       <h3><a href="guides/obsidian/obsidian-capture-and-multimodal-pipelines/Obsidian_Capture_and_Multimodal_Pipelines_Complete_How_To_Guide.pdf">Obsidian Multimodal Capture &amp; Pipelines</a></h3>
       <p><sub><strong>v1.2</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
-      <p>Turn web articles, academic PDFs, voice memos, and whiteboard photos into structured vault notes—mastering Obsidian Web Clipper templates, Interpreter {{"..."}} prompts, Knap filters, PDF++ citations, and quarantine-safe _inbox/ routing.</p>
+      <p>Turn web articles, academic PDFs, voice memos, and whiteboard photos into structured vault notes—mastering Obsidian Web Clipper templates, Interpreter {{&quot;...&quot;}} prompts, Knap filters, PDF++ citations, and quarantine-safe _inbox/ routing.</p>
       <p><code>Web Clipper</code> &middot; <code>Interpreter AI</code> &middot; <code>PDF &amp; Voice Pipelines</code></p>
       <p><a href="guides/obsidian/obsidian-capture-and-multimodal-pipelines/Obsidian_Capture_and_Multimodal_Pipelines_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/obsidian/obsidian-capture-and-multimodal-pipelines">&#128736; Editable Source</a></p>
     </td>
@@ -603,7 +614,7 @@ Publication-grade 12-page visual handbooks for turning Obsidian vaults into AI-n
 </table>
 
 ### AI Music, Cinema & Presentation Studios
-Publication-grade 12-page visual handbooks for generative music, studio voice/avatar localization, interactive 3D world-building & AI cinema, and rapid visual pitch decks—covering Suno, ElevenLabs, Lyria 3.5, HeyGen, Project Genie, Runway, Kling, and Gamma.
+Publication-grade 12-page visual handbooks for generative music, studio voice/avatar localization, interactive 3D world-building & AI cinema, Adobe Firefly Creative Agent & Creative Cloud MCP, Descript & Underlord video/podcast editing, Remotion programmatic video with coding agents, and rapid visual pitch decks.
 
 <table>
   <tr>
@@ -642,10 +653,39 @@ Publication-grade 12-page visual handbooks for generative music, studio voice/av
       <p><a href="guides/creative-media/ai-pitch-decks-and-visual-storytelling/AI_Pitch_Decks_and_Visual_Storytelling_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/creative-media/ai-pitch-decks-and-visual-storytelling">&#128736; Editable Source</a></p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="guides/creative-media/adobe-firefly-creative-agent-and-mcp/Adobe_Firefly_Creative_Agent_and_MCP_Complete_How_To_Guide.pdf"><img src="guides/creative-media/adobe-firefly-creative-agent-and-mcp/cover.png" alt="Adobe Firefly Studio, Creative Agent &amp; MCP Cover" width="100%" /></a>
+      <h3><a href="guides/creative-media/adobe-firefly-creative-agent-and-mcp/Adobe_Firefly_Creative_Agent_and_MCP_Complete_How_To_Guide.pdf">Adobe Firefly Studio, Creative Agent &amp; MCP</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Master Adobe&#x27;s post-MAX 2026 agentic creative platform—combining multi-model Firefly Studio, Firefly Graph workflows, Creative Agent Plan Mode across Photoshop, Illustrator &amp; Premiere, and local MCP integrations that edit live native project files.</p>
+      <p><code>Adobe Firefly</code> &middot; <code>Creative Agent</code> &middot; <code>Creative Cloud MCP</code></p>
+      <p><a href="guides/creative-media/adobe-firefly-creative-agent-and-mcp/Adobe_Firefly_Creative_Agent_and_MCP_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/creative-media/adobe-firefly-creative-agent-and-mcp">&#128736; Editable Source</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="guides/creative-media/descript-and-underlord-ai-video-editing/Descript_and_Underlord_AI_Video_Editing_Complete_How_To_Guide.pdf"><img src="guides/creative-media/descript-and-underlord-ai-video-editing/cover.png" alt="Descript &amp; Underlord: AI Video Editing &amp; Clip Factories Cover" width="100%" /></a>
+      <h3><a href="guides/creative-media/descript-and-underlord-ai-video-editing/Descript_and_Underlord_AI_Video_Editing_Complete_How_To_Guide.pdf">Descript &amp; Underlord: AI Video Editing &amp; Clip Factories</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Turn raw interviews, podcasts, webinars, and screen recordings into studio-grade long-form videos and vertical social clips—editing video like a doc with Underlord Custom Instructions, Studio Sound, AI Multicam, Rooms, and 1-to-10 repurposing.</p>
+      <p><code>Descript</code> &middot; <code>Underlord AI</code> &middot; <code>Video &amp; Podcasts</code></p>
+      <p><a href="guides/creative-media/descript-and-underlord-ai-video-editing/Descript_and_Underlord_AI_Video_Editing_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/creative-media/descript-and-underlord-ai-video-editing">&#128736; Editable Source</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="guides/creative-media/remotion-and-coding-agents-programmatic-video/Remotion_and_Coding_Agents_Programmatic_Video_Complete_How_To_Guide.pdf"><img src="guides/creative-media/remotion-and-coding-agents-programmatic-video/cover.png" alt="Remotion + Coding Agents: Programmatic Motion Graphics &amp; Product Videos Cover" width="100%" /></a>
+      <h3><a href="guides/creative-media/remotion-and-coding-agents-programmatic-video/Remotion_and_Coding_Agents_Programmatic_Video_Complete_How_To_Guide.pdf">Remotion + Coding Agents: Programmatic Motion Graphics &amp; Product Videos</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Turn Claude Code, Codex, OpenCode, Cursor, and Antigravity into deterministic motion-graphics studios—shipping pixel-exact SaaS demos, Git changelogs, kinetic typography, data visualizations, and batch customer videos in React with official Remotion Agent Skills.</p>
+      <p><code>Remotion</code> &middot; <code>Coding Agents</code> &middot; <code>Programmatic Video</code></p>
+      <p><a href="guides/creative-media/remotion-and-coding-agents-programmatic-video/Remotion_and_Coding_Agents_Programmatic_Video_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/creative-media/remotion-and-coding-agents-programmatic-video">&#128736; Editable Source</a></p>
+    </td>
+    <td width="50%" valign="top"></td>
+  </tr>
 </table>
 
 ### AI Search Visibility, Agentic Web & Workflows
-Publication-grade 12-page visual handbooks for Generative Engine Optimization (GEO), Google Business Profile & AI local SEO, agentic technical SEO audits, data-driven programmatic SEO, AI search monitoring & citation attribution, agent-ready websites with WebMCP, and bot-free meeting pipelines.
+Publication-grade 12-page visual handbooks for Generative Engine Optimization (GEO), Google Business Profile & AI local SEO, agentic technical SEO audits, data-driven programmatic SEO, AI search monitoring & citation attribution, agent-ready websites with WebMCP, and cloud, bot-free, and local-first meeting intelligence (Granola, Fireflies.ai, Meetily & Anarlog).
 
 <table>
   <tr>
@@ -711,7 +751,25 @@ Publication-grade 12-page visual handbooks for Generative Engine Optimization (G
       <p><code>AI Monitoring</code> &middot; <code>Crawler Logs</code> &middot; <code>Citation Attribution</code></p>
       <p><a href="guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution/AI_Search_Monitoring_and_Citation_Attribution_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution">&#128736; Editable Source</a></p>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="guides/visibility-and-workflows/fireflies-ai-askfred-and-mcp/Fireflies_AI_AskFred_and_MCP_Complete_How_To_Guide.pdf"><img src="guides/visibility-and-workflows/fireflies-ai-askfred-and-mcp/cover.png" alt="Fireflies.ai, Global AskFred &amp; Fireflies MCP Cover" width="100%" /></a>
+      <h3><a href="guides/visibility-and-workflows/fireflies-ai-askfred-and-mcp/Fireflies_AI_AskFred_and_MCP_Complete_How_To_Guide.pdf">Fireflies.ai, Global AskFred &amp; Fireflies MCP</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Turn every Zoom, Google Meet, Microsoft Teams, and Webex call into team-scale intelligence—combining 100+ language transcription, Live Assist coaching, Global AskFred search, automated AI Apps, and the Fireflies MCP Server for Claude, Cursor, ChatGPT, and Obsidian.</p>
+      <p><code>Meeting Intelligence</code> &middot; <code>Global AskFred</code> &middot; <code>MCP Server</code></p>
+      <p><a href="guides/visibility-and-workflows/fireflies-ai-askfred-and-mcp/Fireflies_AI_AskFred_and_MCP_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/visibility-and-workflows/fireflies-ai-askfred-and-mcp">&#128736; Editable Source</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="guides/visibility-and-workflows/local-first-private-meeting-notes/Local_First_Private_Meeting_Notes_Complete_How_To_Guide.pdf"><img src="guides/visibility-and-workflows/local-first-private-meeting-notes/cover.png" alt="Private, Local-First Meeting Notes: Meetily, Anarlog &amp; On-Device AI Cover" width="100%" /></a>
+      <h3><a href="guides/visibility-and-workflows/local-first-private-meeting-notes/Local_First_Private_Meeting_Notes_Complete_How_To_Guide.pdf">Private, Local-First Meeting Notes: Meetily, Anarlog &amp; On-Device AI</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Build an air-gapped, zero-cloud meeting intelligence stack—combining bot-free OS audio loopback, Meetily &amp; Anarlog, on-device Whisper/Parakeet TDT transcription, local speaker diarization, Ollama summaries, and Obsidian _inbox/ sync.</p>
+      <p><code>Local-First AI</code> &middot; <code>Privacy &amp; Air-Gap</code> &middot; <code>Whisper &amp; Parakeet</code></p>
+      <p><a href="guides/visibility-and-workflows/local-first-private-meeting-notes/Local_First_Private_Meeting_Notes_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/visibility-and-workflows/local-first-private-meeting-notes">&#128736; Editable Source</a></p>
+    </td>
+    <td width="50%" valign="top"></td>
   </tr>
 </table>
 
@@ -742,7 +800,7 @@ Publication-grade 12-page visual handbooks for vendor-agnostic terminal harnesse
       <a href="guides/open-harnesses/aider-and-goose-terminal-harnesses/Aider_and_Block_Goose_Terminal_Harnesses_Complete_How_To_Guide.pdf"><img src="guides/open-harnesses/aider-and-goose-terminal-harnesses/cover.png" alt="Aider &amp; Block Goose Terminal Harnesses Cover" width="100%" /></a>
       <h3><a href="guides/open-harnesses/aider-and-goose-terminal-harnesses/Aider_and_Block_Goose_Terminal_Harnesses_Complete_How_To_Guide.pdf">Aider &amp; Block Goose Terminal Harnesses</a></h3>
       <p><sub><strong>v1.3</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
-      <p>Master two flagship open-source terminal harnesses—pairing Aider's tree-sitter PageRank Repo Map, /architect dual-model splits, and atomic Git commits with Block Goose's native MCP extensions, Lead/Worker routing, and reusable YAML Recipes.</p>
+      <p>Master two flagship open-source terminal harnesses—pairing Aider&#x27;s tree-sitter PageRank Repo Map, /architect dual-model splits, and atomic Git commits with Block Goose&#x27;s native MCP extensions, Lead/Worker routing, and reusable YAML Recipes.</p>
       <p><code>Aider Repo Map</code> &middot; <code>Block Goose</code> &middot; <code>MCP Recipes</code></p>
       <p><a href="guides/open-harnesses/aider-and-goose-terminal-harnesses/Aider_and_Block_Goose_Terminal_Harnesses_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/open-harnesses/aider-and-goose-terminal-harnesses">&#128736; Editable Source</a></p>
     </td>
@@ -776,7 +834,7 @@ Publication-grade 12-page visual handbooks for vendor-agnostic terminal harnesse
 </table>
 
 ### AI Desktop, OS Power Workflows & Personal Ops
-Publication-grade 12-page visual handbooks for cross-platform desktop AI, inbox & schedule defense, safe digital decluttering, and visual workflow automation—covering macOS vs. Windows Copilot+ PCs, AI Inbox Zero & Calendar Defense, File System Cleanup, and n8n & Make.
+Publication-grade 12-page visual handbooks for cross-platform desktop AI, AI agents inside Microsoft Excel and Word, inbox & schedule defense, safe digital decluttering, and visual workflow automation—covering macOS vs. Windows Copilot+ PCs, Copilot Agent Mode & Claude in Excel/Word, AI Inbox Zero, File System Cleanup, and n8n & Make.
 
 <table>
   <tr>
@@ -813,6 +871,24 @@ Publication-grade 12-page visual handbooks for cross-platform desktop AI, inbox 
       <p>Design reliable, production-grade AI automations on a visual node canvas—combining deterministic pre-LLM routers, stateful Postgres &amp; Data Store memory, MCP tool bridges, Slack/email approval pauses, and runaway spend circuit breakers.</p>
       <p><code>n8n AI Agents</code> &middot; <code>Make Scenarios</code> &middot; <code>MCP &amp; Queue Mode</code></p>
       <p><a href="guides/desktop-and-os/visual-ai-workflows-n8n-and-make/Visual_AI_Workflows_with_n8n_and_Make_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/desktop-and-os/visual-ai-workflows-n8n-and-make">&#128736; Editable Source</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="guides/desktop-and-os/ai-agents-in-excel-copilot-and-claude/AI_Agents_in_Excel_Copilot_and_Claude_Complete_How_To_Guide.pdf"><img src="guides/desktop-and-os/ai-agents-in-excel-copilot-and-claude/cover.png" alt="AI Agents Inside Excel: Microsoft Copilot Agent Mode &amp; Claude in Excel Cover" width="100%" /></a>
+      <h3><a href="guides/desktop-and-os/ai-agents-in-excel-copilot-and-claude/AI_Agents_in_Excel_Copilot_and_Claude_Complete_How_To_Guide.pdf">AI Agents Inside Excel: Microsoft Copilot Agent Mode &amp; Claude in Excel</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Side-by-side mastery of Microsoft 365 Copilot Edit/Plan Mode (with model switching and =PY() cloud Python) and Claude in Excel (multi-tab financial modeling, real-time MCP data connectors, cell-level audit trails, and cross-app PowerPoint context).</p>
+      <p><code>Excel Agents</code> &middot; <code>Copilot &amp; Claude</code> &middot; <code>Financial Modeling</code></p>
+      <p><a href="guides/desktop-and-os/ai-agents-in-excel-copilot-and-claude/AI_Agents_in_Excel_Copilot_and_Claude_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/desktop-and-os/ai-agents-in-excel-copilot-and-claude">&#128736; Editable Source</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="guides/desktop-and-os/microsoft-word-and-long-document-ai/Microsoft_Word_and_Long_Document_AI_Complete_How_To_Guide.pdf"><img src="guides/desktop-and-os/microsoft-word-and-long-document-ai/cover.png" alt="Microsoft Word &amp; Long-Document AI: Drafting, Redlining &amp; Contract Playbooks Cover" width="100%" /></a>
+      <h3><a href="guides/desktop-and-os/microsoft-word-and-long-document-ai/Microsoft_Word_and_Long_Document_AI_Complete_How_To_Guide.pdf">Microsoft Word &amp; Long-Document AI: Drafting, Redlining &amp; Contract Playbooks</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Master Microsoft 365 Copilot Agent Mode and Claude for Word to draft style-locked proposals, synthesize multi-source SharePoint briefs with citations, and redline contracts with native Tracked Changes and Purview governance.</p>
+      <p><code>Microsoft Word</code> &middot; <code>Copilot &amp; Claude</code> &middot; <code>Contract Redlining</code></p>
+      <p><a href="guides/desktop-and-os/microsoft-word-and-long-document-ai/Microsoft_Word_and_Long_Document_AI_Complete_How_To_Guide.pdf"><strong>&#128214; Read / Download PDF</strong></a> &nbsp;|&nbsp; <a href="guides/desktop-and-os/microsoft-word-and-long-document-ai">&#128736; Editable Source</a></p>
     </td>
   </tr>
 </table>
@@ -1022,6 +1098,7 @@ Publication-grade 12-page visual handbooks for modern AI-first code editors and 
 | **Structured Outputs & State Machines** — Eliminate fragile regex loops with CFG/FSM constrained decoding, Pydantic v2 and Zod v4 contracts, streaming partial objects, explicit transition tables, idempotency, and HITL approval gates. | AI Agent Engineering & Architecture | `v1.2` | `2026-12` | 12 | [PDF](guides/agent-engineering/structured-outputs-and-state-machines/Structured_Outputs_and_State_Machines_Complete_How_To_Guide.pdf) &middot; [Source](guides/agent-engineering/structured-outputs-and-state-machines) |
 | **Voice-First Coding & Capture Workflows** — Turn spoken architectural intent into code and notes with mlx-whisper and Superwhisper, codebase symbol glossaries, voice PR diff triage, and automated Obsidian _inbox/ capture pipelines. | AI Agent Engineering & Architecture | `v1.2` | `2026-12` | 12 | [PDF](guides/agent-engineering/voice-first-coding-and-capture-workflows/Voice_First_Coding_and_Capture_Workflows_Complete_How_To_Guide.pdf) &middot; [Source](guides/agent-engineering/voice-first-coding-and-capture-workflows) |
 | **AI Document & Web Scraping Pipelines** — Transform messy PDFs, Office suites, and JS-heavy websites into clean, chunked, citation-ready Markdown using Docling, Granite-Docling VLM, Crawl4AI fit_markdown, Firecrawl v2, and SHA-256 deduplication. | AI Agent Engineering & Architecture | `v1.3` | `2026-12` | 12 | [PDF](guides/agent-engineering/ai-document-and-web-scraping-pipelines/AI_Document_and_Web_Scraping_Pipelines_Complete_How_To_Guide.pdf) &middot; [Source](guides/agent-engineering/ai-document-and-web-scraping-pipelines) |
+| **Building Meeting Agents with Recall.ai, LiveKit & Pipecat** — An end-to-end engineering handbook for building real-time AI meeting participants that join Zoom, Google Meet, Microsoft Teams, and Webex with Recall.ai, orchestrate sub-500ms voice and tool loops via LiveKit Agents or Pipecat, and deploy safely with enterprise consent and waiting-room controls. | AI Agent Engineering & Architecture | `v1.0` | `2026-12` | 12 | [PDF](guides/agent-engineering/meeting-agents-recall-livekit-and-pipecat/Building_Meeting_Agents_Recall_LiveKit_and_Pipecat_Complete_How_To_Guide.pdf) &middot; [Source](guides/agent-engineering/meeting-agents-recall-livekit-and-pipecat) |
 | **Obsidian + Desktop AI Agents** — Operating your local Markdown vault side-by-side with Claude Desktop and Google Antigravity Desktop—mastering Cowork folders, Local REST API MCP, Obsidian 1.15 CLI heading appends, vault AGENTS.md rules, and scheduled briefings. | Obsidian & AI Knowledge Systems | `v1.2` | `2026-12` | 12 | [PDF](guides/obsidian/obsidian-desktop-ai-agents/Obsidian_and_Desktop_AI_Agents_Complete_How_To_Guide.pdf) &middot; [Source](guides/obsidian/obsidian-desktop-ai-agents) |
 | **Obsidian Bases & JSON Canvas with AI** — Turning flat Markdown notes into live relational databases and spatial visual boards in Obsidian 1.15+—having Claude Desktop and Antigravity generate native .base views, YAML schemas, Pele diagrams, and .canvas architecture maps. | Obsidian & AI Knowledge Systems | `v1.2` | `2026-12` | 12 | [PDF](guides/obsidian/obsidian-bases-and-json-canvas-agents/Obsidian_Bases_and_JSON_Canvas_with_AI_Complete_How_To_Guide.pdf) &middot; [Source](guides/obsidian/obsidian-bases-and-json-canvas-agents) |
 | **Autonomous LLM Wiki & Research Vault** — Building a Karpathy-style self-maintaining knowledge base in Obsidian 1.15 where Claude Desktop and Antigravity compile raw PDFs, transcripts, and web clips into interlinked evergreen notes with official obsidian-skills. | Obsidian & AI Knowledge Systems | `v1.2` | `2026-11` | 12 | [PDF](guides/obsidian/autonomous-llm-wiki-vault/Autonomous_LLM_Wiki_and_Research_Vault_Complete_How_To_Guide.pdf) &middot; [Source](guides/obsidian/autonomous-llm-wiki-vault) |
@@ -1032,6 +1109,9 @@ Publication-grade 12-page visual handbooks for modern AI-first code editors and 
 | **AI Voices, Multilingual Dubbing & Avatars** — Produce studio voice clones, W3C PLS phoneme lexicons, multi-speaker Gemini TTS dialogues, 175-language HeyGen lip-sync dubbing, and real-time WebRTC LiveAvatars with C2PA provenance. | AI Music, Cinema & Presentation Studios | `v1.3` | `2026-12` | 12 | [PDF](guides/creative-media/ai-voices-dubbing-and-avatars/AI_Voices_Multilingual_Dubbing_and_Avatars_Complete_How_To_Guide.pdf) &middot; [Source](guides/creative-media/ai-voices-dubbing-and-avatars) |
 | **Interactive Worlds & AI Cinema** — Generate navigable 3D sets in Google Project Genie, direct camera paths and Act-One facial performances in Runway Gen-4.5, lock characters with Kling Elements, and finish in 4K at 24fps. | AI Music, Cinema & Presentation Studios | `v1.2` | `2026-12` | 12 | [PDF](guides/creative-media/interactive-worlds-and-ai-cinema/Interactive_Worlds_and_AI_Cinema_Complete_How_To_Guide.pdf) &middot; [Source](guides/creative-media/interactive-worlds-and-ai-cinema) |
 | **AI Pitch Decks & Visual Storytelling** — Turn rough briefs into investor-grade stories using Gamma fluid cards, Studio Mode, Theme Builder brand locks, Spotlight viewer analytics, API/MCP automation, and PowerPoint or Google Slides round-trips. | AI Music, Cinema & Presentation Studios | `v1.2` | `2026-12` | 12 | [PDF](guides/creative-media/ai-pitch-decks-and-visual-storytelling/AI_Pitch_Decks_and_Visual_Storytelling_Complete_How_To_Guide.pdf) &middot; [Source](guides/creative-media/ai-pitch-decks-and-visual-storytelling) |
+| **Adobe Firefly Studio, Creative Agent & MCP** — Master Adobe's post-MAX 2026 agentic creative platform—combining multi-model Firefly Studio, Firefly Graph workflows, Creative Agent Plan Mode across Photoshop, Illustrator & Premiere, and local MCP integrations that edit live native project files. | AI Music, Cinema & Presentation Studios | `v1.0` | `2026-12` | 12 | [PDF](guides/creative-media/adobe-firefly-creative-agent-and-mcp/Adobe_Firefly_Creative_Agent_and_MCP_Complete_How_To_Guide.pdf) &middot; [Source](guides/creative-media/adobe-firefly-creative-agent-and-mcp) |
+| **Descript & Underlord: AI Video Editing & Clip Factories** — Turn raw interviews, podcasts, webinars, and screen recordings into studio-grade long-form videos and vertical social clips—editing video like a doc with Underlord Custom Instructions, Studio Sound, AI Multicam, Rooms, and 1-to-10 repurposing. | AI Music, Cinema & Presentation Studios | `v1.0` | `2026-12` | 12 | [PDF](guides/creative-media/descript-and-underlord-ai-video-editing/Descript_and_Underlord_AI_Video_Editing_Complete_How_To_Guide.pdf) &middot; [Source](guides/creative-media/descript-and-underlord-ai-video-editing) |
+| **Remotion + Coding Agents: Programmatic Motion Graphics & Product Videos** — Turn Claude Code, Codex, OpenCode, Cursor, and Antigravity into deterministic motion-graphics studios—shipping pixel-exact SaaS demos, Git changelogs, kinetic typography, data visualizations, and batch customer videos in React with official Remotion Agent Skills. | AI Music, Cinema & Presentation Studios | `v1.0` | `2026-12` | 12 | [PDF](guides/creative-media/remotion-and-coding-agents-programmatic-video/Remotion_and_Coding_Agents_Programmatic_Video_Complete_How_To_Guide.pdf) &middot; [Source](guides/creative-media/remotion-and-coding-agents-programmatic-video) |
 | **GEO & AI Search Visibility** — Win inline citations across ChatGPT Search, Perplexity, Google AI Overviews & AI Mode, Claude, and Gemini using Answer-First prose capsules, JSON-LD schema, SSR parity, /.well-known/search endpoints, and Share-of-Voice KPIs. | AI Search Visibility, Agentic Web & Workflows | `v1.2` | `2026-11` | 12 | [PDF](guides/visibility-and-workflows/geo-and-ai-search-visibility/Generative_Engine_Optimization_and_AI_Visibility_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/geo-and-ai-search-visibility) |
 | **Agent-Ready Websites & WebMCP** — Audit sites 0-100 with is-agentic, publish /llms.txt maps and Accept: text/markdown content negotiation, expose browser-native WebMCP tools, and enforce human-in-the-loop safety gates. | AI Search Visibility, Agentic Web & Workflows | `v1.3` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/agent-ready-websites-and-webmcp/Agent_Ready_Websites_is_agentic_and_WebMCP_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/agent-ready-websites-and-webmcp) |
 | **Bot-Free Meeting Notes & Action Pipelines** — Capture meetings silently without call bots in Granola—merging rough human bullets with local transcripts, custom templates, Ask Granola folder Q&A, Recipes, and Slack, Linear, MCP, and Obsidian _inbox/ sync. | AI Search Visibility, Agentic Web & Workflows | `v1.3` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/granola-bot-free-meetings-and-pipelines/Bot_Free_Meeting_Notes_and_Action_Pipelines_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/granola-bot-free-meetings-and-pipelines) |
@@ -1039,6 +1119,8 @@ Publication-grade 12-page visual handbooks for modern AI-first code editors and 
 | **AI Technical SEO Audits & Automated PR Fixes** — Turn Google Search Console API/MCP data, Screaming Frog CLI crawls, and edge logs into agentic fix PRs—resolving crawl budget waste, redirect chains, canonical conflicts, SSR/CWV defects, and CI SEO regression gates. | AI Search Visibility, Agentic Web & Workflows | `v1.0` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes/AI_Technical_SEO_Audits_and_PR_Fixes_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes) |
 | **Programmatic SEO & Data-Driven Pages** — Build high-converting, spam-resilient programmatic landing pages—combining defensible datasets, modular templates, fact-grounded AI slots, hub-and-spoke internal linking, anti-slop CI evals, and graduated cohort rollouts. | AI Search Visibility, Agentic Web & Workflows | `v1.0` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/programmatic-seo-and-data-driven-pages/Programmatic_SEO_and_Data_Driven_Pages_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/programmatic-seo-and-data-driven-pages) |
 | **AI Search Monitoring & Citation Attribution** — Measure real AI Share of Voice with stratified multi-run prompt panels, query Cloudflare/Vercel AI crawler logs in DuckDB, configure GA4 AI channels and dark-AI attribution, and catch brand hallucinations before they cost pipeline. | AI Search Visibility, Agentic Web & Workflows | `v1.1` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution/AI_Search_Monitoring_and_Citation_Attribution_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/ai-search-monitoring-and-citation-attribution) |
+| **Fireflies.ai, Global AskFred & Fireflies MCP** — Turn every Zoom, Google Meet, Microsoft Teams, and Webex call into team-scale intelligence—combining 100+ language transcription, Live Assist coaching, Global AskFred search, automated AI Apps, and the Fireflies MCP Server for Claude, Cursor, ChatGPT, and Obsidian. | AI Search Visibility, Agentic Web & Workflows | `v1.0` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/fireflies-ai-askfred-and-mcp/Fireflies_AI_AskFred_and_MCP_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/fireflies-ai-askfred-and-mcp) |
+| **Private, Local-First Meeting Notes: Meetily, Anarlog & On-Device AI** — Build an air-gapped, zero-cloud meeting intelligence stack—combining bot-free OS audio loopback, Meetily & Anarlog, on-device Whisper/Parakeet TDT transcription, local speaker diarization, Ollama summaries, and Obsidian _inbox/ sync. | AI Search Visibility, Agentic Web & Workflows | `v1.0` | `2026-12` | 12 | [PDF](guides/visibility-and-workflows/local-first-private-meeting-notes/Local_First_Private_Meeting_Notes_Complete_How_To_Guide.pdf) &middot; [Source](guides/visibility-and-workflows/local-first-private-meeting-notes) |
 | **OpenCode TUI, Plan/Build Agents & Multi-Model Routing** — Master OpenCode v2.4+—switching cleanly between read-only Plan and full-access Build modes with Tab, routing 75+ models (Claude Opus 5.5, GPT-6.2, Gemini 3, Ollama) in opencode.json with percentage compaction buffers, native LSP diagnostics, and Git /undo snapshots. | Open Harnesses, AI Terminals & Local Models | `v1.2` | `2026-12` | 12 | [PDF](guides/open-harnesses/opencode-tui-agents-and-routing/OpenCode_TUI_Agents_and_Routing_Complete_How_To_Guide.pdf) &middot; [Source](guides/open-harnesses/opencode-tui-agents-and-routing) |
 | **OpenCode Plugins, Custom Tools, Servers & CI** — Extend OpenCode into a programmable engineering platform—authoring Zod-typed .opencode/tools/ modules, intercepting calls via @opencode-ai/plugin hooks, enforcing permission firewalls, running headless opencode serve daemons, and automating PRs in GitHub Actions. | Open Harnesses, AI Terminals & Local Models | `v1.3` | `2026-12` | 12 | [PDF](guides/open-harnesses/opencode-plugins-tools-and-ci/OpenCode_Plugins_Tools_and_CI_Complete_How_To_Guide.pdf) &middot; [Source](guides/open-harnesses/opencode-plugins-tools-and-ci) |
 | **Aider & Block Goose Terminal Harnesses** — Master two flagship open-source terminal harnesses—pairing Aider's tree-sitter PageRank Repo Map, /architect dual-model splits, and atomic Git commits with Block Goose's native MCP extensions, Lead/Worker routing, and reusable YAML Recipes. | Open Harnesses, AI Terminals & Local Models | `v1.3` | `2026-12` | 12 | [PDF](guides/open-harnesses/aider-and-goose-terminal-harnesses/Aider_and_Block_Goose_Terminal_Harnesses_Complete_How_To_Guide.pdf) &middot; [Source](guides/open-harnesses/aider-and-goose-terminal-harnesses) |
@@ -1049,6 +1131,8 @@ Publication-grade 12-page visual handbooks for modern AI-first code editors and 
 | **AI Inbox Zero & Calendar Defense** — Turn a flooded mailbox and fragmented schedule into a calm, draft-only operating system—combining 5-bucket triage, Gmail Gemini, Shortwave, Superhuman, Workspace CLI & MCP pipelines, prompt-injection shields, and automated focus-block protection. | AI Desktop, OS Power Workflows & Personal Ops | `v1.2` | `2026-12` | 12 | [PDF](guides/desktop-and-os/ai-inbox-zero-and-calendar-defense/AI_Inbox_Zero_and_Calendar_Defense_Complete_How_To_Guide.pdf) &middot; [Source](guides/desktop-and-os/ai-inbox-zero-and-calendar-defense) |
 | **AI File System Cleanup & Digital Declutter** — Reclaim chaotic Downloads/ and Desktop folders without losing irreplaceable files—combining dry-run manifests, SHA-256 duplicate sweeps, VLM/OCR receipt renaming, 30-day quarantine staging, and native macOS + Windows automation. | AI Desktop, OS Power Workflows & Personal Ops | `v1.3` | `2026-12` | 12 | [PDF](guides/desktop-and-os/ai-file-system-cleanup-and-declutter/AI_File_System_Cleanup_and_Declutter_Complete_How_To_Guide.pdf) &middot; [Source](guides/desktop-and-os/ai-file-system-cleanup-and-declutter) |
 | **Visual AI Workflows with n8n & Make** — Design reliable, production-grade AI automations on a visual node canvas—combining deterministic pre-LLM routers, stateful Postgres & Data Store memory, MCP tool bridges, Slack/email approval pauses, and runaway spend circuit breakers. | AI Desktop, OS Power Workflows & Personal Ops | `v1.2` | `2026-12` | 12 | [PDF](guides/desktop-and-os/visual-ai-workflows-n8n-and-make/Visual_AI_Workflows_with_n8n_and_Make_Complete_How_To_Guide.pdf) &middot; [Source](guides/desktop-and-os/visual-ai-workflows-n8n-and-make) |
+| **AI Agents Inside Excel: Microsoft Copilot Agent Mode & Claude in Excel** — Side-by-side mastery of Microsoft 365 Copilot Edit/Plan Mode (with model switching and =PY() cloud Python) and Claude in Excel (multi-tab financial modeling, real-time MCP data connectors, cell-level audit trails, and cross-app PowerPoint context). | AI Desktop, OS Power Workflows & Personal Ops | `v1.0` | `2026-12` | 12 | [PDF](guides/desktop-and-os/ai-agents-in-excel-copilot-and-claude/AI_Agents_in_Excel_Copilot_and_Claude_Complete_How_To_Guide.pdf) &middot; [Source](guides/desktop-and-os/ai-agents-in-excel-copilot-and-claude) |
+| **Microsoft Word & Long-Document AI: Drafting, Redlining & Contract Playbooks** — Master Microsoft 365 Copilot Agent Mode and Claude for Word to draft style-locked proposals, synthesize multi-source SharePoint briefs with citations, and redline contracts with native Tracked Changes and Purview governance. | AI Desktop, OS Power Workflows & Personal Ops | `v1.0` | `2026-12` | 12 | [PDF](guides/desktop-and-os/microsoft-word-and-long-document-ai/Microsoft_Word_and_Long_Document_AI_Complete_How_To_Guide.pdf) &middot; [Source](guides/desktop-and-os/microsoft-word-and-long-document-ai) |
 | **Figma Make, Figma MCP & Design-to-Code** — Turn Figma frames, prototype interactions, design tokens, and component libraries into production React/Tailwind code using Figma Make, the official Figma MCP server, Code Connect, and coding agents. | AI Product, Design & Team Workspaces | `v1.1` | `2026-11` | 12 | [PDF](guides/product-and-design/figma-make-and-mcp-design-to-code/Figma_Make_and_MCP_Design_to_Code_Complete_How_To_Guide.pdf) &middot; [Source](guides/product-and-design/figma-make-and-mcp-design-to-code) |
 | **Notion Custom Agents & MCP Team Hubs** — Build autonomous team workspaces in Notion 3.8+ using Custom Agents, Sub-Agents & Team Skills, 160+ MCP connectors (Slack, Linear, Figma, HubSpot), Auto model routing, structured databases, and permission guardrails. | AI Product, Design & Team Workspaces | `v1.1` | `2026-11` | 12 | [PDF](guides/product-and-design/notion-custom-agents-and-mcp-hubs/Notion_Custom_Agents_and_MCP_Team_Hubs_Complete_How_To_Guide.pdf) &middot; [Source](guides/product-and-design/notion-custom-agents-and-mcp-hubs) |
 | **Linear Agents & Issue-to-PR Loops** — Automate issue triage, Figma-to-spec drafting, and scoped issue-to-PR delegation using Linear Agents, Linear MCP, Triage Intelligence, and connected coding agents (Claude Code, Codex, Cursor, Devin). | AI Product, Design & Team Workspaces | `v1.1` | `2026-12` | 12 | [PDF](guides/product-and-design/linear-agents-and-issue-to-pr/Linear_Agents_and_Issue_to_PR_Complete_How_To_Guide.pdf) &middot; [Source](guides/product-and-design/linear-agents-and-issue-to-pr) |

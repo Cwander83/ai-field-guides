@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Private, Local-First Meeting Notes: The Complete How-To Guide</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">AI VISIBILITY &amp; WORKFLOWS &bull; LOCAL-FIRST FIELD GUIDE</div>
+    <h1>Private, Local-First <span>Meeting Notes</span></h1>
+    <p class="cover-sub">
+      Build an air-gapped, zero-cloud meeting intelligence stack&mdash;combining bot-free OS audio loopback, <strong>Meetily</strong> &amp; <strong>Anarlog</strong>, on-device <strong>Whisper / Parakeet TDT</strong> transcription, local speaker diarization, <strong>Ollama</strong> summaries, and Obsidian <code>_inbox/</code> sync.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">Zero-Cloud &amp; Air-Gapped</span>
+      <span class="cover-badge">Bot-Free OS Loopback</span>
+      <span class="cover-badge">Meetily &amp; Anarlog (Hyprnote)</span>
+      <span class="cover-badge">Whisper.cpp &amp; Parakeet TDT</span>
+      <span class="cover-badge">PyAnnote &amp; sherpa-onnx</span>
+      <span class="cover-badge">Ollama + Obsidian _inbox/</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="Atmospheric deep slate workspace where acoustic waveforms transform on-device inside a glowing emerald privacy vault into structured local meeting notes" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">100% On-Device Audio &amp; ASR</div>
+      <div class="cover-stat-desc">Captures mic and system loopback natively on macOS, Windows, and Linux; transcribes locally via Whisper.cpp, mlx-whisper, or NVIDIA Parakeet TDT.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Local Diarization &amp; LLMs</div>
+      <div class="cover-stat-desc">Attributes speakers with dual-track audio plus PyAnnote or sherpa-onnx, then structures notes locally via Ollama or LM Studio (or zero-retention BYOK).</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Audit-Ready Privacy &amp; Sync</div>
+      <div class="cover-stat-desc">Built for legal, healthcare, finance, defense, and privacy-first teams; exports clean YAML-tagged Markdown directly into Obsidian <code>_inbox/</code> or Git.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: TOC & ZERO-CLOUD MENTAL MODEL ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Foundations &amp; Zero-Cloud Mental Model</span>
+    <span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet)</span>
+  </div>
+
+  <h2 class="page-title">Why Local-First Meeting Intelligence Beats Cloud Bots</h2>
+  <p class="page-lead">
+    Cloud meeting bots create two unacceptable liabilities for legal, healthcare, finance, defense, and stealth R&amp;D teams: they inject a visible third-party participant into sensitive calls, and they stream privileged audio to external SaaS servers. A <strong>local-first stack</strong> runs capture, speech-to-text, diarization, and summarization entirely on your own hardware&mdash;even with Wi-Fi switched off.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. Mental Model: Zero-Cloud Stack</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Prompt Formula &amp; Obsidian _inbox/</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. OS Loopback &amp; Open-Source Matrix</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. 5 Copy-Paste Prompts &amp; Configs</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Annotated Local Workspace Tour</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Legal, HIPAA &amp; Air-Gap Security</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. Whisper vs. NVIDIA Parakeet TDT</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Cross-Tool Synergy: Vault &amp; MCP</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Local Diarization: PyAnnote &amp; ONNX</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. Troubleshooting &amp; Pre-Flight</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. Ollama LLMs &amp; Hardware Sizing</strong></span><span class="toc-pg">p. 7</span></div>
+    <div class="toc-item"><span><strong>Golden Rule: Zero Audio Leaves Your Device</strong></span><span class="toc-pg">All</span></div>
+  </div>
+
+  <h3>The Three-Boundary Local Pipeline: Capture &rarr; Transcribe &rarr; Synthesize</h3>
+  <p style="font-size:8.6pt;">
+    Instead of streaming PCM frames to a vendor cloud, open-source apps like <strong>Meetily</strong> and <strong>Anarlog</strong> (formerly Hyprnote) tap your operating system&rsquo;s native audio mixer to isolate your microphone (<code>Me</code>) from remote call audio (<code>Them</code>). Local neural models convert speech to speaker-labeled text in RAM, and a loopback-bound LLM turns transcripts into plain Markdown files you own forever.
+  </p>
+
+  <h3>Architecture: Air-Gapped Audio Loopback to Private Markdown Vault</h3>
+  <div class="figure-box" style="background:#0b141a; padding:9px 12px; border-color:#1e3a42;">
+    <svg viewBox="0 0 700 186" width="100%" height="186" xmlns="http://www.w3.org/2000/svg">
+      <!-- Column 1: Bot-Free OS Loopback -->
+      <rect x="8" y="12" width="198" height="162" rx="9" fill="#102329" stroke="#10b981" stroke-width="1.6"/>
+      <text x="18" y="30" fill="#6ee7b7" font-size="7.9" font-weight="700">1. BOT-FREE OS LOOPBACK</text>
+      <text x="18" y="46" fill="#ffffff" font-size="10" font-weight="800">Dual-Track Capture</text>
+      <rect x="18" y="55" width="178" height="25" rx="5" fill="#133138" stroke="#059669" stroke-width="0.9"/>
+      <text x="26" y="71" fill="#d1fae5" font-size="7.5" font-weight="600">&bull; Mic (&ldquo;Me&rdquo;) + Loopback (&ldquo;Them&rdquo;)</text>
+      <rect x="18" y="85" width="178" height="26" rx="5" fill="#133138" stroke="#0d9488" stroke-width="0.9"/>
+      <text x="26" y="101" fill="#ccfbf1" font-size="7.5" font-weight="600">&bull; macOS CoreAudio / ScreenCaptureKit</text>
+      <rect x="18" y="116" width="178" height="26" rx="5" fill="#133138" stroke="#2dd4bf" stroke-width="0.9"/>
+      <text x="26" y="132" fill="#ccfbf1" font-size="7.5" font-weight="600">&bull; Windows WASAPI &bull; Linux PipeWire</text>
+      <rect x="18" y="147" width="178" height="20" rx="5" fill="#1c2720" stroke="#f59e0b" stroke-width="0.9"/>
+      <text x="26" y="160" fill="#fde68a" font-size="7.3" font-weight="600">&bull; Works across Zoom, Meet, Teams, phone</text>
+
+      <!-- Arrow 1 -> 2 -->
+      <path d="M206 93 L238 93" stroke="#10b981" stroke-width="2.2"/>
+      <polygon points="236,88 245,93 236,98" fill="#10b981"/>
+
+      <!-- Column 2: On-Device AI Engine -->
+      <rect x="246" y="8" width="212" height="170" rx="10" fill="#0f2930" stroke="#2dd4bf" stroke-width="2"/>
+      <text x="352" y="27" text-anchor="middle" fill="#99f6e4" font-size="8" font-weight="700">2. ON-DEVICE ASR &amp; DIARIZATION</text>
+      <text x="352" y="44" text-anchor="middle" fill="#ffffff" font-size="10.4" font-weight="800">Zero-Egress Inference</text>
+      <rect x="258" y="53" width="188" height="33" rx="6" fill="#0b141a" stroke="#10b981" stroke-width="1"/>
+      <text x="352" y="67" text-anchor="middle" fill="#6ee7b7" font-size="7.7" font-weight="700">Parakeet TDT v2/v3 or Whisper</text>
+      <text x="352" y="79" text-anchor="middle" fill="#cbd5e1" font-size="7.1">Neural Engine, MLX, Metal, CUDA, or CPU</text>
+      <rect x="258" y="92" width="188" height="35" rx="6" fill="#0b141a" stroke="#2dd4bf" stroke-width="1.2" stroke-dasharray="4 2"/>
+      <text x="352" y="106" text-anchor="middle" fill="#99f6e4" font-size="7.7" font-weight="700">Silero VAD + Speaker Diarization</text>
+      <text x="352" y="119" text-anchor="middle" fill="#cbd5e1" font-size="7.1">PyAnnote 4.x or sherpa-onnx (no Python)</text>
+      <rect x="258" y="133" width="188" height="35" rx="6" fill="#0b141a" stroke="#f59e0b" stroke-width="1"/>
+      <text x="352" y="147" text-anchor="middle" fill="#fde68a" font-size="7.7" font-weight="700">Meetily &amp; Anarlog Local Store</text>
+      <text x="352" y="160" text-anchor="middle" fill="#cbd5e1" font-size="7.1">Local SQLite + optional auto-purge .wav</text>
+
+      <!-- Arrow 2 -> 3 -->
+      <path d="M458 93 L490 93" stroke="#f59e0b" stroke-width="2.2"/>
+      <polygon points="488,88 497,93 488,98" fill="#f59e0b"/>
+
+      <!-- Column 3: Local LLM & Vault -->
+      <rect x="498" y="12" width="194" height="162" rx="9" fill="#102329" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="508" y="30" fill="#fde68a" font-size="7.9" font-weight="700">3. LOCAL LLM &amp; VAULT</text>
+      <text x="508" y="46" fill="#ffffff" font-size="10" font-weight="800">Structured Ownership</text>
+      <rect x="508" y="55" width="174" height="32" rx="5" fill="#133138" stroke="#10b981" stroke-width="0.9"/>
+      <text x="516" y="69" fill="#d1fae5" font-size="7.6" font-weight="700">Ollama / LM Studio (127.0.0.1)</text>
+      <text x="516" y="81" fill="#cbd5e1" font-size="7.1">Qwen3, Llama 3.1, Gemma 3, or ZDR BYOK</text>
+      <rect x="508" y="93" width="174" height="33" rx="5" fill="#133138" stroke="#2dd4bf" stroke-width="0.9"/>
+      <text x="516" y="107" fill="#ccfbf1" font-size="7.6" font-weight="700">Obsidian _inbox/ Markdown</text>
+      <text x="516" y="119" fill="#cbd5e1" font-size="7.1">YAML frontmatter + speaker quotes</text>
+      <rect x="508" y="132" width="174" height="32" rx="5" fill="#133138" stroke="#f59e0b" stroke-width="0.9"/>
+      <text x="516" y="146" fill="#fde68a" font-size="7.6" font-weight="700">Local MCP, CLI &amp; Git Sync</text>
+      <text x="516" y="158" fill="#cbd5e1" font-size="7.1">Full-disk encrypted, vendor-free</text>
+    </svg>
+  </div>
+
+  <div class="callout" style="margin:4px 0 0 0;">
+    <div class="callout-title">The Air-Gap Invariant: Zero Bytes Over the Wire</div>
+    Once your speech and language model weights are cached locally, every stage above executes over <code>127.0.0.1</code> loopback memory. Even if you later opt into a zero-data-retention (ZDR) BYOK cloud LLM for complex legal synthesis, raw meeting audio still never leaves your laptop.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 2 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 3: OS LOOPBACK & TOOL MATRIX ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; OS Audio Loopback &amp; Open-Source Stack</span>
+    <span>CoreAudio, WASAPI, PipeWire &amp; Local Notetaker Matrix</span>
+  </div>
+
+  <h2 class="page-title">Bot-Free OS Loopback &amp; Local Notetaker Matrix</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Modern operating systems expose native system-audio loopback APIs, letting local notetakers record any call app without virtual audio drivers or visible bots. Pair clean OS capture with the open-source tool that matches your storage and workflow style.
+  </p>
+
+  <div class="grid-2" style="margin-bottom:7px; gap:10px;">
+    <div class="card" style="padding:8px 11px; border-top:3px solid #059669;">
+      <div class="card-title" style="font-size:9pt;"><span class="num-badge">1</span> Native OS Loopback Capture Setup</div>
+      <ul style="font-size:7.8pt; margin:3px 0 0 0; padding-left:16px;">
+        <li><strong>macOS (CoreAudio / ScreenCaptureKit):</strong> macOS 14.2+ provides native Process Tap &amp; ScreenCaptureKit audio capture&mdash;no BlackHole virtual cables required. Grant <code>Microphone</code> + <code>Screen &amp; System Audio Recording</code>.</li>
+        <li><strong>Windows (WASAPI Loopback):</strong> Native WASAPI captures the active speaker render endpoint alongside your mic with zero driver installs. Verify mic access in <code>Settings &rarr; Privacy &rarr; Microphone</code>.</li>
+        <li><strong>Linux (PipeWire Monitor Sinks):</strong> Modern distros (Ubuntu 24.04+, Fedora) expose per-app monitor streams natively via PipeWire; inspect or route sinks cleanly with <code>pw-link</code> or <code>qpwgraph</code>.</li>
+      </ul>
+    </div>
+    <div class="card" style="padding:8px 11px; border-top:3px solid #0d9488;">
+      <div class="card-title" style="font-size:9pt;"><span class="num-badge teal">2</span> Open-Source Local Notetakers (2026)</div>
+      <ul style="font-size:7.8pt; margin:3px 0 0 0; padding-left:16px;">
+        <li><strong>Meetily (<code>Zackriya-Solutions/meetily</code>):</strong> MIT-licensed, 32k+ stars, native Rust/Tauri app for macOS, Windows &amp; Linux. Ships built-in Whisper/Parakeet ASR, diarization, and one-click Ollama or BYOK summaries.</li>
+        <li><strong>Anarlog (fka. Hyprnote, <code>fastrepl/anarlog</code>):</strong> MIT-licensed, local-first Granola alternative in Rust/GPUI/Tauri. Stores notes in local SQLite + portable plain Markdown with CLI, MCP, webhooks, and Ollama/LM Studio.</li>
+        <li><strong>DIY CLI (<code>whisper.cpp</code> + <code>WhisperX</code> + <code>Ollama</code>):</strong> Headless, scriptable pipeline for Linux workstations, batch legal depositions, or custom air-gapped servers.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card-dark" style="padding:7.5px 12px; margin-bottom:7px;">
+    <div class="card-title" style="font-size:8.7pt; color:#2dd4bf; margin-bottom:3px;">5-Minute Air-Gapped First-Run Path</div>
+    <div style="font-size:7.75pt; color:#e2e8f0; line-height:1.38;">
+      1. <strong>Install App:</strong> Download Meetily or Anarlog desktop binary and approve Mic + System Audio permissions. &nbsp;
+      2. <strong>Cache Weights:</strong> Download <code>parakeet-tdt-0.6b-v3</code> (or <code>whisper-large-v3-turbo</code>) + pull <code>qwen3:8b</code> in Ollama. &nbsp;
+      3. <strong>Air-Gap Test:</strong> Turn off Wi-Fi, run a 60-second voice test, and confirm full transcription + summary generation offline.
+    </div>
+  </div>
+
+  <h3 style="margin:2px 0 4px 0; font-size:10.2pt;">Local-First Meeting Notetaker Decision Matrix</h3>
+  <table class="clean-table" style="font-size:7.65pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:19%;">Tool / Stack</th>
+        <th style="width:17%;">License &amp; OS</th>
+        <th style="width:22%;">ASR &amp; Diarization</th>
+        <th style="width:21%;">LLM &amp; Storage</th>
+        <th style="width:21%;">Best-Fit Team</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Meetily</strong><br/><em>Turnkey Local App</em></td>
+        <td>MIT (Free)<br/>macOS, Win, Linux</td>
+        <td>On-device Whisper &amp; Parakeet TDT + local diarization</td>
+        <td>Ollama, LM Studio, or BYOK; local SQLite + Markdown export</td>
+        <td>Cross-platform teams needing a 5-min air-gapped rollout</td>
+      </tr>
+      <tr>
+        <td><strong>Anarlog</strong><br/><em>(fka. Hyprnote)</em></td>
+        <td>MIT (Free)<br/>macOS, Win, Linux*</td>
+        <td>On-device Whisper / Parakeet + speaker turns</td>
+        <td>Ollama, LM Studio, BYOK; SQLite + plain <code>.md</code> + CLI/MCP</td>
+        <td>Obsidian power users &amp; hybrid rough-bullet notetakers</td>
+      </tr>
+      <tr>
+        <td><strong>DIY CLI Stack</strong><br/><em>WhisperX + Ollama</em></td>
+        <td>MIT / BSD / Apache<br/>Linux, macOS, Win</td>
+        <td><code>whisper.cpp</code>, <code>mlx-whisper</code>, Parakeet + PyAnnote 4.x</td>
+        <td>Local Ollama API or <code>llama.cpp</code>; direct Markdown files</td>
+        <td>Defense, legal ops &amp; headless batch audio processing</td>
+      </tr>
+      <tr>
+        <td><strong>Cloud Bot-Free</strong><br/><em>e.g., Granola</em></td>
+        <td>Proprietary SaaS<br/>macOS, Win, iOS</td>
+        <td>Local audio capture, cloud ASR (AWS US)</td>
+        <td>Cloud LLMs; hosted sync + Slack/CRM integrations</td>
+        <td>Non-regulated teams prioritizing SaaS convenience</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout amber" style="margin:2px 0 0 0; padding:7px 11px; font-size:8pt;">
+    <div class="callout-title">Naming Lineage Note: Hyprnote &rarr; Char &rarr; Anarlog</div>
+    If you see older tutorials referencing <strong>Hyprnote</strong> (or briefly <strong>Char</strong>), the core open-source project by the <code>fastrepl</code> team was renamed to <strong>Anarlog</strong> under an MIT license in 2026 (*Linux supported via Tauri/GPUI builds). Community Hyprnote forks remain active, and both share the same local-first Markdown ethos.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 3 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 4: ANNOTATED WORKSPACE UI TOUR ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Annotated Interface Tour</span>
+    <span>Local-First Dual-Pane Notepad, ASR Engine Drawer &amp; Offline Vault</span>
+  </div>
+
+  <h2 class="page-title">Annotated Tour: Inside a Local-First Meeting Notepad</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Whether you run <strong>Anarlog</strong> or <strong>Meetily</strong>, modern local-first notetakers keep a calm, bot-free editor beside your video call while exposing live audio telemetry, model selection, diarized transcripts, and local LLM controls right inside one window.
+  </p>
+
+  <div class="ui-window" style="margin-bottom:8px;">
+    <!-- Top Window Bar -->
+    <div class="ui-topbar">
+      <div class="ui-dots">
+        <span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span>
+        <span style="margin-left:7px; font-weight:700; color:#ccfbf1; white-space:nowrap;">Anarlog / Meetily &bull; Series B M&amp;A Diligence &bull; Local Vault</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; font-size:6.7pt; white-space:nowrap;">
+        <span class="loc-chip" style="background:#064e3b; border:1px solid #10b981; color:#a7f3d0;">Air-Gapped (0 KB Out) <span class="callout-pin">1</span></span>
+        <span class="loc-chip" style="background:#134e4a; border:1px solid #2dd4bf; color:#ccfbf1;">Parakeet TDT v3 <span class="callout-pin">2</span></span>
+        <span class="loc-chip" style="background:#78350f; border:1px solid #f59e0b; color:#fef3c7;">Obsidian _inbox/ <span class="callout-pin">7</span></span>
+      </div>
+    </div>
+
+    <!-- Main Split View -->
+    <div style="display:grid; grid-template-columns: 58% 42%; min-height:262px;">
+      <!-- Left: Live Shorthand + Local Ollama Summary + Template Bar -->
+      <div style="border-right:1px solid #1e3a42; padding:8px 10px; display:flex; flex-direction:column; justify-content:space-between; background:#0b141a;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:6.6pt; color:#94a3b8;">
+            <span>Mic: Built-in (Me) &bull; Loopback: CoreAudio (Them)</span>
+            <span style="color:#2dd4bf; font-weight:700;">SQLite + Markdown Synced</span>
+          </div>
+
+          <!-- Human Rough Bullets -->
+          <div class="loc-msg" style="border-left:3px solid #2dd4bf; margin-bottom:5px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+              <strong style="color:#ccfbf1;">Your Live Shorthand Anchors <span class="callout-pin">3</span></strong>
+              <span style="color:#6ee7b7; font-size:6.3pt;">Never Overwritten</span>
+            </div>
+            <div style="color:#ffffff; line-height:1.4;">
+              &bull; <code>*</code> IP assignment gap in 2023 contractor agreement<br/>
+              &bull; Escrow holdback proposed at 12% for 18 months<br/>
+              &bull; <code>=&gt;</code> @Elena pull signed PIIAs before Friday close
+            </div>
+          </div>
+
+          <!-- Local Ollama Enhanced Summary -->
+          <div class="loc-msg" style="border-left:3px solid #10b981; background:#0d2226; margin-bottom:5px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+              <strong style="color:#6ee7b7;">Local LLM Summary (Ollama 127.0.0.1) <span class="callout-pin">4</span></strong>
+              <span style="background:#059669; color:#fff; padding:1px 6px; border-radius:4px; font-size:6.2pt; font-weight:700;">qwen3:8b &bull; 46 tok/s</span>
+            </div>
+            <div style="color:#d1fae5; line-height:1.38;">
+              <strong>Key Risk:</strong> Missing 2023 contractor IP assignment requires confirmatory deed prior to signing <em>[Speaker 2, 11:08]</em>.<br/>
+              <strong>Action (@Elena):</strong> Deliver executed PIIA bundle to outside counsel by Fri 5 PM; review 12% / 18-mo escrow draft.
+            </div>
+          </div>
+        </div>
+
+        <!-- Local Prompt & Template Switcher -->
+        <div style="background:#102329; border:1px solid #0f766e; border-radius:6px; padding:5px 8px; font-size:6.7pt; color:#ccfbf1; display:flex; justify-content:space-between; align-items:center;">
+          <span>Template: <code>Legal Privilege Memo</code> &nbsp;|&nbsp; <em>num_ctx: 32768 &bull; Re-summarize locally</em></span>
+          <span class="callout-pin">6</span>
+        </div>
+      </div>
+
+      <!-- Right: Local Engine Telemetry + Diarized Transcript Drawer -->
+      <div style="padding:8px 9px; background:#0e1b21; display:flex; flex-direction:column; gap:6px;">
+        <!-- Engine & Hardware Drawer -->
+        <div style="background:#132a32; border:1px solid #0d9488; border-radius:7px; padding:6px 8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span style="font-size:6.8pt; font-weight:800; color:#5eead4;">ON-DEVICE ENGINE STATUS</span>
+            <span style="font-size:6.2pt; color:#fde68a; font-weight:700;">RAM: 5.4 / 24 GB</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; font-size:6.4pt;">
+            <span style="background:#059669; color:#fff; padding:2px 6px; border-radius:4px; font-weight:700;">ANE CoreML</span>
+            <span style="background:#1e3a42; color:#ccfbf1; padding:2px 6px; border-radius:4px;">sherpa-onnx</span>
+            <span style="background:#1e3a42; color:#ccfbf1; padding:2px 6px; border-radius:4px;">Silero VAD</span>
+            <span style="background:#1e3a42; color:#fde68a; padding:2px 6px; border-radius:4px;">Auto-Purge .wav</span>
+          </div>
+        </div>
+
+        <!-- Diarized Transcript Drawer -->
+        <div style="background:#0b141a; border:1px solid #0284c7; border-radius:7px; padding:6px 8px; flex-grow:1; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:6.7pt; font-weight:800; color:#7dd3fc;">DIARIZED TRANSCRIPT <span class="callout-pin">5</span></span>
+            <span style="font-size:6.2pt; color:#7dd3fc;">Rename Speakers</span>
+          </div>
+          <div style="background:#102329; border-radius:5px; padding:4px 6px; font-size:6.5pt; color:#e2e8f0; line-height:1.35;">
+            <strong style="color:#6ee7b7;">Me (10:54):</strong> Are all 2023 contractor PIIAs in the data room?<br/>
+            <strong style="color:#7dd3fc;">Speaker 2 (11:08):</strong> One advisor agreement is missing; we can hold 12% in escrow for 18 months until signed.
+          </div>
+          <div style="font-size:6.3pt; color:#94a3b8; display:flex; justify-content:space-between;">
+            <span>File: <code>2026-12-07_ma-diligence.md</code></span>
+            <span style="color:#f59e0b; font-weight:700;">Encrypted Disk</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7-Point Legend -->
+  <div class="grid-2" style="gap:6px 11px; font-size:7.9pt;">
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">1</span> <strong>Zero-Egress Network Indicator:</strong> Confirms local loopback audio capture with zero outbound sockets or cloud call bots attached.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">2</span> <strong>Local ASR Engine Switcher:</strong> Toggle between NVIDIA Parakeet TDT (fast English/EU) and Whisper.cpp / MLX (99 languages) per meeting.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">3</span> <strong>Human Shorthand Anchors:</strong> Your own bullets (<code>*</code> risks, <code>=&gt;</code> decisions) anchor the local LLM prompt so small models stay laser-focused.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">4</span> <strong>Local Ollama / BYOK Synthesis:</strong> Streams structured summaries from <code>127.0.0.1:11434</code> (or LM Studio / vetted ZDR API) with live token speed.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">5</span> <strong>Diarized Transcript Drawer:</strong> Combines deterministic <code>Me</code> mic audio with <code>sherpa-onnx</code> / PyAnnote speaker clusters for one-click renaming.
+    </div>
+    <div class="card" style="padding:5.5px 9px;">
+      <span class="callout-pin">6</span> <strong>Template &amp; Context Controls:</strong> Swap between Legal, Clinical SOAP, Board Brief, or ADR templates and re-run locally at <code>32k</code> context.
+    </div>
+  </div>
+  <div class="card-mint" style="padding:6px 10px; margin-top:6px; font-size:7.9pt;">
+    <span class="callout-pin">7</span> <strong>Obsidian <code>_inbox/</code> &amp; Local Export:</strong> Writes portable Markdown files with YAML frontmatter straight into your Obsidian vault, Git repo, or encrypted Syncthing folder&mdash;and optionally purges raw <code>.wav</code> audio on close.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 4 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 5: ON-DEVICE ASR SHOWDOWN ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; On-Device Speech-to-Text Engines</span>
+    <span>Whisper.cpp, mlx-whisper &amp; NVIDIA Parakeet TDT v2 / v3</span>
+  </div>
+
+  <h2 class="page-title">Whisper.cpp, mlx-whisper &amp; NVIDIA Parakeet TDT</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    In 2026, two open-weight speech families power virtually every local notetaker: <strong>NVIDIA Parakeet TDT 0.6B</strong> (single-pass FastConformer transducer built for blistering speed and battery life) and <strong>OpenAI Whisper</strong> (encoder-decoder built for 99-language reach and custom vocabulary steering).
+  </p>
+
+  <!-- Vector Diagram: Parakeet vs Whisper Architecture & Speed -->
+  <div class="figure-box" style="background:#0b141a; padding:9px 12px; border-color:#1e3a42; margin-bottom:7px;">
+    <svg viewBox="0 0 700 156" width="100%" height="156" xmlns="http://www.w3.org/2000/svg">
+      <!-- Left Box: NVIDIA Parakeet TDT 0.6B -->
+      <rect x="8" y="8" width="334" height="140" rx="9" fill="#102329" stroke="#2dd4bf" stroke-width="1.6"/>
+      <text x="20" y="26" fill="#5eead4" font-size="8" font-weight="800">NVIDIA PARAKEET TDT 0.6B (v2 &amp; v3) &mdash; TRANSDUCER</text>
+      <text x="20" y="40" fill="#cbd5e1" font-size="7.2">Single-pass Token-and-Duration Transducer (no autoregressive token loop)</text>
+      <!-- Speed Bar -->
+      <text x="20" y="59" fill="#e2e8f0" font-size="7.3" font-weight="700">CPU / ANE Speed</text>
+      <rect x="112" y="50" width="214" height="12" rx="4" fill="#133138"/>
+      <rect x="112" y="50" width="204" height="12" rx="4" fill="#10b981"/>
+      <text x="320" y="59" text-anchor="end" fill="#0b141a" font-size="6.8" font-weight="800">~4x-10x faster</text>
+      <!-- English WER -->
+      <text x="20" y="79" fill="#e2e8f0" font-size="7.3" font-weight="700">English Accuracy</text>
+      <rect x="112" y="70" width="214" height="12" rx="4" fill="#133138"/>
+      <rect x="112" y="70" width="194" height="12" rx="4" fill="#2dd4bf"/>
+      <text x="301" y="79" text-anchor="end" fill="#0b141a" font-size="6.8" font-weight="800">~6.05-6.34% WER</text>
+      <!-- Battery Efficiency -->
+      <text x="20" y="99" fill="#e2e8f0" font-size="7.3" font-weight="700">Battery Efficiency</text>
+      <rect x="112" y="90" width="214" height="12" rx="4" fill="#133138"/>
+      <rect x="112" y="90" width="200" height="12" rx="4" fill="#34d399"/>
+      <text x="307" y="99" text-anchor="end" fill="#0b141a" font-size="6.8" font-weight="800">~8-10x lower draw</text>
+      <!-- Languages -->
+      <rect x="20" y="112" width="306" height="26" rx="5" fill="#0b141a" stroke="#0d9488" stroke-width="0.9"/>
+      <text x="29" y="124" fill="#99f6e4" font-size="7.2" font-weight="700">v2: English only &bull; v3: 25 European languages + word timestamps</text>
+      <text x="29" y="134" fill="#94a3b8" font-size="6.8">Runtimes: FluidAudio (ANE CoreML), sherpa-onnx, NeMo, transcribe.cpp GGUF</text>
+
+      <!-- Right Box: OpenAI Whisper -->
+      <rect x="358" y="8" width="334" height="140" rx="9" fill="#102329" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="370" y="26" fill="#fde68a" font-size="8" font-weight="800">OPENAI WHISPER (Large-v3-Turbo &amp; v3) &mdash; SEQ2SEQ</text>
+      <text x="370" y="40" fill="#cbd5e1" font-size="7.2">Autoregressive Transformer decoder with global 99-language pretraining</text>
+      <!-- Speed Bar -->
+      <text x="370" y="59" fill="#e2e8f0" font-size="7.3" font-weight="700">Turbo Speed</text>
+      <rect x="462" y="50" width="214" height="12" rx="4" fill="#133138"/>
+      <rect x="462" y="50" width="146" height="12" rx="4" fill="#f59e0b"/>
+      <text x="603" y="59" text-anchor="end" fill="#0b141a" font-size="6.8" font-weight="800">8x v3 (Turbo)</text>
+      <!-- Multilingual Reach -->
+      <text x="370" y="79" fill="#e2e8f0" font-size="7.3" font-weight="700">Language Reach</text>
+      <rect x="462" y="70" width="214" height="12" rx="4" fill="#133138"/>
+      <rect x="462" y="70" width="208" height="12" rx="4" fill="#38bdf8"/>
+      <text x="665" y="79" text-anchor="end" fill="#0b141a" font-size="6.8" font-weight="800">99 Languages</text>
+      <!-- Jargon Steering -->
+      <text x="370" y="99" fill="#e2e8f0" font-size="7.3" font-weight="700">Vocab Prompting</text>
+      <rect x="462" y="90" width="214" height="12" rx="4" fill="#133138"/>
+      <rect x="462" y="90" width="186" height="12" rx="4" fill="#a78bfa"/>
+      <text x="643" y="99" text-anchor="end" fill="#0b141a" font-size="6.8" font-weight="800">initial_prompt OK</text>
+      <!-- Runtimes -->
+      <rect x="370" y="112" width="306" height="26" rx="5" fill="#0b141a" stroke="#d97706" stroke-width="0.9"/>
+      <text x="379" y="124" fill="#fde68a" font-size="7.2" font-weight="700">Best for CJK, Arabic, Hindi, mixed code-switching &amp; rare names</text>
+      <text x="379" y="134" fill="#94a3b8" font-size="6.8">Runtimes: whisper.cpp (Metal/CPU), mlx-whisper (Apple), faster-whisper (CUDA)</text>
+    </svg>
+  </div>
+
+  <h3 style="margin:2px 0 4px 0;">Local ASR Model &amp; Runtime Selection Table</h3>
+  <table class="clean-table" style="font-size:7.65pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:23%;">Model &amp; Quantization</th>
+        <th style="width:14%;">Size / RAM</th>
+        <th style="width:18%;">Languages</th>
+        <th style="width:22%;">Preferred Runtime</th>
+        <th style="width:23%;">Ideal Use Case</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Parakeet TDT 0.6B v3</strong><br/><em>(or v2 English-only)</em></td>
+        <td>~0.6–1.2 GB</td>
+        <td>25 European (v3)<br/>English only (v2)</td>
+        <td>CoreML / FluidAudio (Mac), <code>sherpa-onnx</code>, <code>transcribe.cpp</code></td>
+        <td>Default daily English &amp; EU meetings; all-day laptop battery life</td>
+      </tr>
+      <tr>
+        <td><strong>Whisper Large-v3-Turbo</strong><br/><em>Q5_0 / Q8_0 / FP16</em></td>
+        <td>~0.6–1.6 GB</td>
+        <td>99 languages + code-switching</td>
+        <td><code>whisper.cpp</code> (Metal/Vulkan), <code>mlx-whisper</code> (Apple)</td>
+        <td>Global calls (CJK, Arabic, Hindi) &amp; custom domain glossaries</td>
+      </tr>
+      <tr>
+        <td><strong>Whisper Large-v3</strong><br/><em>FP16 / CTranslate2 int8</em></td>
+        <td>~1.6–3.1 GB</td>
+        <td>99 languages (max accuracy)</td>
+        <td><code>faster-whisper</code> (NVIDIA CUDA) or M-series Pro/Max</td>
+        <td>Offline legal depositions &amp; heavily accented multi-speaker audio</td>
+      </tr>
+      <tr>
+        <td><strong>Whisper Small / Medium</strong><br/><em>Q5_1 GGUF</em></td>
+        <td>~0.2–0.6 GB</td>
+        <td>99 languages (lighter tier)</td>
+        <td><code>whisper.cpp</code> CPU / Intel Macs / thin Linux laptops</td>
+        <td>Older x86 laptops without discrete GPUs or Neural Engine</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="gap:10px; margin-bottom:5px;">
+    <div class="card" style="padding:7px 10px;">
+      <div class="card-title" style="font-size:8.7pt;"><span class="num-badge">1</span> Why Parakeet TDT Changed Laptop ASR</div>
+      <p style="font-size:7.8pt; margin:0;">
+        Because a transducer emits text in one forward pass instead of looping token-by-token, <code>parakeet-tdt-0.6b-v3</code> transcribes up to 24 minutes of audio in a single pass, runs natively on the Apple Neural Engine or CPU via GGUF/ONNX, and avoids Whisper&rsquo;s silence hallucinations.
+      </p>
+    </div>
+    <div class="card" style="padding:7px 10px;">
+      <div class="card-title" style="font-size:8.7pt;"><span class="num-badge amber">2</span> Why You Still Keep Whisper Installed</div>
+      <p style="font-size:7.8pt; margin:0;">
+        Keep <code>whisper-large-v3-turbo</code> as your second engine whenever calls include non-European languages (Japanese, Mandarin, Korean, Hindi, Arabic), heavy bilingual switching, or obscure legal/medical acronyms injected via <code>--prompt</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout amber" style="margin:2px 0 0 0; padding:6.5px 11px; font-size:7.95pt;">
+    <div class="callout-title">Mandatory Guardrail: Always Enable Silero VAD With Whisper</div>
+    Whisper is infamous for hallucinating phrases like <em>&ldquo;Thank you for watching&rdquo;</em> during long muted pauses. Always toggle <strong>Silero VAD</strong> (Voice Activity Detection) in Meetily, Anarlog, or <code>whisper.cpp --vad</code> so silent stretches never reach the decoder.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 5 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 6: LOCAL SPEAKER DIARIZATION ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Local Speaker Diarization</span>
+    <span>Dual-Track Separation, PyAnnote 4.x &amp; sherpa-onnx Pipelines</span>
+  </div>
+
+  <h2 class="page-title">Who Said What: Dual-Track, PyAnnote &amp; sherpa-onnx</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Transcription answers <em>&ldquo;what was said,&rdquo;</em> while diarization answers <em>&ldquo;who spoke when.&rdquo;</em> Without accurate speaker attribution, a local LLM cannot distinguish whether outside counsel or your CFO committed to a deadline.
+  </p>
+
+  <!-- Vector Diagram: 4-Stage Local Diarization Pipeline -->
+  <div class="figure-box" style="background:#0b141a; padding:9px 12px; border-color:#1e3a42; margin-bottom:8px;">
+    <svg viewBox="0 0 700 154" width="100%" height="154" xmlns="http://www.w3.org/2000/svg">
+      <!-- Track A: Mic ("Me") -->
+      <rect x="8" y="10" width="150" height="44" rx="7" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+      <text x="83" y="27" text-anchor="middle" fill="#a7f3d0" font-size="7.5" font-weight="800">TRACK A: MIC INPUT</text>
+      <text x="83" y="42" text-anchor="middle" fill="#ffffff" font-size="7.4">100% Deterministic &ldquo;Me&rdquo;</text>
+
+      <!-- Track B: System Loopback ("Them") -->
+      <rect x="8" y="66" width="150" height="78" rx="7" fill="#102329" stroke="#2dd4bf" stroke-width="1.5"/>
+      <text x="83" y="84" text-anchor="middle" fill="#5eead4" font-size="7.5" font-weight="800">TRACK B: OS LOOPBACK</text>
+      <text x="83" y="99" text-anchor="middle" fill="#ffffff" font-size="7.6" font-weight="700">Remote Call Mix (&ldquo;Them&rdquo;)</text>
+      <text x="83" y="114" text-anchor="middle" fill="#cbd5e1" font-size="6.9">Contains 1 to N remote</text>
+      <text x="83" y="126" text-anchor="middle" fill="#cbd5e1" font-size="6.9">voices &rarr; needs diarizer</text>
+
+      <!-- Arrow Track A straight to Merge -->
+      <path d="M158 32 L542 32 L542 54" stroke="#10b981" stroke-width="1.8" fill="none" stroke-dasharray="4 2"/>
+      <polygon points="537,52 542,60 547,52" fill="#10b981"/>
+      <text x="350" y="25" text-anchor="middle" fill="#6ee7b7" font-size="7" font-weight="700">Bypasses diarization &mdash; zero misattribution on your own voice</text>
+
+      <!-- Arrow Track B -> Stage 1 -->
+      <path d="M158 105 L180 105" stroke="#2dd4bf" stroke-width="2"/>
+      <polygon points="178,100 186,105 178,110" fill="#2dd4bf"/>
+
+      <!-- Stage 1: Segmentation -->
+      <rect x="187" y="66" width="112" height="78" rx="7" fill="#133138" stroke="#0d9488" stroke-width="1.3"/>
+      <text x="243" y="83" text-anchor="middle" fill="#99f6e4" font-size="7.2" font-weight="800">1. SEGMENTATION</text>
+      <text x="243" y="98" text-anchor="middle" fill="#ffffff" font-size="7.4" font-weight="700">PyAnnote Seg-3.0</text>
+      <text x="243" y="112" text-anchor="middle" fill="#cbd5e1" font-size="6.7">10s sliding windows;</text>
+      <text x="243" y="124" text-anchor="middle" fill="#cbd5e1" font-size="6.7">detects 2-way overlap</text>
+
+      <!-- Arrow 1 -> 2 -->
+      <path d="M299 105 L317 105" stroke="#2dd4bf" stroke-width="2"/>
+      <polygon points="315,100 323,105 315,110" fill="#2dd4bf"/>
+
+      <!-- Stage 2: Embeddings -->
+      <rect x="324" y="66" width="114" height="78" rx="7" fill="#133138" stroke="#38bdf8" stroke-width="1.3"/>
+      <text x="381" y="83" text-anchor="middle" fill="#7dd3fc" font-size="7.2" font-weight="800">2. EMBEDDINGS</text>
+      <text x="381" y="98" text-anchor="middle" fill="#ffffff" font-size="7.4" font-weight="700">WeSpeaker / CAM++</text>
+      <text x="381" y="112" text-anchor="middle" fill="#cbd5e1" font-size="6.7">Converts voice turns</text>
+      <text x="381" y="124" text-anchor="middle" fill="#cbd5e1" font-size="6.7">to acoustic vectors</text>
+
+      <!-- Arrow 2 -> 3 -->
+      <path d="M438 105 L456 105" stroke="#38bdf8" stroke-width="2"/>
+      <polygon points="454,100 462,105 454,110" fill="#38bdf8"/>
+
+      <!-- Stage 3: Clustering + Word Align -->
+      <rect x="463" y="61" width="229" height="83" rx="8" fill="#0f2930" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="577" y="78" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800">3. CLUSTERING &amp; TIMESTAMP MERGE</text>
+      <text x="577" y="93" text-anchor="middle" fill="#ffffff" font-size="7.6" font-weight="700">Chronological Speaker Timeline</text>
+      <rect x="474" y="101" width="207" height="34" rx="5" fill="#0b141a" stroke="#d97706" stroke-width="0.9"/>
+      <text x="482" y="114" fill="#6ee7b7" font-size="6.9" font-weight="700">[04:12] Me: <tspan fill="#cbd5e1" font-weight="400">Can we cap indemnity at 1x?</tspan></text>
+      <text x="482" y="127" fill="#7dd3fc" font-size="6.9" font-weight="700">[04:18] Speaker 1: <tspan fill="#cbd5e1" font-weight="400">Yes, excluding IP breach.</tspan></text>
+    </svg>
+  </div>
+
+  <div class="grid-2" style="gap:10px; margin-bottom:7px;">
+    <div class="card" style="padding:8px 10px; border-top:3px solid #059669;">
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge">1</span> sherpa-onnx (Native Desktop Apps)</div>
+      <ul style="font-size:7.8pt; margin:3px 0 0 0; padding-left:16px;">
+        <li><strong>Zero Python Required:</strong> Ships int8-quantized ONNX Runtime binaries with C++, Rust, Swift, and Go bindings&mdash;ideal for Meetily, Anarlog, and native Mac/Win apps.</li>
+        <li><strong>Hybrid Model Stack:</strong> Pairs ONNX-converted <code>pyannote-segmentation-3.0</code> with <code>3D-Speaker</code>, <code>WeSpeaker ResNet34</code>, or <code>CAM++</code> voice embeddings.</li>
+        <li><strong>CPU-Friendly:</strong> Diarizes a 60-minute call in seconds on laptop CPU without touching PyTorch or CUDA dependencies.</li>
+      </ul>
+    </div>
+    <div class="card" style="padding:8px 10px; border-top:3px solid #0284c7;">
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge sky">2</span> PyAnnote 4.x &amp; WhisperX (Max Accuracy)</div>
+      <ul style="font-size:7.8pt; margin:3px 0 0 0; padding-left:16px;">
+        <li><strong>Open-Source Gold Standard:</strong> <code>pyannote.audio 4.x</code> (<code>community-1</code> / <code>speaker-diarization-3.1</code>) handles overlapping crosstalk better than single-stream heuristics.</li>
+        <li><strong>WhisperX Alignment:</strong> Aligns Whisper text down to word-level timestamps via wav2vec2 before attaching PyAnnote speaker IDs.</li>
+        <li><strong>Offline Gating Caveat:</strong> PyAnnote weights on Hugging Face require accepting license terms once with an <code>HF_TOKEN</code> before caching for air-gapped use.</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre class="code-block"><code># Pre-cache PyAnnote + WhisperX once on a connected machine, then run 100% air-gapped forever:
+export HF_TOKEN="hf_your_one_time_download_token"
+whisperx test_clip.wav --model large-v3-turbo --diarize --hf_token "$HF_TOKEN" --compute_type int8
+
+# Lock offline mode for all subsequent regulated meetings (zero Hugging Face network calls):
+export HF_HUB_OFFLINE=1
+whisperx client_call.wav --model large-v3-turbo --diarize --min_speakers 2 --max_speakers 4 --output_format json</code></pre>
+
+  <div class="callout sky" style="margin:2px 0 0 0; padding:6.5px 11px; font-size:7.95pt;">
+    <div class="callout-title">Diarization vs. Speaker Identification: Keep Names Out of Voice Biometrics</div>
+    Local diarizers output anonymous labels (<code>Speaker 1</code>, <code>Speaker 2</code>)&mdash;they do not store biometric voiceprints of your clients. Map real names only inside your post-call Markdown header (or prompt the local LLM with the calendar attendee list) to avoid biometric privacy regulations like BIPA.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 6 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 7: LOCAL LLMS & HARDWARE SIZING ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; Local LLMs &amp; Hardware Sizing</span>
+    <span>Ollama, LM Studio, ZDR BYOK &amp; RAM/VRAM Budgeting</span>
+  </div>
+
+  <h2 class="page-title">Local Summarization &amp; RAM/VRAM Hardware Sizing</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    A 60-minute meeting produces 8,000&ndash;13,000 tokens of diarized transcript. Sizing your local LLM, quantization level, and KV-cache context window accurately ensures snappy summaries without swapping your laptop to disk.
+  </p>
+
+  <div class="grid-3" style="margin-bottom:7px; gap:9px;">
+    <div class="card" style="border-top:3px solid #059669; padding:7.5px 10px;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge">1</span> Full Local (Ollama / LM Studio)</div>
+      <p style="font-size:7.7pt; margin:0;">
+        Run <code>Qwen3-8B/14B</code>, <code>Llama-3.1-8B</code>, or <code>Gemma-3-12B</code> locally over <code>127.0.0.1:11434</code>. Best for strict air-gap, defense, HIPAA PHI, and privileged legal counsel.
+      </p>
+    </div>
+    <div class="card" style="border-top:3px solid #0d9488; padding:7.5px 10px;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge teal">2</span> Hybrid Local ASR + ZDR BYOK</div>
+      <p style="font-size:7.7pt; margin:0;">
+        Keep raw audio and transcription 100% on-device; send only the text transcript to an enterprise Zero-Data-Retention API (Anthropic, OpenAI, or private Azure/Bedrock VPC).
+      </p>
+    </div>
+    <div class="card" style="border-top:3px solid #d97706; padding:7.5px 10px;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge amber">3</span> Sequential Memory Rule</div>
+      <p style="font-size:7.7pt; margin:0;">
+        On 16 GB laptops, unload ASR weights when recording stops before invoking Ollama. Sequential execution frees 1.5&ndash;3 GB of RAM for a full <code>32k</code> KV cache.
+      </p>
+    </div>
+  </div>
+
+  <h3 style="margin:2px 0 4px 0;">Hardware, RAM/VRAM &amp; Model Sizing Matrix</h3>
+  <table class="clean-table" style="font-size:7.65pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:23%;">Hardware Tier</th>
+        <th style="width:22%;">Recommended ASR + Diarizer</th>
+        <th style="width:28%;">Local Summarization LLM (GGUF)</th>
+        <th style="width:27%;">Context &amp; Performance Profile</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Apple Silicon 16 GB</strong><br/><em>M1 / M2 / M3 / M4</em></td>
+        <td>Parakeet TDT v3 (ANE)<br/>+ <code>sherpa-onnx</code></td>
+        <td><code>qwen3:8b</code> or <code>llama3.1:8b</code><br/>(Q4_K_M, ~5.0 GB)</td>
+        <td><code>num_ctx 16384</code>; 30&ndash;50 tok/s; quiet fans, ideal solo daily driver</td>
+      </tr>
+      <tr>
+        <td><strong>Apple Silicon 24&ndash;36 GB</strong><br/><em>M3 / M4 Pro</em></td>
+        <td>Parakeet v3 or <code>mlx-whisper</code> Turbo + <code>sherpa-onnx</code></td>
+        <td><code>qwen3:14b</code>, <code>gemma3:12b</code>, or <code>mistral-small:24b</code> (Q4)</td>
+        <td><code>num_ctx 32768</code>; nuanced legal/exec synthesis; zero swap</td>
+      </tr>
+      <tr>
+        <td><strong>NVIDIA RTX GPU</strong><br/><em>8&ndash;12 GB / 24 GB VRAM</em></td>
+        <td><code>faster-whisper</code> CUDA or Parakeet NeMo + PyAnnote</td>
+        <td>8B (8 GB VRAM) up to <code>qwen3:32b</code> Q4 (24 GB VRAM)</td>
+        <td><code>num_ctx 32768</code>; 60&ndash;110 tok/s; fastest batch diarization</td>
+      </tr>
+      <tr>
+        <td><strong>x86 CPU-Only Laptop</strong><br/><em>16&ndash;32 GB System RAM</em></td>
+        <td><code>transcribe.cpp</code> Parakeet GGUF or <code>whisper.cpp</code> Small</td>
+        <td><code>qwen3:4b</code> / <code>phi4-mini</code> local, or ZDR BYOK API</td>
+        <td><code>num_ctx 16384</code>; 8&ndash;18 tok/s on CPU; works on corporate Win/Linux</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre class="code-block"><code># Create a hardened, long-context Ollama model specifically for 60-90 minute meeting transcripts:
+cat &lt;&lt; 'EOF' &gt; Modelfile.meeting
+FROM qwen3:8b
+PARAMETER num_ctx 32768
+PARAMETER temperature 0.1
+PARAMETER repeat_penalty 1.08
+SYSTEM "You are a confidential local meeting scribe. Only state facts grounded in the transcript."
+EOF
+
+# Bind Ollama strictly to localhost (never 0.0.0.0) and build your meeting-scribe model:
+OLLAMA_HOST=127.0.0.1:11434 ollama create meeting-scribe -f Modelfile.meeting</code></pre>
+
+  <div class="callout amber" style="margin:2px 0 0 0; padding:6.5px 11px; font-size:7.95pt;">
+    <div class="callout-title">Watch Out for the Silent 4,096-Token Ollama Default</div>
+    By default, many local LLM runners cap context at <code>4096</code> tokens&mdash;silently truncating everything after minute 20 of a one-hour call without throwing an error. Always bake <code>PARAMETER num_ctx 32768</code> into a dedicated <code>Modelfile</code> or verify the context slider inside Meetily / Anarlog.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 7 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 8: PROMPT ANATOMY & OBSIDIAN _INBOX/ ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Prompt Engineering &amp; Obsidian Sync</span>
+    <span>5-Part Local Summary Formula &amp; Automated _inbox/ Markdown</span>
+  </div>
+
+  <h2 class="page-title">5-Part Local Summary Formula &amp; Obsidian <code>_inbox/</code></h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Compact 8B&ndash;14B local models produce executive-grade minutes when you replace vague <em>&ldquo;summarize this&rdquo;</em> prompts with a deterministic 5-part instruction block that enforces grounding, speaker attribution, and Obsidian-ready YAML frontmatter.
+  </p>
+
+  <h3 style="margin:2px 0 4px 0;">The 5-Part Local Meeting Prompt Formula</h3>
+  <div class="card" style="padding:8px 12px; margin-bottom:7px; background:#ffffff; border:1.5px solid #6ee7b7;">
+    <div style="font-size:8.2pt; line-height:1.85;">
+      <span class="p-tag p-role">[1. Role &amp; Scope]</span> Act as a concise confidential scribe;
+      <span class="p-tag p-speaker">[2. Anchor &amp; Speakers]</span> prioritize user shorthand bullets and preserve <code>Me / Speaker N</code> tags;
+      <span class="p-tag p-schema">[3. Fixed Schema]</span> output only Decisions, Risks, and <code>- [ ]</code> Actions;
+      <span class="p-tag p-ground">[4. Grounding Rule]</span> cite timestamps and mark unclear figures <code>[VERIFY]</code>;
+      <span class="p-tag p-vault">[5. YAML Frontmatter]</span> emit Obsidian metadata for <code>_inbox/</code> triage.
+    </div>
+  </div>
+
+  <table class="clean-table" style="font-size:7.6pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:23%;">Formula Element</th>
+        <th style="width:39%;">What It Controls on 8B&ndash;14B Models</th>
+        <th style="width:38%;">What Breaks When Skipped</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="p-tag p-role">Role &amp; Scope</span></td>
+        <td>Suppresses chatty preambles (<em>&ldquo;Sure! Here is your summary&rdquo;</em>) and locks domain tone.</td>
+        <td>Local models add filler prose that pollutes Markdown files and Dataview queries.</td>
+      </tr>
+      <tr>
+        <td><span class="p-tag p-speaker">Anchor &amp; Speakers</span></td>
+        <td>Tells the LLM to weight your typed bullets highest and keep speaker names accurate.</td>
+        <td>Casual small talk receives equal weight to locked legal or architectural decisions.</td>
+      </tr>
+      <tr>
+        <td><span class="p-tag p-schema">Fixed Schema</span></td>
+        <td>Enforces predictable H2 headings and GitHub-style checkboxes (<code>- [ ] @Owner</code>).</td>
+        <td>Every meeting exports a different layout, breaking Obsidian search and task rollups.</td>
+      </tr>
+      <tr>
+        <td><span class="p-tag p-ground">Grounding Rule</span></td>
+        <td>Forces timestamp citations (<code>[14:22]</code>) and forbids inventing missing due dates.</td>
+        <td>Small models guess plausible-sounding dates or merge two separate commitments.</td>
+      </tr>
+      <tr>
+        <td><span class="p-tag p-vault">YAML Frontmatter</span></td>
+        <td>Injects <code>date</code>, <code>privacy</code>, <code>asr_engine</code>, <code>attendees</code>, and <code>status: inbox</code>.</td>
+        <td>Notes land as unindexed text blobs instead of queryable vault knowledge.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre class="code-block"><code># Standard Obsidian _inbox/ Markdown Output (Anarlog auto-save or Meetily -&gt; Vault/_inbox/ export):
+---
+date: 2026-12-07
+type: meeting
+privacy: confidential-local
+asr_engine: parakeet-tdt-0.6b-v3
+llm_model: ollama/meeting-scribe (qwen3:8b)
+attendees: ["Me", "Elena (Counsel)", "Marcus (CFO)"]
+status: inbox
+---
+## Locked Decisions
+- Cap vendor indemnity at 1x annual contract value, excluding IP infringement [Speaker 1, 04:18].
+
+## Action Items
+- [ ] @Elena Deliver signed 2023 contractor PIIA bundle to outside counsel (Due: 2026-12-11) [11:08]
+- [ ] @Marcus Confirm 12% / 18-month escrow holdback language in redline [VERIFY exact cap]</code></pre>
+
+  <div class="callout" style="margin:2px 0 0 0; padding:6.5px 11px; font-size:7.95pt;">
+    <div class="callout-title">Why Staging in <code>_inbox/</code> Protects Regulated Vaults</div>
+    Never write raw AI summaries straight into permanent client folders. Route every new meeting into <code>Vault/_inbox/YYYY-MM-DD_slug.md</code> with <code>status: inbox</code>, spend 30 seconds verifying speaker names and <code>[VERIFY]</code> tags, then move the verified file into <code>Clients/</code> or <code>Projects/</code>.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 8 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 9: 5 COPY-PASTE RECIPES & CONFIGS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Copy-Paste Recipe Library</span>
+    <span>Legal, Clinical SOAP, M&amp;A Finance, Defense ADR &amp; Ollama Configs</span>
+  </div>
+
+  <h2 class="page-title">5 Copy-Paste Local Prompts &amp; Pipeline Recipes</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Paste these prompts straight into <strong>Meetily</strong>&rsquo;s custom summary template, <strong>Anarlog</strong>&rsquo;s template drawer, or your local <strong>Ollama</strong> CLI pipeline. Each recipe is tuned for zero-fluff extraction on 8B&ndash;14B quantized models.
+  </p>
+
+  <table class="clean-table" style="font-size:7.55pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:20%;">Recipe &amp; Sector</th>
+        <th style="width:58%;">Copy-Paste Prompt / Config Snippet</th>
+        <th style="width:22%;">Recommended Stack</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Legal &amp; Privileged Memo</strong><br/><em>Law Firms &amp; Counsel</em></td>
+        <td><code>Header: PRIVILEGED &amp; CONFIDENTIAL. Output 4 H2 sections: (1) Factual Record (only statements directly spoken, with [MM:SS] + speaker), (2) Legal Issues &amp; Risks Raised, (3) Open Diligence Items (- [ ] Owner | Item | Deadline), (4) Verbatim Key Quotes. Never speculate or infer unstated legal advice.</code></td>
+        <td>Air-gapped Meetily / Anarlog + <code>qwen3:14b</code> (32k ctx)</td>
+      </tr>
+      <tr>
+        <td><strong>2. Clinical SOAP Encounter</strong><br/><em>Healthcare / HIPAA</em></td>
+        <td><code>Convert this clinician-patient transcript into a concise SOAP note: Subjective (chief complaint &amp; history in patient words), Objective (only stated vitals/exams), Assessment (clinician impressions only), Plan (meds, labs, follow-up). Tag any unclear dosage or number with [VERIFY]. Omit small talk.</code></td>
+        <td>Parakeet v3 + Ollama local only (zero cloud PHI)</td>
+      </tr>
+      <tr>
+        <td><strong>3. M&amp;A / Deal Diligence</strong><br/><em>Finance, PE &amp; CorpDev</em></td>
+        <td><code>Extract a structured deal brief: (1) Exact Financial Figures &amp; Multiples cited (table: Metric | Value | Speaker | Timestamp), (2) Red Flags &amp; Escrow/Indemnity Terms, (3) Data Room Requests (- [ ] Owner | Document | Due Date). Flag any conflicting numbers across speakers.</code></td>
+        <td>Anarlog + <code>gemma3:12b</code> &rarr; Obsidian <code>_inbox/</code></td>
+      </tr>
+      <tr>
+        <td><strong>4. Engineering ADR Sync</strong><br/><em>Defense &amp; Stealth R&amp;D</em></td>
+        <td><code>Summarize as an Architecture Decision Record: Context, Decision Locked, Rejected Alternatives (and why), Security/Threat-Model Tradeoffs, and Next Tasks (- [ ] @Owner | Task). Preserve exact CLI flags, ports, and library names verbatim from transcript.</code></td>
+        <td>Linux PipeWire + Meetily + <code>qwen3:8b</code> + Git</td>
+      </tr>
+      <tr>
+        <td><strong>5. Ollama Loopback API</strong><br/><em>Deterministic Local Call</em></td>
+        <td><code>curl -s http://127.0.0.1:11434/api/generate -d '{"model":"meeting-scribe","stream":false,"options":{"num_ctx":32768,"temperature":0.1},"prompt":"&lt;TEMPLATE&gt;\n\nTRANSCRIPT:\n$(cat transcript.txt)"}' | jq -r .response &gt; "$VAULT/_inbox/$(date +%F_%H%M)_meeting.md"</code></td>
+        <td>Headless CLI / cron / post-record hook</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre class="code-block"><code># Complete Air-Gapped Shell Pipeline (Audio File -&gt; Parakeet/Whisper -&gt; Ollama -&gt; Obsidian _inbox/):
+AUDIO="call_$(date +%F_%H%M).wav"
+whisper-cli -m ~/models/ggml-large-v3-turbo-q5_0.bin --vad -f "$AUDIO" -otxt -of /tmp/tx
+jq -Rs --arg tpl "$(cat ~/prompts/legal_memo.txt)" '{model:"meeting-scribe",stream:false,options:{num_ctx:32768,temperature:0.1},prompt:($tpl+"\n\n"+.)}' /tmp/tx.txt \
+  | curl -s http://127.0.0.1:11434/api/generate -d @- | jq -r .response &gt; "$HOME/Obsidian/_inbox/$(date +%F_%H%M)_notes.md"
+shred -u "$AUDIO" /tmp/tx.txt  # Securely purge temporary audio &amp; raw scratch text</code></pre>
+
+  <div class="grid-2" style="gap:10px; margin-top:4px;">
+    <div class="callout" style="margin:0; padding:7px 11px; font-size:7.95pt;">
+      <div class="callout-title">Keep Temperature Low (0.0&ndash;0.2) for Extraction</div>
+      Meeting minutes are extractive, not creative writing. Setting <code>temperature: 0.1</code> eliminates paraphrasing drift and prevents 8B models from inventing phantom action owners.
+    </div>
+    <div class="callout amber" style="margin:0; padding:7px 11px; font-size:7.95pt;">
+      <div class="callout-title">Map-Reduce Calls Longer Than 90 Minutes</div>
+      For 2-hour depositions or board marathons (&gt;22k tokens), split transcripts into 45-minute chunks, summarize each chunk locally, then run a final merge pass to preserve detail.
+    </div>
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 9 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 10: LEGAL, HIPAA, SOC2 & AIR-GAP SECURITY ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Privacy, Compliance &amp; Governance</span>
+    <span>All-Party Consent, HIPAA / SOC 2 &amp; Zero-Egress Verification</span>
+  </div>
+
+  <h2 class="page-title">Legal, HIPAA, SOC 2 &amp; Air-Gapped Privacy Architecture</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Running transcription and LLMs locally removes third-party cloud sub-processors from your threat model&mdash;making HIPAA, attorney-client privilege, and SOC 2 reviews dramatically simpler. However, local storage shifts security responsibility onto your endpoint controls and recording consent habits.
+  </p>
+
+  <div class="grid-2" style="gap:10px; margin-bottom:7px;">
+    <div class="card" style="padding:8px 11px; border-top:3px solid #e11d48;">
+      <div class="card-title" style="font-size:8.9pt; color:#9f1239;"><span class="num-badge rose">1</span> Recording Consent Still Applies Locally</div>
+      <ul style="font-size:7.8pt; margin:3px 0 0 0; padding-left:16px;">
+        <li><strong>All-Party Consent Laws:</strong> Local capture does not exempt you from wiretapping statutes in two-party/all-party US states (e.g., CA, IL, WA, MA, PA, FL) or GDPR Art. 6 &amp; 13 notice duties.</li>
+        <li><strong>Transparent Kickoff:</strong> Because no bot tile appears in Zoom or Teams, state your local note-taking verbally in 5 seconds or include a standard disclosure line in calendar invites.</li>
+        <li><strong>Immediate Pause Control:</strong> Bind a global hotkey in Meetily or Anarlog to pause capture instantly whenever a participant requests an off-the-record sidebar.</li>
+      </ul>
+    </div>
+    <div class="card" style="padding:8px 11px; border-top:3px solid #059669;">
+      <div class="card-title" style="font-size:8.9pt; color:#065f46;"><span class="num-badge">2</span> Hardening Your Air-Gap Boundary</div>
+      <ul style="font-size:7.8pt; margin:3px 0 0 0; padding-left:16px;">
+        <li><strong>Loopback-Only LLM Binding:</strong> Keep Ollama bound strictly to <code>127.0.0.1:11434</code> (never <code>0.0.0.0</code>) so neighboring devices on corporate Wi-Fi cannot hit your local inference server.</li>
+        <li><strong>Egress Firewall Rules:</strong> Use macOS <strong>LuLu</strong> / Little Snitch, Windows Defender Firewall, or Linux <code>nftables</code> to deny outbound traffic for your notetaker and Ollama binaries.</li>
+        <li><strong>Full-Disk Encryption + Purge:</strong> Enforce FileVault (macOS), BitLocker (Windows), or LUKS (Linux), and configure automatic <code>.wav</code> deletion right after transcription.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin:2px 0 4px 0;">Compliance &amp; Threat-Model Comparison Matrix</h3>
+  <table class="clean-table" style="font-size:7.6pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:21%;">Security Dimension</th>
+        <th style="width:27%;">100% Air-Gapped Local</th>
+        <th style="width:26%;">Local ASR + ZDR BYOK</th>
+        <th style="width:26%;">Cloud SaaS Call Bot</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>HIPAA / PHI Exposure</strong></td>
+        <td><strong>Zero cloud BAA needed</strong> for AI; PHI stays on encrypted endpoint</td>
+        <td>Requires signed BAA + Zero-Data-Retention API (e.g., Azure/Bedrock)</td>
+        <td>Requires Enterprise BAA; audio &amp; text traverse vendor cloud</td>
+      </tr>
+      <tr>
+        <td><strong>Attorney-Client Privilege</strong></td>
+        <td><strong>Strongest posture</strong>; no third-party disclosure waiver risk</td>
+        <td>Acceptable only with vetted enterprise ZDR &amp; zero-training DPA</td>
+        <td>Highest discovery &amp; third-party waiver scrutiny</td>
+      </tr>
+      <tr>
+        <td><strong>Raw Audio Lifecycle</strong></td>
+        <td>RAM-only or auto-purged locally post-ASR (<code>shred</code> / delete)</td>
+        <td>Local only; never uploaded to any external API</td>
+        <td>Uploaded for ASR; often archived on vendor S3 buckets</td>
+      </tr>
+      <tr>
+        <td><strong>Primary Residual Risk</strong></td>
+        <td>Lost/stolen unencrypted laptop or unvetted cloud sync folder</td>
+        <td>API key leakage or accidental PII in external prompt logs</td>
+        <td>Vendor breach, sub-processor changes, or bot social friction</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre class="code-block"><code># 10-SECOND REGULATED-CALL CONSENT SCRIPT:
+"Quick heads-up: I'm using an offline, on-device notetaker with zero cloud upload or call bots to capture action items.
+Raw audio is deleted right after transcription. Let me know anytime if you'd like me to pause!"
+
+# ZERO-EGRESS AUDIT CHECK (Run during a live recording on macOS/Linux — expect ONLY 127.0.0.1 sockets):
+lsof -i -n -P | grep -iE 'ollama|meetily|anarlog|whisper'</code></pre>
+
+  <div class="callout rose" style="margin:2px 0 0 0; padding:6.5px 11px; font-size:7.95pt;">
+    <div class="callout-title">Cloud Sync Trap: Do Not Sync Confidential Vaults to Unencrypted Consumer Drives</div>
+    Keeping ASR and Ollama air-gapped is pointless if your Obsidian <code>_inbox/</code> folder auto-uploads to an unencrypted personal cloud drive. For regulated data, keep your vault strictly local, use <strong>End-to-End Encrypted</strong> Obsidian Sync / Cryptomator, or sync peer-to-peer over LAN via <strong>Syncthing</strong>.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 10 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 11: CROSS-TOOL SYNERGY PIPELINE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Cross-Tool Synergy Architecture</span>
+    <span>End-to-End Local Capture, Ollama Synthesis, Obsidian Vault &amp; Local MCP</span>
+  </div>
+
+  <h2 class="page-title">Cross-Tool Synergy: Local Capture to Vault &amp; Agents</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    A local-first notetaker isn&rsquo;t an isolated silo. When <strong>Meetily</strong> or <strong>Anarlog</strong> writes structured YAML Markdown into Obsidian <code>_inbox/</code>, your entire meeting history becomes a private, vendor-free knowledge graph searchable by humans, Git, and local AI coding/writing agents.
+  </p>
+
+  <!-- Vector Diagram: 4-Stage Synergy Pipeline -->
+  <div class="figure-box" style="background:#0b141a; padding:9px 12px; border-color:#1e3a42; margin-bottom:8px;">
+    <svg viewBox="0 0 700 202" width="100%" height="202" xmlns="http://www.w3.org/2000/svg">
+      <!-- Stage 1: Capture & Consent -->
+      <rect x="8" y="20" width="146" height="162" rx="9" fill="#102329" stroke="#10b981" stroke-width="1.5"/>
+      <text x="81" y="38" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">STAGE 1 &bull; CAPTURE</text>
+      <text x="81" y="53" text-anchor="middle" fill="#ffffff" font-size="9.4" font-weight="800">OS Audio Loopback</text>
+      <rect x="17" y="63" width="128" height="48" rx="5" fill="#133138" stroke="#059669" stroke-width="0.9"/>
+      <text x="81" y="78" text-anchor="middle" fill="#d1fae5" font-size="7.3" font-weight="700">Zoom, Meet, Teams</text>
+      <text x="81" y="90" text-anchor="middle" fill="#cbd5e1" font-size="6.8">CoreAudio / WASAPI</text>
+      <text x="81" y="101" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Linux PipeWire Sinks</text>
+      <rect x="17" y="119" width="128" height="52" rx="5" fill="#133138" stroke="#2dd4bf" stroke-width="0.9"/>
+      <text x="81" y="134" text-anchor="middle" fill="#99f6e4" font-size="7.3" font-weight="700">Trust &amp; Hygiene</text>
+      <text x="81" y="146" text-anchor="middle" fill="#cbd5e1" font-size="6.8">5-Sec Verbal Notice</text>
+      <text x="81" y="157" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Auto-Purge Raw .wav</text>
+
+      <!-- Arrow 1 -> 2 -->
+      <path d="M154 101 L178 101" stroke="#10b981" stroke-width="2"/>
+      <polygon points="176,96 184,101 176,106" fill="#10b981"/>
+
+      <!-- Stage 2: On-Device AI -->
+      <rect x="185" y="12" width="166" height="178" rx="10" fill="#0f2930" stroke="#2dd4bf" stroke-width="2"/>
+      <text x="268" y="30" text-anchor="middle" fill="#99f6e4" font-size="7.5" font-weight="700">STAGE 2 &bull; ON-DEVICE AI</text>
+      <text x="268" y="46" text-anchor="middle" fill="#ffffff" font-size="9.9" font-weight="800">Meetily / Anarlog</text>
+      <rect x="196" y="56" width="144" height="36" rx="5" fill="#0b141a" stroke="#10b981" stroke-width="0.9"/>
+      <text x="268" y="70" text-anchor="middle" fill="#6ee7b7" font-size="7.2" font-weight="700">Parakeet v3 / Whisper</text>
+      <text x="268" y="82" text-anchor="middle" fill="#cbd5e1" font-size="6.7">ANE, MLX, Metal, CUDA</text>
+      <rect x="196" y="98" width="144" height="38" rx="5" fill="#0b141a" stroke="#2dd4bf" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="268" y="112" text-anchor="middle" fill="#99f6e4" font-size="7.2" font-weight="700">PyAnnote / sherpa-onnx</text>
+      <text x="268" y="124" text-anchor="middle" fill="#cbd5e1" font-size="6.7">Me + Speaker 1..N turns</text>
+      <rect x="196" y="142" width="144" height="36" rx="5" fill="#0b141a" stroke="#f59e0b" stroke-width="0.9"/>
+      <text x="268" y="156" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Ollama (127.0.0.1)</text>
+      <text x="268" y="168" text-anchor="middle" fill="#cbd5e1" font-size="6.7">32k ctx structured schema</text>
+
+      <!-- Branching Arrows 2 -> 3 -->
+      <path d="M351 72 L382 60" stroke="#2dd4bf" stroke-width="2"/>
+      <polygon points="379,56 388,58 382,65" fill="#2dd4bf"/>
+      <path d="M351 132 L382 144" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="382,139 388,146 379,148" fill="#f59e0b"/>
+
+      <!-- Stage 3A: Portable Markdown & SQLite -->
+      <rect x="389" y="16" width="146" height="82" rx="8" fill="#102329" stroke="#2dd4bf" stroke-width="1.5"/>
+      <text x="462" y="33" text-anchor="middle" fill="#99f6e4" font-size="7.3" font-weight="700">STAGE 3A &bull; LOCAL FILES</text>
+      <text x="462" y="48" text-anchor="middle" fill="#ffffff" font-size="8.9" font-weight="800">Markdown + YAML</text>
+      <text x="462" y="63" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Plain .md files on disk</text>
+      <text x="462" y="75" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Local SQLite FTS5 index</text>
+      <text x="462" y="88" text-anchor="middle" fill="#6ee7b7" font-size="6.8" font-weight="700">Encrypted Syncthing / Git</text>
+
+      <!-- Stage 3B: Local MCP & CLI -->
+      <rect x="389" y="106" width="146" height="82" rx="8" fill="#1b1c12" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="462" y="123" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">STAGE 3B &bull; AGENT BRIDGE</text>
+      <text x="462" y="138" text-anchor="middle" fill="#ffffff" font-size="8.9" font-weight="800">Local MCP &amp; RAG</text>
+      <text x="462" y="153" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Anarlog local MCP / CLI</text>
+      <text x="462" y="165" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Filesystem MCP on Vault</text>
+      <text x="462" y="178" text-anchor="middle" fill="#fde68a" font-size="6.8" font-weight="700">Local Ollama embeddings</text>
+
+      <!-- Arrows 3 -> 4 -->
+      <path d="M535 58 L558 58" stroke="#2dd4bf" stroke-width="2"/>
+      <polygon points="556,53 564,58 556,63" fill="#2dd4bf"/>
+      <path d="M535 146 L558 146" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="556,141 564,146 556,151" fill="#f59e0b"/>
+
+      <!-- Stage 4A: Obsidian Vault -->
+      <rect x="565" y="16" width="127" height="82" rx="8" fill="#0d2622" stroke="#10b981" stroke-width="1.5"/>
+      <text x="628" y="33" text-anchor="middle" fill="#6ee7b7" font-size="7.2" font-weight="700">STAGE 4A &bull; PKM VAULT</text>
+      <text x="628" y="48" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">Obsidian _inbox/</text>
+      <text x="628" y="63" text-anchor="middle" fill="#cbd5e1" font-size="6.8">30-sec human triage</text>
+      <text x="628" y="75" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Dataview task rollups</text>
+      <text x="628" y="87" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Client &amp; Case backlinks</text>
+
+      <!-- Stage 4B: Private Local Agents -->
+      <rect x="565" y="106" width="127" height="82" rx="8" fill="#102329" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="628" y="123" text-anchor="middle" fill="#7dd3fc" font-size="7.2" font-weight="700">STAGE 4B &bull; WORKSPACE</text>
+      <text x="628" y="138" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">Private AI Agents</text>
+      <text x="628" y="153" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Cross-call Q&amp;A offline</text>
+      <text x="628" y="165" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Draft ADRs, briefs &amp; PRs</text>
+      <text x="628" y="177" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Zero vendor lock-in</text>
+    </svg>
+  </div>
+
+  <h3>End-to-End Daily Air-Gapped Workflow</h3>
+  <div class="grid-2" style="gap:9px; margin-bottom:8px;">
+    <div class="card" style="padding:8px 10px;">
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge">1</span> Disclose &amp; Capture Dual-Track</div>
+      <p style="font-size:7.9pt; margin:0;">
+        Give your 5-second verbal notice, start local loopback capture in Meetily or Anarlog, and type brief <code>*</code> risk and <code>=&gt;</code> decision anchors while staying fully present on the call.
+      </p>
+    </div>
+    <div class="card" style="padding:8px 10px;">
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge teal">2</span> Transcribe &amp; Diarize On-Device</div>
+      <p style="font-size:7.9pt; margin:0;">
+        Let Parakeet TDT v3 (or Whisper Turbo + Silero VAD) and <code>sherpa-onnx</code> emit a clean, speaker-attributed transcript&mdash;then automatically wipe the raw <code>.wav</code> file from disk.
+      </p>
+    </div>
+    <div class="card" style="padding:8px 10px;">
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge amber">3</span> Synthesize Locally &amp; Stage in <code>_inbox/</code></div>
+      <p style="font-size:7.9pt; margin:0;">
+        Trigger your 32k-context Ollama template (<code>127.0.0.1</code>) to emit YAML-tagged Markdown into Obsidian <code>_inbox/</code>. Spend 30 seconds verifying speaker names and <code>[VERIFY]</code> flags.
+      </p>
+    </div>
+    <div class="card" style="padding:8px 10px;">
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge sky">4</span> Query Months of Calls Offline</div>
+      <p style="font-size:7.9pt; margin:0;">
+        Roll up open tasks across every client via Obsidian Dataview, run local semantic search with Ollama embeddings (<code>nomic-embed-text</code>), or expose your vault via local MCP to coding agents.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin:2px 0 0 0; padding:7.5px 11px; font-size:8.1pt;">
+    <div class="callout-title">Own Your Institutional Memory Forever</div>
+    SaaS notetakers pivot, raise prices, and lock archives behind 30-day paywalls. Plain Markdown files with YAML frontmatter in an encrypted Obsidian vault remain readable with <code>rg</code>, Git, and any future local LLM ten years from now.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 11 of 12</span></div>
+</section>
+
+<!-- ==================== PAGE 12: TROUBLESHOOTING & PRE-FLIGHT ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; Diagnostics &amp; Pre-Flight</span>
+    <span>Top 7 Local Issues, 10-Second Fixes &amp; 6-Point Air-Gap Checklist</span>
+  </div>
+
+  <h2 class="page-title">Troubleshooting Clinic &amp; Air-Gap Pre-Flight Checklist</h2>
+  <p class="page-lead" style="margin-bottom:7px;">
+    Use this diagnostic matrix whenever OS loopback goes silent, Whisper hallucinates during pauses, Ollama clips long calls, or laptops throttle thermally&mdash;then lock in your setup with the 6-point pre-flight checklist.
+  </p>
+
+  <table class="clean-table" style="font-size:7.55pt; margin:2px 0 7px 0;">
+    <thead>
+      <tr>
+        <th style="width:27%;">Symptom / Issue</th>
+        <th style="width:27%;">Root Cause</th>
+        <th style="width:46%;">10-Second Fix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Only &ldquo;Me&rdquo; captured; remote voices completely silent</strong></td>
+        <td>Missing macOS System Audio permission, wrong WASAPI output, or unlinked PipeWire sink.</td>
+        <td>Toggle <code>Screen &amp; System Audio Recording</code> ON (macOS), match call output to OS default (Windows), or verify monitor sink in <code>qpwgraph</code> (Linux).</td>
+      </tr>
+      <tr>
+        <td><strong>2. Whisper repeats &ldquo;Thank you for watching&rdquo; on silence</strong></td>
+        <td>Decoder hallucinating on silent audio frames without Voice Activity Detection.</td>
+        <td>Enable <strong>Silero VAD</strong> (<code>--vad</code> in <code>whisper.cpp</code> / app settings) or switch to <strong>NVIDIA Parakeet TDT v3</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>3. Ollama summary misses the second half of a 60-min call</strong></td>
+        <td>Default <code>4096</code> token context silently truncated the long transcript.</td>
+        <td>Pin <code>PARAMETER num_ctx 32768</code> in your Ollama <code>Modelfile</code> or raise the context window setting in Meetily / Anarlog.</td>
+      </tr>
+      <tr>
+        <td><strong>4. Diarizer merges two remote speakers into Speaker 1</strong></td>
+        <td>Bluetooth HFP 8 kHz downsampling or overly loose clustering threshold.</td>
+        <td>Switch to wired headset or built-in mic/speakers (16 kHz+ audio) and tighten diarization clustering threshold (<code>0.55&ndash;0.70</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>5. Fans roar &amp; video call lags during live recording</strong></td>
+        <td>Running Whisper Large-v3 + 14B LLM simultaneously on 16 GB RAM.</td>
+        <td>Use <strong>Parakeet TDT 0.6B v3</strong> (ANE/int8) for live capture and run Ollama summarization sequentially after hanging up.</td>
+      </tr>
+      <tr>
+        <td><strong>6. PyAnnote fails offline with HTTP 401 / network error</strong></td>
+        <td>Gated Hugging Face weights were not cached before disconnecting Wi-Fi.</td>
+        <td>Accept model license on HF once, run one test clip with <code>HF_TOKEN</code>, then export <code>HF_HUB_OFFLINE=1</code> permanently.</td>
+      </tr>
+      <tr>
+        <td><strong>7. Obsidian <code>_inbox/</code> notes lack metadata or collide</strong></td>
+        <td>Missing YAML prompt block or generic <code>meeting.md</code> filename.</td>
+        <td>Enforce the 5-part YAML prompt template (p. 8) and timestamp filenames as <code>YYYY-MM-DD_HHmm_slug.md</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin:2px 0 4px 0;">6-Point Air-Gapped Meeting Pre-Flight Checklist</h3>
+  <div class="check-grid">
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>1. Verify Dual-Track Loopback:</strong> Confirm both Mic (<code>Me</code>) and System Loopback (<code>Them</code>) meters bounce cleanly on a wired headset or built-in audio.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>2. Pre-Cache ASR &amp; Diarizer:</strong> Download Parakeet TDT v3 (or Whisper Turbo + Silero VAD) and <code>sherpa-onnx</code> / PyAnnote weights locally.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>3. Lock Ollama Context &amp; Host:</strong> Bind <code>OLLAMA_HOST=127.0.0.1:11434</code>, set <code>num_ctx 32768</code>, and lock <code>temperature 0.1</code>.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>4. Pass a True Airplane-Mode Test:</strong> Disconnect Wi-Fi, record 30 seconds, verify transcription + summary, and confirm 0 external sockets via <code>lsof</code>.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>5. Enforce Disk Encryption &amp; Purge:</strong> Verify FileVault / BitLocker / LUKS is active and set raw <code>.wav</code> recordings to auto-delete post-transcription.</div>
+    </div>
+    <div class="check-item">
+      <span class="check-box">&#10003;</span>
+      <div><strong>6. Route to <code>_inbox/</code> &amp; Disclose:</strong> Point exports to Obsidian <code>_inbox/</code>, keep a pause hotkey ready, and give your 5-second verbal consent notice.</div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin:6px 0 0 0; padding:6.5px 11px; font-size:8pt;">
+    <div class="callout-title">Final Takeaway: Executive Intelligence Without the Cloud Trade-Off</div>
+    Privacy and speed are no longer opposites. With bot-free OS loopback, Parakeet TDT or Whisper.cpp, local diarization, and loopback-bound Ollama feeding Obsidian <code>_inbox/</code>, even the most regulated teams can turn every conversation into searchable, audit-ready action&mdash;without a single byte ever leaving the room.
+  </div>
+
+  <div class="page-footer"><span>Private, Local-First Meeting Notes (Meetily, Anarlog &amp; Whisper/Parakeet) &bull; Complete How-To Guide</span><span class="page-num">Page 12 of 12</span></div>
+</section>
+
+</body>
+</html>
