@@ -166,11 +166,11 @@
 
   <h3 style="margin:3px 0 3px 0; font-size:10.8pt;">1. Install <code>graphify</code> &amp; Register the Agent Skill (60 Seconds)</h3>
   <p style="font-size:8.35pt; margin-bottom:4px;">
-    <strong>PyPI Package Note:</strong> On PyPI the package is published as <code>graphifyy</code> (double <code>y</code>), while the CLI command and skill are <code>graphify</code> and <code>/graphify</code>. Prefer <code>pipx</code> or <code>uv</code> to avoid <code>externally-managed-environment</code> errors:
+    <strong>PyPI &amp; Security Note (Dec 2026):</strong> Published as <code>graphifyy</code> (double <code>y</code>, Trusted Publisher <code>Graphify-Labs/graphify</code>). Pin <code>v0.9.127+</code> to include fixes for two high-severity advisories (untrusted-repo host file read in <code>0.9.70</code> &amp; Windows SMB auth leak in <code>0.9.115</code>):
   </p>
-  <pre class="code-block" style="padding:6.5px 9px; font-size:7.2pt; line-height:1.36; margin:2px 0 6px 0;"><code># Recommended isolated CLI install (pipx or Astral uv) + skill registration:
-pipx install graphifyy &amp;&amp; graphify install    # or: uv tool install graphifyy &amp;&amp; graphify install
-graphify --help                               # verify --update, --watch, --mcp, --wiki flags
+  <pre class="code-block" style="padding:6.5px 9px; font-size:7.2pt; line-height:1.36; margin:2px 0 6px 0;"><code># Recommended isolated CLI install (pipx or Astral uv, pinned &gt;=0.9.127) + skill registration:
+pipx install "graphifyy&gt;=0.9.127" &amp;&amp; graphify install   # or: uv tool install "graphifyy&gt;=0.9.127"
+graphify --help                                         # verify --update, --watch, --mcp, --wiki flags
 # Fallback manual skill install (if installing skill directly without global CLI):
 mkdir -p ~/.claude/skills/graphify &amp;&amp; curl -fsSL \
   https://raw.githubusercontent.com/safishamsi/graphify/v1/skills/graphify/skill.md -o ~/.claude/skills/graphify/SKILL.md</code></pre>
