@@ -1,0 +1,665 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import catalogData from '../../generated/catalog-enriched.json';
+import {
+  buildFaqSchema,
+  buildOrganizationSchema,
+  buildWebAppSchema,
+  SITE_ORIGIN,
+} from '../../lib/schema';
+import type { EnrichedGuide } from '../../types/guide';
+import '../../styles/home.css';
+import '../../styles/tools.css';
+
+const guides = catalogData.guides as EnrichedGuide[];
+const { totalGuides, totalEcosystems } = catalogData.stats;
+
+const title = 'Local LLM VRAM & Apple Silicon Memory Calculator | Twelve Pages';
+const description =
+  'Calculate exact GPU VRAM or Mac Unified Memory for local LLMs across Q4_K_M, Q8_0, and FP16 quantizations, KV-cache context windows, and Ollama num_ctx.';
+const canonicalUrl = `${SITE_ORIGIN}/tools/local-llm-vram-calculator`;
+
+const faqs = [
+  {
+    question: 'Why can an Apple Silicon Mac only use around 75% of Unified Memory for local LLMs?',
+    answer:
+      'macOS reserves roughly 25% of Unified Memory for the kernel, WindowServer, and active desktop applications via the iogpu.wired_limit_mb ceiling. A 32 GB MacBook Pro therefore provides about 24 GB of safe Metal GPU headroom out of the box before memory pressure triggers SSD swap thrashing and severe token-per-second drops.',
+  },
+  {
+    question: 'Should I choose Q4_K_M, Q8_0, or FP16 quantization for GGUF coding models?',
+    answer:
+      'Q4_K_M (~0.58 bytes per parameter) is the sweet spot for most local workflows: it retains over 98% of FP16 benchmark quality while allowing you to fit a larger parameter class (for example, a 32B model in Q4_K_M routinely outperforms a 14B model in FP16 within the same 24 GB VRAM envelope). Step up to Q6_K or Q8_0 only when you already have surplus memory after allocating your target context window.',
+  },
+  {
+    question: 'What is Ollama default num_ctx truncation trap for coding agents?',
+    answer:
+      'Historically Ollama defaulted many models to small 2,048 or 4,096 token context windows to conserve VRAM, silently truncating long repository files and system prompts from the top of the conversation without throwing an error. When connecting local models to coding harnesses, always bake an explicit PARAMETER num_ctx (such as 16384 or 32768) into a custom Modelfile after checking that weights plus KV-cache fit inside usable memory.',
+  },
+];
+
+const relatedGuideIds = [
+  'agent-engineering/local-and-on-device-ai',
+  'open-harnesses/ollama-modelfiles-tools-and-vision',
+  'open-harnesses/ollama-local-coding-and-harnesses',
+  'desktop-and-os/mac-vs-windows-ai-power-playbook',
+];
+const relatedGuides = relatedGuideIds
+  .map((id) => guides.find((g) => g.id === id))
+  .filter((g): g is EnrichedGuide => Boolean(g));
+
+const pageJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    buildWebAppSchema({
+      name: 'Local LLM VRAM, Apple Silicon Memory & Ollama num_ctx Calculator',
+      url: canonicalUrl,
+      description,
+      featureList: [
+        'Apple Silicon Unified Memory (75% Metal wired budget) and dedicated NVIDIA VRAM (92% usable budget) modeling',
+        'GGUF quantization sizing across Q4_K_M, Q5_K_M, Q6_K, Q8_0, and FP16 from 3B to 120B parameters',
+        'KV-cache memory scaling from 4K to 128K context tokens plus Q8_0 KV-cache toggle',
+        'Automatic maximum safe num_ctx calculation and copyable Ollama Modelfile export',
+      ],
+    }),
+    buildFaqSchema(faqs),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Interactive Tools',
+          item: `${SITE_ORIGIN}/tools`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Local LLM VRAM Calculator',
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ],
+};
+
+const initialModelfile = `# Ollama Modelfile — 14B (Q4_K_M) on Mac Unified Memory 32 GB
+# Estimated footprint: 11.81 GB / 24.00 GB usable (Max safe num_ctx: 81920)
+
+FROM qwen2.5-coder:14b-instruct-q4_K_M
+
+PARAMETER num_ctx 16384
+PARAMETER temperature 0.2`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage="/og-default.png"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="topic"
+  jsonLd={pageJsonLd}
+>
+  <SiteHeader totalGuides={totalGuides} />
+
+  <main id="main-content">
+    <section class="tool-hero" aria-labelledby="vram-tool-heading">
+      <div class="shell">
+        <nav class="tool-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">All Handbooks</a>
+          <span aria-hidden="true">/</span>
+          <a href="/tools">Interactive Tools</a>
+          <span aria-hidden="true">/</span>
+          <span>Local LLM VRAM Calculator</span>
+        </nav>
+
+        <div class="tool-kicker-row">
+          <span class="tool-pill-badge">Local Inference Sizing</span>
+          <span class="tool-kicker-note">Apple Silicon Metal &middot; NVIDIA CUDA &middot; GGUF Quantization &middot; Ollama <code>num_ctx</code></span>
+        </div>
+
+        <h1 id="vram-tool-heading" class="tool-title">
+          Local LLM VRAM, Apple Silicon &amp; Ollama <code>num_ctx</code> Calculator
+        </h1>
+        <p class="tool-lead">
+          Calculate exact model weights plus KV-cache overhead across <code>Q4_K_M</code>, <code>Q8_0</code>, and <code>FP16</code> quantizations, check whether your GPU or Mac will swap, and generate a safe Ollama <code>Modelfile</code>.
+        </p>
+
+        <nav class="tool-nav-pills" aria-label="Interactive tools navigation">
+          <a href="/tools" class="tool-nav-pill">All Tools (3)</a>
+          <a href="/tools/agents-md-generator" class="tool-nav-pill">AGENTS.md Generator</a>
+          <a href="/tools/ai-robots-txt-generator" class="tool-nav-pill">AI robots.txt Builder</a>
+          <a href="/tools/local-llm-vram-calculator" class="tool-nav-pill" aria-current="page">Local LLM VRAM Calculator</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-label="Local LLM memory calculator workbench">
+      <div class="shell">
+        <div class="tool-workbench">
+          <div class="tool-card">
+            <div class="tool-card-header">
+              <h2 class="tool-card-title">1. Hardware, Model &amp; Context Window</h2>
+              <p class="tool-card-sub">
+                Mac Unified Memory reserves ~25% for macOS (75% usable Metal budget); dedicated NVIDIA GPUs provide ~92% usable VRAM after CUDA context overhead.
+              </p>
+            </div>
+
+            <form class="tool-form" id="vram-form" novalidate>
+              <div class="tool-field">
+                <label class="tool-label" for="hardware-select">Hardware Target</label>
+                <div class="tool-select-wrap">
+                  <select class="tool-select" id="hardware-select">
+                    <optgroup label="Apple Silicon — Mac Unified Memory (75% usable)">
+                      <option value="mac-16">Mac Unified Memory 16 GB (12.0 GB usable)</option>
+                      <option value="mac-24">Mac Unified Memory 24 GB (18.0 GB usable)</option>
+                      <option value="mac-32" selected>Mac Unified Memory 32 GB (24.0 GB usable)</option>
+                      <option value="mac-36">Mac Unified Memory 36 GB (27.0 GB usable)</option>
+                      <option value="mac-48">Mac Unified Memory 48 GB (36.0 GB usable)</option>
+                      <option value="mac-64">Mac Unified Memory 64 GB (48.0 GB usable)</option>
+                      <option value="mac-128">Mac Unified Memory 128 GB (96.0 GB usable)</option>
+                    </optgroup>
+                    <optgroup label="Dedicated GPU — NVIDIA VRAM (92% usable)">
+                      <option value="gpu-8">NVIDIA GPU 8 GB (7.36 GB usable)</option>
+                      <option value="gpu-12">NVIDIA GPU 12 GB (11.04 GB usable)</option>
+                      <option value="gpu-16">NVIDIA GPU 16 GB (14.72 GB usable)</option>
+                      <option value="gpu-24">NVIDIA GPU 24 GB (22.08 GB usable)</option>
+                      <option value="gpu-48">NVIDIA GPU 48 GB (44.16 GB usable)</option>
+                      <option value="gpu-80">NVIDIA GPU 80 GB (73.60 GB usable)</option>
+                    </optgroup>
+                  </select>
+                  <svg class="tool-select-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="tool-field-row">
+                <div class="tool-field">
+                  <label class="tool-label" for="param-select">Model Parameter Size</label>
+                  <div class="tool-select-wrap">
+                    <select class="tool-select" id="param-select">
+                      <option value="3">3B (Llama 3.2 / Qwen 3B)</option>
+                      <option value="8">7B / 8B (Llama 3.1 8B / Qwen 7B)</option>
+                      <option value="14" selected>14B (Qwen 2.5 Coder 14B / Phi-4)</option>
+                      <option value="32">27B / 32B (Qwen 32B / Gemma 27B)</option>
+                      <option value="70">70B (Llama 3.3 70B / DeepSeek 70B)</option>
+                      <option value="120">120B (Mistral Large / Command-R+)</option>
+                    </select>
+                    <svg class="tool-select-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="tool-field">
+                  <label class="tool-label" for="quant-select">Quantization Format</label>
+                  <div class="tool-select-wrap">
+                    <select class="tool-select" id="quant-select">
+                      <option value="Q4_K_M" selected>Q4_K_M (~0.58 B/param)</option>
+                      <option value="Q5_K_M">Q5_K_M (~0.68 B/param)</option>
+                      <option value="Q6_K">Q6_K (~0.82 B/param)</option>
+                      <option value="Q8_0">Q8_0 (~1.06 B/param)</option>
+                      <option value="FP16">FP16 (~2.0 B/param)</option>
+                    </select>
+                    <svg class="tool-select-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tool-field">
+                <label class="tool-label" for="ctx-select">Target Context Window (<code>num_ctx</code>)</label>
+                <div class="tool-select-wrap">
+                  <select class="tool-select" id="ctx-select">
+                    <option value="4096">4,096 tokens (short chat &amp; single snippets)</option>
+                    <option value="8192">8,192 tokens (standard multi-turn chat)</option>
+                    <option value="16384" selected>16,384 tokens (recommended coding &amp; RAG baseline)</option>
+                    <option value="32768">32,768 tokens (multi-file agent harnesses)</option>
+                    <option value="65536">65,536 tokens (deep repo &amp; long document analysis)</option>
+                    <option value="131072">131,072 tokens (full 128K context window)</option>
+                  </select>
+                  <svg class="tool-select-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <fieldset class="tool-fieldset">
+                <legend class="tool-legend">KV-Cache Optimization</legend>
+                <label class="tool-check-item" for="kv-q8">
+                  <input type="checkbox" id="kv-q8" />
+                  <span class="tool-check-text">
+                    <span class="tool-check-title">Quantize KV-Cache to 8-bit (<code>OLLAMA_KV_CACHE_TYPE=q8_0</code>)</span>
+                    <span class="tool-check-sub">Requires Flash Attention; cuts KV-cache RAM by ~45% with negligible quality loss.</span>
+                  </span>
+                </label>
+              </fieldset>
+            </form>
+          </div>
+
+          <div class="calc-results-stack" aria-live="polite">
+            <div class="verdict-banner">
+              <div class="verdict-top">
+                <span class="verdict-label">Memory Fit Verdict</span>
+                <span class="verdict-badge verdict-badge--good" id="verdict-badge">Fits Comfortably</span>
+              </div>
+
+              <p class="verdict-summary" id="verdict-summary">
+                Requires <strong class="tabular">11.81 GB</strong> out of <strong class="tabular">24.00 GB</strong> usable Unified Memory (49% utilization), leaving 12.19 GB of headroom.
+              </p>
+
+              <div class="meter-track" aria-hidden="true">
+                <div class="meter-fill" id="meter-fill" style="width: 49.2%;"></div>
+              </div>
+
+              <div class="meter-caption tabular">
+                <span id="meter-used-text">11.81 GB required</span>
+                <span id="meter-budget-text">24.00 GB usable (32 GB physical)</span>
+              </div>
+            </div>
+
+            <div class="calc-stats-grid">
+              <div class="calc-stat-card">
+                <span class="calc-stat-label">Model Weights</span>
+                <span class="calc-stat-value tabular" id="stat-weights">8.12 GB</span>
+                <span class="calc-stat-sub" id="stat-weights-sub">14B at 0.58 B/param (Q4_K_M)</span>
+              </div>
+
+              <div class="calc-stat-card">
+                <span class="calc-stat-label">KV-Cache + Overhead</span>
+                <span class="calc-stat-value tabular" id="stat-kv">3.69 GB</span>
+                <span class="calc-stat-sub" id="stat-kv-sub">3.04 GB KV-cache + 0.65 GB compute graph</span>
+              </div>
+
+              <div class="calc-stat-card">
+                <span class="calc-stat-label">Total Required Memory</span>
+                <span class="calc-stat-value tabular" id="stat-total">11.81 GB</span>
+                <span class="calc-stat-sub" id="stat-total-sub">Weights + 16,384-token context</span>
+              </div>
+
+              <div class="calc-stat-card">
+                <span class="calc-stat-label">Max Safe Context (<code>num_ctx</code>)</span>
+                <span class="calc-stat-value tabular" id="stat-max-ctx">81,920</span>
+                <span class="calc-stat-sub" id="stat-max-ctx-sub">Tokens before exceeding usable budget</span>
+              </div>
+            </div>
+
+            <div class="tool-output-panel" style="position: static;">
+              <div class="tool-output-top">
+                <span class="tool-output-path">Modelfile</span>
+
+                <div class="tool-output-actions">
+                  <button type="button" class="tool-action-btn tool-action-btn--primary" id="btn-copy-modelfile">
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span id="copy-modelfile-label">Copy Modelfile</span>
+                  </button>
+
+                  <button type="button" class="tool-action-btn" id="btn-download-modelfile">
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Download</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="tool-output-meta">
+                <span>Build with: <span class="tool-output-path">ollama create local-coder -f Modelfile</span></span>
+              </div>
+
+              <pre class="tool-pre"><code id="modelfile-code">{initialModelfile}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="vram-prose-heading">
+      <div class="shell">
+        <div class="section-header">
+          <h2 id="vram-prose-heading" class="section-title">
+            How Local LLM Memory Scales in Practice
+          </h2>
+          <p class="section-lead">
+            Fitting model weights onto disk is only half the equation. Once you attach an agentic coding harness with tool schemas and multi-file diffs, KV-cache allocation quickly becomes the dominant bottleneck.
+          </p>
+        </div>
+
+        <div class="tool-prose-grid">
+          <article class="tool-prose-card">
+            <h3>The Two-Part Memory Formula</h3>
+            <p>
+              Every active GGUF session allocates static <strong>Model Weights</strong> (parameters multiplied by quantization bytes per parameter) plus a dynamic <strong>KV-Cache &amp; Compute Buffer</strong> that scales linearly with <code>num_ctx</code> across attention layers.
+            </p>
+            <p>
+              Modern Grouped-Query Attention (GQA) architectures such as Llama 3, Qwen 2.5, and Gemma 3 shrink KV-cache roughly 4x to 8x compared to older Multi-Head Attention models, making 16K to 32K coding contexts practical on 24 GB GPUs and 32 GB Macs.
+            </p>
+          </article>
+
+          <article class="tool-prose-card">
+            <h3>Bandwidth Determines Token Speed</h3>
+            <p>
+              Autoregressive token generation is memory-bandwidth bound: every generated token streams the entire quantized weight matrix through memory. An M4 Max (546 GB/s) or RTX 4090 (1,008 GB/s) will generate tokens 3x to 5x faster than a base-chip 120 GB/s bus even when both have enough RAM to hold the model.
+            </p>
+            <ul>
+              <li>Avoid spilling layers to CPU or SSD swap; drop one quantization tier or trim <code>num_ctx</code> instead.</li>
+              <li>Compare local vs cloud coding workflows on <a href="/compare">AI Tool Comparisons</a> or grab ready-made configs in our <a href="/prompts">Prompt Library</a>.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="vram-faq-heading">
+      <div class="shell">
+        <div class="section-header">
+          <h2 id="vram-faq-heading" class="section-title">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="tool-faq-list">
+          {
+            faqs.map((faq) => (
+              <article class="tool-faq-item">
+                <h3 class="tool-faq-question">{faq.question}</h3>
+                <p class="tool-faq-answer">{faq.answer}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {
+      relatedGuides.length > 0 && (
+        <section class="tool-section tool-section--last" aria-labelledby="vram-guides-heading">
+          <div class="shell">
+            <div class="section-header">
+              <h2 id="vram-guides-heading" class="section-title">
+                Related Local AI &amp; Ollama Handbooks
+              </h2>
+              <p class="section-lead">
+                Step-by-step 12-page handbooks on local model stacks, Ollama Modelfiles, hybrid coding harnesses, and Mac vs Windows workstation tuning.
+              </p>
+            </div>
+
+            <div class="bookshelf-grid">
+              {relatedGuides.map((guide) => (
+                <GuideCard guide={guide} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </main>
+
+  <SiteFooter totalGuides={totalGuides} totalEcosystems={totalEcosystems} />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var HARDWARE = {
+      'mac-16': { label: 'Mac Unified Memory 16 GB', kind: 'Unified Memory', total: 16, ratio: 0.75 },
+      'mac-24': { label: 'Mac Unified Memory 24 GB', kind: 'Unified Memory', total: 24, ratio: 0.75 },
+      'mac-32': { label: 'Mac Unified Memory 32 GB', kind: 'Unified Memory', total: 32, ratio: 0.75 },
+      'mac-36': { label: 'Mac Unified Memory 36 GB', kind: 'Unified Memory', total: 36, ratio: 0.75 },
+      'mac-48': { label: 'Mac Unified Memory 48 GB', kind: 'Unified Memory', total: 48, ratio: 0.75 },
+      'mac-64': { label: 'Mac Unified Memory 64 GB', kind: 'Unified Memory', total: 64, ratio: 0.75 },
+      'mac-128': { label: 'Mac Unified Memory 128 GB', kind: 'Unified Memory', total: 128, ratio: 0.75 },
+      'gpu-8': { label: 'NVIDIA GPU 8 GB', kind: 'VRAM', total: 8, ratio: 0.92 },
+      'gpu-12': { label: 'NVIDIA GPU 12 GB', kind: 'VRAM', total: 12, ratio: 0.92 },
+      'gpu-16': { label: 'NVIDIA GPU 16 GB', kind: 'VRAM', total: 16, ratio: 0.92 },
+      'gpu-24': { label: 'NVIDIA GPU 24 GB', kind: 'VRAM', total: 24, ratio: 0.92 },
+      'gpu-48': { label: 'NVIDIA GPU 48 GB', kind: 'VRAM', total: 48, ratio: 0.92 },
+      'gpu-80': { label: 'NVIDIA GPU 80 GB', kind: 'VRAM', total: 80, ratio: 0.92 }
+    };
+
+    var MODELS = {
+      '3': { label: '3B', params: 3, kvPer1k: 0.055, overhead: 0.45, repo: 'llama3.2:3b-instruct-' },
+      '8': { label: '7B / 8B', params: 8, kvPer1k: 0.125, overhead: 0.55, repo: 'llama3.1:8b-instruct-' },
+      '14': { label: '14B', params: 14, kvPer1k: 0.19, overhead: 0.65, repo: 'qwen2.5-coder:14b-instruct-' },
+      '32': { label: '27B / 32B', params: 32, kvPer1k: 0.25, overhead: 0.80, repo: 'qwen2.5-coder:32b-instruct-' },
+      '70': { label: '70B', params: 70, kvPer1k: 0.32, overhead: 1.10, repo: 'llama3.3:70b-instruct-' },
+      '120': { label: '120B', params: 120, kvPer1k: 0.48, overhead: 1.50, repo: 'mistral-large:123b-instruct-2411-' }
+    };
+
+    var QUANTS = {
+      Q4_K_M: { bpp: 0.58, tag: 'q4_K_M' },
+      Q5_K_M: { bpp: 0.68, tag: 'q5_K_M' },
+      Q6_K: { bpp: 0.82, tag: 'q6_K' },
+      Q8_0: { bpp: 1.06, tag: 'q8_0' },
+      FP16: { bpp: 2.0, tag: 'fp16' }
+    };
+
+    var form = document.getElementById('vram-form');
+    var hwSelect = document.getElementById('hardware-select');
+    var paramSelect = document.getElementById('param-select');
+    var quantSelect = document.getElementById('quant-select');
+    var ctxSelect = document.getElementById('ctx-select');
+    var kvQ8Check = document.getElementById('kv-q8');
+
+    var verdictBadge = document.getElementById('verdict-badge');
+    var verdictSummary = document.getElementById('verdict-summary');
+    var meterFill = document.getElementById('meter-fill');
+    var meterUsedText = document.getElementById('meter-used-text');
+    var meterBudgetText = document.getElementById('meter-budget-text');
+
+    var statWeights = document.getElementById('stat-weights');
+    var statWeightsSub = document.getElementById('stat-weights-sub');
+    var statKv = document.getElementById('stat-kv');
+    var statKvSub = document.getElementById('stat-kv-sub');
+    var statTotal = document.getElementById('stat-total');
+    var statTotalSub = document.getElementById('stat-total-sub');
+    var statMaxCtx = document.getElementById('stat-max-ctx');
+    var statMaxCtxSub = document.getElementById('stat-max-ctx-sub');
+    var modelfileCode = document.getElementById('modelfile-code');
+
+    var copyBtn = document.getElementById('btn-copy-modelfile');
+    var copyLabel = document.getElementById('copy-modelfile-label');
+    var downloadBtn = document.getElementById('btn-download-modelfile');
+
+    if (!form || !modelfileCode) return;
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+    });
+
+    function fmtNum(n) {
+      return Number(n).toLocaleString('en-US');
+    }
+
+    function calculate() {
+      var hw = HARDWARE[hwSelect.value] || HARDWARE['mac-32'];
+      var model = MODELS[paramSelect.value] || MODELS['14'];
+      var quantKey = quantSelect.value || 'Q4_K_M';
+      var quant = QUANTS[quantKey] || QUANTS.Q4_K_M;
+      var ctxTokens = parseInt(ctxSelect.value, 10) || 16384;
+      var useQ8Kv = Boolean(kvQ8Check && kvQ8Check.checked);
+
+      var usableGB = hw.total * hw.ratio;
+      var weightsGB = model.params * quant.bpp;
+      var kvFactor = useQ8Kv ? 0.55 : 1.0;
+      var effectiveKvPer1k = model.kvPer1k * kvFactor;
+      var kvOnlyGB = (ctxTokens / 1024) * effectiveKvPer1k;
+      var kvPlusOverheadGB = kvOnlyGB + model.overhead;
+      var totalReqGB = weightsGB + kvPlusOverheadGB;
+
+      var remainingForKv = usableGB - weightsGB - model.overhead;
+      var maxSafeTokens = 0;
+      if (remainingForKv > 0) {
+        var rawTokens = (remainingForKv / effectiveKvPer1k) * 1024;
+        maxSafeTokens = Math.min(131072, Math.floor(rawTokens / 1024) * 1024);
+        if (maxSafeTokens < 1024 && rawTokens >= 512) {
+          maxSafeTokens = 512;
+        }
+      }
+
+      var utilPct = (totalReqGB / usableGB) * 100;
+      var clampedBarPct = Math.min(100, Math.max(2, utilPct));
+
+      var verdictText = 'Fits Comfortably';
+      var badgeClass = 'verdict-badge verdict-badge--good';
+      var fillClass = 'meter-fill';
+      var summaryText = '';
+
+      if (totalReqGB <= usableGB * 0.85) {
+        verdictText = 'Fits Comfortably';
+        badgeClass = 'verdict-badge verdict-badge--good';
+        fillClass = 'meter-fill';
+        summaryText =
+          'Requires ' +
+          totalReqGB.toFixed(2) +
+          ' GB out of ' +
+          usableGB.toFixed(2) +
+          ' GB usable ' +
+          hw.kind +
+          ' (' +
+          Math.round(utilPct) +
+          '% utilization), leaving ' +
+          (usableGB - totalReqGB).toFixed(2) +
+          ' GB of headroom.';
+      } else if (totalReqGB <= usableGB) {
+        verdictText = 'Tight Fit — Close Apps';
+        badgeClass = 'verdict-badge verdict-badge--warn';
+        fillClass = 'meter-fill meter-fill--warn';
+        summaryText =
+          'Requires ' +
+          totalReqGB.toFixed(2) +
+          ' GB against ' +
+          usableGB.toFixed(2) +
+          ' GB usable ' +
+          hw.kind +
+          ' (' +
+          Math.round(utilPct) +
+          '%). Close browsers, Docker, or heavy IDE tabs to avoid swap.';
+      } else {
+        verdictText = 'Exceeds Usable Memory';
+        badgeClass = 'verdict-badge verdict-badge--over';
+        fillClass = 'meter-fill meter-fill--over';
+        summaryText =
+          'Requires ' +
+          totalReqGB.toFixed(2) +
+          ' GB, exceeding the ' +
+          usableGB.toFixed(2) +
+          ' GB usable ' +
+          hw.kind +
+          ' ceiling by ' +
+          (totalReqGB - usableGB).toFixed(2) +
+          ' GB. Expect CPU layer offload or SSD swap slowdown.';
+      }
+
+      verdictBadge.className = badgeClass;
+      verdictBadge.textContent = verdictText;
+      verdictSummary.textContent = summaryText;
+      meterFill.className = fillClass;
+      meterFill.style.width = clampedBarPct.toFixed(1) + '%';
+      meterUsedText.textContent = totalReqGB.toFixed(2) + ' GB required';
+      meterBudgetText.textContent =
+        usableGB.toFixed(2) + ' GB usable (' + hw.total + ' GB physical)';
+
+      statWeights.textContent = weightsGB.toFixed(2) + ' GB';
+      statWeightsSub.textContent =
+        model.label + ' at ' + quant.bpp.toFixed(2) + ' B/param (' + quantKey + ')';
+
+      statKv.textContent = kvPlusOverheadGB.toFixed(2) + ' GB';
+      statKvSub.textContent =
+        kvOnlyGB.toFixed(2) +
+        ' GB KV-cache' +
+        (useQ8Kv ? ' (q8_0)' : '') +
+        ' + ' +
+        model.overhead.toFixed(2) +
+        ' GB compute graph';
+
+      statTotal.textContent = totalReqGB.toFixed(2) + ' GB';
+      statTotalSub.textContent = 'Weights + ' + fmtNum(ctxTokens) + '-token context';
+
+      if (maxSafeTokens > 0) {
+        statMaxCtx.textContent = fmtNum(maxSafeTokens);
+        statMaxCtxSub.textContent =
+          maxSafeTokens >= 131072
+            ? 'Full 128K context fits within usable budget'
+            : 'Tokens before exceeding usable budget';
+      } else {
+        statMaxCtx.textContent = '0';
+        statMaxCtxSub.textContent = 'Weights alone exceed usable memory';
+      }
+
+      var recommendedCtx = maxSafeTokens > 0 ? Math.min(ctxTokens, maxSafeTokens) : 4096;
+      var envNote = useQ8Kv
+        ? '\n# Start Ollama server with: OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0'
+        : '';
+
+      modelfileCode.textContent = [
+        '# Ollama Modelfile — ' + model.label + ' (' + quantKey + ') on ' + hw.label,
+        '# Estimated footprint: ' +
+          totalReqGB.toFixed(2) +
+          ' GB / ' +
+          usableGB.toFixed(2) +
+          ' GB usable (Max safe num_ctx: ' +
+          maxSafeTokens +
+          ')' +
+          envNote,
+        '',
+        'FROM ' + model.repo + quant.tag,
+        '',
+        'PARAMETER num_ctx ' + recommendedCtx,
+        'PARAMETER temperature 0.2'
+      ].join('\n');
+    }
+
+    [hwSelect, paramSelect, quantSelect, ctxSelect, kvQ8Check].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('change', calculate);
+      el.addEventListener('input', calculate);
+    });
+
+    if (copyBtn && copyLabel) {
+      copyBtn.addEventListener('click', function () {
+        var text = modelfileCode.textContent || '';
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(function () {
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyLabel.textContent = 'Copy Modelfile';
+          }, 1800);
+        });
+      });
+    }
+
+    if (downloadBtn) {
+      downloadBtn.addEventListener('click', function () {
+        var text = modelfileCode.textContent || '';
+        var blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'Modelfile';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      });
+    }
+
+    calculate();
+  })();
+</script>

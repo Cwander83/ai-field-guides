@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse as parseHtml } from 'node-html-parser';
 import sharp from 'sharp';
 import ts from 'typescript';
 
@@ -436,6 +437,326 @@ async function ensureGuideOgPng({
   return true;
 }
 
+const INTENT_KEYWORD_RE = /\b(guide|handbook|playbook|tutorial|how-to)\b/i;
+
+function trimToWordBoundary(text, maxLen) {
+  if (text.length <= maxLen) return text;
+  let cut = text.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(' ');
+  if (lastSpace > Math.floor(maxLen * 0.6)) {
+    cut = cut.slice(0, lastSpace);
+  }
+  return cut.replace(/[,:;—–\-\s]+$/, '');
+}
+
+function buildSeoTitle(rawTitle) {
+  const title = String(rawTitle || '').trim();
+
+  if (INTENT_KEYWORD_RE.test(title)) {
+    const withPdf = `${title} (Free PDF) | Twelve Pages`;
+    if (withPdf.length >= 45 && withPdf.length <= 65) return withPdf;
+
+    const withBrand = `${title} | Twelve Pages`;
+    if (withBrand.length >= 45 && withBrand.length <= 68) return withBrand;
+
+    if (withPdf.length >= 45 && withPdf.length <= 68) return withPdf;
+
+    if (title.length >= 45 && title.length <= 68) return title;
+
+    if (title.length < 45) {
+      const padded = `${title} — Free 12-Page Visual PDF | Twelve Pages`;
+      return padded.length <= 68 ? padded : trimToWordBoundary(padded, 68);
+    }
+
+    const trimmed = trimToWordBoundary(title, 68);
+    if (INTENT_KEYWORD_RE.test(trimmed)) return trimmed;
+    return `${trimToWordBoundary(title, 68 - ' — Guide'.length)} — Guide`;
+  }
+
+  const candidates = [
+    { text: `${title} Guide: Workflows, Prompts & Free PDF | Twelve Pages`, max: 65 },
+    { text: `${title} Guide: Workflows & Free PDF | Twelve Pages`, max: 65 },
+    { text: `${title} — How-To Guide & Free PDF | Twelve Pages`, max: 65 },
+    { text: `${title} Guide & PDF | Twelve Pages`, max: 66 },
+    { text: `${title} Guide | Twelve Pages`, max: 68 },
+  ];
+
+  for (const candidate of candidates) {
+    if (candidate.text.length >= 45 && candidate.text.length <= candidate.max) {
+      return candidate.text;
+    }
+  }
+
+  const fallback = `${title} — Guide`;
+  if (fallback.length <= 68) return fallback;
+
+  const trimmedBase = trimToWordBoundary(title, 68 - ' — Guide'.length);
+  return `${trimmedBase} — Guide`;
+}
+
+function buildSeoDescription(rawSubtitle) {
+  const base = String(rawSubtitle || '').trim().replace(/\.$/, '');
+
+  if (base.length <= 112) {
+    const desc = `${base}. Free 12-page visual guide & printable PDF.`;
+    if (desc.length >= 115) return desc;
+    const extended = `${base}. Free 12-page visual guide, workflows & printable PDF.`;
+    return extended.length <= 158 ? extended : desc;
+  }
+  if (base.length <= 128) {
+    return `${base}. Free 12-page guide & PDF.`;
+  }
+  if (base.length <= 138) {
+    return `${base}. Free 12-page PDF.`;
+  }
+  if (base.length <= 157) {
+    return `${base}.`;
+  }
+
+  const truncated = trimToWordBoundary(base, 155);
+  return `${truncated}...`;
+}
+
+function stripEmojisAndNormalize(text) {
+  return String(text || '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeSvgFontFamily(fontValue) {
+  if (/\b(?:monospace|mono|consolas|menlo|courier|code)\b/i.test(fontValue)) {
+    return "'Liberation Mono', 'DejaVu Sans Mono', monospace";
+  }
+  return "'Liberation Sans', 'DejaVu Sans', Arial, sans-serif";
+}
+
+const HTML_ENTITY_TO_XML = {
+  nbsp: '&#160;',
+  copy: '&#169;',
+  reg: '&#174;',
+  plusmn: '&#177;',
+  middot: '&#183;',
+  times: '&#215;',
+  divide: '&#247;',
+  ndash: '&#8211;',
+  mdash: '&#8212;',
+  lsquo: '&#8216;',
+  rsquo: '&#8217;',
+  ldquo: '&#8220;',
+  rdquo: '&#8221;',
+  bull: '&#8226;',
+  hellip: '&#8230;',
+  trade: '&#8482;',
+  larr: '&#8592;',
+  uarr: '&#8593;',
+  rarr: '&#8594;',
+  darr: '&#8595;',
+  harr: '&#8596;',
+  crarr: '&#8629;',
+  lArr: '&#8656;',
+  rArr: '&#8658;',
+  hArr: '&#8660;',
+  minus: '&#8722;',
+  asymp: '&#8776;',
+  ne: '&#8800;',
+  le: '&#8804;',
+  ge: '&#8805;',
+  check: '&#10003;',
+  cross: '&#10007;',
+  starf: '&#9733;',
+  star: '&#9734;',
+};
+
+function sanitizeSvgXmlEntities(svg) {
+  const replaced = svg.replace(/&([a-zA-Z][a-zA-Z0-9]*);/g, (full, name) => {
+    if (name === 'amp' || name === 'lt' || name === 'gt' || name === 'quot' || name === 'apos') {
+      return full;
+    }
+    return HTML_ENTITY_TO_XML[name] ?? HTML_ENTITY_TO_XML[name.toLowerCase()] ?? ' ';
+  });
+  return replaced.replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;');
+}
+
+function cleanSvgForSharp(rawSvgMarkup, bgColor) {
+  let markup = sanitizeSvgXmlEntities(rawSvgMarkup);
+
+  const openTagMatch = markup.match(/^<svg\b([^>]*)>/i);
+  const rawAttrs = openTagMatch ? openTagMatch[1] : '';
+
+  const vbMatch = rawAttrs.match(/\bviewBox\s*=\s*["']([^"']+)["']/i);
+  let minX = 0;
+  let minY = 0;
+  let vbW = 700;
+  let vbH = 200;
+  if (vbMatch) {
+    const parts = vbMatch[1].trim().split(/[\s,]+/).map(Number);
+    if (parts.length === 4 && parts.every((n) => Number.isFinite(n)) && parts[2] > 0 && parts[3] > 0) {
+      [minX, minY, vbW, vbH] = parts;
+    }
+  }
+
+  const targetWidth = 1600;
+  const targetHeight = Math.max(1, Math.round((targetWidth * vbH) / vbW));
+
+  // Replace CSS custom properties before rasterization
+  markup = markup.replace(/var\(--accent[^)]*\)/gi, '#B45309');
+  markup = markup.replace(/var\(--ink[^)]*\)/gi, '#181714');
+  markup = markup.replace(/var\(--[^)]+\)/gi, '#64748b');
+
+  // Replace web font-family attributes and inline style font-family declarations for crisp Linux librsvg output
+  markup = markup.replace(/\bfont-family\s*=\s*(["'])([\s\S]*?)\1/gi, (_m, _q, val) => {
+    return `font-family="${normalizeSvgFontFamily(val)}"`;
+  });
+  markup = markup.replace(/(\bfont-family\s*:\s*)([^;"'}]+)/gi, (_m, prefix, val) => {
+    return `${prefix}${normalizeSvgFontFamily(val)}`;
+  });
+
+  const preservedAttrs = rawAttrs
+    .replace(/\b(?:xmlns(?::xlink)?|viewBox|width|height|font-family|style)\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const needsXlink = /\bxlink:/i.test(markup);
+  const newOpenTag =
+    `<svg xmlns="http://www.w3.org/2000/svg"` +
+    (needsXlink ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : '') +
+    ` viewBox="${minX} ${minY} ${vbW} ${vbH}"` +
+    ` width="${targetWidth}" height="${targetHeight}"` +
+    ` font-family="'Liberation Sans', 'DejaVu Sans', Arial, sans-serif"` +
+    (preservedAttrs ? ` ${preservedAttrs}` : '') +
+    '>';
+
+  const bgRect = `<rect x="${minX}" y="${minY}" width="${vbW}" height="${vbH}" fill="${bgColor}" />`;
+  markup = markup.replace(/^<svg\b[^>]*>/i, `${newOpenTag}${bgRect}`);
+  return markup;
+}
+
+async function ensureGuideDiagramPng({ srcGuideHtmlPath, destDiagramPngPath, guideTitle }) {
+  if (!fs.existsSync(srcGuideHtmlPath)) {
+    return null;
+  }
+
+  const html = fs.readFileSync(srcGuideHtmlPath, 'utf8');
+  const root = parseHtml(html);
+  const pages = root.querySelectorAll('section.page').slice(1);
+
+  let foundSvg = null;
+  let foundPage = null;
+  for (const page of pages) {
+    for (const svg of page.querySelectorAll('svg')) {
+      const childCount = svg.querySelectorAll('rect, path, text, g, circle, polygon').length;
+      if (childCount >= 3) {
+        foundSvg = svg;
+        foundPage = page;
+        break;
+      }
+    }
+    if (foundSvg) break;
+  }
+
+  if (!foundSvg || !foundPage) {
+    return null;
+  }
+
+  let figBox = null;
+  let cur = foundSvg.parentNode;
+  while (cur && cur !== foundPage) {
+    const cls = cur.getAttribute?.('class') || '';
+    if (cls.split(/\s+/).includes('figure-box')) {
+      figBox = cur;
+      break;
+    }
+    cur = cur.parentNode;
+  }
+
+  // Extract caption or nearest preceding chapter heading for diagramAlt
+  let rawAlt = '';
+  if (figBox) {
+    const capInside = figBox.querySelector('.figure-caption');
+    const nextSib = figBox.nextElementSibling;
+    const capNext =
+      nextSib && (nextSib.getAttribute?.('class') || '').split(/\s+/).includes('figure-caption')
+        ? nextSib
+        : null;
+    const capEl = capInside || capNext;
+    if (capEl) {
+      rawAlt = capEl.text;
+    }
+  }
+  if (!rawAlt) {
+    let nearestHeading = null;
+    for (const el of foundPage.querySelectorAll('h2, h3, svg')) {
+      if (el === foundSvg) break;
+      const tag = (el.tagName || '').toLowerCase();
+      if (tag === 'h2' || tag === 'h3') {
+        nearestHeading = el;
+      }
+    }
+    if (!nearestHeading) {
+      nearestHeading = foundPage.querySelector('h2, h3');
+    }
+    const headingText = nearestHeading ? nearestHeading.text.trim() : guideTitle;
+    rawAlt = `${headingText} — ${guideTitle} architecture diagram`;
+  }
+  const diagramAlt = stripEmojisAndNormalize(rawAlt) || `${guideTitle} architecture diagram`;
+
+  const srcStat = fs.statSync(srcGuideHtmlPath);
+  if (fs.existsSync(destDiagramPngPath)) {
+    const destStat = fs.statSync(destDiagramPngPath);
+    if (
+      destStat.size > 0 &&
+      destStat.mtimeMs >= srcStat.mtimeMs &&
+      destStat.mtimeMs >= SCRIPT_MTIME_MS
+    ) {
+      const meta = await sharp(destDiagramPngPath).metadata();
+      return {
+        width: meta.width ?? 1600,
+        height: meta.height,
+        alt: diagramAlt,
+        regenerated: false,
+      };
+    }
+  }
+
+  // Determine background color from ancestor .figure-box style or SVG text colors
+  let bgColor = null;
+  let styleNode = foundSvg.parentNode;
+  while (styleNode && styleNode !== foundPage) {
+    const styleAttr = styleNode.getAttribute?.('style') || '';
+    const bgMatch = styleAttr.match(/background(?:-color)?\s*:\s*(#[0-9a-fA-F]{3,8})\b/i);
+    if (bgMatch) {
+      bgColor = bgMatch[1];
+      break;
+    }
+    styleNode = styleNode.parentNode;
+  }
+  if (!bgColor) {
+    const rawOuter = foundSvg.outerHTML;
+    const hasWhiteText =
+      /<text\b[^>]*\bfill\s*=\s*["'](?:#fff(?:fff)?|#f8fafc|#f1f5f9|#e2e8f0|white)["']/i.test(
+        rawOuter,
+      );
+    bgColor = hasWhiteText ? '#0f172a' : '#FAF8F4';
+  }
+
+  const cleanedSvg = cleanSvgForSharp(foundSvg.outerHTML, bgColor);
+  fs.mkdirSync(path.dirname(destDiagramPngPath), { recursive: true });
+  const { data, info } = await sharp(Buffer.from(cleanedSvg, 'utf8'), { density: 192 })
+    .resize({ width: 1600 })
+    .flatten({ background: bgColor })
+    .png({ compressionLevel: 9 })
+    .toBuffer({ resolveWithObject: true });
+
+  fs.writeFileSync(destDiagramPngPath, data);
+  return {
+    width: info.width,
+    height: info.height,
+    alt: diagramAlt,
+    regenerated: true,
+  };
+}
+
 async function main() {
   const { ECOSYSTEM_SHORT_NAMES, classifyGoals } = await loadGoalsModule();
 
@@ -460,6 +781,8 @@ async function main() {
   let cachedWebps = 0;
   let generatedOgs = 0;
   let cachedOgs = 0;
+  let generatedDiagrams = 0;
+  let cachedDiagrams = 0;
 
   const enrichedGuides = [];
 
@@ -470,6 +793,7 @@ async function main() {
     }
 
     const srcGuideDir = path.resolve(REPO_ROOT, guide.source_dir);
+    const srcGuideHtmlPath = path.join(srcGuideDir, 'guide.html');
     const srcCoverPath = path.resolve(REPO_ROOT, guide.cover);
     const srcPdfPath = path.resolve(REPO_ROOT, guide.pdf);
     const srcAssetsDir = path.join(srcGuideDir, 'assets');
@@ -482,6 +806,7 @@ async function main() {
     const destCoverPngPath = path.join(destGuideDir, 'cover.png');
     const destCoverWebpPath = path.join(destGuideDir, 'cover.webp');
     const destOgPngPath = path.join(destGuideDir, 'og.png');
+    const destDiagramPngPath = path.join(destGuideDir, 'diagram.png');
     const destPdfPath = path.join(destGuideDir, pdfFilename);
 
     if (copyIfChanged(srcCoverPath, destCoverPngPath)) copiedFiles++;
@@ -521,6 +846,16 @@ async function main() {
     if (ogRegenerated) generatedOgs++;
     else cachedOgs++;
 
+    const diagramInfo = await ensureGuideDiagramPng({
+      srcGuideHtmlPath,
+      destDiagramPngPath,
+      guideTitle: guide.title,
+    });
+    if (diagramInfo) {
+      if (diagramInfo.regenerated) generatedDiagrams++;
+      else cachedDiagrams++;
+    }
+
     const goals = classifyGoals({
       id: guide.id,
       category: guide.category,
@@ -528,6 +863,11 @@ async function main() {
       subtitle: guide.subtitle,
       tags: guide.tags,
     });
+
+    const publishedDate = guide.published_date || `${guide.updated}-01`;
+    const updatedDate = guide.updated_date || `${guide.updated}-01`;
+    const seoTitle = buildSeoTitle(guide.title);
+    const seoDescription = buildSeoDescription(guide.subtitle);
 
     const enriched = {
       id: guide.id,
@@ -539,6 +879,10 @@ async function main() {
       subtitle: guide.subtitle,
       version: guide.version,
       updated: guide.updated,
+      publishedDate,
+      updatedDate,
+      seoTitle,
+      seoDescription,
       pages: guide.pages,
       tags: guide.tags,
       goals,
@@ -550,6 +894,14 @@ async function main() {
       coverPngUrl: `/guides/${eco}/${slug}/cover.png`,
       coverWidth: webpInfo.width,
       coverHeight: webpInfo.height,
+      diagramPngUrl: diagramInfo ? `/guides/${eco}/${slug}/diagram.png` : null,
+      diagramAlt: diagramInfo ? diagramInfo.alt : null,
+      ...(diagramInfo
+        ? {
+            diagramWidth: diagramInfo.width,
+            diagramHeight: diagramInfo.height,
+          }
+        : {}),
       pdfUrl: `/guides/${eco}/${slug}/${pdfFilename}`,
       pdfFilename,
       pdfSizeBytes: pdfStat.size,
@@ -586,7 +938,8 @@ async function main() {
 
   console.log(
     `Prepared ${stats.totalGuides} guides (${stats.totalPages} pages, ${stats.totalEcosystems} ecosystems). ` +
-      `Files copied: ${copiedFiles}, skipped: ${skippedFiles}; WebP generated: ${generatedWebps}, cached: ${cachedWebps}; OG PNG generated: ${generatedOgs}, cached: ${cachedOgs}.`,
+      `Files copied: ${copiedFiles}, skipped: ${skippedFiles}; WebP generated: ${generatedWebps}, cached: ${cachedWebps}; ` +
+      `OG PNG generated: ${generatedOgs}, cached: ${cachedOgs}; Diagram PNG generated: ${generatedDiagrams}, cached: ${cachedDiagrams}.`,
   );
 }
 

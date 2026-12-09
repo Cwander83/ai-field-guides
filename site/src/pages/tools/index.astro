@@ -1,0 +1,361 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import catalogData from '../../generated/catalog-enriched.json';
+import {
+  buildOrganizationSchema,
+  ORGANIZATION_ID,
+  SITE_ORIGIN,
+  WEBSITE_ID,
+} from '../../lib/schema';
+import type { EnrichedGuide } from '../../types/guide';
+import '../../styles/home.css';
+import '../../styles/tools.css';
+
+const guides = catalogData.guides as EnrichedGuide[];
+const { totalGuides, totalEcosystems } = catalogData.stats;
+
+const title = 'Free AI Config Generators & LLM Calculators | Twelve Pages';
+const description =
+  'Free, browser-only interactive developer utilities: Cross-IDE AGENTS.md & Cursor Rules Generator, AI Bot robots.txt Builder, and Local LLM VRAM Calculator.';
+
+const toolsList = [
+  {
+    name: 'AGENTS.md, CLAUDE.md & Cursor Rules Generator',
+    url: '/tools/agents-md-generator',
+    badge: 'Cross-IDE Config',
+    summary:
+      'Generate synchronized instruction files for Claude Code, Cursor, Codex, Windsurf, OpenCode, and Antigravity from one stack preset.',
+    bullets: [
+      'Stack presets for Next.js, Astro, FastAPI, Supabase, and Go or Rust services',
+      'Enforces safety guardrails for git branches, test verification, migrations, and OWASP agent boundaries',
+      'Switch tabs between AGENTS.md, CLAUDE.md, and .cursor/rules/project.mdc with instant download',
+    ],
+  },
+  {
+    name: 'AI Bot robots.txt & llms.txt Configurator',
+    url: '/tools/ai-robots-txt-generator',
+    badge: 'GEO & AI Search',
+    summary:
+      'Separate live AI answer and citation crawlers (ChatGPT Search, Perplexity, Claude) from bulk foundation-model training scrapers.',
+    bullets: [
+      'Granular controls across 14 search engine, live AI citation, and corpus-training user agents',
+      'One-click policy presets for citation-friendly GEO publishing or strict search-only indexing',
+      'Generates both a production robots.txt and a structured /llms.txt discovery manifest',
+    ],
+  },
+  {
+    name: 'Local LLM VRAM & Apple Silicon Memory Calculator',
+    url: '/tools/local-llm-vram-calculator',
+    badge: 'Local Inference',
+    summary:
+      'Estimate model weights, KV-cache memory growth, usable Mac unified memory vs dedicated GPU VRAM, and safe Ollama num_ctx limits.',
+    bullets: [
+      'Covers 16 GB to 128 GB Apple Silicon Macs (75% usable unified memory budget) and 8 GB to 80 GB NVIDIA GPUs',
+      'Compares Q4_K_M, Q5_K_M, Q6_K, Q8_0, and FP16 quantizations from 3B up to 120B parameters',
+      'Computes maximum safe num_ctx tokens and generates a ready-to-save Ollama Modelfile',
+    ],
+  },
+];
+
+const featuredGuideIds = [
+  'ai-ides/cross-ide-agents-md-skills-and-mcp',
+  'visibility-and-workflows/geo-and-ai-search-visibility',
+  'agent-engineering/local-and-on-device-ai',
+  'visibility-and-workflows/agent-ready-websites-and-webmcp',
+];
+const featuredGuides = featuredGuideIds
+  .map((id) => guides.find((g) => g.id === id))
+  .filter((g): g is EnrichedGuide => Boolean(g));
+
+const toolsHubJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    {
+      '@type': 'CollectionPage',
+      name: 'Free Interactive AI & Developer Tools',
+      url: `${SITE_ORIGIN}/tools`,
+      description,
+      inLanguage: 'en-US',
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': ORGANIZATION_ID },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: toolsList.length,
+        itemListElement: toolsList.map((tool, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: tool.name,
+          url: `${SITE_ORIGIN}${tool.url}`,
+          description: tool.summary,
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Interactive Tools',
+          item: `${SITE_ORIGIN}/tools`,
+        },
+      ],
+    },
+  ],
+};
+
+const mcpCommand = 'claude mcp add twelve-pages -- npx -y twelve-pages-mcp';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage="/og-default.png"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="topic"
+  jsonLd={toolsHubJsonLd}
+>
+  <SiteHeader totalGuides={totalGuides} />
+
+  <main id="main-content">
+    <section class="tool-hero" aria-labelledby="tools-hub-heading">
+      <div class="shell">
+        <nav class="tool-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">All Handbooks</a>
+          <span aria-hidden="true">/</span>
+          <span>Interactive Tools</span>
+        </nav>
+
+        <div class="tool-kicker-row">
+          <span class="tool-pill-badge">Browser-Only Utilities</span>
+          <span class="tool-kicker-note">Zero login &middot; Zero tracking cookies &middot; Instant file export</span>
+        </div>
+
+        <h1 id="tools-hub-heading" class="tool-title">
+          Free AI Config Generators &amp; Local LLM Calculators
+        </h1>
+        <p class="tool-lead">
+          Practical, client-side utilities distilled from our 12-page engineering handbooks. Generate cross-IDE agent instruction files, configure AI search crawler rules, and size local GGUF models without leaving your browser.
+        </p>
+
+        <nav class="tool-nav-pills" aria-label="Interactive tools navigation">
+          <a href="/tools" class="tool-nav-pill" aria-current="page">All Tools (3)</a>
+          <a href="/tools/agents-md-generator" class="tool-nav-pill">AGENTS.md Generator</a>
+          <a href="/tools/ai-robots-txt-generator" class="tool-nav-pill">AI robots.txt Builder</a>
+          <a href="/tools/local-llm-vram-calculator" class="tool-nav-pill">Local LLM VRAM Calculator</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="utilities-grid-heading">
+      <div class="shell">
+        <div class="section-header">
+          <h2 id="utilities-grid-heading" class="section-title">Interactive Developer Workbenches</h2>
+          <p class="section-lead">
+            Every generator runs 100% locally in JavaScript so your repository names, domain rules, and hardware specs stay on your machine.
+          </p>
+        </div>
+
+        <div class="tools-hub-grid">
+          <article class="tool-hub-card">
+            <div class="tool-kicker-row">
+              <span class="tool-hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="13" y2="17"></line>
+                </svg>
+              </span>
+              <span class="tool-pill-badge">{toolsList[0].badge}</span>
+            </div>
+
+            <h3 class="tool-hub-title">
+              <a href={toolsList[0].url}>{toolsList[0].name}</a>
+            </h3>
+            <p class="tool-hub-desc">{toolsList[0].summary}</p>
+            <ul class="tool-hub-bullets">
+              {toolsList[0].bullets.map((b) => <li>{b}</li>)}
+            </ul>
+
+            <div class="tool-hub-foot">
+              <a href={toolsList[0].url} class="btn-primary">
+                <span>Open Generator</span>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="tool-hub-card">
+            <div class="tool-kicker-row">
+              <span class="tool-hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+              </span>
+              <span class="tool-pill-badge">{toolsList[1].badge}</span>
+            </div>
+
+            <h3 class="tool-hub-title">
+              <a href={toolsList[1].url}>{toolsList[1].name}</a>
+            </h3>
+            <p class="tool-hub-desc">{toolsList[1].summary}</p>
+            <ul class="tool-hub-bullets">
+              {toolsList[1].bullets.map((b) => <li>{b}</li>)}
+            </ul>
+
+            <div class="tool-hub-foot">
+              <a href={toolsList[1].url} class="btn-primary">
+                <span>Configure Crawler Rules</span>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="tool-hub-card">
+            <div class="tool-kicker-row">
+              <span class="tool-hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                  <rect x="9" y="9" width="6" height="6"></rect>
+                  <line x1="9" y1="1" x2="9" y2="4"></line>
+                  <line x1="15" y1="1" x2="15" y2="4"></line>
+                  <line x1="9" y1="20" x2="9" y2="23"></line>
+                  <line x1="15" y1="20" x2="15" y2="23"></line>
+                  <line x1="20" y1="9" x2="23" y2="9"></line>
+                  <line x1="20" y1="14" x2="23" y2="14"></line>
+                  <line x1="1" y1="9" x2="4" y2="9"></line>
+                  <line x1="1" y1="14" x2="4" y2="14"></line>
+                </svg>
+              </span>
+              <span class="tool-pill-badge">{toolsList[2].badge}</span>
+            </div>
+
+            <h3 class="tool-hub-title">
+              <a href={toolsList[2].url}>{toolsList[2].name}</a>
+            </h3>
+            <p class="tool-hub-desc">{toolsList[2].summary}</p>
+            <ul class="tool-hub-bullets">
+              {toolsList[2].bullets.map((b) => <li>{b}</li>)}
+            </ul>
+
+            <div class="tool-hub-foot">
+              <a href={toolsList[2].url} class="btn-primary">
+                <span>Calculate Memory Fit</span>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="mcp-server-heading">
+      <div class="shell">
+        <div class="mcp-panel">
+          <div>
+            <div class="tool-kicker-row">
+              <span class="tool-pill-badge">Model Context Protocol</span>
+              <span class="tool-kicker-note">Works in Claude Code, Cursor, Windsurf &amp; OpenCode</span>
+            </div>
+            <h2 id="mcp-server-heading" class="mcp-panel-title">
+              Query All <span class="tabular">{totalGuides}</span> Handbooks via <code>twelve-pages-mcp</code>
+            </h2>
+            <p class="mcp-panel-text">
+              Connect the official Twelve Pages MCP server so your coding agent can search chapters, pull plain-text Markdown editions, and verify patterns directly inside your terminal or IDE. You can also browse our curated <a href="/prompts">Prompt &amp; Config Library</a>, inspect side-by-side <a href="/compare">AI Tool Comparisons</a>, or explore all <a href="/topics">{totalEcosystems} Topic Collections</a>.
+            </p>
+            <div class="mcp-links-row">
+              <a href="/prompts" class="btn-secondary">Browse Prompt Library</a>
+              <a href="/compare" class="btn-secondary">Compare AI Tools</a>
+              <a href="/topics" class="btn-secondary">Explore {totalEcosystems} Topics</a>
+            </div>
+          </div>
+
+          <div class="mcp-cmd-box">
+            <div class="mcp-cmd-head">
+              <span>Install in Claude Code (one command)</span>
+              <button
+                type="button"
+                class="tool-action-btn"
+                id="copy-mcp-cmd"
+                data-cmd={mcpCommand}
+              >
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="copy-mcp-label">Copy Command</span>
+              </button>
+            </div>
+            <code class="mcp-cmd-code">{mcpCommand}</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {
+      featuredGuides.length > 0 && (
+        <section class="tool-section tool-section--last" aria-labelledby="companion-handbooks-heading">
+          <div class="shell">
+            <div class="section-header">
+              <h2 id="companion-handbooks-heading" class="section-title">
+                Companion 12-Page Engineering Handbooks
+              </h2>
+              <p class="section-lead">
+                Go deeper into cross-IDE agent specifications, Generative Engine Optimization (GEO), WebMCP discovery, and local inference architectures.
+              </p>
+            </div>
+
+            <div class="bookshelf-grid">
+              {featuredGuides.map((guide) => (
+                <GuideCard guide={guide} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </main>
+
+  <SiteFooter totalGuides={totalGuides} totalEcosystems={totalEcosystems} />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('copy-mcp-cmd');
+    var label = document.getElementById('copy-mcp-label');
+    if (!btn || !label) return;
+    btn.addEventListener('click', function () {
+      var cmd = btn.getAttribute('data-cmd') || '';
+      if (!cmd || !navigator.clipboard) return;
+      navigator.clipboard.writeText(cmd).then(function () {
+        label.textContent = 'Copied';
+        setTimeout(function () {
+          label.textContent = 'Copy Command';
+        }, 1800);
+      });
+    });
+  })();
+</script>

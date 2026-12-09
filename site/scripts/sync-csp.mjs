@@ -187,11 +187,20 @@ function buildVercelConfig(scriptHashes) {
         headers: [{ key: 'Vary', value: 'Accept' }],
       },
       {
+        source: '/d4e8f2a9c1b743069e5a12c8f0b3d7e1.txt',
+        headers: [
+          { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+        ],
+      },
+      {
         source: '/guides/(.*)\\.md',
         headers: [
           { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
           { key: 'Cache-Control', value: 'public, max-age=3600' },
           { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+          { key: 'X-Robots-Tag', value: 'noindex, follow' },
         ],
       },
       {
@@ -200,6 +209,7 @@ function buildVercelConfig(scriptHashes) {
           { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
           { key: 'Cache-Control', value: 'public, max-age=3600' },
           { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+          { key: 'X-Robots-Tag', value: 'noindex, follow' },
         ],
       },
       {
@@ -208,6 +218,7 @@ function buildVercelConfig(scriptHashes) {
           { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
           { key: 'Cache-Control', value: 'public, max-age=3600' },
           { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+          { key: 'X-Robots-Tag', value: 'noindex, follow' },
         ],
       },
       {
@@ -251,6 +262,20 @@ function buildVercelConfig(scriptHashes) {
       },
       {
         source: '/guides/(.*)/cover\\.png',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+        ],
+      },
+      {
+        source: '/guides/(.*)/diagram\\.png',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+        ],
+      },
+      {
+        source: '/guides/(.*)/assets/(.*)',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=86400' },
           { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },

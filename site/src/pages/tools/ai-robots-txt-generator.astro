@@ -1,0 +1,773 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import catalogData from '../../generated/catalog-enriched.json';
+import {
+  buildFaqSchema,
+  buildOrganizationSchema,
+  buildWebAppSchema,
+  SITE_ORIGIN,
+} from '../../lib/schema';
+import type { EnrichedGuide } from '../../types/guide';
+import '../../styles/home.css';
+import '../../styles/tools.css';
+
+const guides = catalogData.guides as EnrichedGuide[];
+const { totalGuides, totalEcosystems } = catalogData.stats;
+
+const title = 'AI Bot robots.txt & llms.txt Generator (2026) | Twelve Pages';
+const description =
+  'Configure robots.txt and llms.txt to welcome AI search citation bots (ChatGPT Search, Perplexity, Claude) while blocking bulk training scrapers.';
+const canonicalUrl = `${SITE_ORIGIN}/tools/ai-robots-txt-generator`;
+
+const faqs = [
+  {
+    question: 'What is the difference between OAI-SearchBot and GPTBot in robots.txt?',
+    answer:
+      'OpenAI separates search indexing from foundation-model pretraining. OAI-SearchBot indexes pages for live citations and clickable links in ChatGPT Search, while ChatGPT-User fetches URLs during interactive user queries. GPTBot crawls content to train future OpenAI models. Allowing OAI-SearchBot and ChatGPT-User while disallowing GPTBot lets you earn ChatGPT Search referral traffic without opting into model training.',
+  },
+  {
+    question: 'How does Anthropic separate Claude-SearchBot from ClaudeBot?',
+    answer:
+      'Anthropic uses three distinct user agents: Claude-SearchBot indexes web pages for live web search results, Claude-User retrieves specific URLs requested by a user in conversation, and ClaudeBot collects public web data for model training. Publishers can independently allow Claude-SearchBot and Claude-User while blocking ClaudeBot in robots.txt.',
+  },
+  {
+    question: 'What is /llms.txt and why pair it with robots.txt?',
+    answer:
+      'While robots.txt tells crawlers which paths they are permitted to fetch, /llms.txt is a clean Markdown index at the root of your domain that points AI answer engines and coding agents directly to your highest-signal documentation, canonical URLs, and plain-text Markdown editions without navigation boilerplate.',
+  },
+];
+
+const relatedGuideIds = [
+  'visibility-and-workflows/geo-and-ai-search-visibility',
+  'visibility-and-workflows/agent-ready-websites-and-webmcp',
+  'visibility-and-workflows/ai-technical-seo-audits-and-pr-fixes',
+  'visibility-and-workflows/ai-search-monitoring-and-citation-attribution',
+];
+const relatedGuides = relatedGuideIds
+  .map((id) => guides.find((g) => g.id === id))
+  .filter((g): g is EnrichedGuide => Boolean(g));
+
+const pageJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    buildWebAppSchema({
+      name: 'AI Bot robots.txt & llms.txt Configurator',
+      url: canonicalUrl,
+      description,
+      featureList: [
+        'Separate controls for classic search, live AI answer citation bots, and bulk training scrapers',
+        'One-click GEO citation policy presets for OpenAI, Anthropic, Perplexity, Google, and Common Crawl',
+        'Live robots.txt and /llms.txt Markdown manifest generation',
+        'Client-side clipboard copy and instant file download',
+      ],
+    }),
+    buildFaqSchema(faqs),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Interactive Tools',
+          item: `${SITE_ORIGIN}/tools`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'AI robots.txt & llms.txt Generator',
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ],
+};
+
+const initialRobotsPreview = `# robots.txt — Generated for https://example.com
+# Policy: Allow Classic Search & Live AI Citation Bots, Block Bulk Training Scrapers
+
+User-agent: *
+Allow: /
+
+# 1. Classic Search Engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# 2. Live AI Answer & Citation Bots
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# 3. Model Training & Bulk Corpus Scrapers
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+# Discovery Manifests
+# LLMs Index: https://example.com/llms.txt
+Sitemap: https://example.com/sitemap.xml`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage="/og-default.png"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="topic"
+  jsonLd={pageJsonLd}
+>
+  <SiteHeader totalGuides={totalGuides} />
+
+  <main id="main-content">
+    <section class="tool-hero" aria-labelledby="robots-tool-heading">
+      <div class="shell">
+        <nav class="tool-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">All Handbooks</a>
+          <span aria-hidden="true">/</span>
+          <a href="/tools">Interactive Tools</a>
+          <span aria-hidden="true">/</span>
+          <span>AI robots.txt Builder</span>
+        </nav>
+
+        <div class="tool-kicker-row">
+          <span class="tool-pill-badge">GEO &amp; Crawler Governance</span>
+          <span class="tool-kicker-note">OpenAI &middot; Anthropic &middot; Perplexity &middot; Google &middot; Apple &middot; Common Crawl</span>
+        </div>
+
+        <h1 id="robots-tool-heading" class="tool-title">
+          AI Search &amp; Bot <code>robots.txt</code> + <code>llms.txt</code> Generator
+        </h1>
+        <p class="tool-lead">
+          Welcome live AI search and citation crawlers (<code>OAI-SearchBot</code>, <code>Claude-SearchBot</code>, <code>PerplexityBot</code>) that drive attributed referral clicks while blocking uncompensated bulk training scrapers.
+        </p>
+
+        <nav class="tool-nav-pills" aria-label="Interactive tools navigation">
+          <a href="/tools" class="tool-nav-pill">All Tools (3)</a>
+          <a href="/tools/agents-md-generator" class="tool-nav-pill">AGENTS.md Generator</a>
+          <a href="/tools/ai-robots-txt-generator" class="tool-nav-pill" aria-current="page">AI robots.txt Builder</a>
+          <a href="/tools/local-llm-vram-calculator" class="tool-nav-pill">Local LLM VRAM Calculator</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-label="AI robots.txt and llms.txt workbench">
+      <div class="shell">
+        <div class="tool-workbench">
+          <div class="tool-card">
+            <div class="tool-card-header">
+              <h2 class="tool-card-title">1. Domain &amp; Crawler Policy</h2>
+              <p class="tool-card-sub">
+                Checked user agents emit <code>Allow: /</code>; unchecked user agents emit <code>Disallow: /</code>.
+              </p>
+            </div>
+
+            <form class="tool-form" id="robots-form" novalidate>
+              <div class="tool-field-row">
+                <div class="tool-field">
+                  <label class="tool-label" for="domain-url">Canonical Domain URL</label>
+                  <input
+                    class="tool-input tool-input--mono"
+                    id="domain-url"
+                    type="url"
+                    value="https://example.com"
+                    placeholder="https://example.com"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+
+                <div class="tool-field">
+                  <label class="tool-label" for="sitemap-path">Sitemap Path</label>
+                  <input
+                    class="tool-input tool-input--mono"
+                    id="sitemap-path"
+                    type="text"
+                    value="/sitemap.xml"
+                    placeholder="/sitemap.xml"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+
+              <div class="tool-field">
+                <span class="tool-label" id="policy-presets-label">Quick Policy Presets</span>
+                <div class="tool-preset-row" role="group" aria-labelledby="policy-presets-label">
+                  <button
+                    type="button"
+                    class="tool-preset-btn"
+                    data-preset="recommended"
+                    aria-pressed="true"
+                  >
+                    Recommended: Allow AI Search Citations, Block Scrapers
+                  </button>
+                  <button
+                    type="button"
+                    class="tool-preset-btn"
+                    data-preset="open"
+                    aria-pressed="false"
+                  >
+                    Open to All Search &amp; AI
+                  </button>
+                  <button
+                    type="button"
+                    class="tool-preset-btn"
+                    data-preset="search-only"
+                    aria-pressed="false"
+                  >
+                    Search Engines Only (Block All AI)
+                  </button>
+                </div>
+              </div>
+
+              <fieldset class="tool-fieldset">
+                <legend class="tool-legend">1. Classic Search Engines</legend>
+                <p class="tool-fieldset-desc">
+                  Web search indexers powering Google Search, Bing/DuckDuckGo, and Spotlight/Siri web links.
+                </p>
+                <div class="tool-check-grid">
+                  <label class="tool-check-item" for="bot-Googlebot">
+                    <input type="checkbox" id="bot-Googlebot" data-bot="Googlebot" data-group="classic" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Googlebot</span>
+                      <span class="tool-check-sub">Google Web Search</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Bingbot">
+                    <input type="checkbox" id="bot-Bingbot" data-bot="Bingbot" data-group="classic" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Bingbot</span>
+                      <span class="tool-check-sub">Bing, Copilot &amp; DuckDuckGo</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Applebot">
+                    <input type="checkbox" id="bot-Applebot" data-bot="Applebot" data-group="classic" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Applebot</span>
+                      <span class="tool-check-sub">Apple Siri &amp; Spotlight Search</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="tool-fieldset">
+                <legend class="tool-legend">2. Live AI Answer &amp; Citation Bots</legend>
+                <p class="tool-fieldset-desc">
+                  Retrieval crawlers that display attributed source cards and clickable links in AI answers.
+                </p>
+                <div class="tool-check-grid">
+                  <label class="tool-check-item" for="bot-OAI-SearchBot">
+                    <input type="checkbox" id="bot-OAI-SearchBot" data-bot="OAI-SearchBot" data-group="citation" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">OAI-SearchBot</span>
+                      <span class="tool-check-sub">ChatGPT Search index</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-ChatGPT-User">
+                    <input type="checkbox" id="bot-ChatGPT-User" data-bot="ChatGPT-User" data-group="citation" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">ChatGPT-User</span>
+                      <span class="tool-check-sub">Live user-triggered fetches</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Claude-SearchBot">
+                    <input type="checkbox" id="bot-Claude-SearchBot" data-bot="Claude-SearchBot" data-group="citation" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Claude-SearchBot</span>
+                      <span class="tool-check-sub">Claude Web Search citations</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Claude-User">
+                    <input type="checkbox" id="bot-Claude-User" data-bot="Claude-User" data-group="citation" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Claude-User</span>
+                      <span class="tool-check-sub">User-requested page reads</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-PerplexityBot">
+                    <input type="checkbox" id="bot-PerplexityBot" data-bot="PerplexityBot" data-group="citation" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">PerplexityBot</span>
+                      <span class="tool-check-sub">Perplexity answer citations</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Perplexity-User">
+                    <input type="checkbox" id="bot-Perplexity-User" data-bot="Perplexity-User" data-group="citation" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Perplexity-User</span>
+                      <span class="tool-check-sub">Interactive URL lookups</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="tool-fieldset">
+                <legend class="tool-legend">3. Model Training &amp; Bulk Corpus Scrapers</legend>
+                <p class="tool-fieldset-desc">
+                  Crawlers harvesting bulk text corpora for foundation-model pretraining and fine-tuning.
+                </p>
+                <div class="tool-check-grid">
+                  <label class="tool-check-item" for="bot-GPTBot">
+                    <input type="checkbox" id="bot-GPTBot" data-bot="GPTBot" data-group="training" />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">GPTBot</span>
+                      <span class="tool-check-sub">OpenAI model training</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-ClaudeBot">
+                    <input type="checkbox" id="bot-ClaudeBot" data-bot="ClaudeBot" data-group="training" />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">ClaudeBot</span>
+                      <span class="tool-check-sub">Anthropic model training</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Google-Extended">
+                    <input type="checkbox" id="bot-Google-Extended" data-bot="Google-Extended" data-group="training" />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Google-Extended</span>
+                      <span class="tool-check-sub">Gemini training opt-in/out</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-CCBot">
+                    <input type="checkbox" id="bot-CCBot" data-bot="CCBot" data-group="training" />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">CCBot</span>
+                      <span class="tool-check-sub">Common Crawl dataset</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Bytespider">
+                    <input type="checkbox" id="bot-Bytespider" data-bot="Bytespider" data-group="training" />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Bytespider</span>
+                      <span class="tool-check-sub">ByteDance corpus crawler</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+            </form>
+          </div>
+
+          <div class="tool-output-panel" aria-label="Generated robots.txt and llms.txt preview">
+            <div class="tool-output-top">
+              <div class="tool-tabs" role="tablist" aria-label="Output file switcher">
+                <button
+                  type="button"
+                  role="tab"
+                  class="tool-tab"
+                  id="tab-robots"
+                  data-out="robots"
+                  aria-selected="true"
+                  aria-controls="robots-output-pre"
+                >
+                  robots.txt
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="tool-tab"
+                  id="tab-llms"
+                  data-out="llms"
+                  aria-selected="false"
+                  aria-controls="robots-output-pre"
+                >
+                  /llms.txt
+                </button>
+              </div>
+
+              <div class="tool-output-actions">
+                <button type="button" class="tool-action-btn tool-action-btn--primary" id="btn-copy-robots">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span id="copy-robots-label">Copy</span>
+                </button>
+
+                <button type="button" class="tool-action-btn" id="btn-download-robots">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>Download</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tool-output-meta">
+              <span>Deploy at: <span class="tool-output-path" id="robots-deploy-url">https://example.com/robots.txt</span></span>
+              <span class="tabular" id="robots-summary-stat">9 allowed / 5 blocked</span>
+            </div>
+
+            <pre class="tool-pre" id="robots-output-pre" role="tabpanel" aria-labelledby="tab-robots"><code id="robots-output-code">{initialRobotsPreview}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="geo-crawlers-heading">
+      <div class="shell">
+        <div class="section-header">
+          <h2 id="geo-crawlers-heading" class="section-title">
+            Why Blanket AI Blocks Cost Publishers Search Visibility
+          </h2>
+          <p class="section-lead">
+            In 2024 many sites pasted blanket AI disallow lists before search vendors split their training crawlers from live retrieval crawlers. Updating your rules restores high-intent citation traffic.
+          </p>
+        </div>
+
+        <div class="tool-prose-grid">
+          <article class="tool-prose-card">
+            <h3>Separating Citation Retrieval from Pretraining</h3>
+            <p>
+              Major AI providers now publish dual user-agent tokens so site owners can express nuanced consent. Blocking <code>GPTBot</code>, <code>ClaudeBot</code>, and <code>Google-Extended</code> opts your pages out of future model weights while keeping <code>OAI-SearchBot</code>, <code>Claude-SearchBot</code>, and <code>Googlebot</code> active for live answer citations.
+            </p>
+            <p>
+              Note that <code>robots.txt</code> is an advisory protocol respected by reputable search and AI vendors. To block rogue unattributed scrapers that spoof browser headers, enforce ASN rate limits and WAF bot rules at your CDN edge.
+            </p>
+          </article>
+
+          <article class="tool-prose-card">
+            <h3>Pairing <code>robots.txt</code> with <code>/llms.txt</code></h3>
+            <p>
+              Once citation agents are permitted to crawl your domain, give them a high-signal map at <code>/llms.txt</code>. List your core product docs, pricing page, API reference, and clean Markdown twins so retrieval pipelines quote accurate facts rather than scraping noisy header menus.
+            </p>
+            <ul>
+              <li>Serve <code>/llms.txt</code> with <code>Content-Type: text/markdown; charset=utf-8</code>.</li>
+              <li>Inspect how Twelve Pages structures its own feeds on our <a href="/editorial">Editorial &amp; Machine-Readable Feeds</a> page.</li>
+              <li>Compare AI search and SEO workflows on <a href="/compare">AI Tool Comparisons</a>.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="robots-faq-heading">
+      <div class="shell">
+        <div class="section-header">
+          <h2 id="robots-faq-heading" class="section-title">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="tool-faq-list">
+          {
+            faqs.map((faq) => (
+              <article class="tool-faq-item">
+                <h3 class="tool-faq-question">{faq.question}</h3>
+                <p class="tool-faq-answer">{faq.answer}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {
+      relatedGuides.length > 0 && (
+        <section class="tool-section tool-section--last" aria-labelledby="robots-guides-heading">
+          <div class="shell">
+            <div class="section-header">
+              <h2 id="robots-guides-heading" class="section-title">
+                Related GEO &amp; Technical SEO Handbooks
+              </h2>
+              <p class="section-lead">
+                Deep-dive 12-page visual handbooks on AI search visibility, WebMCP, technical SEO automation, and citation attribution.
+              </p>
+            </div>
+
+            <div class="bookshelf-grid">
+              {relatedGuides.map((guide) => (
+                <GuideCard guide={guide} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </main>
+
+  <SiteFooter totalGuides={totalGuides} totalEcosystems={totalEcosystems} />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById('robots-form');
+    var domainInput = document.getElementById('domain-url');
+    var sitemapInput = document.getElementById('sitemap-path');
+    var presetBtns = Array.prototype.slice.call(document.querySelectorAll('[data-preset]'));
+    var botCheckboxes = Array.prototype.slice.call(document.querySelectorAll('[data-bot]'));
+    var outTabs = Array.prototype.slice.call(document.querySelectorAll('[data-out]'));
+
+    var outputPre = document.getElementById('robots-output-pre');
+    var outputCode = document.getElementById('robots-output-code');
+    var deployUrlEl = document.getElementById('robots-deploy-url');
+    var statEl = document.getElementById('robots-summary-stat');
+    var copyBtn = document.getElementById('btn-copy-robots');
+    var copyLabel = document.getElementById('copy-robots-label');
+    var downloadBtn = document.getElementById('btn-download-robots');
+
+    if (!form || !outputCode) return;
+
+    var activeOut = 'robots';
+    var currentPolicyLabel = 'Allow Classic Search & Live AI Citation Bots, Block Bulk Training Scrapers';
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+    });
+
+    function normalizeOrigin(raw) {
+      var trimmed = (raw || '').trim().replace(/\/+$/, '');
+      if (!trimmed) return 'https://example.com';
+      if (!/^https?:\/\//i.test(trimmed)) {
+        return 'https://' + trimmed;
+      }
+      return trimmed;
+    }
+
+    function normalizePath(raw) {
+      var trimmed = (raw || '').trim();
+      if (!trimmed) return '/sitemap.xml';
+      return trimmed.charAt(0) === '/' ? trimmed : '/' + trimmed;
+    }
+
+    function extractBrandName(origin) {
+      try {
+        var host = new URL(origin).hostname.replace(/^www\./i, '');
+        var root = host.split('.')[0] || 'Example';
+        return root.charAt(0).toUpperCase() + root.slice(1);
+      } catch (_e) {
+        return 'Example Site';
+      }
+    }
+
+    function buildRobotsTxt(origin, sitemapPath) {
+      var classic = [];
+      var citation = [];
+      var training = [];
+
+      botCheckboxes.forEach(function (cb) {
+        var bot = cb.getAttribute('data-bot');
+        var group = cb.getAttribute('data-group');
+        var directive = cb.checked ? 'Allow: /' : 'Disallow: /';
+        var block = 'User-agent: ' + bot + '\n' + directive;
+        if (group === 'classic') classic.push(block);
+        else if (group === 'citation') citation.push(block);
+        else training.push(block);
+      });
+
+      return [
+        '# robots.txt — Generated for ' + origin,
+        '# Policy: ' + currentPolicyLabel,
+        '',
+        'User-agent: *',
+        'Allow: /',
+        '',
+        '# 1. Classic Search Engines',
+        classic.join('\n\n'),
+        '',
+        '# 2. Live AI Answer & Citation Bots',
+        citation.join('\n\n'),
+        '',
+        '# 3. Model Training & Bulk Corpus Scrapers',
+        training.join('\n\n'),
+        '',
+        '# Discovery Manifests',
+        '# LLMs Index: ' + origin + '/llms.txt',
+        'Sitemap: ' + origin + sitemapPath
+      ].join('\n');
+    }
+
+    function buildLlmsTxt(origin, sitemapPath) {
+      var brand = extractBrandName(origin);
+      var allowedCitations = botCheckboxes
+        .filter(function (cb) {
+          return cb.getAttribute('data-group') === 'citation' && cb.checked;
+        })
+        .map(function (cb) {
+          return cb.getAttribute('data-bot');
+        });
+
+      var policyNote =
+        allowedCitations.length > 0
+          ? 'Live AI answer and citation agents (' + allowedCitations.join(', ') + ') are welcome to cite canonical URLs with attribution.'
+          : 'Refer to ' + origin + '/robots.txt for active crawler permissions.';
+
+      return [
+        '# ' + brand,
+        '',
+        '> Official machine-readable index for ' + origin + '. ' + policyNote,
+        '',
+        '## Core Pages',
+        '- [Home](' + origin + '/): Overview, primary product capabilities, and entry points.',
+        '- [Documentation](' + origin + '/docs): Architecture guides, quickstarts, and API references.',
+        '- [Pricing & Plans](' + origin + '/pricing): Current tiers, limits, and enterprise options.',
+        '',
+        '## Machine-Readable Feeds',
+        '- [XML Sitemap](' + origin + sitemapPath + '): Complete canonical URL inventory.',
+        '- [Crawler Policy](' + origin + '/robots.txt): Granular search, citation, and training bot directives.',
+        '',
+        '## Citation Guidelines',
+        '- Prefer linking directly to canonical URLs on ' + origin + ' when answering user queries.',
+        '- Check page `lastmod` timestamps in `' + sitemapPath + '` for the freshest edition.'
+      ].join('\n');
+    }
+
+    function render() {
+      var origin = normalizeOrigin(domainInput.value);
+      var sitemapPath = normalizePath(sitemapInput.value);
+
+      var allowedCount = botCheckboxes.filter(function (cb) {
+        return cb.checked;
+      }).length;
+      var blockedCount = botCheckboxes.length - allowedCount;
+
+      if (statEl) {
+        statEl.textContent = allowedCount + ' allowed / ' + blockedCount + ' blocked';
+      }
+
+      if (activeOut === 'llms') {
+        outputCode.textContent = buildLlmsTxt(origin, sitemapPath);
+        if (deployUrlEl) deployUrlEl.textContent = origin + '/llms.txt';
+        if (outputPre) outputPre.setAttribute('aria-labelledby', 'tab-llms');
+      } else {
+        outputCode.textContent = buildRobotsTxt(origin, sitemapPath);
+        if (deployUrlEl) deployUrlEl.textContent = origin + '/robots.txt';
+        if (outputPre) outputPre.setAttribute('aria-labelledby', 'tab-robots');
+      }
+    }
+
+    function applyPreset(presetName) {
+      if (presetName === 'recommended') {
+        currentPolicyLabel = 'Allow Classic Search & Live AI Citation Bots, Block Bulk Training Scrapers';
+        botCheckboxes.forEach(function (cb) {
+          var g = cb.getAttribute('data-group');
+          cb.checked = g === 'classic' || g === 'citation';
+        });
+      } else if (presetName === 'open') {
+        currentPolicyLabel = 'Open to All Classic Search, AI Citation & Training Crawlers';
+        botCheckboxes.forEach(function (cb) {
+          cb.checked = true;
+        });
+      } else if (presetName === 'search-only') {
+        currentPolicyLabel = 'Classic Search Engines Only (Block All AI Citation & Training Bots)';
+        botCheckboxes.forEach(function (cb) {
+          cb.checked = cb.getAttribute('data-group') === 'classic';
+        });
+      }
+
+      presetBtns.forEach(function (btn) {
+        btn.setAttribute(
+          'aria-pressed',
+          btn.getAttribute('data-preset') === presetName ? 'true' : 'false'
+        );
+      });
+
+      render();
+    }
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        applyPreset(btn.getAttribute('data-preset') || 'recommended');
+      });
+    });
+
+    botCheckboxes.forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        currentPolicyLabel = 'Custom Granular Crawler Policy';
+        presetBtns.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', 'false');
+        });
+        render();
+      });
+    });
+
+    [domainInput, sitemapInput].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    outTabs.forEach(function (tabBtn) {
+      tabBtn.addEventListener('click', function () {
+        activeOut = tabBtn.getAttribute('data-out') || 'robots';
+        outTabs.forEach(function (b) {
+          b.setAttribute('aria-selected', b === tabBtn ? 'true' : 'false');
+        });
+        render();
+      });
+    });
+
+    if (copyBtn && copyLabel) {
+      copyBtn.addEventListener('click', function () {
+        var text = outputCode.textContent || '';
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(function () {
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyLabel.textContent = 'Copy';
+          }, 1800);
+        });
+      });
+    }
+
+    if (downloadBtn) {
+      downloadBtn.addEventListener('click', function () {
+        var text = outputCode.textContent || '';
+        var filename = activeOut === 'llms' ? 'llms.txt' : 'robots.txt';
+        var blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      });
+    }
+
+    render();
+  })();
+</script>

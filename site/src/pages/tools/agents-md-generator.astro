@@ -1,0 +1,846 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import catalogData from '../../generated/catalog-enriched.json';
+import {
+  buildFaqSchema,
+  buildOrganizationSchema,
+  buildWebAppSchema,
+  SITE_ORIGIN,
+} from '../../lib/schema';
+import type { EnrichedGuide } from '../../types/guide';
+import '../../styles/home.css';
+import '../../styles/tools.css';
+
+const guides = catalogData.guides as EnrichedGuide[];
+const { totalGuides, totalEcosystems } = catalogData.stats;
+
+const title = 'AGENTS.md, CLAUDE.md & Cursor Rules Generator | Twelve Pages';
+const description =
+  'Generate synchronized AGENTS.md, CLAUDE.md, and .cursor/rules/project.mdc files for Claude Code, Cursor, Codex, Windsurf, OpenCode, and Antigravity.';
+const canonicalUrl = `${SITE_ORIGIN}/tools/agents-md-generator`;
+
+const faqs = [
+  {
+    question: 'What is the difference between AGENTS.md, CLAUDE.md, and .cursor/rules?',
+    answer:
+      'AGENTS.md is the vendor-neutral repository instruction file read natively by Codex, Cursor, Windsurf, OpenCode, Zed, and Google Antigravity. CLAUDE.md is Anthropic Claude Code root memory file (which supports @AGENTS.md file imports so instructions stay synchronized), while .cursor/rules/*.mdc files add YAML frontmatter (description, globs, alwaysApply) so Cursor Composer can scope rules to specific file patterns.',
+  },
+  {
+    question: 'How do I prevent AGENTS.md and CLAUDE.md from drifting out of sync?',
+    answer:
+      'Keep your canonical build commands, architecture boundaries, and safety guardrails inside AGENTS.md at the repository root, then place a lightweight @AGENTS.md import at the top of CLAUDE.md alongside Claude-specific terminal preferences. In Cursor, keep global invariants in AGENTS.md and reserve .cursor/rules/*.mdc files for glob-scoped framework rules.',
+  },
+  {
+    question: 'How long should an AGENTS.md or CLAUDE.md file be?',
+    answer:
+      'Aim for 60 to 150 lines of concrete, executable instructions. Every line in an always-applied rule file consumes context tokens on every turn; omit generic coding advice and focus strictly on exact build/test/lint commands, non-obvious directory boundaries, and hard safety guardrails.',
+  },
+];
+
+const relatedGuideIds = [
+  'ai-ides/cross-ide-agents-md-skills-and-mcp',
+  'agent-engineering/spec-driven-context-engineering',
+  'ai-ides/cursor-mastery-composer-rules-and-agents',
+  'claude/claude-skills',
+];
+const relatedGuides = relatedGuideIds
+  .map((id) => guides.find((g) => g.id === id))
+  .filter((g): g is EnrichedGuide => Boolean(g));
+
+const pageJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    buildWebAppSchema({
+      name: 'AGENTS.md, CLAUDE.md & Cursor Rules Generator',
+      url: canonicalUrl,
+      description,
+      featureList: [
+        'Synchronized AGENTS.md, CLAUDE.md, and .cursor/rules/project.mdc generation',
+        'Stack presets for Next.js, Astro, Python FastAPI, Supabase Postgres, and Go/Rust',
+        'Composable OWASP and git safety guardrails for autonomous coding agents',
+        'Zero-login client-side clipboard copy and Blob file download',
+      ],
+    }),
+    buildFaqSchema(faqs),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Interactive Tools',
+          item: `${SITE_ORIGIN}/tools`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'AGENTS.md & Cursor Rules Generator',
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ],
+};
+
+const initialPreview = `# AGENTS.md — acme-web
+
+> Canonical repository instructions for autonomous coding agents (Codex, Cursor, Windsurf, OpenCode, Antigravity, and Claude Code via \`@AGENTS.md\`).
+
+## Stack & Toolchain
+- **Stack**: Next.js App Router + TypeScript
+- **Package Manager**: \`pnpm\`
+
+## Verification Commands
+Run these exact commands from the repository root to verify changes:
+- **Build**: \`pnpm run build\`
+- **Test**: \`pnpm test\`
+- **Lint & Types**: \`pnpm run lint && pnpm exec tsc --noEmit\`
+
+## Architecture & Code Conventions
+- Prefer React Server Components by default; add \`"use client"\` only at interactive leaf boundaries.
+- Validate all external inputs, route params, and Server Action payloads with schema validators at the boundary.
+- Keep data-fetching and mutations in \`src/lib/\` or server modules rather than inside presentational components.
+- Avoid introducing new runtime dependencies when platform APIs or existing workspace packages suffice.
+
+## Safety & Execution Guardrails
+- Never push directly to \`main\` or \`production\`; work on feature branches and leave commits atomic.
+- Execute the test and lint commands above and confirm zero regressions before marking any task complete.
+- Preserve existing docstrings, public TypeScript types, and explanatory comments unrelated to your diff.
+- Require explicit human approval before running destructive database migrations, altering auth flows, or rotating secrets.
+- Enforce OWASP agent boundaries: never echo secrets to stdout, disable TLS/CSRF checks, or execute untrusted shell payloads.`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage="/og-default.png"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="topic"
+  jsonLd={pageJsonLd}
+>
+  <SiteHeader totalGuides={totalGuides} />
+
+  <main id="main-content">
+    <section class="tool-hero" aria-labelledby="agents-tool-heading">
+      <div class="shell">
+        <nav class="tool-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">All Handbooks</a>
+          <span aria-hidden="true">/</span>
+          <a href="/tools">Interactive Tools</a>
+          <span aria-hidden="true">/</span>
+          <span>AGENTS.md Generator</span>
+        </nav>
+
+        <div class="tool-kicker-row">
+          <span class="tool-pill-badge">Cross-IDE Portability</span>
+          <span class="tool-kicker-note">Claude Code &middot; Cursor &middot; Codex &middot; Windsurf &middot; OpenCode &middot; Antigravity</span>
+        </div>
+
+        <h1 id="agents-tool-heading" class="tool-title">
+          AGENTS.md, CLAUDE.md &amp; Cursor Rules Generator
+        </h1>
+        <p class="tool-lead">
+          Configure one canonical instruction contract for your repository and export synchronized <code>AGENTS.md</code>, <code>CLAUDE.md</code> (with <code>@AGENTS.md</code> import), and <code>.cursor/rules/project.mdc</code> files in seconds.
+        </p>
+
+        <nav class="tool-nav-pills" aria-label="Interactive tools navigation">
+          <a href="/tools" class="tool-nav-pill">All Tools (3)</a>
+          <a href="/tools/agents-md-generator" class="tool-nav-pill" aria-current="page">AGENTS.md Generator</a>
+          <a href="/tools/ai-robots-txt-generator" class="tool-nav-pill">AI robots.txt Builder</a>
+          <a href="/tools/local-llm-vram-calculator" class="tool-nav-pill">Local LLM VRAM Calculator</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-label="AGENTS.md configuration workbench">
+      <div class="shell">
+        <div class="tool-workbench">
+          <div class="tool-card">
+            <div class="tool-card-header">
+              <h2 class="tool-card-title">1. Repository Stack &amp; Guardrails</h2>
+              <p class="tool-card-sub">
+                Choose a stack preset to prefill verification commands, then tailor commands and safety boundaries to your repo.
+              </p>
+            </div>
+
+            <form class="tool-form" id="agents-form" novalidate>
+              <div class="tool-field">
+                <label class="tool-label" for="project-name">Project or Repository Name</label>
+                <input
+                  class="tool-input tool-input--mono"
+                  id="project-name"
+                  name="projectName"
+                  type="text"
+                  value="acme-web"
+                  maxlength="80"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+
+              <div class="tool-field-row">
+                <div class="tool-field">
+                  <label class="tool-label" for="stack-preset">Stack Preset</label>
+                  <div class="tool-select-wrap">
+                    <select class="tool-select" id="stack-preset" name="stackPreset">
+                      <option value="nextjs" selected>Next.js / TypeScript</option>
+                      <option value="astro">Astro Static / Content</option>
+                      <option value="fastapi">Python / FastAPI</option>
+                      <option value="supabase">Supabase + Postgres AI</option>
+                      <option value="gorust">Go / Rust Service</option>
+                    </select>
+                    <svg class="tool-select-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="tool-field">
+                  <label class="tool-label" for="pkg-manager">Package Manager / Runner</label>
+                  <div class="tool-select-wrap">
+                    <select class="tool-select" id="pkg-manager" name="pkgManager">
+                      <option value="pnpm" selected>pnpm</option>
+                      <option value="npm">npm</option>
+                      <option value="bun">bun</option>
+                      <option value="uv">uv / pytest</option>
+                      <option value="cargo">cargo</option>
+                    </select>
+                    <svg class="tool-select-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tool-field">
+                <label class="tool-label" for="cmd-build">Build Command</label>
+                <input
+                  class="tool-input tool-input--mono"
+                  id="cmd-build"
+                  name="cmdBuild"
+                  type="text"
+                  value="pnpm run build"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+
+              <div class="tool-field-row">
+                <div class="tool-field">
+                  <label class="tool-label" for="cmd-test">Test Command</label>
+                  <input
+                    class="tool-input tool-input--mono"
+                    id="cmd-test"
+                    name="cmdTest"
+                    type="text"
+                    value="pnpm test"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+
+                <div class="tool-field">
+                  <label class="tool-label" for="cmd-lint">Lint &amp; Typecheck Command</label>
+                  <input
+                    class="tool-input tool-input--mono"
+                    id="cmd-lint"
+                    name="cmdLint"
+                    type="text"
+                    value="pnpm run lint && pnpm exec tsc --noEmit"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+
+              <fieldset class="tool-fieldset">
+                <legend class="tool-legend">Safety Guardrails</legend>
+                <p class="tool-fieldset-desc">
+                  Hard operational rules enforced across every agent turn and background task.
+                </p>
+                <div class="tool-check-list">
+                  <label class="tool-check-item" for="guard-branch">
+                    <input type="checkbox" id="guard-branch" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title">Never push directly to main</span>
+                      <span class="tool-check-sub">Require feature branches and atomic, reviewable commits.</span>
+                    </span>
+                  </label>
+
+                  <label class="tool-check-item" for="guard-tests">
+                    <input type="checkbox" id="guard-tests" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title">Run tests before marking done</span>
+                      <span class="tool-check-sub">Mandate clean build, test, and typecheck exit codes prior to completion.</span>
+                    </span>
+                  </label>
+
+                  <label class="tool-check-item" for="guard-comments">
+                    <input type="checkbox" id="guard-comments" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title">Preserve existing comments &amp; types</span>
+                      <span class="tool-check-sub">Prevent agents from stripping docstrings or widening types to <code>any</code>.</span>
+                    </span>
+                  </label>
+
+                  <label class="tool-check-item" for="guard-migrations">
+                    <input type="checkbox" id="guard-migrations" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title">Require human approval for DB migrations &amp; secrets</span>
+                      <span class="tool-check-sub">Pause before running destructive schema changes, auth edits, or credential writes.</span>
+                    </span>
+                  </label>
+
+                  <label class="tool-check-item" for="guard-owasp">
+                    <input type="checkbox" id="guard-owasp" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title">Enforce strict security &amp; OWASP agent boundaries</span>
+                      <span class="tool-check-sub">Never print tokens to logs, weaken CORS/CSP, or run unverified remote scripts.</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+            </form>
+          </div>
+
+          <div class="tool-output-panel" aria-label="Generated configuration file preview">
+            <div class="tool-output-top">
+              <div class="tool-tabs" role="tablist" aria-label="Output file format">
+                <button
+                  type="button"
+                  role="tab"
+                  class="tool-tab"
+                  id="tab-agents"
+                  data-tab="agents"
+                  aria-selected="true"
+                  aria-controls="agents-output-pre"
+                >
+                  AGENTS.md
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="tool-tab"
+                  id="tab-claude"
+                  data-tab="claude"
+                  aria-selected="false"
+                  aria-controls="agents-output-pre"
+                >
+                  CLAUDE.md
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="tool-tab"
+                  id="tab-cursor"
+                  data-tab="cursor"
+                  aria-selected="false"
+                  aria-controls="agents-output-pre"
+                >
+                  .cursor/rules/project.mdc
+                </button>
+              </div>
+
+              <div class="tool-output-actions">
+                <button type="button" class="tool-action-btn tool-action-btn--primary" id="btn-copy-agents">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span id="copy-agents-label">Copy to Clipboard</span>
+                </button>
+
+                <button type="button" class="tool-action-btn" id="btn-download-agents">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span id="download-agents-label">Download File</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tool-output-meta">
+              <span>Save path: <span class="tool-output-path" id="output-save-path">./AGENTS.md</span></span>
+              <span class="tabular" id="output-line-stats">25 lines</span>
+            </div>
+
+            <pre class="tool-pre" id="agents-output-pre" role="tabpanel" aria-labelledby="tab-agents"><code id="agents-output-code">{initialPreview}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="architecture-guide-heading">
+      <div class="shell">
+        <div class="section-header">
+          <h2 id="architecture-guide-heading" class="section-title">
+            How to Structure Cross-IDE Agent Instructions in 2026
+          </h2>
+          <p class="section-lead">
+            Modern engineering teams routinely mix Claude Code in the terminal, Cursor or Windsurf in the editor, and Codex or GitHub cloud agents in CI. A single-source hierarchy keeps every harness aligned.
+          </p>
+        </div>
+
+        <div class="tool-prose-grid">
+          <article class="tool-prose-card">
+            <h3>The Single-Source <code>@AGENTS.md</code> Pattern</h3>
+            <p>
+              Maintaining three separate instruction files by hand guarantees configuration drift within weeks. Instead, commit <code>AGENTS.md</code> at your repository root as the canonical specification for build commands, folder boundaries, and safety rules.
+            </p>
+            <p>
+              In <code>CLAUDE.md</code>, reference <code>@AGENTS.md</code> on line one so Claude Code loads the shared contract automatically, then append only Claude-specific ergonomics such as context compaction thresholds and subagent verification preferences.
+            </p>
+          </article>
+
+          <article class="tool-prose-card">
+            <h3>Keeping Rule Files Under the Context Budget</h3>
+            <p>
+              Every token inside an <code>alwaysApply: true</code> rule file is injected into every prompt turn. Overstuffed 1,000-line instruction files dilute model attention and degrade instruction-following accuracy.
+            </p>
+            <ul>
+              <li>Include exact flags (<code>--noEmit</code>, <code>pytest -q</code>, <code>cargo clippy -- -D warnings</code>) so agents do not guess test runners.</li>
+              <li>Move domain-specific workflows (release checklists, migration runbooks) into on-demand <code>SKILL.md</code> or glob-scoped <code>.cursor/rules/*.mdc</code> files.</li>
+              <li>Browse ready-to-copy templates in our <a href="/prompts">Prompt &amp; Agent Config Library</a> or compare harnesses on <a href="/compare">AI Tool Comparisons</a>.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="agents-faq-heading">
+      <div class="shell">
+        <div class="section-header">
+          <h2 id="agents-faq-heading" class="section-title">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="tool-faq-list">
+          {
+            faqs.map((faq) => (
+              <article class="tool-faq-item">
+                <h3 class="tool-faq-question">{faq.question}</h3>
+                <p class="tool-faq-answer">{faq.answer}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {
+      relatedGuides.length > 0 && (
+        <section class="tool-section tool-section--last" aria-labelledby="related-guides-heading">
+          <div class="shell">
+            <div class="section-header">
+              <h2 id="related-guides-heading" class="section-title">
+                Related 12-Page Handbooks
+              </h2>
+              <p class="section-lead">
+                Read the full illustrated handbooks online or download the printable magazine PDFs.
+              </p>
+            </div>
+
+            <div class="bookshelf-grid">
+              {relatedGuides.map((guide) => (
+                <GuideCard guide={guide} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </main>
+
+  <SiteFooter totalGuides={totalGuides} totalEcosystems={totalEcosystems} />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var STACK_PRESETS = {
+      nextjs: {
+        label: 'Next.js App Router + TypeScript',
+        defaultPkg: 'pnpm',
+        globs: '**/*.{ts,tsx,js,mjs,css}',
+        conventions: [
+          'Prefer React Server Components by default; add `"use client"` only at interactive leaf boundaries.',
+          'Validate all external inputs, route params, and Server Action payloads with schema validators at the boundary.',
+          'Keep data-fetching and mutations in `src/lib/` or server modules rather than inside presentational components.',
+          'Avoid introducing new runtime dependencies when platform APIs or existing workspace packages suffice.'
+        ]
+      },
+      astro: {
+        label: 'Astro Static / Content Architecture',
+        defaultPkg: 'npm',
+        globs: '**/*.{astro,ts,mjs,css,md,mdx}',
+        conventions: [
+          'Default to zero-JavaScript static `.astro` templates; hydrate interactive islands selectively.',
+          'Keep structured content schemas strictly typed and validate generated assets during build.',
+          'Use semantic HTML landmarks, accessible form `<label>` bindings, and scoped CSS tokens.',
+          'Verify all internal links, canonical URLs, and JSON-LD structured data before finishing.'
+        ]
+      },
+      fastapi: {
+        label: 'Python 3.12 + FastAPI Service',
+        defaultPkg: 'uv',
+        globs: '**/*.{py,toml,sql}',
+        conventions: [
+          'Use Pydantic v2 models and explicit Python type annotations on every endpoint, dependency, and service function.',
+          'Keep FastAPI route handlers thin: delegate business logic to service modules and database I/O to repository layers.',
+          'Use async I/O consistently; never call blocking network or filesystem APIs inside `async def` routes.',
+          'Write deterministic `pytest` fixtures and cover error status codes alongside happy-path responses.'
+        ]
+      },
+      supabase: {
+        label: 'Supabase + Postgres AI Stack',
+        defaultPkg: 'pnpm',
+        globs: '**/*.{ts,tsx,sql}',
+        conventions: [
+          'Enable Row Level Security (RLS) on every public Postgres table and test policies for anon and authenticated roles.',
+          'Author schema changes strictly as forward-only SQL migrations under `supabase/migrations/`; never edit production schemas ad hoc.',
+          'Keep `service_role` keys strictly server-side; never expose privileged Supabase clients to browser bundles.',
+          'Index foreign keys and `pgvector` HNSW/IVFFlat columns explicitly and verify query plans on large tables.'
+        ]
+      },
+      gorust: {
+        label: 'Go / Rust Systems Service',
+        defaultPkg: 'cargo',
+        globs: '**/*.{rs,go,toml,proto}',
+        conventions: [
+          'Propagate typed errors explicitly with context; forbid `.unwrap()` / `.expect()` or ignored error returns in request paths.',
+          'Thread cancellation, timeouts, and structured tracing spans through all outbound RPC and database calls.',
+          'Keep public module interfaces minimal and document concurrency invariants on shared state.',
+          'Add unit and table-driven integration tests covering malformed inputs and boundary conditions.'
+        ]
+      }
+    };
+
+    function buildDefaultCommands(stackKey, pkgKey) {
+      if (pkgKey === 'uv') {
+        return {
+          build: 'uv sync --frozen',
+          test: 'uv run pytest -q',
+          lint: 'uv run ruff check . && uv run mypy .'
+        };
+      }
+      if (pkgKey === 'cargo') {
+        if (stackKey === 'gorust') {
+          return {
+            build: 'cargo build --workspace',
+            test: 'cargo test --workspace',
+            lint: 'cargo clippy --workspace --all-targets -- -D warnings'
+          };
+        }
+        return {
+          build: 'cargo build',
+          test: 'cargo test',
+          lint: 'cargo clippy -- -D warnings'
+        };
+      }
+      var runPrefix = pkgKey === 'npm' ? 'npm run' : pkgKey === 'bun' ? 'bun run' : 'pnpm run';
+      var testCmd = pkgKey === 'npm' ? 'npm test' : pkgKey === 'bun' ? 'bun test' : 'pnpm test';
+      var tscCmd =
+        pkgKey === 'npm'
+          ? 'npx tsc --noEmit'
+          : pkgKey === 'bun'
+            ? 'bunx tsc --noEmit'
+            : 'pnpm exec tsc --noEmit';
+
+      if (stackKey === 'astro') {
+        var astroCheck =
+          pkgKey === 'npm'
+            ? 'npx astro check'
+            : pkgKey === 'bun'
+              ? 'bunx astro check'
+              : 'pnpm exec astro check';
+        return {
+          build: runPrefix + ' build',
+          test: testCmd,
+          lint: astroCheck
+        };
+      }
+      if (stackKey === 'supabase') {
+        return {
+          build: runPrefix + ' build',
+          test: testCmd,
+          lint: runPrefix + ' lint && ' + tscCmd
+        };
+      }
+      return {
+        build: runPrefix + ' build',
+        test: testCmd,
+        lint: runPrefix + ' lint && ' + tscCmd
+      };
+    }
+
+    var form = document.getElementById('agents-form');
+    var nameInput = document.getElementById('project-name');
+    var stackSelect = document.getElementById('stack-preset');
+    var pkgSelect = document.getElementById('pkg-manager');
+    var buildInput = document.getElementById('cmd-build');
+    var testInput = document.getElementById('cmd-test');
+    var lintInput = document.getElementById('cmd-lint');
+
+    var guardBranch = document.getElementById('guard-branch');
+    var guardTests = document.getElementById('guard-tests');
+    var guardComments = document.getElementById('guard-comments');
+    var guardMigrations = document.getElementById('guard-migrations');
+    var guardOwasp = document.getElementById('guard-owasp');
+
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-tab]'));
+    var outputPre = document.getElementById('agents-output-pre');
+    var outputCode = document.getElementById('agents-output-code');
+    var savePathEl = document.getElementById('output-save-path');
+    var lineStatsEl = document.getElementById('output-line-stats');
+    var copyBtn = document.getElementById('btn-copy-agents');
+    var copyLabel = document.getElementById('copy-agents-label');
+    var downloadBtn = document.getElementById('btn-download-agents');
+
+    if (!form || !outputCode) return;
+
+    var activeTab = 'agents';
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+    });
+
+    function collectGuardrails() {
+      var list = [];
+      if (guardBranch && guardBranch.checked) {
+        list.push(
+          'Never push directly to `main` or `production`; work on feature branches and leave commits atomic.'
+        );
+      }
+      if (guardTests && guardTests.checked) {
+        list.push(
+          'Execute the test and lint commands above and confirm zero regressions before marking any task complete.'
+        );
+      }
+      if (guardComments && guardComments.checked) {
+        list.push(
+          'Preserve existing docstrings, public types, and explanatory comments unrelated to your diff.'
+        );
+      }
+      if (guardMigrations && guardMigrations.checked) {
+        list.push(
+          'Require explicit human approval before running destructive database migrations, altering auth flows, or rotating secrets.'
+        );
+      }
+      if (guardOwasp && guardOwasp.checked) {
+        list.push(
+          'Enforce OWASP agent boundaries: never echo secrets to stdout, disable TLS/CSRF checks, or execute untrusted shell payloads.'
+        );
+      }
+      return list;
+    }
+
+    function pkgDisplayName(val) {
+      if (val === 'uv') return 'uv / pytest';
+      return val;
+    }
+
+    function generateContent() {
+      var project = (nameInput.value || '').trim() || 'my-project';
+      var stackKey = stackSelect.value || 'nextjs';
+      var pkgKey = pkgSelect.value || 'pnpm';
+      var preset = STACK_PRESETS[stackKey] || STACK_PRESETS.nextjs;
+      var cmdBuild = (buildInput.value || '').trim() || 'npm run build';
+      var cmdTest = (testInput.value || '').trim() || 'npm test';
+      var cmdLint = (lintInput.value || '').trim() || 'npm run lint';
+      var guards = collectGuardrails();
+
+      var guardBlock =
+        guards.length > 0
+          ? guards
+              .map(function (g) {
+                return '- ' + g;
+              })
+              .join('\n')
+          : '- Confirm scope and run verification checks before finalizing edits.';
+
+      var convBlock = preset.conventions
+        .map(function (c) {
+          return '- ' + c;
+        })
+        .join('\n');
+
+      if (activeTab === 'claude') {
+        return [
+          '# CLAUDE.md — ' + project,
+          '',
+          '@AGENTS.md',
+          '',
+          '## Claude Code Execution Notes',
+          '- Read `@AGENTS.md` as the single source of truth for stack conventions, folder boundaries, and safety guardrails.',
+          '- Before editing unfamiliar modules, inspect existing types and call sites first rather than guessing interfaces.',
+          '- Run `' + cmdLint + '` and `' + cmdTest + '` after cohesive changes; fix root causes instead of suppressing warnings.',
+          '- Keep terminal summaries concise and list modified file paths with verification status.',
+          '- On multi-file refactors, run `/compact` proactively once an intermediate milestone is verified.'
+        ].join('\n');
+      }
+
+      if (activeTab === 'cursor') {
+        return [
+          '---',
+          'description: Project architecture, verification commands, and agent safety guardrails for ' + project,
+          'globs: ' + preset.globs,
+          'alwaysApply: true',
+          '---',
+          '',
+          '# ' + project + ' — Cursor Project Rule',
+          '',
+          'Follow root `AGENTS.md` alongside these workspace invariants:',
+          '',
+          '## Commands (' + pkgDisplayName(pkgKey) + ')',
+          '- Build: `' + cmdBuild + '`',
+          '- Test: `' + cmdTest + '`',
+          '- Lint & Types: `' + cmdLint + '`',
+          '',
+          '## Stack Conventions (' + preset.label + ')',
+          convBlock,
+          '',
+          '## Guardrails',
+          guardBlock
+        ].join('\n');
+      }
+
+      return [
+        '# AGENTS.md — ' + project,
+        '',
+        '> Canonical repository instructions for autonomous coding agents (Codex, Cursor, Windsurf, OpenCode, Antigravity, and Claude Code via `@AGENTS.md`).',
+        '',
+        '## Stack & Toolchain',
+        '- **Stack**: ' + preset.label,
+        '- **Package Manager**: `' + pkgDisplayName(pkgKey) + '`',
+        '',
+        '## Verification Commands',
+        'Run these exact commands from the repository root to verify changes:',
+        '- **Build**: `' + cmdBuild + '`',
+        '- **Test**: `' + cmdTest + '`',
+        '- **Lint & Types**: `' + cmdLint + '`',
+        '',
+        '## Architecture & Code Conventions',
+        convBlock,
+        '',
+        '## Safety & Execution Guardrails',
+        guardBlock
+      ].join('\n');
+    }
+
+    function getMetaForTab() {
+      if (activeTab === 'claude') {
+        return { savePath: './CLAUDE.md', downloadName: 'CLAUDE.md', tabId: 'tab-claude' };
+      }
+      if (activeTab === 'cursor') {
+        return {
+          savePath: './.cursor/rules/project.mdc',
+          downloadName: 'project.mdc',
+          tabId: 'tab-cursor'
+        };
+      }
+      return { savePath: './AGENTS.md', downloadName: 'AGENTS.md', tabId: 'tab-agents' };
+    }
+
+    function render() {
+      var text = generateContent();
+      outputCode.textContent = text;
+      var meta = getMetaForTab();
+      if (savePathEl) savePathEl.textContent = meta.savePath;
+      if (outputPre) outputPre.setAttribute('aria-labelledby', meta.tabId);
+      if (lineStatsEl) {
+        var lines = text.split('\n').length;
+        lineStatsEl.textContent = lines + ' lines';
+      }
+    }
+
+    stackSelect.addEventListener('change', function () {
+      var preset = STACK_PRESETS[stackSelect.value];
+      if (preset && preset.defaultPkg) {
+        pkgSelect.value = preset.defaultPkg;
+      }
+      var cmds = buildDefaultCommands(stackSelect.value, pkgSelect.value);
+      buildInput.value = cmds.build;
+      testInput.value = cmds.test;
+      lintInput.value = cmds.lint;
+      render();
+    });
+
+    pkgSelect.addEventListener('change', function () {
+      var cmds = buildDefaultCommands(stackSelect.value, pkgSelect.value);
+      buildInput.value = cmds.build;
+      testInput.value = cmds.test;
+      lintInput.value = cmds.lint;
+      render();
+    });
+
+    [
+      nameInput,
+      buildInput,
+      testInput,
+      lintInput,
+      guardBranch,
+      guardTests,
+      guardComments,
+      guardMigrations,
+      guardOwasp
+    ].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    tabs.forEach(function (tabBtn) {
+      tabBtn.addEventListener('click', function () {
+        activeTab = tabBtn.getAttribute('data-tab') || 'agents';
+        tabs.forEach(function (b) {
+          b.setAttribute('aria-selected', b === tabBtn ? 'true' : 'false');
+        });
+        render();
+      });
+    });
+
+    if (copyBtn && copyLabel) {
+      copyBtn.addEventListener('click', function () {
+        var text = outputCode.textContent || '';
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(function () {
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyLabel.textContent = 'Copy to Clipboard';
+          }, 1800);
+        });
+      });
+    }
+
+    if (downloadBtn) {
+      downloadBtn.addEventListener('click', function () {
+        var text = outputCode.textContent || '';
+        var meta = getMetaForTab();
+        var blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = meta.downloadName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      });
+    }
+
+    render();
+  })();
+</script>
