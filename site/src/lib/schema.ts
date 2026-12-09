@@ -1,6 +1,7 @@
 export const SITE_ORIGIN = 'https://twelve-pages.com';
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+export const EDITORIAL_AUTHOR_ID = `${SITE_ORIGIN}/editorial#editorial-team`;
 
 export function formatIsoDate(updated: string): string {
   const trimmed = String(updated || '').trim();
@@ -25,6 +26,26 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     },
     sameAs: ['https://github.com/Cwander83/ai-field-guides'],
     publishingPrinciples: `${SITE_ORIGIN}/editorial`,
+    knowsAbout: [
+      'Artificial Intelligence',
+      'AI Agents',
+      'Model Context Protocol',
+      'Developer Workflows',
+      'Creative AI Studios',
+      'Technical Handbooks',
+    ],
+  };
+}
+
+export function buildEditorialAuthorSchema(): Record<string, unknown> {
+  return {
+    '@type': 'Organization',
+    '@id': EDITORIAL_AUTHOR_ID,
+    name: 'Twelve Pages Editorial Team',
+    url: `${SITE_ORIGIN}/editorial`,
+    parentOrganization: {
+      '@id': ORGANIZATION_ID,
+    },
   };
 }
 
@@ -49,3 +70,64 @@ export function buildWebSiteSchema(description: string): Record<string, unknown>
     },
   };
 }
+
+export function buildChapterPartsSchema(
+  canonicalGuideUrl: string,
+  chapters: Array<{ number: number; id: string; title: string }>,
+): Array<Record<string, unknown>> {
+  return chapters.map((ch) => ({
+    '@type': 'WebPageElement',
+    position: ch.number,
+    name: `${ch.number}. ${ch.title}`,
+    url: `${canonicalGuideUrl}#${ch.id}`,
+  }));
+}
+
+export function buildFaqSchema(
+  faqs: Array<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+export function buildWebAppSchema(opts: {
+  name: string;
+  url: string;
+  description: string;
+  featureList?: string[];
+}): Record<string, unknown> {
+  return {
+    '@type': 'WebApplication',
+    name: opts.name,
+    url: opts.url,
+    description: opts.description,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'All',
+    inLanguage: 'en-US',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@id': ORGANIZATION_ID,
+    },
+    isPartOf: {
+      '@id': WEBSITE_ID,
+    },
+    ...(opts.featureList && opts.featureList.length > 0
+      ? { featureList: opts.featureList }
+      : {}),
+  };
+}
+

@@ -20,13 +20,13 @@ export const GET: APIRoute = () => {
   const guides = catalogData.guides as EnrichedGuide[];
 
   const latestIso = guides.reduce((latest, g) => {
-    const d = formatIsoDate(g.updated);
+    const d = g.updatedDate || formatIsoDate(g.updated);
     return d > latest ? d : latest;
   }, '2026-11-01');
 
   const sortedGuides = [...guides].sort((a, b) => {
-    const da = formatIsoDate(a.updated);
-    const db = formatIsoDate(b.updated);
+    const da = a.updatedDate || formatIsoDate(a.updated);
+    const db = b.updatedDate || formatIsoDate(b.updated);
     if (db !== da) return db.localeCompare(da);
     return a.title.localeCompare(b.title);
   });
@@ -35,7 +35,7 @@ export const GET: APIRoute = () => {
     const pageUrl = `${SITE_ORIGIN}${guide.url}`;
     const pdfUrl = `${SITE_ORIGIN}${guide.pdfUrl}`;
     const mdUrl = `${SITE_ORIGIN}${guide.markdownUrl}`;
-    const pubDate = toRfc822(formatIsoDate(guide.updated));
+    const pubDate = toRfc822(guide.updatedDate || formatIsoDate(guide.updated));
     const description = `${guide.subtitle} (${guide.pages}-page visual handbook, v${guide.version}, ${guide.pdfSizeLabel} PDF). Markdown edition: ${mdUrl}`;
 
     return [

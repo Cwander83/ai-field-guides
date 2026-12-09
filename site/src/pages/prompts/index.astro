@@ -1,0 +1,690 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import catalogData from '../../generated/catalog-enriched.json';
+import { ECOSYSTEM_SHORT_NAMES } from '../../lib/goals';
+import {
+  extractPromptLibrary,
+  type PromptRecipeKind,
+} from '../../lib/promptLibrary';
+import {
+  buildOrganizationSchema,
+  ORGANIZATION_ID,
+  SITE_ORIGIN,
+  WEBSITE_ID,
+} from '../../lib/schema';
+import type { EcosystemCategory, EnrichedGuide } from '../../types/guide';
+import '../../styles/home.css';
+import '../../styles/growth.css';
+
+const categories = catalogData.categories as EcosystemCategory[];
+const guides = catalogData.guides as EnrichedGuide[];
+const stats = catalogData.stats;
+
+const recipes = extractPromptLibrary(guides, 2);
+
+const KIND_FILTERS: Array<{ id: 'all' | PromptRecipeKind; label: string }> = [
+  { id: 'all', label: 'All Kinds' },
+  { id: 'Prompt Formula', label: 'Prompt Formula' },
+  { id: 'Agent Config', label: 'Agent Config' },
+  { id: 'CLI & Automation', label: 'CLI & Automation' },
+];
+
+const kindCounts = new Map<string, number>();
+const ecoCounts = new Map<string, number>();
+for (const r of recipes) {
+  kindCounts.set(r.kind, (kindCounts.get(r.kind) ?? 0) + 1);
+  ecoCounts.set(r.ecosystem, (ecoCounts.get(r.ecosystem) ?? 0) + 1);
+}
+
+const title = 'AI Prompt Formulas, AGENTS.md & CLI Recipes | Twelve Pages';
+const description =
+  'Copy-paste verified AI prompt formulas, AGENTS.md & MCP configs, and CLI automation recipes extracted from 103 visual 12-page handbooks on Twelve Pages.';
+
+const promptsJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    {
+      '@type': 'CollectionPage',
+      name: 'AI Prompt Formulas, AGENTS.md & CLI Recipes',
+      url: `${SITE_ORIGIN}/prompts`,
+      description,
+      inLanguage: 'en-US',
+      numberOfItems: recipes.length,
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': ORGANIZATION_ID },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: Math.min(30, recipes.length),
+        itemListElement: recipes.slice(0, 30).map((r, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: r.title,
+          description: r.summary,
+          url: `${SITE_ORIGIN}${r.chapterUrl}`,
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Prompt & Config Library',
+          item: `${SITE_ORIGIN}/prompts`,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage="/og-default.png"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="topic"
+  jsonLd={promptsJsonLd}
+>
+  <SiteHeader totalGuides={stats.totalGuides} />
+
+  <main id="main-content">
+    <section class="growth-hero" aria-labelledby="prompts-heading">
+      <div class="shell">
+        <nav class="growth-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">All Handbooks</a>
+          <span aria-hidden="true">/</span>
+          <span>Prompt &amp; Config Library</span>
+        </nav>
+
+        <h1 id="prompts-heading" class="growth-title">
+          AI Prompt Formulas, AGENTS.md &amp; CLI Recipes
+        </h1>
+        <p class="growth-lead">
+          Copy-paste prompt templates, portable <code>AGENTS.md</code> and MCP server configurations, and terminal automation commands curated directly from our <span class="nowrap">12-page</span> visual handbooks. Every snippet links straight to the source chapter where it is explained in context.
+          <a href="/compare" class="growth-inline-link">Compare AI tools side by side</a>
+        </p>
+
+        <div class="growth-meta-row meta-flow tabular">
+          <span>{recipes.length} Copy-Paste Recipes</span>
+          <span>{stats.totalEcosystems} Topics</span>
+          <span>Direct Chapter Deep-Links</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="growth-main-section" aria-label="Copy-paste prompt and configuration recipes">
+      <div class="shell">
+        <search class="explorer-controls growth-controls" aria-label="Search and filter recipes">
+          <div class="search-field">
+            <label for="recipe-search" class="sr-only">Search prompts, configs, and CLI recipes</label>
+            <svg
+              class="search-icon"
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="recipe-search"
+              class="recipe-search-input"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              aria-describedby="recipe-search-hint"
+              placeholder="Search prompts, AGENTS.md, Veo, MCP, SQL..."
+            />
+            <span id="recipe-search-hint" class="sr-only">Press / to search recipes.</span>
+            <span id="recipe-search-kbd" class="search-kbd" aria-hidden="true">Press <kbd>/</kbd> to search</span>
+            <button
+              id="recipe-search-clear"
+              type="button"
+              class="search-clear"
+              aria-label="Clear recipe search"
+              hidden
+            >
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="filter-group" role="group" aria-labelledby="kind-filter-label">
+            <span id="kind-filter-label" class="filter-label">By kind</span>
+            <div class="filter-pills-col">
+              <div class="filter-pills">
+                {
+                  KIND_FILTERS.map((item) => {
+                    const count =
+                      item.id === 'all' ? recipes.length : (kindCounts.get(item.id) ?? 0);
+                    return (
+                      <button
+                        type="button"
+                        class="filter-pill"
+                        data-filter-kind={item.id}
+                        aria-pressed={item.id === 'all' ? 'true' : 'false'}
+                      >
+                        <span>{item.label}</span>
+                        <span class="tabular">({count})</span>
+                      </button>
+                    );
+                  })
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-group filter-group--topic">
+            <label for="recipe-topic-select" class="filter-label">By topic</label>
+            <div class="topic-select-row">
+              <div class="select-wrap">
+                <select id="recipe-topic-select" class="topic-select">
+                  <option value="all" data-base-label={`All ${categories.length} topics`}>
+                    All {categories.length} topics ({recipes.length})
+                  </option>
+                  {
+                    categories.map((cat) => {
+                      const shortName =
+                        ECOSYSTEM_SHORT_NAMES[cat.id] || cat.shortTitle || cat.title;
+                      const count = ecoCounts.get(cat.id) ?? 0;
+                      return (
+                        <option value={cat.id} data-base-label={shortName}>
+                          {shortName} ({count})
+                        </option>
+                      );
+                    })
+                  }
+                </select>
+                <svg
+                  class="select-chevron"
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+              <a href="/topics" class="topic-hub-link">Browse all {categories.length} topics</a>
+            </div>
+          </div>
+        </search>
+
+        <div class="results-bar">
+          <p id="recipe-results-count" class="results-count tabular" aria-live="polite">
+            Showing {recipes.length} of {recipes.length} recipes
+          </p>
+          <button id="recipe-active-reset" type="button" class="reset-link" hidden>
+            Reset filters
+          </button>
+        </div>
+
+        <div id="recipes-grid" class="recipes-grid">
+          {
+            recipes.map((r) => (
+              <article
+                id={`recipe-${r.id}`}
+                class="recipe-card"
+                data-kind={r.kind}
+                data-eco={r.ecosystem}
+                data-meta={`${r.title} ${r.summary} ${r.kind} ${r.category} ${r.guideTitle} ${r.ecosystemShort}`.toLowerCase()}
+              >
+                <div class="recipe-card-top">
+                  <span class="recipe-kind-badge" data-kind-badge={r.kind}>
+                    {r.kind}
+                  </span>
+                  <a href={`/topics/${r.ecosystem}`} class="recipe-eco-link">
+                    {r.ecosystemShort}
+                  </a>
+                </div>
+
+                <h2 class="recipe-title">{r.title}</h2>
+                <p class="recipe-summary">{r.summary}</p>
+
+                <div class="recipe-code-shell">
+                  <div class="recipe-code-bar">
+                    <span class="recipe-source-label" title={r.guideTitle}>
+                      {r.guideTitle}
+                    </span>
+                    <div class="recipe-copy-wrap">
+                      <span class="sr-only" aria-live="polite" data-copy-live={r.id}></span>
+                      <button
+                        type="button"
+                        class="recipe-copy-btn"
+                        data-copy-target={r.id}
+                        aria-label={`Copy ${r.title}`}
+                      >
+                        <svg
+                          class="icon-copy"
+                          aria-hidden="true"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <svg
+                          class="icon-copied"
+                          aria-hidden="true"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.25"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span class="recipe-copy-label">Copy</span>
+                      </button>
+                    </div>
+                  </div>
+                  <pre class="recipe-pre"><code id={r.id}>{r.code}</code></pre>
+                </div>
+
+                <div class="recipe-card-footer">
+                  <a href={r.chapterUrl} class="recipe-chapter-link">
+                    <span>Open Chapter in Handbook</span>
+                    <svg
+                      aria-hidden="true"
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M5 12h14"></path>
+                      <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+                  </a>
+                  <a href={r.guideUrl} class="recipe-guide-link">
+                    <span>Full 12-Page Guide</span>
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+
+        <div id="recipe-empty-state" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </div>
+          <h3 class="empty-title">No recipes match those filters</h3>
+          <p id="recipe-empty-detail" class="empty-detail" hidden></p>
+          <p class="empty-desc">
+            Try switching back to All Kinds or searching with a broader term like AGENTS.md, MCP, Claude, or Python.
+          </p>
+          <button id="recipe-empty-reset" type="button" class="btn-primary">Reset filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="growth-crosslinks-section" aria-labelledby="prompts-explore-heading">
+      <div class="shell">
+        <div class="comp-section-head">
+          <h2 id="prompts-explore-heading" class="comp-section-title">
+            Continue Exploring Twelve Pages
+          </h2>
+        </div>
+        <div class="growth-crosslinks-grid">
+          <a href="/compare" class="growth-crosslink-card">
+            <span class="growth-crosslink-title">Head-to-Head Tool Comparisons</span>
+            <span class="growth-crosslink-desc">
+              Compare AI code editors, terminal harnesses, agent SDKs, video studios, and meeting tools side by side.
+            </span>
+          </a>
+          <a href="/tools" class="growth-crosslink-card">
+            <span class="growth-crosslink-title">Interactive AI Decision Tools</span>
+            <span class="growth-crosslink-desc">
+              Generate starter configurations, match tools to your workflow constraints, and plan agent architectures.
+            </span>
+          </a>
+          <a href="/topics" class="growth-crosslink-card">
+            <span class="growth-crosslink-title">All {stats.totalEcosystems} Handbook Topics</span>
+            <span class="growth-crosslink-desc">
+              Browse all {stats.totalGuides} illustrated 12-page visual handbooks online or save any printable PDF.
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter totalGuides={stats.totalGuides} totalEcosystems={stats.totalEcosystems} />
+</BaseLayout>
+
+<script>
+  const searchInput = document.getElementById('recipe-search') as HTMLInputElement | null;
+  const searchClear = document.getElementById('recipe-search-clear') as HTMLButtonElement | null;
+  const searchKbd = document.getElementById('recipe-search-kbd') as HTMLElement | null;
+  const topicSelect = document.getElementById('recipe-topic-select') as HTMLSelectElement | null;
+  const resultsCount = document.getElementById('recipe-results-count') as HTMLParagraphElement | null;
+  const activeReset = document.getElementById('recipe-active-reset') as HTMLButtonElement | null;
+  const emptyReset = document.getElementById('recipe-empty-reset') as HTMLButtonElement | null;
+  const grid = document.getElementById('recipes-grid') as HTMLElement | null;
+  const emptyState = document.getElementById('recipe-empty-state') as HTMLElement | null;
+  const emptyDetail = document.getElementById('recipe-empty-detail') as HTMLParagraphElement | null;
+
+  const kindButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-kind]'),
+  );
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.recipe-card'));
+
+  const cardSearchIndex = new Map<HTMLElement, string>();
+  for (const card of cards) {
+    const meta = card.dataset.meta || '';
+    const codeText = (card.querySelector('pre code')?.textContent || '').toLowerCase();
+    cardSearchIndex.set(card, `${meta} ${codeText}`);
+  }
+
+  const validKinds = new Set(kindButtons.map((btn) => btn.dataset.filterKind || 'all'));
+  const validEcos = new Set(
+    topicSelect ? Array.from(topicSelect.options).map((opt) => opt.value) : ['all'],
+  );
+
+  const state = {
+    kind: 'all',
+    eco: 'all',
+    q: '',
+  };
+
+  function readQueryParams() {
+    const params = new URLSearchParams(window.location.search);
+    const kind = params.get('kind');
+    const eco = params.get('eco');
+    const q = params.get('q');
+
+    if (kind && validKinds.has(kind)) state.kind = kind;
+    if (eco && validEcos.has(eco)) state.eco = eco;
+    if (q) state.q = q.trim();
+
+    if (searchInput) searchInput.value = state.q;
+    if (topicSelect) topicSelect.value = state.eco;
+  }
+
+  function syncUrl() {
+    const params = new URLSearchParams();
+    if (state.kind !== 'all') params.set('kind', state.kind);
+    if (state.eco !== 'all') params.set('eco', state.eco);
+    if (state.q.length > 0) params.set('q', state.q);
+
+    const query = params.toString();
+    const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+    window.history.replaceState(null, '', nextUrl);
+  }
+
+  function applyFilters(updateUrl = true) {
+    const tokens = state.q
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const hasQuery = state.q.length > 0;
+    const isFiltered = state.kind !== 'all' || state.eco !== 'all' || hasQuery;
+
+    const ecoMatchCounts = new Map<string, number>();
+    let totalKindSearchMatches = 0;
+    let visibleCount = 0;
+
+    for (const card of cards) {
+      const cardKind = card.dataset.kind || '';
+      const cardEco = card.dataset.eco || '';
+      const fullText = cardSearchIndex.get(card) || '';
+
+      const matchesKind = state.kind === 'all' || cardKind === state.kind;
+      const matchesEco = state.eco === 'all' || cardEco === state.eco;
+      const matchesSearch =
+        tokens.length === 0 || tokens.every((token) => fullText.includes(token));
+
+      if (matchesKind && matchesSearch) {
+        totalKindSearchMatches += 1;
+        ecoMatchCounts.set(cardEco, (ecoMatchCounts.get(cardEco) ?? 0) + 1);
+      }
+
+      const isVisible = matchesKind && matchesEco && matchesSearch;
+      card.hidden = !isVisible;
+      if (isVisible) visibleCount += 1;
+    }
+
+    for (const btn of kindButtons) {
+      const btnKind = btn.dataset.filterKind || 'all';
+      btn.setAttribute('aria-pressed', String(btnKind === state.kind));
+    }
+
+    if (topicSelect) {
+      for (const option of Array.from(topicSelect.options)) {
+        const val = option.value;
+        const baseLabel = option.dataset.baseLabel || val;
+        if (val === 'all') {
+          option.textContent = `${baseLabel} (${totalKindSearchMatches})`;
+          option.disabled = false;
+        } else {
+          const count = ecoMatchCounts.get(val) ?? 0;
+          option.textContent = `${baseLabel} (${count})`;
+          option.disabled = count === 0 && val !== state.eco;
+        }
+      }
+      if (topicSelect.value !== state.eco) {
+        topicSelect.value = state.eco;
+      }
+    }
+
+    if (searchClear) searchClear.hidden = !hasQuery;
+    if (searchKbd) searchKbd.hidden = hasQuery;
+    if (activeReset) activeReset.hidden = !isFiltered || visibleCount === 0;
+
+    if (resultsCount) {
+      const total = cards.length;
+      resultsCount.textContent = `Showing ${visibleCount} of ${total} ${total === 1 ? 'recipe' : 'recipes'}`;
+    }
+
+    if (grid) grid.hidden = visibleCount === 0;
+    if (emptyState) emptyState.hidden = visibleCount > 0;
+
+    if (emptyDetail) {
+      if (visibleCount === 0) {
+        const parts: string[] = [];
+        if (state.kind !== 'all') parts.push(`kind "${state.kind}"`);
+        if (state.eco !== 'all' && topicSelect) {
+          const activeOpt = Array.from(topicSelect.options).find((o) => o.value === state.eco);
+          parts.push(`topic "${activeOpt?.dataset.baseLabel || state.eco}"`);
+        }
+        if (hasQuery) parts.push(`search "${state.q}"`);
+        emptyDetail.textContent =
+          parts.length > 0
+            ? `Active filters (${parts.join(' + ')}) returned 0 recipes.`
+            : '0 recipes matched your selection.';
+        emptyDetail.hidden = false;
+      } else {
+        emptyDetail.textContent = '';
+        emptyDetail.hidden = true;
+      }
+    }
+
+    if (updateUrl) syncUrl();
+  }
+
+  function resetAllFilters() {
+    state.kind = 'all';
+    state.eco = 'all';
+    state.q = '';
+    if (searchInput) searchInput.value = '';
+    if (topicSelect) topicSelect.value = 'all';
+    applyFilters(true);
+  }
+
+  for (const btn of kindButtons) {
+    btn.addEventListener('click', () => {
+      state.kind = btn.dataset.filterKind || 'all';
+      applyFilters(true);
+    });
+  }
+
+  topicSelect?.addEventListener('change', () => {
+    state.eco = topicSelect.value || 'all';
+    applyFilters(true);
+  });
+
+  searchInput?.addEventListener('input', () => {
+    state.q = searchInput.value.trim();
+    applyFilters(true);
+  });
+
+  searchInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && searchInput.value.length > 0) {
+      event.preventDefault();
+      state.q = '';
+      searchInput.value = '';
+      applyFilters(true);
+    }
+  });
+
+  searchClear?.addEventListener('click', () => {
+    state.q = '';
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+    }
+    applyFilters(true);
+  });
+
+  activeReset?.addEventListener('click', resetAllFilters);
+  emptyReset?.addEventListener('click', resetAllFilters);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const tag = active ? active.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || active?.isContentEditable) {
+      return;
+    }
+    event.preventDefault();
+    searchInput?.focus();
+  });
+
+  async function copyTextToClipboard(text: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_err) {
+        // Fall through to textarea fallback
+      }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  const copyTimers = new WeakMap<HTMLButtonElement, number>();
+  const copyButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-target]'),
+  );
+
+  for (const btn of copyButtons) {
+    btn.addEventListener('click', async () => {
+      const targetId = btn.dataset.copyTarget;
+      if (!targetId) return;
+      const codeEl = document.getElementById(targetId);
+      const rawText = codeEl?.textContent ?? '';
+      if (!rawText) return;
+
+      const labelEl = btn.querySelector<HTMLElement>('.recipe-copy-label');
+      const liveEl = document.querySelector<HTMLElement>(`[data-copy-live="${targetId}"]`);
+      const copied = await copyTextToClipboard(rawText);
+
+      if (copied) {
+        btn.dataset.copied = 'true';
+        if (labelEl) labelEl.textContent = 'Copied';
+        if (liveEl) liveEl.textContent = 'Copied snippet to clipboard.';
+
+        const prevTimer = copyTimers.get(btn);
+        if (prevTimer) window.clearTimeout(prevTimer);
+
+        const timer = window.setTimeout(() => {
+          btn.dataset.copied = 'false';
+          if (labelEl) labelEl.textContent = 'Copy';
+          if (liveEl) liveEl.textContent = '';
+        }, 2000);
+        copyTimers.set(btn, timer);
+      } else if (liveEl) {
+        liveEl.textContent = 'Unable to copy automatically; select text manually.';
+      }
+    });
+  }
+
+  readQueryParams();
+  if (state.kind !== 'all' || state.eco !== 'all' || state.q.length > 0) {
+    applyFilters(false);
+  }
+</script>

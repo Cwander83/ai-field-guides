@@ -33,7 +33,7 @@ function assertDistFile(relPath) {
   return fs.readFileSync(full, 'utf8');
 }
 
-function assertPngDimensions(relPath, expectedW, expectedH) {
+function assertPngDimensions(relPath, expectedW, expectedH = null) {
   const full = path.join(DIST_DIR, relPath);
   assert.ok(fs.existsSync(full), `Missing PNG output: ${relPath}`);
   const buf = fs.readFileSync(full);
@@ -42,7 +42,33 @@ function assertPngDimensions(relPath, expectedW, expectedH) {
   const w = buf.readUInt32BE(16);
   const h = buf.readUInt32BE(20);
   assert.equal(w, expectedW, `Expected ${expectedW}px width for ${relPath}, got ${w}`);
-  assert.equal(h, expectedH, `Expected ${expectedH}px height for ${relPath}, got ${h}`);
+  if (expectedH !== null) {
+    assert.equal(h, expectedH, `Expected ${expectedH}px height for ${relPath}, got ${h}`);
+  }
+  return { w, h };
+}
+
+function decodeHtmlEntities(str) {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&rsquo;/g, '’');
+}
+
+function readComparisonSlugs() {
+  const compPath = path.join(SRC_DIR, 'lib', 'comparisons.ts');
+  const compSrc = fs.readFileSync(compPath, 'utf8');
+  const slugs = Array.from(
+    compSrc.matchAll(/^\s*slug:\s*['"]([a-z0-9-]+)['"]\s*,?\s*$/gm),
+    (m) => m[1],
+  );
+  assert.equal(slugs.length, 15, `Expected 15 comparison slugs in comparisons.ts, got ${slugs.length}`);
+  return slugs;
 }
 
 function getHeaderValue(rule, key) {
@@ -115,14 +141,42 @@ function main() {
     fs.readFileSync(path.join(SRC_DIR, 'generated', 'catalog-enriched.json'), 'utf8'),
   );
   const { categories, guides } = catalog;
+  const comparisonSlugs = readComparisonSlugs();
+  const comparisonsCount = comparisonSlugs.length;
 
-  // 1. Core static pages
-  assertDistFile('index.html');
+  // 1. Core static pages, growth hubs, interactive tools, and IndexNow key
+  const indexHtml = assertDistFile('index.html');
   assertDistFile('404.html');
   assertDistFile('editorial/index.html');
   assertDistFile('privacy/index.html');
   assertDistFile('terms/index.html');
   assertDistFile('topics/index.html');
+  assertDistFile('prompts/index.html');
+  assertDistFile('compare/index.html');
+  for (const slug of comparisonSlugs) {
+    assertDistFile(`compare/${slug}/index.html`);
+  }
+  assertDistFile('tools/index.html');
+  assertDistFile('tools/agents-md-generator/index.html');
+  assertDistFile('tools/ai-robots-txt-generator/index.html');
+  assertDistFile('tools/local-llm-vram-calculator/index.html');
+
+  const indexNowKey = 'd4e8f2a9c1b743069e5a12c8f0b3d7e1';
+  const indexNowTxt = assertDistFile(`${indexNowKey}.txt`);
+  assert.equal(indexNowTxt.trim(), indexNowKey, 'IndexNow key file content mismatch');
+
+  // Homepage SEO regression gate: all guide cards visible in static HTML without INITIAL_CAP hiding
+  assert.ok(!indexHtml.includes('INITIAL_CAP'), 'dist/index.html must not contain INITIAL_CAP');
+  const indexDoc = parseHtml(indexHtml);
+  const homeGuideCards = indexDoc.querySelectorAll('.guide-card');
+  assert.equal(
+    homeGuideCards.length,
+    guides.length,
+    `Expected ${guides.length} .guide-card elements in dist/index.html, found ${homeGuideCards.length}`,
+  );
+  for (const card of homeGuideCards) {
+    assert.ok(!card.hasAttribute('hidden'), 'Found hidden .guide-card in static dist/index.html');
+  }
 
   // Verify deferred newsletter/support routes were NOT built
   assert.ok(!fs.existsSync(path.join(DIST_DIR, 'newsletter')), 'Deferred /newsletter should not exist');
@@ -133,9 +187,11 @@ function main() {
     assertDistFile(`topics/${cat.id}/index.html`);
   }
 
-  // 3. Per-guide HTML, Markdown twins, and 1200x630 OG images
+  // 3. Per-guide HTML, Markdown twins, 1200x630 OG images, 1600px diagrams, SEO metadata, and TechArticle schema
+  const ldScriptRegex = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   for (const guide of guides) {
-    assertDistFile(`guides/${guide.ecosystem}/${guide.slug}/index.html`);
+    const readerRel = `guides/${guide.ecosystem}/${guide.slug}/index.html`;
+    const readerHtml = assertDistFile(readerRel);
 
     const mdText = assertDistFile(`guides/${guide.ecosystem}/${guide.slug}.md`);
     assert.ok(mdText.startsWith(`# ${guide.title}`), `Markdown header mismatch for ${guide.id}`);
@@ -146,6 +202,67 @@ function main() {
     );
 
     assertPngDimensions(`guides/${guide.ecosystem}/${guide.slug}/og.png`, 1200, 630);
+    const diagramRel = `guides/${guide.ecosystem}/${guide.slug}/diagram.png`;
+    const { h: diagramHeight } = assertPngDimensions(diagramRel, 1600);
+    assert.ok(
+      diagramHeight > 100,
+      `Expected diagram height > 100px for ${diagramRel}, got ${diagramHeight}`,
+    );
+
+    const readerDoc = parseHtml(readerHtml);
+    const titleText = decodeHtmlEntities(readerDoc.querySelector('title')?.text ?? '').trim();
+    assert.ok(
+      /\b(guide|handbook|playbook|tutorial|how-to)\b/i.test(titleText),
+      `Missing search-intent keyword in <title> ("${titleText}") on ${readerRel}`,
+    );
+    assert.ok(
+      titleText.length > 0 && titleText.length <= 70,
+      `Expected <title> length <= 70 on ${readerRel}, got ${titleText.length} ("${titleText}")`,
+    );
+
+    const rawDesc = readerDoc.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
+    const descText = decodeHtmlEntities(rawDesc).trim();
+    assert.ok(
+      descText.length >= 110 && descText.length <= 162,
+      `Expected meta description length 110..162 on ${readerRel}, got ${descText.length} ("${descText}")`,
+    );
+
+    const bottomGuideLinks = new Set();
+    for (const anchor of readerDoc.querySelectorAll('.related-guides-section a[href], .reader-pager a[href]')) {
+      const href = (anchor.getAttribute('href') ?? '').split('#')[0];
+      if (href.startsWith('/guides/') && href !== guide.url) {
+        bottomGuideLinks.add(href);
+      }
+    }
+    assert.ok(
+      bottomGuideLinks.size >= 4,
+      `Expected >= 4 internal /guides/ links in Related Handbooks + adjacent pager on ${readerRel}, found ${bottomGuideLinks.size}`,
+    );
+
+    const guideGraphNodes = [];
+    for (const m of readerHtml.matchAll(ldScriptRegex)) {
+      const parsedLd = JSON.parse(m[1]);
+      if (Array.isArray(parsedLd['@graph'])) {
+        guideGraphNodes.push(...parsedLd['@graph']);
+      } else {
+        guideGraphNodes.push(parsedLd);
+      }
+    }
+    const techArticle = guideGraphNodes.find((n) => n['@type'] === 'TechArticle');
+    assert.ok(techArticle, `Missing TechArticle JSON-LD on ${readerRel}`);
+    assert.ok(
+      typeof techArticle.datePublished === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(techArticle.datePublished),
+      `Invalid or missing TechArticle.datePublished on ${readerRel}`,
+    );
+    assert.ok(
+      typeof techArticle.dateModified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(techArticle.dateModified),
+      `Invalid or missing TechArticle.dateModified on ${readerRel}`,
+    );
+    assert.ok(techArticle.author, `Missing TechArticle.author on ${readerRel}`);
+    assert.ok(
+      Array.isArray(techArticle.hasPart) && techArticle.hasPart.length === 11,
+      `Expected TechArticle.hasPart length === 11 on ${readerRel}, got ${techArticle.hasPart?.length}`,
+    );
   }
 
   // 4. Discovery & syndication feeds, robots.txt, and RFC 9116 security.txt
@@ -165,15 +282,53 @@ function main() {
 
   const sitemapXml = assertDistFile('sitemap.xml');
   assert.ok(!sitemapXml.includes('?eco='), 'sitemap.xml must not contain ?eco= URLs');
-  for (const staticPath of ['/topics', '/editorial', '/privacy', '/terms']) {
-    assert.ok(sitemapXml.includes(`https://twelve-pages.com${staticPath}</loc>`), `Missing ${staticPath} in sitemap.xml`);
+  assert.ok(
+    sitemapXml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'),
+    'sitemap.xml missing xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
+  );
+  const sitemapImages = sitemapXml.match(/<image:image>/g) ?? [];
+  assert.ok(
+    sitemapImages.length >= guides.length * 3,
+    `Expected >= ${guides.length * 3} <image:image> entries in sitemap.xml, found ${sitemapImages.length}`,
+  );
+  for (const staticPath of [
+    '/topics',
+    '/compare',
+    '/prompts',
+    '/tools',
+    '/tools/agents-md-generator',
+    '/tools/ai-robots-txt-generator',
+    '/tools/local-llm-vram-calculator',
+    '/editorial',
+    '/privacy',
+    '/terms',
+  ]) {
+    assert.ok(
+      sitemapXml.includes(`https://twelve-pages.com${staticPath}</loc>`),
+      `Missing ${staticPath} in sitemap.xml`,
+    );
   }
   for (const cat of categories) {
     assert.ok(sitemapXml.includes(`https://twelve-pages.com/topics/${cat.id}</loc>`), `Missing topic ${cat.id} in sitemap.xml`);
   }
+  for (const slug of comparisonSlugs) {
+    assert.ok(
+      sitemapXml.includes(`https://twelve-pages.com/compare/${slug}</loc>`),
+      `Missing comparison /compare/${slug} in sitemap.xml`,
+    );
+  }
   for (const g of guides) {
     assert.ok(sitemapXml.includes(`https://twelve-pages.com${g.url}</loc>`), `Missing guide ${g.id} in sitemap.xml`);
   }
+  const lastmodValues = Array.from(sitemapXml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g), (m) => m[1].trim());
+  assert.ok(lastmodValues.length > 0, 'Missing <lastmod> values in sitemap.xml');
+  for (const lm of lastmodValues) {
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(lm), `Non-YYYY-MM-DD <lastmod> in sitemap.xml: ${lm}`);
+  }
+  assert.ok(
+    lastmodValues.some((lm) => !lm.endsWith('-01')),
+    'Expected granular YYYY-MM-DD <lastmod> dates in sitemap.xml (not solely -01)',
+  );
 
   const robotsTxt = assertDistFile('robots.txt');
   const expectedAllowBots = [
@@ -238,7 +393,7 @@ function main() {
     );
   }
 
-  // 5. Security headers, CORP, & CSP hash sync in vercel.json
+  // 5. Security headers, CORP, X-Robots-Tag, & CSP hash sync in vercel.json
   const vercelConfig = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'vercel.json'), 'utf8'));
   const globalRule = vercelConfig.headers.find((h) => h.source === '/(.*)');
   assert.ok(globalRule, 'Missing global header rule in vercel.json');
@@ -290,6 +445,16 @@ function main() {
     'Expected Content-Type: text/plain; charset=utf-8 on /.well-known/security.txt',
   );
 
+  for (const noindexRoute of ['/guides/(.*)\\.md', '/llms.txt', '/llms-full.txt']) {
+    const rule = vercelConfig.headers.find((h) => h.source === noindexRoute);
+    assert.ok(rule, `Missing vercel.json header rule for ${noindexRoute}`);
+    assert.equal(
+      getHeaderValue(rule, 'X-Robots-Tag'),
+      'noindex, follow',
+      `Expected X-Robots-Tag: noindex, follow on ${noindexRoute}`,
+    );
+  }
+
   const expectedCrossOriginRoutes = [
     '/.well-known/security.txt',
     '/robots.txt',
@@ -303,6 +468,7 @@ function main() {
     '/apple-touch-icon.png',
     '/guides/(.*)/og\\.png',
     '/guides/(.*)/cover\\.png',
+    '/guides/(.*)/diagram\\.png',
     '/guides/(.*)\\.webp',
     '/guides/(.*)\\.pdf',
     '/guides/(.*)\\.md',
@@ -310,6 +476,7 @@ function main() {
     '/llms-full.txt',
     '/rss.xml',
     '/feed.json',
+    '/d4e8f2a9c1b743069e5a12c8f0b3d7e1.txt',
   ];
   for (const routeSource of expectedCrossOriginRoutes) {
     const rule = vercelConfig.headers.find((h) => h.source === routeSource);
@@ -331,7 +498,7 @@ function main() {
 
   // 6. Inspect every built HTML page for JSON-LD, Consent Mode v2, Cookie Banner, CSP hashes, and internal links
   const htmlFiles = walkFiles(DIST_DIR, (n) => n.endsWith('.html'));
-  const expectedHtmlCount = 6 + categories.length + guides.length;
+  const expectedHtmlCount = 6 + categories.length + guides.length + 1 + 1 + comparisonsCount + 4;
   assert.equal(
     htmlFiles.length,
     expectedHtmlCount,
@@ -459,8 +626,9 @@ function main() {
 
   console.log(
     `PASS: Verified ${htmlFiles.length} HTML pages (${internalLinksChecked} internal links), ${guides.length} Markdown twins, ` +
-      `${guides.length} 1200x630 OG cards, ${categories.length} topic hubs, feeds, robots/security.txt, ` +
-      `Consent Mode v2 (ads_data_redaction), CORP/CSP headers, and DESIGN.md §5 guards.`,
+      `${guides.length} 1200x630 OG cards, ${guides.length} 1600px diagrams, ${categories.length} topic hubs, ` +
+      `${comparisonsCount} comparisons, /prompts, 3 interactive tools, image sitemap (${sitemapImages.length} images), ` +
+      `IndexNow key, feeds, robots/security.txt, Consent Mode v2 (ads_data_redaction), CORP/CSP/X-Robots-Tag headers, and DESIGN.md §5 guards.`,
   );
 }
 

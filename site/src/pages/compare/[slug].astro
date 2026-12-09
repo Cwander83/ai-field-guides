@@ -1,0 +1,341 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import catalogData from '../../generated/catalog-enriched.json';
+import {
+  TOOL_COMPARISONS,
+  type ToolComparison,
+} from '../../lib/comparisons';
+import {
+  buildEditorialAuthorSchema,
+  buildFaqSchema,
+  buildOrganizationSchema,
+  EDITORIAL_AUTHOR_ID,
+  formatIsoDate,
+  ORGANIZATION_ID,
+  SITE_ORIGIN,
+  WEBSITE_ID,
+} from '../../lib/schema';
+import type { EnrichedGuide } from '../../types/guide';
+import '../../styles/home.css';
+import '../../styles/growth.css';
+
+export function getStaticPaths() {
+  const guides = catalogData.guides as EnrichedGuide[];
+  const guidesById = new Map<string, EnrichedGuide>(guides.map((g) => [g.id, g]));
+
+  return TOOL_COMPARISONS.map((comp) => {
+    const matchedGuides = comp.guideIds
+      .map((id) => guidesById.get(id))
+      .filter((g): g is EnrichedGuide => Boolean(g));
+
+    const otherComparisons = TOOL_COMPARISONS.filter((c) => c.slug !== comp.slug);
+
+    return {
+      params: { slug: comp.slug },
+      props: {
+        comp,
+        matchedGuides,
+        otherComparisons,
+        stats: catalogData.stats,
+      },
+    };
+  });
+}
+
+interface Props {
+  comp: ToolComparison;
+  matchedGuides: EnrichedGuide[];
+  otherComparisons: ToolComparison[];
+  stats: {
+    totalGuides: number;
+    totalPages: number;
+    totalEcosystems: number;
+  };
+}
+
+const { comp, matchedGuides, otherComparisons, stats } = Astro.props;
+const isoDate = formatIsoDate(comp.updatedDate);
+const canonicalComparisonUrl = `${SITE_ORIGIN}/compare/${comp.slug}`;
+const ogImage = matchedGuides[0]?.ogImageUrl ?? '/og-default.png';
+const shortVsLabel = comp.contenders.join(' vs. ');
+
+const comparisonJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    buildEditorialAuthorSchema(),
+    {
+      '@type': 'TechArticle',
+      headline: comp.title,
+      name: comp.title,
+      description: comp.seoDescription,
+      url: canonicalComparisonUrl,
+      mainEntityOfPage: canonicalComparisonUrl,
+      inLanguage: 'en-US',
+      datePublished: isoDate,
+      dateModified: isoDate,
+      author: { '@id': EDITORIAL_AUTHOR_ID },
+      publisher: { '@id': ORGANIZATION_ID },
+      isPartOf: { '@id': WEBSITE_ID },
+      about: comp.contenders.map((name) => ({
+        '@type': 'SoftwareApplication',
+        name,
+        applicationCategory: 'DeveloperApplication',
+      })),
+    },
+    buildFaqSchema(comp.faqs),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Comparisons',
+          item: `${SITE_ORIGIN}/compare`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: comp.title,
+          item: canonicalComparisonUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={comp.seoTitle}
+  description={comp.seoDescription}
+  ogImage={ogImage}
+  ogImageAlt={`${shortVsLabel} technical architecture comparison on Twelve Pages`}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="topic"
+  jsonLd={comparisonJsonLd}
+>
+  <SiteHeader totalGuides={stats.totalGuides} />
+
+  <main id="main-content">
+    <section class="growth-hero" aria-labelledby="comparison-heading">
+      <div class="shell">
+        <nav class="growth-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">All Handbooks</a>
+          <span aria-hidden="true">/</span>
+          <a href="/compare">Comparisons</a>
+          <span aria-hidden="true">/</span>
+          <span>{shortVsLabel}</span>
+        </nav>
+
+        <div class="growth-eyebrow-row">
+          <span class="growth-eyebrow">{comp.categoryLabel}</span>
+        </div>
+
+        <h1 id="comparison-heading" class="growth-title">{comp.title}</h1>
+
+        <div class="growth-contender-row" aria-label="Contenders compared">
+          {comp.contenders.map((contender) => (
+            <span class="contender-chip">{contender}</span>
+          ))}
+        </div>
+
+        <div class="growth-meta-row meta-flow tabular">
+          <time datetime={isoDate}>Updated {isoDate}</time>
+          <span>{comp.rows.length} Architectural Dimensions</span>
+          <span>{matchedGuides.length} Source Handbooks</span>
+          <a href="/editorial" class="growth-inline-link">AI-Authored &amp; Human-Directed</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="comp-section" aria-labelledby="verdict-heading">
+      <div class="shell">
+        <div class="verdict-card">
+          <div class="verdict-card-head">
+            <h2 id="verdict-heading" class="verdict-title">
+              Quick Verdict
+            </h2>
+            <span class="verdict-tag">Answer-First Summary</span>
+          </div>
+          <p class="verdict-capsule">{comp.answerCapsule}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="comp-section" aria-labelledby="matrix-heading">
+      <div class="shell">
+        <div class="comp-section-head">
+          <h2 id="matrix-heading" class="comp-section-title">
+            Side-by-Side Architecture &amp; Workflow Matrix
+          </h2>
+          <p class="comp-section-lead">
+            Compare host runtimes, model routing, rule portability, pricing predictability, and privacy boundaries across {shortVsLabel}.
+          </p>
+        </div>
+
+        <div
+          class="comp-matrix-wrap"
+          role="region"
+          aria-labelledby="matrix-heading"
+          tabindex="0"
+        >
+          <table class="comp-matrix">
+            <thead>
+              <tr>
+                {comp.columns.map((col) => (
+                  <th scope="col">{col}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {
+                comp.rows.map((row) => {
+                  const cells = [row.dimension, ...row.values];
+                  return (
+                    <tr>
+                      {cells.map((cellText, colIdx) => (
+                        <td
+                          class={colIdx === 0 ? 'comp-matrix-dim' : 'comp-matrix-val'}
+                          data-label={comp.columns[colIdx] ?? ''}
+                        >
+                          {cellText}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="comp-section" aria-labelledby="choose-heading">
+      <div class="shell">
+        <div class="comp-section-head">
+          <h2 id="choose-heading" class="comp-section-title">
+            When to Choose Each Tool
+          </h2>
+          <p class="comp-section-lead">
+            Match your engineering constraints, security posture, and daily team habits to the right stack.
+          </p>
+        </div>
+
+        <div class="choose-grid">
+          {
+            comp.whenToChoose.map((choice) => (
+              <article class="choose-card">
+                <h3 class="choose-tool-name">{choice.tool}</h3>
+                <p class="choose-tagline">{choice.tagline}</p>
+                <ul class="choose-points">
+                  {choice.points.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="comp-section" aria-labelledby="faq-heading">
+      <div class="shell">
+        <div class="comp-section-head">
+          <h2 id="faq-heading" class="comp-section-title">
+            Frequently Asked Questions
+          </h2>
+        </div>
+
+        <div class="comp-faq-list">
+          {
+            comp.faqs.map((faq) => (
+              <article class="comp-faq-item">
+                <h3 class="comp-faq-q">{faq.question}</h3>
+                <p class="comp-faq-a">{faq.answer}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {
+      matchedGuides.length > 0 && (
+        <section class="comp-section" aria-labelledby="handbooks-heading">
+          <div class="shell">
+            <div class="comp-section-head">
+              <h2 id="handbooks-heading" class="comp-section-title">
+                Read the Full 12-Page Visual Handbooks
+              </h2>
+              <p class="comp-section-lead">
+                Dive deeper into step-by-step configurations, architecture diagrams, and copy-paste recipes in our illustrated <span class="nowrap">12-page</span> editions — free to read online or download as printable PDFs.
+              </p>
+            </div>
+
+            <div class="bookshelf-grid">
+              {matchedGuides.map((guide, idx) => (
+                <GuideCard guide={guide} eager={idx < 2} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="comp-section comp-section--last" aria-labelledby="more-comparisons-heading">
+      <div class="shell">
+        <div class="comp-section-head">
+          <h2 id="more-comparisons-heading" class="comp-section-title">
+            More Head-to-Head Comparisons
+          </h2>
+        </div>
+
+        <div class="other-comparisons-grid">
+          {
+            otherComparisons.map((other) => (
+              <a href={`/compare/${other.slug}`} class="other-comp-link">
+                <span class="other-comp-cat">{other.categoryLabel}</span>
+                <span class="other-comp-name">{other.title}</span>
+              </a>
+            ))
+          }
+        </div>
+
+        <div class="growth-crosslinks-grid">
+          <a href="/compare" class="growth-crosslink-card">
+            <span class="growth-crosslink-title">All {TOOL_COMPARISONS.length} Tool Comparisons</span>
+            <span class="growth-crosslink-desc">
+              Return to the full comparison directory covering IDEs, agent SDKs, video studios, and data engines.
+            </span>
+          </a>
+          <a href="/prompts" class="growth-crosslink-card">
+            <span class="growth-crosslink-title">Prompt &amp; Config Library</span>
+            <span class="growth-crosslink-desc">
+              Copy-paste verified prompt formulas, AGENTS.md configs, and CLI automation snippets.
+            </span>
+          </a>
+          <a href="/tools" class="growth-crosslink-card">
+            <span class="growth-crosslink-title">Interactive AI Decision Tools</span>
+            <span class="growth-crosslink-desc">
+              Use client-side recommenders and config generators tailored to your stack.
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter totalGuides={stats.totalGuides} totalEcosystems={stats.totalEcosystems} />
+</BaseLayout>

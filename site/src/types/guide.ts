@@ -44,6 +44,14 @@ export interface EnrichedGuide {
   pdfSizeBytes: number;
   pdfSizeLabel: string;
   sourceDir: string;
+  publishedDate: string;
+  updatedDate: string;
+  seoTitle: string;
+  seoDescription: string;
+  diagramPngUrl: string | null;
+  diagramAlt: string | null;
+  diagramWidth?: number;
+  diagramHeight?: number;
   isFeaturedNew?: boolean;
 }
 

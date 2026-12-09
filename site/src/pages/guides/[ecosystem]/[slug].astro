@@ -3,14 +3,23 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ReaderBar from '../../../components/ReaderBar.astro';
 import ChapterNav from '../../../components/ChapterNav.astro';
 import catalogData from '../../../generated/catalog-enriched.json';
+import { getComparisonsForGuide, type ToolComparison } from '../../../lib/comparisons';
 import { parseGuide } from '../../../lib/parseGuide';
 import {
+  buildChapterPartsSchema,
+  buildEditorialAuthorSchema,
   buildOrganizationSchema,
+  EDITORIAL_AUTHOR_ID,
   formatIsoDate,
   ORGANIZATION_ID,
   SITE_ORIGIN,
   WEBSITE_ID,
 } from '../../../lib/schema';
+import {
+  buildSocialShareUrls,
+  getRelatedGuides,
+  GITHUB_REPO_URL,
+} from '../../../lib/seo';
 import type { EnrichedGuide } from '../../../types/guide';
 import '../../../styles/reader.css';
 
@@ -61,6 +70,9 @@ export function getStaticPaths() {
       }
     }
 
+    const relatedGuides = getRelatedGuides(guide, guides, 4);
+    const relatedComparisons = getComparisonsForGuide(guide.id);
+
     return {
       params: {
         ecosystem: guide.ecosystem,
@@ -70,6 +82,8 @@ export function getStaticPaths() {
         guide,
         prevGuide,
         nextGuide,
+        relatedGuides,
+        relatedComparisons,
         totalGuides: guides.length,
       },
     };
@@ -80,10 +94,12 @@ interface Props {
   guide: EnrichedGuide;
   prevGuide: EnrichedGuide | null;
   nextGuide: EnrichedGuide | null;
+  relatedGuides: EnrichedGuide[];
+  relatedComparisons: ToolComparison[];
   totalGuides: number;
 }
 
-const { guide, prevGuide, nextGuide, totalGuides } = Astro.props;
+const { guide, prevGuide, nextGuide, relatedGuides, relatedComparisons, totalGuides } = Astro.props;
 const parsed = parseGuide(guide);
 
 const siteOrigin = SITE_ORIGIN;
@@ -93,33 +109,42 @@ const ogImagePath = guide.ogImageUrl;
 const ogImageAlt = `${guide.title} — 12-page visual handbook on Twelve Pages`;
 const ogImageWidth = 1200;
 const ogImageHeight = 630;
-const dateModified = formatIsoDate(guide.updated);
+const datePublished = guide.publishedDate || formatIsoDate(guide.updated);
+const dateModified = guide.updatedDate || formatIsoDate(guide.updated);
 const articleImages = [
   `${siteOrigin}${guide.ogImageUrl}`,
   ...(parsed.heroImageUrl ? [`${siteOrigin}${parsed.heroImageUrl}`] : []),
+  ...(guide.diagramPngUrl ? [`${siteOrigin}${guide.diagramPngUrl}`] : []),
   `${siteOrigin}${guide.coverPngUrl}`,
 ];
+const shareUrls = buildSocialShareUrls(guide.title, canonicalGuideUrl);
 
 const guideJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     buildOrganizationSchema(),
+    buildEditorialAuthorSchema(),
     {
       '@type': 'TechArticle',
       headline: guide.title,
-      description: guide.subtitle,
+      description: guide.seoDescription || guide.subtitle,
       url: canonicalGuideUrl,
       mainEntityOfPage: canonicalGuideUrl,
       image: articleImages,
       keywords: guide.tags.join(', '),
+      articleSection: guide.ecosystemShort,
+      learningResourceType: 'Visual Handbook',
+      datePublished,
       dateModified,
       numberOfPages: guide.pages,
       inLanguage: 'en-US',
       isAccessibleForFree: true,
+      author: { '@id': EDITORIAL_AUTHOR_ID },
       publisher: { '@id': ORGANIZATION_ID },
       isPartOf: {
         '@id': WEBSITE_ID,
       },
+      hasPart: buildChapterPartsSchema(canonicalGuideUrl, parsed.chapters),
       encoding: {
         '@type': 'MediaObject',
         contentUrl: `${siteOrigin}${guide.pdfUrl}`,
@@ -161,14 +186,17 @@ const guideJsonLd = {
 ---
 
 <BaseLayout
-  title={`${guide.title} — Twelve Pages`}
-  description={guide.subtitle}
+  title={guide.seoTitle || `${guide.title} — Twelve Pages`}
+  description={guide.seoDescription || guide.subtitle}
   ogImage={ogImagePath}
   ogImageAlt={ogImageAlt}
   ogImageWidth={ogImageWidth}
   ogImageHeight={ogImageHeight}
   pageType="reader"
   markdownUrl={guide.markdownUrl}
+  publishedTime={guide.publishedDate}
+  modifiedTime={guide.updatedDate}
+  articleSection={guide.ecosystemShort}
   jsonLd={guideJsonLd}
 >
   <ReaderBar
@@ -339,17 +367,144 @@ const guideJsonLd = {
       </div>
 
       <div class="reader-share-bar" aria-label="Share this handbook">
-        <span class="share-label">Share this handbook</span>
+        <span class="share-label">Share &amp; follow</span>
         <div class="share-actions">
           <button type="button" id="copy-guide-link-btn" class="share-btn">
             Copy link
           </button>
           <span id="copy-guide-link-status" class="share-status" role="status"></span>
+          <a
+            href={shareUrls.x}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="share-btn"
+          >
+            Share on X
+          </a>
+          <a
+            href={shareUrls.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="share-btn"
+          >
+            LinkedIn
+          </a>
+          <a
+            href={shareUrls.reddit}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="share-btn"
+          >
+            Reddit
+          </a>
+          <a
+            href={shareUrls.hn}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="share-btn"
+          >
+            Hacker News
+          </a>
           <a href={guide.pdfUrl} download class="share-btn">
             <span>Download PDF <span class="tabular">({guide.pdfSizeLabel})</span></span>
           </a>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="share-btn"
+          >
+            Star on GitHub
+          </a>
+          <a href="/rss.xml" class="share-btn">
+            RSS Feed
+          </a>
         </div>
       </div>
+
+      {relatedComparisons.length > 0 && (
+        <aside class="related-comparisons-card" aria-labelledby="related-comparisons-heading">
+          <div class="related-comparisons-header">
+            <h2 id="related-comparisons-heading" class="related-comparisons-title">
+              Compare Tools Covered in This Handbook
+            </h2>
+            <a href="/compare" class="related-section-all">All comparisons</a>
+          </div>
+          <ul class="related-comparisons-list">
+            {relatedComparisons.map((comp) => (
+              <li class="related-comparison-item">
+                <a href={`/compare/${comp.slug}`} class="related-comparison-link">
+                  <span class="related-comparison-copy">
+                    <span class="related-comparison-name">{comp.title}</span>
+                    <span class="related-comparison-meta">{comp.categoryLabel}</span>
+                  </span>
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="related-comparison-arrow"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+
+      {relatedGuides.length > 0 && (
+        <section class="related-guides-section" aria-labelledby="related-guides-heading">
+          <div class="related-guides-header">
+            <h2 id="related-guides-heading" class="related-guides-title">
+              Related 12-Page Handbooks
+            </h2>
+            <a href={`/topics/${guide.ecosystem}`} class="related-section-all">
+              More in {guide.ecosystemShort}
+            </a>
+          </div>
+          <div class="related-guides-grid">
+            {relatedGuides.map((rel) => (
+              <article class="related-guide-card">
+                <a
+                  href={rel.url}
+                  class="related-guide-cover-link"
+                  tabindex="-1"
+                  aria-hidden="true"
+                >
+                  <img
+                    class="related-guide-cover"
+                    src={rel.coverWebpUrl}
+                    alt=""
+                    width={rel.coverWidth}
+                    height={rel.coverHeight}
+                    loading="lazy"
+                    decoding="async"
+                    style={`aspect-ratio: ${rel.coverWidth} / ${rel.coverHeight};`}
+                  />
+                </a>
+                <div class="related-guide-body">
+                  <div class="related-guide-badge-row">
+                    <span class="related-guide-eco">{rel.ecosystemShort}</span>
+                    <span class="related-guide-pages tabular">{rel.pages} pages</span>
+                  </div>
+                  <h3 class="related-guide-name">
+                    <a href={rel.url}>{rel.title}</a>
+                  </h3>
+                  <p class="related-guide-subtitle">{rel.subtitle}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {(prevGuide || nextGuide) && (
         <nav class="reader-pager" aria-label="Adjacent handbooks">
@@ -413,6 +568,9 @@ const guideJsonLd = {
         </a>
         <nav class="reader-footer-nav" aria-label="Handbook footer links">
           <a href="/topics">Topics</a>
+          <a href="/compare">Comparisons</a>
+          <a href="/prompts">Prompts</a>
+          <a href="/tools">Free Tools</a>
           <a href="/editorial">How It&rsquo;s Made</a>
           <a href="/terms">Terms</a>
           <a href="/privacy">Privacy</a>

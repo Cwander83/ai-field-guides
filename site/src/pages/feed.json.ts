@@ -7,8 +7,8 @@ export const GET: APIRoute = () => {
   const guides = catalogData.guides as EnrichedGuide[];
 
   const sortedGuides = [...guides].sort((a, b) => {
-    const da = formatIsoDate(a.updated);
-    const db = formatIsoDate(b.updated);
+    const da = a.updatedDate || formatIsoDate(a.updated);
+    const db = b.updatedDate || formatIsoDate(b.updated);
     if (db !== da) return db.localeCompare(da);
     return a.title.localeCompare(b.title);
   });
@@ -30,7 +30,8 @@ export const GET: APIRoute = () => {
       },
     ],
     items: sortedGuides.map((guide) => {
-      const iso = formatIsoDate(guide.updated);
+      const publishedIso = guide.publishedDate || formatIsoDate(guide.updated);
+      const updatedIso = guide.updatedDate || formatIsoDate(guide.updated);
       return {
         id: `${SITE_ORIGIN}${guide.url}`,
         url: `${SITE_ORIGIN}${guide.url}`,
@@ -38,8 +39,8 @@ export const GET: APIRoute = () => {
         summary: guide.subtitle,
         content_text: `${guide.subtitle} Read the web edition at ${SITE_ORIGIN}${guide.url}, Markdown at ${SITE_ORIGIN}${guide.markdownUrl}, or download the ${guide.pages}-page PDF (${guide.pdfSizeLabel}).`,
         image: `${SITE_ORIGIN}${guide.ogImageUrl}`,
-        date_published: `${iso}T12:00:00Z`,
-        date_modified: `${iso}T12:00:00Z`,
+        date_published: `${publishedIso}T12:00:00Z`,
+        date_modified: `${updatedIso}T12:00:00Z`,
         tags: [guide.ecosystemShort, ...guide.tags],
         attachments: [
           {

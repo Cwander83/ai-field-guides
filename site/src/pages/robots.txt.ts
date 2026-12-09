@@ -16,6 +16,8 @@ export const GET: APIRoute = () => {
     'PerplexityBot',
     'Perplexity-User',
     'Google-Extended',
+    'DuckAssistBot',
+    'Amazonbot',
   ];
 
   const disallowedAgents = ['Bytespider', 'CCBot'];

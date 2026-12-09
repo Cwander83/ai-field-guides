@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import catalogData from '../../generated/catalog-enriched.json';
+import { TOOL_COMPARISONS } from '../../lib/comparisons';
+import {
+  buildOrganizationSchema,
+  formatIsoDate,
+  ORGANIZATION_ID,
+  SITE_ORIGIN,
+  WEBSITE_ID,
+} from '../../lib/schema';
+import type { EnrichedGuide } from '../../types/guide';
+import '../../styles/home.css';
+import '../../styles/growth.css';
+
+const guides = catalogData.guides as EnrichedGuide[];
+const stats = catalogData.stats;
+const guidesById = new Map<string, EnrichedGuide>(guides.map((g) => [g.id, g]));
+
+const title = 'AI Tool & Agent Framework Comparisons (2026) | Twelve Pages';
+const description =
+  'Side-by-side technical comparisons across AI code editors, terminal harnesses, meeting notes, video studios, scraping pipelines, and agent SDKs.';
+
+const compareIndexJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    {
+      '@type': 'CollectionPage',
+      name: 'AI Tool & Agent Framework Comparisons (2026)',
+      url: `${SITE_ORIGIN}/compare`,
+      description,
+      inLanguage: 'en-US',
+      numberOfItems: TOOL_COMPARISONS.length,
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': ORGANIZATION_ID },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: TOOL_COMPARISONS.length,
+        itemListElement: TOOL_COMPARISONS.map((c, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: c.title,
+          description: c.seoDescription,
+          url: `${SITE_ORIGIN}/compare/${c.slug}`,
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Comparisons',
+          item: `${SITE_ORIGIN}/compare`,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage="/og-default.png"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="topic"
+  jsonLd={compareIndexJsonLd}
+>
+  <SiteHeader totalGuides={stats.totalGuides} />
+
+  <main id="main-content">
+    <section class="growth-hero" aria-labelledby="compare-dir-heading">
+      <div class="shell">
+        <nav class="growth-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">All Handbooks</a>
+          <span aria-hidden="true">/</span>
+          <span>Comparisons</span>
+        </nav>
+
+        <h1 id="compare-dir-heading" class="growth-title">
+          AI Tool &amp; Agent Framework Comparisons
+        </h1>
+        <p class="growth-lead">
+          Clear, architectural head-to-head matrices comparing AI code editors, terminal harnesses, agent SDKs, video studios, scraping pipelines, and meeting assistants across pricing, privacy, model routing, and day-to-day workflow trade-offs.
+          <a href="/prompts" class="growth-inline-link">Browse copy-paste prompt &amp; config recipes</a>
+        </p>
+
+        <div class="growth-meta-row meta-flow tabular">
+          <span>{TOOL_COMPARISONS.length} Head-to-Head Matrices</span>
+          <span>Answer-First Verdicts &amp; FAQs</span>
+          <span>Backed by {stats.totalGuides} Visual Handbooks</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="growth-main-section" aria-label="Side-by-side AI tool comparisons">
+      <div class="shell">
+        <div class="compare-directory-grid">
+          {
+            TOOL_COMPARISONS.map((c) => {
+              const sourceGuides = c.guideIds
+                .map((id) => guidesById.get(id))
+                .filter((g): g is EnrichedGuide => Boolean(g));
+              const isoDate = formatIsoDate(c.updatedDate);
+
+              return (
+                <article class="compare-dir-card">
+                  <div class="compare-dir-head">
+                    <span class="compare-dir-category">{c.categoryLabel}</span>
+                    <time class="compare-dir-date tabular" datetime={isoDate}>
+                      Updated {isoDate}
+                    </time>
+                  </div>
+
+                  <h2 class="compare-dir-title">
+                    <a href={`/compare/${c.slug}`}>{c.title}</a>
+                  </h2>
+
+                  <div class="compare-dir-chips" aria-label="Compared tools">
+                    {c.contenders.map((contender) => (
+                      <span class="contender-chip">{contender}</span>
+                    ))}
+                  </div>
+
+                  <p class="compare-dir-verdict">{c.answerCapsule}</p>
+
+                  {sourceGuides.length > 0 && (
+                    <div class="compare-dir-sources">
+                      <span class="compare-dir-sources-label">Source 12-page handbooks:</span>
+                      <ul class="compare-dir-source-list">
+                        {sourceGuides.map((g) => (
+                          <li>
+                            <a href={g.url}>{g.title}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div class="compare-dir-foot">
+                    <a href={`/compare/${c.slug}`} class="guide-read-link">
+                      <span>Read Full Matrix &amp; Verdict</span>
+                      <svg
+                        aria-hidden="true"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M5 12h14"></path>
+                        <path d="m12 5 7 7-7 7"></path>
+                      </svg>
+                    </a>
+                    <span class="meta-detail tabular">{c.rows.length} dimensions</span>
+                  </div>
+                </article>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="growth-crosslinks-section" aria-labelledby="compare-explore-heading">
+      <div class="shell">
+        <div class="comp-section-head">
+          <h2 id="compare-explore-heading" class="comp-section-title">
+            Pair Comparisons With Verified Recipes &amp; Handbooks
+          </h2>
+        </div>
+        <div class="growth-crosslinks-grid">
+          <a href="/prompts" class="growth-crosslink-card">
+            <span class="growth-crosslink-title">Prompt &amp; Config Library</span>
+            <span class="growth-crosslink-desc">
+              Copy-paste verified prompt formulas, AGENTS.md and MCP configs, and CLI commands from all {stats.totalGuides} handbooks.
+            </span>
+          </a>
+          <a href="/tools" class="growth-crosslink-card">
+            <span class="growth-crosslink-title">Interactive AI Decision Tools</span>
+            <span class="growth-crosslink-desc">
+              Match AI stacks to your team constraints and generate ready-to-commit starter configurations.
+            </span>
+          </a>
+          <a href="/topics" class="growth-crosslink-card">
+            <span class="growth-crosslink-title">All {stats.totalEcosystems} Handbook Topics</span>
+            <span class="growth-crosslink-desc">
+              Explore {stats.totalGuides} illustrated 12-page handbooks online or download printable magazine PDFs.
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter totalGuides={stats.totalGuides} totalEcosystems={stats.totalEcosystems} />
+</BaseLayout>
