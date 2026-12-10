@@ -521,16 +521,6 @@ function stripChapterOnePrintToc(page: HTMLElement): void {
 
 function normalizeSvgs(page: HTMLElement): void {
   for (const svg of page.querySelectorAll('svg')) {
-    for (const textEl of svg.querySelectorAll('text, tspan')) {
-      const fsAttr = textEl.getAttribute('font-size');
-      if (fsAttr && /^\s*[0-9]+(?:\.[0-9]+)?\s*$/.test(fsAttr)) {
-        const fsNum = Number.parseFloat(fsAttr);
-        if (Number.isFinite(fsNum) && fsNum < 11) {
-          textEl.setAttribute('font-size', '11');
-        }
-      }
-    }
-
     if (!svg.getAttribute('viewBox')) {
       const wAttr = svg.getAttribute('width');
       const hAttr = svg.getAttribute('height');

@@ -95,6 +95,7 @@ async function main() {
     let totalTables = 0;
     let totalUiTours = 0;
     let totalSvgs = 0;
+    let checkedSvgFontPreservation = false;
 
     const leftoverPageFooterRegex = /\bPage\s+(?:[2-9]|1[0-2])\s+of\s+12\b/;
     const rawAssetRegex = /\bsrc=["']assets\//i;
@@ -258,8 +259,29 @@ async function main() {
           assert.ok(fs.existsSync(imgFs), `Missing chapter image on disk: ${imgMatch[1]}`);
         }
       }
+
+      if (guide.id === 'claude/claude-meetings') {
+        checkedSvgFontPreservation = true;
+        const ch1Html = parsed.chapters[0].bodyHtml;
+        assert.ok(
+          ch1Html.includes('font-size="7.6"'),
+          'normalizeSvgs must preserve authored font-size="7.6" in claude/claude-meetings chapter 1',
+        );
+        assert.ok(
+          ch1Html.includes('font-size="7.1"'),
+          'normalizeSvgs must preserve authored font-size="7.1" in claude/claude-meetings chapter 1',
+        );
+        assert.ok(
+          !ch1Html.includes('font-size="11"'),
+          'normalizeSvgs must not clamp authored SVG font-size values up to font-size="11" in claude/claude-meetings chapter 1',
+        );
+      }
     }
 
+    assert.ok(
+      checkedSvgFontPreservation,
+      'Expected claude/claude-meetings to be verified for SVG font-size preservation',
+    );
     assert.equal(parsedCount, expectedGuides);
     assert.equal(totalChapters, expectedChapters);
     assert.ok(
