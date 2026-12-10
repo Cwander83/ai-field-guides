@@ -1318,7 +1318,7 @@ server.registerResource(
   {
     title: 'Twelve Pages Concise LLM Directory (llms.txt)',
     description:
-      'Complete concise index of all 103+ Twelve Pages visual 12-page handbooks, canonical web links, clean Markdown endpoints, and printable PDFs.',
+      'Complete concise index of all 113+ Twelve Pages visual 12-page handbooks, canonical web links, clean Markdown endpoints, and printable PDFs.',
     mimeType: 'text/plain',
   },
   async (uri) => {
@@ -1340,9 +1340,9 @@ server.registerResource(
   'topics-directory',
   'twelve-pages://topics/list',
   {
-    title: 'Twelve Pages Ecosystem Topic Hubs (13 Ecosystems)',
+    title: 'Twelve Pages Ecosystem Topic Hubs (14 Ecosystems)',
     description:
-      'All 13 Twelve Pages AI, developer, and creative studio ecosystem topic hubs with handbook counts, descriptions, and canonical URLs.',
+      'All 14 Twelve Pages AI, developer, and creative studio ecosystem topic hubs with handbook counts, descriptions, and canonical URLs.',
     mimeType: 'text/markdown',
   },
   async (uri) => {
@@ -1372,16 +1372,16 @@ server.registerTool(
         .string()
         .optional()
         .describe(
-          'Optional ecosystem ID filter (e.g. "claude", "google", "openai", "vercel", "agent-engineering", "obsidian", "creative-media", "visibility-and-workflows", "open-harnesses", "desktop-and-os", "product-and-design", "cloud-data-and-commerce", "ai-ides").',
+          'Optional ecosystem ID filter (e.g. "claude", "google", "openai", "vercel", "agent-engineering", "obsidian", "creative-media", "visibility-and-workflows", "open-harnesses", "desktop-and-os", "product-and-design", "cloud-data-and-commerce", "ai-ides", "t3-code").',
         ),
       limit: z
         .number()
         .int()
         .min(1)
-        .max(110)
+        .max(150)
         .default(25)
         .optional()
-        .describe('Maximum number of handbooks to return (default 25, max 110).'),
+        .describe('Maximum number of handbooks to return (default 25, max 150).'),
     },
     annotations: {
       readOnlyHint: true,
@@ -1392,11 +1392,11 @@ server.registerTool(
   },
   async ({ topic, limit }) => {
     const index = await getLibraryIndex();
-    const maxItems = Math.min(Math.max(limit ?? 25, 1), 110);
+    const maxItems = Math.min(Math.max(limit ?? 25, 1), 150);
 
     let filtered = index.handbooks;
     let headerTitle = `Twelve Pages Handbook Library (${index.handbooks.length} Handbooks)`;
-    let topicLine = `- **Browse All 13 Topic Hubs:** ${ORIGIN}/topics`;
+    let topicLine = `- **Browse All ${index.topics.length} Topic Hubs:** ${ORIGIN}/topics`;
 
     if (topic && topic.trim()) {
       const matchedTopic = resolveTopicFilter(topic, index.topics);
@@ -1476,18 +1476,18 @@ server.registerTool(
   {
     title: 'Search Twelve Pages Handbooks',
     description:
-      'Search across 103+ Twelve Pages 12-page handbooks by keyword, tool name, architecture pattern, or workflow across titles, subtitles, tags, takeaways, and 11-chapter outlines.',
+      'Search across 113+ Twelve Pages 12-page handbooks by keyword, tool name, architecture pattern, or workflow across titles, subtitles, tags, takeaways, and 11-chapter outlines.',
     inputSchema: {
       query: z
         .string()
         .min(1)
         .describe(
-          'Search query (e.g. "MCP", "Cursor rules", "Obsidian Second Brain", "LiveKit voice", "Supabase pgvector").',
+          'Search query (e.g. "MCP", "T3 Code", "Cursor rules", "Obsidian Second Brain", "LiveKit voice", "Supabase pgvector").',
         ),
       topic: z
         .string()
         .optional()
-        .describe('Optional ecosystem ID filter (e.g. "claude", "agent-engineering", "ai-ides").'),
+        .describe('Optional ecosystem ID filter (e.g. "claude", "agent-engineering", "ai-ides", "t3-code").'),
       limit: z
         .number()
         .int()

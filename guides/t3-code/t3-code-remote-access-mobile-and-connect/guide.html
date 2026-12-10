@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>T3 Code Remote Access, Mobile &amp; T3 Connect</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">T3 Code Field Guide Series &bull; Dec 2026</div>
+    <h1>T3 Code Remote Access, <span>Mobile &amp; T3 Connect</span></h1>
+    <p class="cover-sub">
+      The complete 12-page visual handbook to driving remote T3 Code hosts from mobile, desktop, and <code>app.t3.codes</code>—covering T3 Connect, LAN, Tailscale HTTPS, SSH, remote browsers and devices, guest links, and peer-linked environments.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">T3 Connect Relay</span>
+      <span class="cover-badge">DPoP &amp; Cloudflared</span>
+      <span class="cover-badge">LAN &amp; Tailscale HTTPS</span>
+      <span class="cover-badge">Desktop-Managed SSH</span>
+      <span class="cover-badge">Mobile Push &amp; Guest Links</span>
+      <span class="cover-badge">Peer Links &amp; Simlock</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="Luminous isometric T3 Code remote architecture linking a central host server to a smartphone, laptop, and cloud relay tunnel" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Direct Data Path, Brokered Auth</div>
+      <div class="cover-stat-desc">T3 Connect uses Clerk identity and DPoP-bound bootstrap minting to connect clients directly to your host's Cloudflare tunnel without proxying HTTP or WebSocket sessions.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Multi-Route Failover &amp; Mobility</div>
+      <div class="cover-stat-desc">Combine LAN, Tailscale HTTPS, SSH, and T3 Connect routes on one host, steer agents via iOS/Android Live Activities, and share live threads via 24-hour guest links.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Remote Browsers, Devices &amp; Peers</div>
+      <div class="cover-stat-desc">Tunnel remote <code>localhost</code> previews, stream iOS/Android simulators or Simlock pools, and delegate or move active threads across linked machines.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: CH 1 — ARCHITECTURE & MENTAL MODEL ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Architecture</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">Remote Architecture &amp; Transport Mental Model</h2>
+  <p class="page-lead">
+    Every T3 Code connection joins a client (mobile, hosted web at <code>app.t3.codes</code>, or desktop) to one environment over HTTP and WebSocket. Direct LAN, Tailscale HTTPS, SSH, and T3 Connect change only how you reach the host—never the execution model.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. Remote Architecture &amp; Mental Model</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Mobile Notifications &amp; Guest Links</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. T3 Connect Setup &amp; Host Enrollment</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. Remote Devices, SSH Hosts &amp; Simlock</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. T3 Connect Trust, DPoP &amp; Tunnels</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Linked Environments &amp; Thread Moves</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. LAN Pairing, Tailscale &amp; Multi-Route</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Self-Hosting T3 Connect &amp; Push</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Desktop-Managed SSH &amp; Scopes</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. 4-Stage Connection Clinic</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. Remote Browsers &amp; Preview Tunnel</strong></span><span class="toc-pg">p. 7</span></div>
+  </div>
+
+  <div class="grid-3" style="margin: 2px 0 6px 0;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Route-Independent Identity</div>
+      <p style="font-size:7.8pt; margin:0;">An environment keeps its ID across restarts and endpoint changes. Routes are untrusted hints: clients verify environment identity before sending credentials and never downgrade HTTPS tokens to plain HTTP.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Hosted Web Is a Pure Client</div>
+      <p style="font-size:7.8pt; margin:0;"><code>app.t3.codes</code> stores its connection catalog in the browser and connects directly to each host. Pairing secrets travel in the URL fragment (never sent to the hosted origin) and are stripped from history.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge purple">3</span> Separate Process Ownership</div>
+      <p style="font-size:7.8pt; margin:0;">Remote servers outlive client releases and negotiate features via advertised capabilities. Closing the desktop app's last window stops its local server—use the background service for unattended access.</p>
+    </div>
+  </div>
+
+  <h3>System Topology: Clients &rarr; Transports &rarr; Host Environment</h3>
+  <div class="figure-box" style="padding: 10px 12px;">
+    <svg viewBox="0 0 700 165" width="100%" height="165" xmlns="http://www.w3.org/2000/svg">
+      <!-- Clients -->
+      <rect x="10" y="16" width="142" height="132" rx="8" fill="#08243a" stroke="#22d3ee" stroke-width="1.6"/>
+      <text x="81" y="35" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">Client Surfaces</text>
+      <rect x="20" y="45" width="122" height="27" rx="5" fill="#04111d" stroke="#0284c7"/>
+      <text x="81" y="62" text-anchor="middle" fill="#e0f2fe" font-size="7.8" font-weight="700">iOS / Android App</text>
+      <rect x="20" y="79" width="122" height="27" rx="5" fill="#04111d" stroke="#0284c7"/>
+      <text x="81" y="96" text-anchor="middle" fill="#e0f2fe" font-size="7.8" font-weight="700">Hosted Web (app.t3.codes)</text>
+      <rect x="20" y="113" width="122" height="27" rx="5" fill="#04111d" stroke="#0284c7"/>
+      <text x="81" y="130" text-anchor="middle" fill="#e0f2fe" font-size="7.8" font-weight="700">Desktop (Remote-Only)</text>
+
+      <!-- Arrow 1 -->
+      <path d="M152 82 L192 82" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="192,77 200,82 192,87" fill="#22d3ee"/>
+      <text x="174" y="72" text-anchor="middle" fill="#7dd3fc" font-size="7.1" font-weight="700">HTTP/WS</text>
+
+      <!-- Transports -->
+      <rect x="200" y="16" width="154" height="132" rx="8" fill="#091f33" stroke="#0284c7" stroke-width="1.6"/>
+      <text x="277" y="35" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">Route Selection</text>
+      <rect x="210" y="45" width="134" height="21" rx="4" fill="#04111d" stroke="#0891b2"/>
+      <text x="277" y="59" text-anchor="middle" fill="#7dd3fc" font-size="7.3" font-weight="700">T3 Connect (cloudflared)</text>
+      <rect x="210" y="70" width="134" height="21" rx="4" fill="#04111d" stroke="#0891b2"/>
+      <text x="277" y="84" text-anchor="middle" fill="#7dd3fc" font-size="7.3" font-weight="700">Tailscale HTTPS (443)</text>
+      <rect x="210" y="95" width="134" height="21" rx="4" fill="#04111d" stroke="#0891b2"/>
+      <text x="277" y="109" text-anchor="middle" fill="#7dd3fc" font-size="7.3" font-weight="700">LAN / VPN Direct</text>
+      <rect x="210" y="120" width="134" height="21" rx="4" fill="#04111d" stroke="#0891b2"/>
+      <text x="277" y="134" text-anchor="middle" fill="#7dd3fc" font-size="7.3" font-weight="700">Desktop-Managed SSH</text>
+
+      <!-- Arrow 2 -->
+      <path d="M354 82 L392 82" stroke="#34d399" stroke-width="2"/>
+      <polygon points="392,77 400,82 392,87" fill="#34d399"/>
+      <text x="375" y="72" text-anchor="middle" fill="#6ee7b7" font-size="7.1" font-weight="700">direct</text>
+
+      <!-- Host Server -->
+      <rect x="400" y="16" width="144" height="132" rx="8" fill="#062121" stroke="#10b981" stroke-width="1.6"/>
+      <text x="472" y="35" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">Host T3 Server</text>
+      <text x="472" y="48" text-anchor="middle" fill="#6ee7b7" font-size="7.0">127.0.0.1:3773 (default)</text>
+      <rect x="410" y="57" width="124" height="24" rx="4" fill="#021414" stroke="#059669"/>
+      <text x="472" y="72" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">Session &amp; DPoP Auth</text>
+      <rect x="410" y="86" width="124" height="24" rx="4" fill="#021414" stroke="#059669"/>
+      <text x="472" y="101" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">/api/preview/tunnel</text>
+      <rect x="410" y="115" width="124" height="24" rx="4" fill="#021414" stroke="#059669"/>
+      <text x="472" y="130" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">/mcp Peer &amp; Guest Links</text>
+
+      <!-- Arrow 3 -->
+      <path d="M544 82 L580 82" stroke="#a78bfa" stroke-width="2"/>
+      <polygon points="580,77 588,82 580,87" fill="#a78bfa"/>
+      <text x="564" y="72" text-anchor="middle" fill="#c4b5fd" font-size="7.0" font-weight="700">local</text>
+
+      <!-- Host Resources -->
+      <rect x="588" y="16" width="102" height="132" rx="8" fill="#171230" stroke="#8b5cf6" stroke-width="1.5"/>
+      <text x="639" y="35" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">Host Assets</text>
+      <rect x="596" y="46" width="86" height="26" rx="4" fill="#0d091f" stroke="#6d28d9"/>
+      <text x="639" y="62" text-anchor="middle" fill="#ddd6fe" font-size="7.2" font-weight="700">Agents &amp; Repos</text>
+      <rect x="596" y="78" width="86" height="26" rx="4" fill="#0d091f" stroke="#6d28d9"/>
+      <text x="639" y="94" text-anchor="middle" fill="#ddd6fe" font-size="7.2" font-weight="700">Server Browser</text>
+      <rect x="596" y="110" width="86" height="26" rx="4" fill="#0d091f" stroke="#6d28d9"/>
+      <text x="639" y="126" text-anchor="middle" fill="#ddd6fe" font-size="7.2" font-weight="700">Simulators / ADB</text>
+    </svg>
+    <div class="figure-caption">Clients never fall back to loopback when a shareable route fails—loopback always names the client's own machine.</div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 4px;">
+    <div class="callout-title">Key Rule: Your Host Must Stay Awake and Running</div>
+    Phones, browsers, and remote-only desktops are controllers. Agents, Git checkouts, terminals, and browser tabs execute on the host machine. For unattended remote work, install the background service (<code>t3 up</code>) rather than relying on an open desktop window.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 2 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: CH 2 — T3 CONNECT SETUP & HOST ENROLLMENT ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; T3 Connect Setup</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">T3 Connect Setup, Host Enrollment &amp; Machine Limits</h2>
+  <p class="page-lead">
+    T3 Connect is the recommended way to link host computers to phones, browsers, and other desktops without router port-forwarding or static IP addresses.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">A</span> Desktop &amp; Headless Host Setup</div>
+      <ul style="font-size:7.9pt; margin:0;">
+        <li><strong>Desktop host:</strong> Open <strong>Settings &rarr; Sharing &amp; access</strong>, sign in, and turn on <strong>T3 Connect</strong>. Closing the last window stops the local server; use the background service for unattended access.</li>
+        <li><strong>CLI / headless host:</strong> Run <code>t3 up</code> (or <code>t3 connect</code> / <code>t3 up --connect --lan --yes</code> in scripts) and open the printed sign-in link on any device.</li>
+        <li><strong>Other devices:</strong> Sign into the same T3 Connect account. Every linked environment connects automatically. Switch off or remove unwanted ones in <strong>Settings &rarr; Environments</strong> (stays removed until re-added or signed out).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">B</span> Enroll Without Signing In on the Host</div>
+      <p style="font-size:7.9pt; margin:0 0 4px 0;">
+        For headless servers where you do not want to sign into your T3 account directly, send a host request tied to a verified account email:
+      </p>
+      <ul style="font-size:7.9pt; margin:0;">
+        <li>Run <code>t3 connect --for you@example.com</code> and save the displayed code (you can close the terminal).</li>
+        <li>Within <strong>7 days</strong>, open your account menu &rarr; <strong>T3 Connect</strong> on a signed-in device, verify the code matches, and approve.</li>
+        <li>The code identifies the machine only—it grants no access. Approval is consumed once; if linking fails after approval, re-run and approve a new code.</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code># Interactive background service + T3 Connect setup (or non-interactive with LAN)
+t3 up
+t3 up --connect --lan --yes
+
+# Headless enrollment without signing in on the host (7-day approval window)
+t3 connect --for you@example.com
+t3 connect request status
+t3 connect request cancel
+
+# Inspect status, rename across all clients, or deregister a host
+t3 status --json
+t3 environment name "Big Box"
+t3 connect unlink &amp;&amp; t3 connect logout</code></pre>
+
+  <h3>Device Approval, Naming &amp; Plan Machine Caps</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Capability</th>
+        <th style="width: 38%;">Configuration / Command</th>
+        <th style="width: 38%;">Operational Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Environment Naming</strong></td>
+        <td><strong>Settings &rarr; Environments &rarr; Rename&hellip;</strong>, <code>t3 environment name "Big Box"</code>, or <code>"environmentName"</code> in <code>userdata/settings.json</code></td>
+        <td>Defaults to the machine hostname. Connected devices reflect the updated name immediately.</td>
+      </tr>
+      <tr>
+        <td><strong>Require Approval for New Devices</strong></td>
+        <td><strong>Settings &rarr; Sharing &amp; access</strong> on host; approve via UI or <code>t3 auth connect-device approve &lt;code&gt;</code></td>
+        <td>New devices present a short code valid for <strong>10 minutes</strong>. Revoke anytime in UI or <code>t3 auth connect-device revoke &lt;code&gt;</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Host Machine Limits</strong></td>
+        <td>Account menu &rarr; <strong>T3 Chat &rarr; Link T3 Chat</strong> (uses WorkOS consent link; phones &amp; browsers do not count)</td>
+        <td><strong>Free:</strong> 3 host machines &bull; <strong>T3 Chat Pro:</strong> 10 host machines &bull; <strong>T3 Chat Premier:</strong> 100 host machines.</td>
+      </tr>
+      <tr>
+        <td><strong>Deregister / Idle Cleanup</strong></td>
+        <td>Account menu &rarr; <strong>T3 Connect &rarr; Deregister</strong> or <code>t3 connect unlink</code> / <code>t3 connect logout</code></td>
+        <td>Idle tunnels clean up automatically after 5–10 minutes offline and recreate on reconnect. Hosts on older versions offline 7+ days need an update first.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout amber" style="margin-top: 4px;">
+    <div class="callout-title">Verify the Email Address Before Running <code>t3 connect --for</code></div>
+    Whoever owns the verified email address passed to <code>--for</code> can approve the request and gain control of that host machine. Always confirm the address and compare the printed host code before approving.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 3 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: CH 3 — TRUST MODEL, DPOP & TUNNEL LIFETIMES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Security Internals</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">T3 Connect Trust Model, DPoP &amp; Tunnel Lifetimes</h2>
+  <p class="page-lead">
+    T3 Connect uses Clerk for cloud identity while acting strictly as a control-plane broker. Regular HTTP and WebSocket traffic flows directly from client to your host's Cloudflare tunnel—never through the relay Worker.
+  </p>
+
+  <h3>DPoP-Bound Bootstrap Minting &amp; Direct Tunnel Data Path</h3>
+  <div class="figure-box" style="padding: 10px 12px;">
+    <svg viewBox="0 0 700 158" width="100%" height="158" xmlns="http://www.w3.org/2000/svg">
+      <!-- Client -->
+      <rect x="12" y="14" width="150" height="128" rx="8" fill="#08243a" stroke="#22d3ee" stroke-width="1.6"/>
+      <text x="87" y="34" text-anchor="middle" fill="#ffffff" font-size="9.3" font-weight="800">Client Device</text>
+      <text x="87" y="48" text-anchor="middle" fill="#7dd3fc" font-size="7.2">ES256 DPoP Key Pair</text>
+      <rect x="22" y="58" width="130" height="32" rx="5" fill="#04111d" stroke="#0284c7"/>
+      <text x="87" y="72" text-anchor="middle" fill="#e0f2fe" font-size="7.4" font-weight="700">1. Request Bootstrap</text>
+      <text x="87" y="84" text-anchor="middle" fill="#94a3b8" font-size="6.8">Clerk JWT + DPoP Thumbprint</text>
+      <rect x="22" y="98" width="130" height="34" rx="5" fill="#04111d" stroke="#10b981"/>
+      <text x="87" y="112" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">4. Direct Session</text>
+      <text x="87" y="124" text-anchor="middle" fill="#94a3b8" font-size="6.8">Redeem Bootstrap (1h TTL)</text>
+
+      <!-- Arrow 1->2 -->
+      <path d="M162 72 L240 72" stroke="#22d3ee" stroke-width="1.8"/>
+      <polygon points="240,67 248,72 240,77" fill="#22d3ee"/>
+      <text x="204" y="64" text-anchor="middle" fill="#67e8f9" font-size="7.0" font-weight="700">Clerk Auth</text>
+
+      <!-- Relay -->
+      <rect x="248" y="14" width="176" height="82" rx="8" fill="#171230" stroke="#8b5cf6" stroke-width="1.6"/>
+      <text x="336" y="34" text-anchor="middle" fill="#ffffff" font-size="9.3" font-weight="800">T3 Connect Relay</text>
+      <text x="336" y="48" text-anchor="middle" fill="#c4b5fd" font-size="7.2">Control Plane Only (No Data Path)</text>
+      <rect x="260" y="56" width="152" height="30" rx="5" fill="#0d091f" stroke="#6d28d9"/>
+      <text x="336" y="70" text-anchor="middle" fill="#ddd6fe" font-size="7.3" font-weight="700">2. Ed25519 Signed Proof</text>
+      <text x="336" y="81" text-anchor="middle" fill="#94a3b8" font-size="6.7">Nonce + Client DPoP Key Bound</text>
+
+      <!-- Arrow 2->3 -->
+      <path d="M424 55 L502 55" stroke="#a78bfa" stroke-width="1.8"/>
+      <polygon points="502,50 510,55 502,60" fill="#a78bfa"/>
+      <text x="466" y="47" text-anchor="middle" fill="#c4b5fd" font-size="7.0" font-weight="700">Mint Request</text>
+
+      <!-- Host -->
+      <rect x="510" y="14" width="178" height="128" rx="8" fill="#062121" stroke="#10b981" stroke-width="1.6"/>
+      <text x="599" y="34" text-anchor="middle" fill="#ffffff" font-size="9.3" font-weight="800">Host + cloudflared</text>
+      <text x="599" y="48" text-anchor="middle" fill="#6ee7b7" font-size="7.2">Post-Quantum TLS Edge Tunnel</text>
+      <rect x="522" y="58" width="154" height="32" rx="5" fill="#021414" stroke="#059669"/>
+      <text x="599" y="72" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">3. CloudLink.ts Mints</text>
+      <text x="599" y="84" text-anchor="middle" fill="#94a3b8" font-size="6.8">Signed Response + One-Time Cred</text>
+      <rect x="522" y="98" width="154" height="34" rx="5" fill="#021414" stroke="#059669"/>
+      <text x="599" y="112" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">Loopback Only Origin</text>
+      <text x="599" y="124" text-anchor="middle" fill="#94a3b8" font-size="6.8">Verifies DPoP Proof + Approval</text>
+
+      <!-- Direct Data Path Arrow 1<->3 -->
+      <path d="M162 120 L502 120" stroke="#34d399" stroke-width="2.2"/>
+      <polygon points="502,115 510,120 502,125" fill="#34d399"/>
+      <polygon points="170,115 162,120 170,125" fill="#34d399"/>
+      <rect x="242" y="108" width="188" height="22" rx="4" fill="#021414" stroke="#10b981"/>
+      <text x="336" y="122" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">Direct Client &harr; Tunnel HTTP/WS</text>
+    </svg>
+    <div class="figure-caption">The relay never sees environment session tokens, and a bootstrap credential is useless without the client's ES256 DPoP private key.</div>
+  </div>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Security Mechanism</th>
+        <th style="width: 76%;">Implementation Detail (<code>docs/internals/06_t3-connect.md</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Mutual Auth &amp; Signatures</strong></td>
+        <td>Clients sign DPoP proofs with <strong>ES256</strong>. Relay and host exchange replay-guarded <strong>Ed25519</strong> JWTs (<code>relayJwt.ts</code>) bound to environment identity, user, operation, request nonce, and client proof key.</td>
+      </tr>
+      <tr>
+        <td><strong>Post-Quantum Edge TLS</strong></td>
+        <td><code>ManagedEndpointRuntime.ts</code> starts <code>cloudflared</code> in post-quantum mode by default, refusing classical TLS handshakes with the Cloudflare edge.</td>
+      </tr>
+      <tr>
+        <td><strong>Device Approval Trust Shift</strong></td>
+        <td>Enabling <code>requireConnectDeviceApproval</code> shifts trust from the relay signing key to host-approved DPoP key thumbprints. Revoking a key invalidates all its sessions and pending credentials.</td>
+      </tr>
+      <tr>
+        <td><strong>1-Hour Non-Renewing Sessions</strong></td>
+        <td>Connect sessions last <strong>1 hour</strong> and never renew on the host—each renewal is minted via the relay, so unlinking or account changes immediately cut off access without host notification.</td>
+      </tr>
+      <tr>
+        <td><strong>Anti-Hijack &amp; Anti-SSRF</strong></td>
+        <td>Managed tunnels expose only the server's loopback HTTP origin. The relay refuses to relink an active environment ID under a different key until unlinked, and never follows redirects on health/mint calls.</td>
+      </tr>
+      <tr>
+        <td><strong>Generation-Locked Cleanup</strong></td>
+        <td>Every allocation mutation bumps <code>generation</code>. Normal CLI shutdown releases the paid tunnel while keeping hostname reservation; update handoffs retain the tunnel to avoid DNS propagation delay.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout purple" style="margin-top: 3px;">
+    <div class="callout-title">The One Relay-Forwarded Exception: Automation Webhooks</div>
+    <code>HookForwarder.ts</code> forwards external automation webhooks to give senders a stable URL while leaving signature/token verification to your host (stripping bodies/tokens from traces). Opt-in offline holding buffers raw requests in a per-link Durable Object (<code>HookInboxObject.ts</code>) for strict per-link ordering and retry timing.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 4 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: CH 4 — LAN PAIRING, TAILSCALE & MULTI-ROUTE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; Direct Routes</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">LAN Pairing, Tailscale HTTPS &amp; Multi-Route Failover</h2>
+  <p class="page-lead">
+    Pair directly over a local network or Tailscale tailnet for zero-relay latency, combine multiple routes per machine with automatic fastest-route failover, and balance new threads across hosts.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> LAN / Private Network Pairing</div>
+      <ul style="font-size:7.9pt; margin:0;">
+        <li><strong>Desktop host:</strong> Enable <strong>Settings &rarr; Sharing &amp; access &rarr; Network access</strong> (restarts desktop) and generate a one-time pairing link.</li>
+        <li><strong>CLI host:</strong> Run <code>t3 up --lan</code> (background) or <code>t3 serve --lan</code> (foreground), then <code>t3 pair</code> for a QR code and <code>t3code://pair</code> URL.</li>
+        <li><strong>HTTPS rule:</strong> Hosted <code>app.t3.codes</code> requires HTTPS (T3 Connect or Tailscale HTTPS). For plain HTTP LAN, open the direct pairing URL locally or pair from desktop/mobile. On Android with custom CAs, install the CA in Android security settings.</li>
+        <li><strong>Session lifetime:</strong> Paired devices stay signed in while active; sessions unused for <strong>30 days</strong> must re-pair.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Tailscale HTTPS Setup</div>
+      <ul style="font-size:7.9pt; margin:0;">
+        <li>Join both devices to a tailnet with <strong>MagicDNS</strong> and <strong>HTTPS certificates</strong> enabled (on Linux, grant Tailscale operator permission).</li>
+        <li><strong>Desktop:</strong> Toggle <strong>Settings &rarr; Sharing &amp; access &rarr; Tailscale HTTPS</strong>. In WSL-only mode, sign in to Tailscale on Windows with WSL localhost forwarding enabled.</li>
+        <li><strong>CLI:</strong> Run <code>t3 serve --tailscale-serve</code> or <code>t3 pair --tailscale</code>. Use <code>--tailscale-serve-port</code> if port 443 is occupied; remove with <code>tailscale serve --https=443 --set-path=/ off</code>.</li>
+        <li>Tailscale supplies the HTTPS endpoint; authentication remains the T3 environment's responsibility.</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code># LAN pairing and Tailscale HTTPS pairing on a CLI host
+t3 up --lan
+t3 pair
+t3 serve --tailscale-serve --tailscale-serve-port 8443
+t3 pair --tailscale
+tailscale serve --https=443 --set-path=/ off   # Remove Tailscale serve rule</code></pre>
+
+  <h3>Multi-Route Failover, Direct Pairing &amp; Load Balancing</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Feature</th>
+        <th style="width: 38%;">How It Works</th>
+        <th style="width: 38%;">Platform &amp; Security Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Multi-Route Discovery</strong></td>
+        <td>Hosts advertise LAN and Tailscale routes when network access is on. Clients connect over the fastest working route and switch back when you return home.</td>
+        <td>Reorder or add custom routes in <strong>Settings &rarr; Environments &rarr; Add route</strong>. On <strong>Android</strong>, connections follow your saved route order.</td>
+      </tr>
+      <tr>
+        <td><strong>Pair Directly (Off-Relay)</strong></td>
+        <td>Routes discovered via T3 Connect still auth through Connect. Click <strong>Pair directly</strong> on a route while connected to mint a DPoP-bound pairing code (<code>bindToSessionKey</code>).</td>
+        <td>Safe even over plain-HTTP LAN because the code is bound to your session key. Marked <code>pairedOver: "t3-connect"</code>; signing out of Connect removes it.</td>
+      </tr>
+      <tr>
+        <td><strong>Load Balancing</strong></td>
+        <td>With 2+ connected machines, enable <strong>Settings &rarr; Environments &rarr; Load balancing</strong> (per client) to auto-pick a host for new threads in shared projects.</td>
+        <td>Per-machine weights: <strong>Prefer</strong>, <strong>Normal</strong>, <strong>Less often</strong>, or <strong>Manual only</strong>. PR routing trust resets if routes are added/changed (not reordered).</td>
+      </tr>
+      <tr>
+        <td><strong>Often-Offline Heuristic</strong></td>
+        <td>A machine online <strong>&lt;22 hours</strong> on most days (e.g. a laptop) is automatically classified as often offline after 2 days of use.</td>
+        <td>Mobile loads without waiting for it and suppresses failure notices while another host is active; load balancing picks it only if no other host can take the thread.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top: 3px;">
+    <div class="callout-title">Treat Pairing URLs and Codes Like Passwords</div>
+    Never paste pairing URLs or one-time codes into issue trackers, chat logs, or screenshots. Revoke active sessions or pairing links anytime in <strong>Settings &rarr; Sharing &amp; access</strong> or via <code>t3 auth --help</code>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 5 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: CH 5 — DESKTOP-MANAGED SSH & SCOPED TOKENS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; SSH &amp; Access Control</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">Desktop-Managed SSH, Scoped Tokens &amp; Remote-Only</h2>
+  <p class="page-lead">
+    Connect the T3 Code desktop app to any Linux or Apple Silicon macOS server over SSH with zero manual installation, restrict client permissions with granular token scopes, or run the desktop app as a pure remote controller.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Desktop-Managed SSH Bootstrap</div>
+      <ol style="font-size:7.9pt; margin:0; padding-left:15px;">
+        <li>Open <strong>Settings &rarr; Environments &rarr; Add environment &rarr; SSH</strong> and enter <code>user@host</code> or an SSH config alias.</li>
+        <li>T3 Code downloads its runtime into <code>~/.t3/runtime</code> on the remote Linux or Apple Silicon macOS host, starts or reuses the server, and manages port forwarding.</li>
+        <li>Verify provider CLIs are on a <strong>non-interactive login shell's</strong> <code>PATH</code> before launching threads.</li>
+        <li><strong>Cleanup invariant:</strong> <code>packages/ssh/src/tunnel.ts</code> stops the remote server only if the launcher started it; pre-existing servers survive client disconnect.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">2</span> 2FA/Duo &amp; Desktop Takeover Rules</div>
+      <ul style="font-size:7.9pt; margin:0;">
+        <li><strong>2FA / Duo hosts (macOS/Linux):</strong> Configure SSH <code>ControlMaster</code> in <code>~/.ssh/config</code> and authenticate once in a terminal SSH session first.</li>
+        <li><strong>Host desktop takeover:</strong> Opening the T3 Code desktop app on the host while an SSH-started server uses the default T3 home stops that SSH server (interrupting running work) and reconnects SSH to the app's server.</li>
+        <li><strong>Version guard:</strong> A server running a <em>newer</em> T3 Code version is left untouched, and the app explains how to stop it safely.</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code># 1. Verify provider CLIs are visible to non-interactive login shells over SSH
+ssh user@example.com 'sh -lc "command -v claude codex"'
+
+# 2. ~/.ssh/config snippet for 2FA/Duo hosts (multiplexing)
+Host build-box
+  HostName build.example.com
+  ControlMaster auto
+  ControlPath ~/.ssh/cm-%r@%h:%p
+  ControlPersist 10m
+
+# 3. Issue a scoped pairing link or session, and revoke unused SSH sessions
+t3 pair --scope orchestration:read --scope filesystem:read
+t3 auth session issue --scope source-control:write --scope terminal:operate
+t3 auth session revoke &lt;session-id&gt;</code></pre>
+
+  <h3>Granular Token Scopes (<code>--scope</code>)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Scope Flag Value</th>
+        <th style="width: 44%;">Permitted Operations</th>
+        <th style="width: 30%;">Typical Use Case</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>orchestration:read</code></td>
+        <td>Observe threads, agent turns, status, and live streams without mutating state.</td>
+        <td>Read-only monitoring dashboards or observer clients.</td>
+      </tr>
+      <tr>
+        <td><code>source-control:write</code></td>
+        <td>Stage, commit, push, and manage Git/PR actions on the host environment.</td>
+        <td>CI helpers or review clients authorized to land changes.</td>
+      </tr>
+      <tr>
+        <td><code>filesystem:read</code> / <code>filesystem:write</code></td>
+        <td>Read or modify files within project workspaces on the host.</td>
+        <td>Separating code reviewers from full editing clients.</td>
+      </tr>
+      <tr>
+        <td><code>terminal:operate</code></td>
+        <td>Open, write to, and manage PTY terminals on the host.</td>
+        <td>Interactive debugging sessions requiring shell access.</td>
+      </tr>
+      <tr>
+        <td><code>relay:configure</code></td>
+        <td>Configure T3 Connect relay links and tunnel exposure settings.</td>
+        <td>Host administration scripts and automated provisioning.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout emerald" style="margin-top: 3px;">
+    <div class="callout-title">Desktop App as a Remote-Only Controller</div>
+    Toggle off <strong>Settings &rarr; Environments &rarr; Local environment</strong> in the desktop app to run with zero local server, no WSL backend, and no incoming listeners while driving remote hosts. If a local background service shares the same T3 home, <strong>Open in</strong> still works locally. To change an existing client's scopes, re-pair with a fresh link.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 6 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 7: CH 6 — REMOTE BROWSERS & PREVIEW TUNNEL ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; Remote Browsers</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">Remote Browsers, Preview Tunnel &amp; Port Forwarding</h2>
+  <p class="page-lead">
+    Browser tabs belong to the host environment so you and your agents share live DOM state from any device. Desktop clients route <code>localhost</code> URLs over a dedicated preview tunnel, while web and mobile stream the host browser.
+  </p>
+
+  <h3>Desktop Preview Tunnel Architecture (<code>/api/preview/tunnel</code>)</h3>
+  <div class="figure-box" style="padding: 10px 12px;">
+    <svg viewBox="0 0 700 150" width="100%" height="150" xmlns="http://www.w3.org/2000/svg">
+      <!-- Desktop Webview -->
+      <rect x="12" y="16" width="144" height="116" rx="8" fill="#08243a" stroke="#22d3ee" stroke-width="1.6"/>
+      <text x="84" y="36" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Desktop Webview</text>
+      <text x="84" y="50" text-anchor="middle" fill="#7dd3fc" font-size="7.1">Local Element Picker</text>
+      <rect x="22" y="60" width="124" height="28" rx="4" fill="#04111d" stroke="#0284c7"/>
+      <text x="84" y="77" text-anchor="middle" fill="#e0f2fe" font-size="7.3" font-weight="700">http://localhost:3000</text>
+      <rect x="22" y="94" width="124" height="28" rx="4" fill="#04111d" stroke="#0284c7"/>
+      <text x="84" y="111" text-anchor="middle" fill="#94a3b8" font-size="7.0">Renderer Media Ticket</text>
+
+      <!-- Arrow 1 -->
+      <path d="M156 74 L196 74" stroke="#22d3ee" stroke-width="1.8"/>
+      <polygon points="196,69 204,74 196,79" fill="#22d3ee"/>
+      <text x="178" y="65" text-anchor="middle" fill="#67e8f9" font-size="6.9" font-weight="700">loopback</text>
+
+      <!-- Fixed SOCKS5 -->
+      <rect x="204" y="16" width="166" height="116" rx="8" fill="#171230" stroke="#8b5cf6" stroke-width="1.6"/>
+      <text x="287" y="36" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Fixed SOCKS5 Proxy</text>
+      <text x="287" y="50" text-anchor="middle" fill="#c4b5fd" font-size="7.1">No PAC (Chromium ignores PAC)</text>
+      <rect x="214" y="60" width="146" height="28" rx="4" fill="#0d091f" stroke="#6d28d9"/>
+      <text x="287" y="74" text-anchor="middle" fill="#ddd6fe" font-size="7.1" font-weight="700">Local OS-User Owner Check</text>
+      <text x="287" y="84" text-anchor="middle" fill="#94a3b8" font-size="6.4">/proc/net/tcp (Linux) / lsof (macOS)</text>
+      <rect x="214" y="94" width="146" height="28" rx="4" fill="#0d091f" stroke="#dc2626"/>
+      <text x="287" y="108" text-anchor="middle" fill="#fca5a5" font-size="7.1" font-weight="700">Fail-Closed (No Direct Fallback)</text>
+      <text x="287" y="118" text-anchor="middle" fill="#94a3b8" font-size="6.4">Never loads reviewer's own localhost</text>
+
+      <!-- Arrow 2 -->
+      <path d="M370 74 L418 74" stroke="#34d399" stroke-width="1.8"/>
+      <polygon points="418,69 426,74 418,79" fill="#34d399"/>
+      <text x="396" y="65" text-anchor="middle" fill="#6ee7b7" font-size="6.9" font-weight="700">tunnel</text>
+
+      <!-- Remote Host -->
+      <rect x="426" y="16" width="136" height="116" rx="8" fill="#062121" stroke="#10b981" stroke-width="1.6"/>
+      <text x="494" y="36" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Host T3 Server</text>
+      <text x="494" y="50" text-anchor="middle" fill="#6ee7b7" font-size="7.1">/api/preview/tunnel</text>
+      <rect x="436" y="62" width="116" height="26" rx="4" fill="#021414" stroke="#059669"/>
+      <text x="494" y="79" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Port Discovery</text>
+      <rect x="436" y="94" width="116" height="26" rx="4" fill="#021414" stroke="#059669"/>
+      <text x="494" y="111" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Headless Chromium</text>
+
+      <!-- Arrow 3 -->
+      <path d="M562 74 L592 74" stroke="#fbbf24" stroke-width="1.8"/>
+      <polygon points="592,69 600,74 592,79" fill="#fbbf24"/>
+
+      <!-- Dev Server -->
+      <rect x="600" y="36" width="88" height="76" rx="8" fill="#1e1b08" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="644" y="62" text-anchor="middle" fill="#fef3c7" font-size="8.4" font-weight="800">Host App</text>
+      <text x="644" y="77" text-anchor="middle" fill="#fde68a" font-size="7.2">localhost:&lt;port&gt;</text>
+      <text x="644" y="92" text-anchor="middle" fill="#cbd5e1" font-size="6.7">Dev Servers</text>
+    </svg>
+    <div class="figure-caption">Desktop main holds no environment credentials; the renderer supplies a per-connection media ticket that tracks route switches.</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">A</span> Streaming, Port Forwarding &amp; Control</div>
+      <ul style="font-size:7.9pt; margin:0;">
+        <li><strong>Desktop local loading:</strong> Remote tabs load locally in desktop while tunneling <code>localhost</code> requests, so element picker and annotations run natively.</li>
+        <li><strong>Port forwarding:</strong> Forward any host port via the thread's <strong>Servers</strong> list or <strong>Forwarded ports</strong> in the command palette (<code>Cmd/Ctrl-click</code> forwards and opens).</li>
+        <li><strong>Mobile native touch:</strong> Tap <strong>Open on this device</strong> on a streamed <code>localhost</code> tab or long-press a <code>localhost</code> link in chat.</li>
+        <li><strong>Take control:</strong> Click <strong>Take control</strong> before typing into an agent's tab, and release when done.</li>
+        <li><strong>Disable controls:</strong> Turn off <strong>Settings &rarr; Sharing &amp; access &rarr; Preview tunnel</strong> (or via managed policy) to disable port forwarding and Open on this device (streamed tabs keep working). Set <code>T3CODE_PORT_DISCOVERY=0</code> to stop listing listening ports.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">B</span> Linux Browser Host Setup</div>
+      <p style="font-size:7.9pt; margin:0 0 4px 0;">
+        The first server browser tab downloads ~120 MB headless Chromium (shared with HTML renders). On Ubuntu 23.10+ or minimal Linux containers, run the one-time setup command on the host:
+      </p>
+      <pre style="margin: 4px 0 5px 0;"><code>sudo t3 browser setup</code></pre>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>Installs an <strong>AppArmor profile</strong> for Chrome's sandbox plus required shared libraries and fonts.</li>
+        <li><strong>Never run the T3 server as root</strong> (Chrome's sandbox rejects root).</li>
+        <li>If sandboxing is impossible in your container, set <code>T3CODE_SERVER_BROWSER_SANDBOX=0</code> in the server environment and restart.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 2px;">
+    <div class="callout-title">Security Note on Local Listeners</div>
+    Because Chromium cannot authenticate to SOCKS5 and a forwarded port is a plain local port, Linux and macOS listeners accept only connections owned by the current OS user (verified via <code>/proc/net/tcp</code> or <code>lsof</code>) and refuse unreadable owners. On Windows, listeners do not check the local owner.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 7 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 8: CH 7 — MOBILE NOTIFICATIONS & GUEST LINKS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Mobile &amp; Sharing</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">Mobile Notifications, Live Activities &amp; Guest Links</h2>
+  <p class="page-lead">
+    Receive instant iOS and Android push alerts, Live Activities, and Home Screen widgets when remote agents finish or request approval—and invite teammates into a live thread without requiring an account.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Mobile Push Prerequisites</div>
+      <ol style="font-size:7.9pt; margin:0; padding-left:15px;">
+        <li>Sign in to <strong>T3 Connect</strong> on both your phone and host machine (direct LAN or Tailscale routes alone do <em>not</em> deliver background push notifications).</li>
+        <li>Enable <strong>Publish agent activity</strong> in <strong>Settings &rarr; Sharing &amp; access</strong> on the host.</li>
+        <li>Enable <strong>Device Notifications</strong> in <strong>Settings &rarr; Notifications</strong> on mobile (Android requires Android 7.0+ and Google Play services).</li>
+      </ol>
+      <p style="font-size:7.7pt; color:#475569; margin:4px 0 0 0;">
+        Ordinary alerts mute while the mobile app is foregrounded, but viewing a thread on another device does not silence your phone. Force-stopping T3 Code in Android Settings pauses push until you reopen the app.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Live Updates &amp; iOS Widgets</div>
+      <ul style="font-size:7.9pt; margin:0;">
+        <li><strong>iOS Live Activities:</strong> Enable <strong>Live Activity Updates</strong> for lock-screen and Dynamic Island progress.</li>
+        <li><strong>Android Live Updates:</strong> Enable <strong>Agent Live Updates</strong> (Android 16+; check <strong>Live Update Settings</strong> if missing) or <strong>Ongoing Agent Activity</strong> (older Android).</li>
+        <li><strong>Retention:</strong> Finished results stay visible for up to <strong>15 minutes</strong>.</li>
+        <li><strong>Silent mode (Android 8+):</strong> Keep <strong>Ongoing agent activity</strong> on and turn off <strong>Agent alerts</strong> in Android system notification settings.</li>
+        <li><strong>iOS Widget:</strong> Add <strong>Agent Activity</strong> to Home/Lock Screen (refreshes on app open; marks unfinished work stale after <strong>10 minutes</strong>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Guest Links: Account-Free Live Thread Sharing</h3>
+  <p style="font-size:8.2pt; margin-bottom:4px;">
+    Enable <strong>Settings &rarr; Labs &rarr; Guest links</strong> on a T3 Connect-linked host (turning it off pauses all active links on that host). Open any thread menu (or command palette / mobile long-press) and select <strong>Share with guest</strong>.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Guest Link Rule</th>
+        <th style="width: 76%;">Exact Scope &amp; Safety Controls (<code>docs/user/guest-links.md</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Link Lifetime &amp; Scope</strong></td>
+        <td>Works in <strong>one browser</strong> and expires automatically after <strong>24 hours</strong>. Choose <strong>Stop sharing</strong> anytime to revoke immediately. Archiving the thread, creating a new link, or unlinking T3 Connect also terminates access.</td>
+      </tr>
+      <tr>
+        <td><strong>Approval Gate</strong></td>
+        <td>Guest replies appear at the end of the thread (labeled <strong>Request</strong> in the sidebar). You must choose <strong>Send</strong> (runs as a normal turn in the thread's current permission mode—inspect text/files first) or <strong>Dismiss</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Visible to Guests</strong></td>
+        <td>Thread messages, files, agent replies, images, reasoning, plans, questions, and command output. Anything the agent printed is visible—only share threads safe to expose.</td>
+      </tr>
+      <tr>
+        <td><strong>Restricted Actions</strong></td>
+        <td>No diffs, no file browser, no model switching, no forking or reverting, and no answering approvals or agent questions.</td>
+      </tr>
+      <tr>
+        <td><strong>Attachment Quotas</strong></td>
+        <td>Up to <strong>4 files (10 MB total)</strong> per message (PNG, JPEG, GIF, WebP images plus other files), capped at <strong>20 MB total</strong> across pending unapproved messages. Dismissing or ending the link deletes pending files.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout amber" style="margin-top: 3px;">
+    <div class="callout-title">Always Review Guest Prompts Before Clicking Send</div>
+    Approving a guest message executes it inside the thread's active permission mode (including Full access if enabled). Review both the prompt text and attached files before choosing <strong>Send</strong>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 8 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 9: CH 8 — REMOTE DEVICES, SSH HOSTS & SIMLOCK ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Remote Devices</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">Remote Devices: Simulators, Emulators, SSH &amp; Simlock</h2>
+  <p class="page-lead">
+    Stream live iOS Simulators, Android Emulators, and physical Android phones beside any thread over LAN, Tailscale, or T3 Connect—and let agents inspect and drive them through <code>device_*</code> tools and <code>agent-device</code>.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Device Target</th>
+        <th style="width: 48%;">Host Prerequisites</th>
+        <th style="width: 30%;">Controls &amp; Agent Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>iOS Simulators</strong></td>
+        <td>macOS host with <strong>Xcode</strong> installed.</td>
+        <td>First agent iOS tap builds a small test runner once per server (~2 min). Tools drawer supports VoiceOver &amp; test push.</td>
+      </tr>
+      <tr>
+        <td><strong>Android Emulators</strong></td>
+        <td>Android SDK Platform-Tools, Android Emulator, Command-line Tools (latest), an Android Studio AVD, and <code>ffmpeg</code> with <code>libx264</code> on <code>PATH</code> (or <code>SERVE_EMU_FFMPEG</code>). Set <code>ANDROID_HOME</code> for custom SDKs.</td>
+        <td>3D view, foldable fold/unfold, orientation &amp; network toggles, mock location, dark mode, accessibility overlays.</td>
+      </tr>
+      <tr>
+        <td><strong>Physical Android</strong></td>
+        <td>SDK Platform-Tools only (no <code>ffmpeg</code>). Enable <strong>USB debugging</strong> (plus Security settings on Xiaomi) or wireless ADB.</td>
+        <td>Pair wirelessly with <code>adb pair &lt;addr&gt;:&lt;pair-port&gt;</code> then <code>adb connect &lt;addr&gt;:&lt;port&gt;</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">A</span> SSH Device Hosts (Cross-OS Builds)</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        Drive iOS Simulators on a remote Mac from Linux or Windows:
+      </p>
+      <ol style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li>Open <strong>Settings &rarr; Devices &rarr; Add source &rarr; Machine over SSH</strong> and enter an SSH alias or <code>user@host</code> (uses server SSH keys; no password prompts).</li>
+        <li>Click <strong>Test connection</strong> to check SSH, <strong>Node.js 22.12+</strong>, <code>npm</code>, and SDK tools (Android emulators also need <code>ffmpeg</code>).</li>
+        <li>First listing installs pinned device helpers automatically.</li>
+      </ol>
+      <p style="font-size:7.6pt; color:#475569; margin:4px 0 0 0;">
+        Remote simulators cannot reach <code>localhost</code> dev servers (such as Metro) on your main host without port forwarding or a reachable network address.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge purple">B</span> Simlock Device Pools (Alpha)</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>Requires <strong>Simlock 0.9.0+</strong> with <code>capabilities.stream.enabled</code> and <code>capabilities.input.enabled</code>.</li>
+        <li>Enable <strong>Settings &rarr; Labs &rarr; Simlock device hosts (alpha)</strong> and <strong>Use devices</strong>.</li>
+        <li>Add source over HTTPS/Tailscale using <code>simlock --gateway token create --role agent</code> (one token per T3 server; treat like worker shell access).</li>
+        <li>Close with <strong>Return device to the pool</strong> (wipes simulators/emulators). Enrolled physical phones are <em>not</em> wiped—Simlock only removes non-enrolled apps (except App Store/TestFlight on iPhone). iPhone screen requires <strong>iOS 27+</strong> &amp; <strong>Xcode 27+</strong> (view-only in UI; agents can still drive it).</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code># Wireless Android pairing + custom ffmpeg / SDK env vars (restart server after changes)
+adb pair 192.168.1.42:37123
+adb connect 192.168.1.42:41289
+export ANDROID_HOME="$HOME/Android/Sdk"
+export SERVE_EMU_FFMPEG="/usr/local/bin/ffmpeg"
+
+# Mint a per-server Simlock agent token
+simlock --gateway token create --role agent</code></pre>
+
+  <div class="callout amber" style="margin-top: 3px;">
+    <div class="callout-title">Remote Video Streaming Requires HTTPS or <code>localhost</code></div>
+    Plain HTTP remote origins degrade to still images on iOS and disable video on Android (except Expo Simulators). Enable <strong>Settings &rarr; Devices &rarr; Agents can use devices</strong> and restart existing agent sessions to grant <code>agent-device</code> access; check versions in <strong>Settings &rarr; Devices &rarr; Check versions</strong>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 9 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 10: CH 9 — LINKED ENVIRONMENTS & THREAD MOVES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Cross-Machine Work</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">Linked Environments, Delegation &amp; Moving Threads</h2>
+  <p class="page-lead">
+    Link two T3 Code machines (beta) so agents can delegate tasks across hosts over OAuth-authenticated <code>/mcp</code>—and move active threads with unpushed commits and uncommitted edits from a laptop to a VPS.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Peer Links &amp; Fencing Rules</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>Enable <strong>Settings &rarr; Labs &rarr; Linked environments</strong> on <strong>both</strong> hosts (or <code>"linkedEnvironmentsEnabled": true</code> in <code>userdata/settings.json</code>).</li>
+        <li>Link via <strong>Settings &rarr; Environments &rarr; Linked environments &rarr; Link</strong>, drag on the Environments map, or CLI (<code>--from &lt;file&gt;</code> for batch).</li>
+        <li>One-way by default (tick <strong>Also link &hellip; back</strong> for two-way), <strong>never chain</strong>, expire after <strong>30 days</strong> of inactivity, and register as OAuth client <code>t3code-peer-link</code> on <code>/mcp</code>.</li>
+        <li><strong>Mode ceiling:</strong> <code>T3-Mode-Limit</code> intersects downward. Below Full access, threads carry an immutable <code>linkOrigin</code> fence—cannot touch other threads, projects, settings, scheduled tasks, setup scripts, or worktree layout commands.</li>
+        <li><strong>Live observation:</strong> <code>PeerThreadRelay</code> streams linked threads read-only in the right panel; click <strong>Connect to interact</strong> to pair and act.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Continue a Thread on Another Machine</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>Trigger from the thread menu, command palette, mobile long-press (thread must be <strong>idle</strong>), or ask the agent (confirms via an in-thread card; sending a message cancels).</li>
+        <li>Transfers conversation, unpushed commits, uncommitted edits, and new files into a new worktree; source copy becomes read-only. Missing projects offer <strong>Add project and move</strong>.</li>
+        <li><strong>Limits:</strong> Repo must have &ge;1 commit; refused if destination branch has commits source lacks; <strong>50 MB</strong> bundle limit; ignored files (<code>.env</code>) stay behind; scheduled tasks stay and disable on next run.</li>
+        <li><strong>Submodules &amp; LFS:</strong> Commit/push submodule &amp; LFS changes first (run <code>git submodule init -- &lt;path&gt;</code> on target). LFS arrives as pointers and prompts to confirm untrusted endpoints.</li>
+        <li><strong>Subagents:</strong> Stop/finish before moving. Unpushed subagent checkouts travel as <code>t3code/moved/&hellip;</code> branches. Lift non-full-access limits via <strong>Make it a normal thread</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code># Link a target environment from the source host (or batch link from a file)
+t3 environment link https://host-b.ts.net --pairing-code &lt;code&gt; --access full-access
+t3 environment link --from ./peer-links.json
+
+# After moving a thread containing Git submodules, initialize on the destination worktree
+git submodule init -- path/to/submodule</code></pre>
+
+  <h3>Peer Link &amp; Thread Move Guardrails</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Scenario</th>
+        <th style="width: 37%;">System Behavior</th>
+        <th style="width: 37%;">Operator Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Non-Full-Access Link + Layout</strong></td>
+        <td><code>linkOrigin</code> fencing skips setup scripts and fails worktree launches in projects declaring a layout command.</td>
+        <td>Approve layout text in Full access, or lift limits via <strong>Make it a normal thread</strong> on the destination host.</td>
+      </tr>
+      <tr>
+        <td><strong>Move Bundle &gt; 50 MB</strong></td>
+        <td>Transfer refuses large binary/unpushed bundles to prevent stalling the peer transport.</td>
+        <td>Push the branch (and any new Git LFS objects) to the remote first, then retry the move.</td>
+      </tr>
+      <tr>
+        <td><strong>Submodule Dirty + Skip Mode</strong></td>
+        <td>Refuses move when destination worktree submodule setting is <strong>Skip</strong> and gitlink/submodule has uncommitted edits.</td>
+        <td>Commit the parent gitlink change or adjust the destination machine's worktree submodule setting.</td>
+      </tr>
+      <tr>
+        <td><strong>Idempotency Across Callers</strong></td>
+        <td>All callers on the linking host share one session on the target <code>/mcp</code> endpoint.</td>
+        <td>Server automatically hashes idempotency keys with the caller's namespace before forwarding.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 10 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 11: CH 10 — SELF-HOSTING T3 CONNECT & PUSH ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Relay Operations</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">Self-Hosting T3 Connect: Clerk, Push &amp; Passkeys</h2>
+  <p class="page-lead">
+    T3 Connect is disabled in a fresh clone. Deploying your own relay requires public build-time Clerk identifiers, a PKCE CLI OAuth app with device grants, Android FCM HTTP v1 credentials, and optional macOS passkey signing.
+  </p>
+
+  <pre><code># Public build-time config (.env / .env.local; precedence: process env &gt; .env.local &gt; .env)
+T3CODE_CLERK_PUBLISHABLE_KEY=&lt;publishable-key&gt;
+T3CODE_CLERK_JWT_TEMPLATE=t3-relay
+T3CODE_CLERK_CLI_OAUTH_CLIENT_ID=&lt;public-oauth-client-id&gt;
+T3CODE_RELAY_URL=https://relay.example.com
+# Never put CLERK_SECRET_KEY or FCM_SERVICE_ACCOUNT in client config or EAS app env!</code></pre>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Clerk OAuth, JWT &amp; Deletion Webhook</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>CLI PKCE OAuth App:</strong> Redirect URI <code>http://127.0.0.1:34338/callback</code>; scopes <code>openid</code>, <code>profile</code>, <code>email</code>, <code>offline_access</code>; enable <strong>Device authorization grant</strong> (required for SSH/headless).</li>
+        <li><strong>JWT Template:</strong> Name <code>t3-relay</code> with <code>{"aud":"t3-code-relay"}</code>; set <code>CLERK_JWT_AUDIENCE=t3-code-relay</code> on relay.</li>
+        <li><strong>Desktop SSO:</strong> Enable Native API; allow <code>t3code-dev://app/</code> and <code>t3code://app/</code> redirects and add origins via <code>PATCH /v1/instance</code>.</li>
+        <li><strong>Deletion Webhook:</strong> Subscribe <code>https://&lt;relay&gt;/v1/webhooks/clerk</code> to <code>user.deleted</code> with <code>CLERK_WEBHOOK_SIGNING_SECRET</code> (returns 404 without secret). 5-min cron tears down tunnels, tracks rows in <code>relay_account_deletions</code>, and emails from <code>noreply@mail.&lt;RELAY_API_ZONE_NAME&gt;</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Android FCM Push &amp; macOS Passkeys</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>FCM HTTP v1 (no Expo Push):</strong> Register <code>com.t3tools.t3code.{dev,preview}</code> / <code>com.t3tools.t3code</code> in Firebase; pass <code>T3CODE_ANDROID_GOOGLE_SERVICES_FILE</code> at build time.</li>
+        <li>Store Firebase service-account JSON only in relay's <code>FCM_SERVICE_ACCOUNT</code> (set <code>APNS_ENABLED=false</code> for Android-only stages). Verify with <code>vp run push:android:smoke</code> and <code>push:android:watch</code> in <code>infra/relay</code>.</li>
+        <li><strong>macOS Passkeys:</strong> Requires signed <code>com.t3tools.t3code</code> with Associated Domains, Clerk iOS app entry with same Team ID, and AASA containing <code>&lt;TEAM_ID&gt;.com.t3tools.t3code</code>.</li>
+        <li><strong>Signed HMR Dev:</strong> <code>VITE_DEV_SERVER_URL=http://127.0.0.1:5733 T3CODE_PORT=13773 "/Applications/T3 Code (Alpha).app/Contents/MacOS/T3 Code (Alpha)"</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Android Native Sign-In Redirect Allowlist &amp; DB Restore Rule</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Build Variant</th>
+        <th style="width: 44%;">Clerk Mobile SSO Callback URI</th>
+        <th style="width: 34%;">Operational Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Development</strong></td>
+        <td><code>clerk://com.t3tools.t3code.dev.callback</code></td>
+        <td>Also register <code>com.t3tools.t3code.dev</code> in Firebase.</td>
+      </tr>
+      <tr>
+        <td><strong>Preview</strong></td>
+        <td><code>clerk://com.t3tools.t3code.preview.callback</code></td>
+        <td>EAS preview requires publishable key, JWT template, relay URL.</td>
+      </tr>
+      <tr>
+        <td><strong>Production</strong></td>
+        <td><code>clerk://com.t3tools.t3code.callback</code></td>
+        <td>Restrict sign-ups via Clerk allowlist/Restricted mode; ban to revoke.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout amber" style="margin-top: 3px;">
+    <div class="callout-title">Critical Backup Restore Procedure for <code>relay_account_deletions</code></div>
+    Before restoring the relay database from backup, export <code>relay_account_deletions</code>. After restore, insert any missing exported rows and reset <code>completed_at = NULL</code> on every row so restored data belonging to deleted accounts is swept and purged again.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 11 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 12: CH 11 — 4-STAGE CONNECTION CLINIC ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; Connection Clinic</span>
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect</span>
+  </div>
+
+  <h2 class="page-title">T3 Connect Diagnostics &amp; 4-Stage Connection Clinic</h2>
+  <p class="page-lead">
+    Every T3 Connect request passes through four deterministic stages. Open <strong>Settings &rarr; Environments &rarr; Details</strong> to pinpoint the first failed stage, or run <code>t3 connect status</code> directly on the host.
+  </p>
+
+  <div class="figure-box" style="padding: 9px 12px;">
+    <svg viewBox="0 0 700 132" width="100%" height="132" xmlns="http://www.w3.org/2000/svg">
+      <!-- Stage 1 -->
+      <rect x="8" y="14" width="150" height="104" rx="8" fill="#08243a" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="83" y="33" text-anchor="middle" fill="#22d3ee" font-size="8.0" font-weight="800">STAGE 1</text>
+      <text x="83" y="48" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="700">Client Device</text>
+      <text x="83" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Captive portal / dead Wi-Fi</text>
+      <text x="83" y="81" text-anchor="middle" fill="#cbd5e1" font-size="7.0">VPN, ad blocker, DNS filter</text>
+      <text x="83" y="94" text-anchor="middle" fill="#94a3b8" font-size="6.8">iPhone Connectivity Assist</text>
+
+      <path d="M158 66 L180 66" stroke="#22d3ee" stroke-width="1.8"/>
+      <polygon points="180,61 188,66 180,71" fill="#22d3ee"/>
+
+      <!-- Stage 2 -->
+      <rect x="188" y="14" width="150" height="104" rx="8" fill="#171230" stroke="#8b5cf6" stroke-width="1.5"/>
+      <text x="263" y="33" text-anchor="middle" fill="#c4b5fd" font-size="8.0" font-weight="800">STAGE 2</text>
+      <text x="263" y="48" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="700">T3 Connect Relay</text>
+      <text x="263" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Account mismatch / expired</text>
+      <text x="263" y="81" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Clock skew / device approval</text>
+      <text x="263" y="94" text-anchor="middle" fill="#94a3b8" font-size="6.8">3-machine limit exceeded</text>
+
+      <path d="M338 66 L360 66" stroke="#a78bfa" stroke-width="1.8"/>
+      <polygon points="360,61 368,66 360,71" fill="#a78bfa"/>
+
+      <!-- Stage 3 -->
+      <rect x="368" y="14" width="150" height="104" rx="8" fill="#1e1b08" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="443" y="33" text-anchor="middle" fill="#fbbf24" font-size="8.0" font-weight="800">STAGE 3</text>
+      <text x="443" y="48" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="700">Host Tunnel</text>
+      <text x="443" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Host asleep / offline</text>
+      <text x="443" y="81" text-anchor="middle" fill="#fde68a" font-size="7.1" font-weight="700">TCP/UDP 7844 blocked</text>
+      <text x="443" y="94" text-anchor="middle" fill="#94a3b8" font-size="6.8">Tailscale exit node / stale DNS</text>
+
+      <path d="M518 66 L540 66" stroke="#34d399" stroke-width="1.8"/>
+      <polygon points="540,61 548,66 540,71" fill="#34d399"/>
+
+      <!-- Stage 4 -->
+      <rect x="548" y="14" width="144" height="104" rx="8" fill="#062121" stroke="#10b981" stroke-width="1.5"/>
+      <text x="620" y="33" text-anchor="middle" fill="#6ee7b7" font-size="8.0" font-weight="800">STAGE 4</text>
+      <text x="620" y="48" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="700">Host T3 Code</text>
+      <text x="620" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">No reply on 127.0.0.1</text>
+      <text x="620" y="81" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Crashed or T3CODE_HOST</text>
+      <text x="620" y="94" text-anchor="middle" fill="#94a3b8" font-size="6.8">bound non-loopback IP</text>
+    </svg>
+  </div>
+
+  <h3>Error Code &amp; Symptom Resolution Matrix</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 28%;">Error / Symptom</th>
+        <th style="width: 72%;">Root Cause &amp; Verified Fix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Port 7844 Blocked</strong></td>
+        <td><code>cloudflared</code> requires outbound <strong>TCP &amp; UDP 7844</strong> (normal web works when blocked). Clear exit node with <code>tailscale set --exit-node=</code>, allow 7844 on firewall, or add a direct Tailscale route.</td>
+      </tr>
+      <tr>
+        <td><strong>Tunnel Up, No Answer</strong></td>
+        <td>T3 Code failed to reply on <code>127.0.0.1</code> (crashed, port changed, or <code>T3CODE_HOST</code> non-loopback). Run <code>t3 service restart</code> and verify with <code>t3 connect status</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>DNS / Address Fails</strong></td>
+        <td>Stale DNS caches clear in ~30 min. If address points elsewhere, toggle T3 Connect off/on or run <code>t3 connect link</code> and restart the server.</td>
+      </tr>
+      <tr>
+        <td><code>environment_link_limit_exceeded</code></td>
+        <td>Free 3-machine cap hit. Deregister an unused host or link a paid T3 Chat account (10 Pro / 100 Premier), then restart the host.</td>
+      </tr>
+      <tr>
+        <td><code>auth_invalid</code> / <code>invalid_bearer</code></td>
+        <td>Run <code>t3 connect login</code> (or <code>t3 connect logout &amp;&amp; t3 connect</code>), then restart the server.</td>
+      </tr>
+      <tr>
+        <td><strong>Expired Link Proof</strong></td>
+        <td>T3 Connect uses short-lived signed proofs. Enable automatic date &amp; time on both host and client, update T3 Code, and restart.</td>
+      </tr>
+      <tr>
+        <td><strong>HTTP 403 / 408 / 429 / 5xx</strong></td>
+        <td>For 403: approve device (<code>t3 auth connect-device approve &lt;code&gt;</code>) or check proxies and save Cloudflare Ray ID. For 408/429/5xx: transient—wait a few minutes for automatic retry.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card-dark" style="margin-top: 4px;">
+    <div class="card-title">Filing a Remote Access Bug Report (<code>github.com/pingdotgg/t3code/issues</code>)</div>
+    <p style="font-size:7.8pt; margin:0; color:#cbd5e1;">
+      Include four artifacts: <strong>(1)</strong> <strong>Copy diagnostics</strong> from the environment's <strong>Details</strong> screen, <strong>(2)</strong> output of <code>t3 connect status</code> on the host, <strong>(3)</strong> any displayed <strong>Trace ID</strong>, and <strong>(4)</strong> <code>~/.t3/userdata/logs/relay-client.ndjson</code> (tunnel tokens are automatically stripped).
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
+    <span class="page-num">Page 12 of 12</span>
+  </div>
+</section>
+
+</body>
+</html>

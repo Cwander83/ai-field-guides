@@ -45,6 +45,7 @@ export const ECOSYSTEM_SHORT_NAMES: Record<string, string> = {
   'product-and-design': 'Product & Design Teams',
   'cloud-data-and-commerce': 'Backends, Data & Commerce',
   'ai-ides': 'AI Code Editors & IDEs',
+  't3-code': 'T3 Code',
 };
 
 export const ECOSYSTEM_PLAIN_SUMMARIES: Record<string, string> = {
@@ -74,6 +75,8 @@ export const ECOSYSTEM_PLAIN_SUMMARIES: Record<string, string> = {
     'Power production AI agents with Postgres and pgvector, global Cloudflare Durable Objects and Sandboxes, Stripe metering and payments, OAuth 2.1 identity, and DuckDB SQL analytics.',
   'ai-ides':
     'Master AI-first code editors and open-source VS Code agents—including Cursor, Windsurf / Devin Desktop, Cline, Roo Code, Kilo Code, and portable AGENTS.md, SKILL.md, and MCP configs.',
+  't3-code':
+    'Master T3 Code, the open-source multi-agent coding workspace—covering 10+ providers and ACP, parallel Git worktrees across 8 forges, remote access and T3 Connect, Effect workflows, built-in browser and terminal tools, enterprise security, and contributor internals.',
 };
 
 export const START_HERE_PATHS: Array<{
@@ -187,6 +190,7 @@ export function classifyGoals(guide: GuideGoalInput): GoalId[] {
     cat === 'open-harnesses' ||
     cat === 'cloud-data-and-commerce' ||
     cat === 'ai-ides' ||
+    cat === 't3-code' ||
     id.includes('agent-ready-websites-and-webmcp') ||
     /\b(codex|claude-code|antigravity|firebase|android-cli|ai-studio|google-opal|managed-agents|agents-api|claude-security|claude-skills|graphify|google-stitch|gemini-live|realtime-voice|project-mariner)\b/.test(
       id,

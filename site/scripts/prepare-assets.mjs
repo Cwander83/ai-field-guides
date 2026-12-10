@@ -11,6 +11,16 @@ const SITE_DIR = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(SITE_DIR, '..');
 
 const FEATURED_NEW_IDS = new Set([
+  't3-code/t3-code-complete-field-guide',
+  't3-code/t3-code-cli-and-keybindings-cheat-sheet',
+  't3-code/t3-code-providers-and-model-setup',
+  't3-code/t3-code-git-worktrees-and-source-control',
+  't3-code/t3-code-remote-access-mobile-and-connect',
+  't3-code/t3-code-troubleshooting-playbook',
+  't3-code/t3-code-workflows-subagents-and-automation',
+  't3-code/t3-code-workspace-tools-browser-terminal-voice',
+  't3-code/t3-code-security-secrets-and-team-admin',
+  't3-code/t3-code-contributor-and-extender-handbook',
   'ai-ides/cursor-mastery-composer-rules-and-agents',
   'ai-ides/windsurf-and-devin-desktop-flows',
   'ai-ides/cline-roo-code-and-open-vscode-agents',

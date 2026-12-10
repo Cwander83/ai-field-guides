@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>T3 Code Workflows, Subagents &amp; Automation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">T3 Code Series &bull; Automation Field Guide</div>
+    <h1>T3 Code Workflows, <span>Subagents &amp; Automation</span></h1>
+    <p class="cover-sub">
+      The complete 12-page engineering handbook for durable Effect v4 workflows, parallel subagent delegation, MCP tool gateways, outside-agent bridges, Linear and Jira Cloud trackers, portable handoffs, and automated self-triage.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">Durable Effect Workflows</span>
+      <span class="cover-badge">Parallel Subagents</span>
+      <span class="cover-badge">MCP &amp; Skills Gateway</span>
+      <span class="cover-badge">Outside Agents &amp; CLI</span>
+      <span class="cover-badge">Linear &amp; Jira Trackers</span>
+      <span class="cover-badge">Portable Handoffs</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="T3 Code distributed workflow orchestration engine with glowing durable pipeline tracks, parallel subagent workspace pods, checkpoint diamonds, and approval gate rings" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Checkpointed Durable Runs</div>
+      <div class="cover-stat-desc">Author TypeScript workflows in <code>~/.t3/workflows/</code> on Effect v4 that survive server restarts, sleep for days, gate on human approvals, and react to schedules, webhooks, and PRs.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Multi-Model Subagent Fleet</div>
+      <div class="cover-stat-desc">Fan out work across providers, isolated git worktrees, and linked machines via <code>delegate_task</code> and <code>@model</code> targeting while keeping approvals and permission ceilings intact.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">MCP, Trackers &amp; Handoffs</div>
+      <div class="cover-stat-desc">Unify MCP servers with OAuth gateway sign-in, bridge Claude Code, Codex, and ChatGPT into T3 over MCP, bind Linear and Jira Cloud teams, and switch models cleanly with budgeted handoffs.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: CHAPTER 1 — ARCHITECTURE & NAVIGATION ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Foundations</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">The T3 Code Automation Stack &amp; Mental Model</h2>
+  <p class="page-lead">
+    T3 Code separates lightweight single-prompt timers from durable multi-stage pipelines and interactive subagent delegation, giving teams the right orchestration layer for every automation task.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. Automation Stack &amp; Mental Model</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Outside Agents, MCP Events &amp; t3 thread</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. Durable Workflows: Setup &amp; Authoring</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. Linear &amp; Jira Cloud Issue Trackers</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Primitives, Pools &amp; onEnd Cleanup</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Portable Handoffs &amp; Prompt Links</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. Triggers, Needs You &amp; CLI Ops</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Self-Triage &amp; Production Recipes</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Parallel Subagents &amp; Delegation</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. Troubleshooting &amp; Pre-Flight List</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. MCP Servers, OAuth Gateway &amp; Skills</strong></span><span class="toc-pg">p. 7</span></div>
+  </div>
+
+  <div class="grid-3" style="margin: 2px 0 6px 0;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">W</span> Durable Workflows</div>
+      <p style="font-size:7.8pt; margin:0;">TypeScript scripts in <code>~/.t3/workflows/</code> on Effect v4. Checkpoint every step across restarts for multi-stage pipelines: triage, fix, human approval, and release.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">S</span> Parallel Subagents</div>
+      <p style="font-size:7.8pt; margin:0;">Split active threads across providers, isolated git worktrees, or linked machines using <code>delegate_task</code> (interactive) or provider-native subagents (read-only).</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">B</span> External Bridges</div>
+      <p style="font-size:7.8pt; margin:0;">Expose T3 over OAuth MCP (<code>/mcp</code>) to Claude Code, Codex, and ChatGPT, script locally with <code>t3 thread</code>, and connect Linear, Jira Cloud, and Git hosts.</p>
+    </div>
+  </div>
+
+  <h3>End-to-End Automation Architecture</h3>
+  <div class="figure-box" style="background:#070b18; padding:10px 12px;">
+    <svg viewBox="0 0 700 165" width="100%" height="165" xmlns="http://www.w3.org/2000/svg">
+      <!-- Triggers Column -->
+      <rect x="10" y="14" width="142" height="136" rx="8" fill="#111834" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="81" y="34" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Event Triggers</text>
+      <rect x="20" y="45" width="122" height="26" rx="5" fill="#070b18" stroke="#4f46e5"/>
+      <text x="81" y="61" text-anchor="middle" fill="#c7d2fe" font-size="7.5" font-weight="700">every / daily timers</text>
+      <rect x="20" y="77" width="122" height="26" rx="5" fill="#070b18" stroke="#4f46e5"/>
+      <text x="81" y="93" text-anchor="middle" fill="#c7d2fe" font-size="7.5" font-weight="700">HTTPS Webhooks</text>
+      <rect x="20" y="109" width="122" height="26" rx="5" fill="#070b18" stroke="#4f46e5"/>
+      <text x="81" y="125" text-anchor="middle" fill="#c7d2fe" font-size="7.5" font-weight="700">Issues &amp; PR Pollers</text>
+
+      <!-- Arrow 1 -->
+      <path d="M152 82 L192 82" stroke="#818cf8" stroke-width="2"/>
+      <polygon points="192,77 200,82 192,87" fill="#818cf8"/>
+      <text x="174" y="73" text-anchor="middle" fill="#a5b4fc" font-size="6.9" font-weight="700">start</text>
+
+      <!-- Workflow Engine -->
+      <rect x="200" y="14" width="156" height="136" rx="8" fill="#0d1b38" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="278" y="34" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Effect v4 Engine</text>
+      <rect x="212" y="45" width="132" height="26" rx="5" fill="#070b18" stroke="#0284c7"/>
+      <text x="278" y="61" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">Journaled Steps &amp; Store</text>
+      <rect x="212" y="77" width="132" height="26" rx="5" fill="#070b18" stroke="#0284c7"/>
+      <text x="278" y="93" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">Pools (within) &amp; Queues</text>
+      <rect x="212" y="109" width="132" height="26" rx="5" fill="#070b18" stroke="#0284c7"/>
+      <text x="278" y="125" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">Human ask &amp; Signals</text>
+
+      <!-- Arrow 2 -->
+      <path d="M356 82 L396 82" stroke="#34d399" stroke-width="2"/>
+      <polygon points="396,77 404,82 396,87" fill="#34d399"/>
+      <text x="378" y="73" text-anchor="middle" fill="#6ee7b7" font-size="6.9" font-weight="700">agent()</text>
+
+      <!-- Agents & Subagents -->
+      <rect x="404" y="14" width="144" height="136" rx="8" fill="#082420" stroke="#10b981" stroke-width="1.6"/>
+      <text x="476" y="34" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Agent Threads</text>
+      <rect x="414" y="45" width="124" height="26" rx="5" fill="#041513" stroke="#059669"/>
+      <text x="476" y="61" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">Hidden Run Threads</text>
+      <rect x="414" y="77" width="124" height="26" rx="5" fill="#041513" stroke="#059669"/>
+      <text x="476" y="93" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">delegate_task Fleet</text>
+      <rect x="414" y="109" width="124" height="26" rx="5" fill="#041513" stroke="#059669"/>
+      <text x="476" y="125" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">Linked Machines</text>
+
+      <!-- Arrow 3 -->
+      <path d="M548 82 L584 82" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="584,77 592,82 584,87" fill="#f59e0b"/>
+      <text x="568" y="73" text-anchor="middle" fill="#fcd34d" font-size="6.9" font-weight="700">tools</text>
+
+      <!-- Integrations -->
+      <rect x="592" y="14" width="98" height="136" rx="8" fill="#1f160c" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="641" y="34" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">Integrations</text>
+      <rect x="600" y="45" width="82" height="26" rx="4" fill="#120c05" stroke="#d97706"/>
+      <text x="641" y="61" text-anchor="middle" fill="#fde68a" font-size="7.1" font-weight="700">MCP Gateway</text>
+      <rect x="600" y="77" width="82" height="26" rx="4" fill="#120c05" stroke="#d97706"/>
+      <text x="641" y="93" text-anchor="middle" fill="#fde68a" font-size="7.1" font-weight="700">Linear &amp; Jira</text>
+      <rect x="600" y="109" width="82" height="26" rx="4" fill="#120c05" stroke="#d97706"/>
+      <text x="641" y="125" text-anchor="middle" fill="#fde68a" font-size="7.1" font-weight="700">Outside MCP</text>
+    </svg>
+  </div>
+
+  <div class="callout" style="margin-top: 6px;">
+    <div class="callout-title">Workflow vs. Scheduled Task &amp; Always-On Rule</div>
+    Use a <strong>scheduled task</strong> for a single prompt on a timer or webhook; use a <strong>workflow</strong> whenever work spans multiple steps that must never be lost or repeated across restarts. Remember that workflow runs only advance while the T3 Code server that started them is online.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 2 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: CHAPTER 2 — DURABLE WORKFLOWS SETUP ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; Durable Workflows</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">Enabling, Authoring &amp; Hot-Reloading Workflows</h2>
+  <p class="page-lead">
+    Workflows (Labs) execute TypeScript scripts directly on the T3 Code server using Node type stripping and Effect v4, with automatic file watching and zero-restart hot reload.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Enable &amp; Store Workflow Files</div>
+      <ul style="font-size:7.9pt; margin:0; padding-left:15px;">
+        <li><strong>UI toggle:</strong> Enable <strong>Settings &rarr; Labs &rarr; Workflows</strong> on the executing server.</li>
+        <li><strong>Headless server:</strong> Set <code>"workflowsEnabled": true</code> in <code>~/.t3/userdata/settings.json</code>. Disabling pauses active runs; re-enabling resumes them.</li>
+        <li><strong>Directory:</strong> Place <code>.ts</code> files in <code>~/.t3/workflows/</code> (or <code>T3CODE_WORKFLOWS</code>). Edit in-app via <strong>Definitions</strong> on the Workflows page (requires terminal access to save/delete).</li>
+        <li><strong>Agent authoring:</strong> Copy <code>skills/t3-workflows/SKILL.md</code> into <code>~/.claude/skills/</code> or <code>~/.agents/skills/</code> and describe your pipeline.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">2</span> Runtime Globals &amp; Strict Rules</div>
+      <ul style="font-size:7.9pt; margin:0; padding-left:15px;">
+        <li><strong>Injected globals:</strong> <code>T3</code>, <code>Effect</code>, <code>Schema</code>, <code>Option</code>, <code>Duration</code>, and <code>Schedule</code> require zero imports. <strong>Never</strong> <code>import</code> from <code>effect</code> (loads a duplicate runtime the engine cannot run). Node built-ins (<code>node:fs</code>, <code>node:crypto</code>) import normally.</li>
+        <li><strong>Destructure <code>T3</code>:</strong> Call <code>const { workflow, step, ask } = T3;</code> at top of file; bare <code>step()</code> throws <code>ReferenceError</code>.</li>
+        <li><strong>Filenames &amp; TS:</strong> Letters, digits, <code>-</code>, <code>_</code>, <code>.</code> only. Dot-files and subfolders are ignored (put shared helpers in subfolders). Only erasable TS works (no <code>enum</code>, <code>namespace</code>, or parameter properties).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Minimal Durable Release Workflow (<code>~/.t3/workflows/release.ts</code>)</h3>
+  <pre><code>const { workflow, step, ask, stop, title } = T3;
+
+export default workflow(
+  "release",
+  { version: 1, payload: Schema.Struct({ name: Schema.String }) },
+  Effect.fn(function* (payload) {
+    yield* title(`Release ${payload.name}`);
+    const notes = yield* step("notes", { returns: Schema.String }, Effect.succeed("3 fixes"));
+    const answer = yield* ask("ship", {
+      title: `Ship ${payload.name}? ${notes}`,
+      choices: ["Ship", "Hold"],
+    });
+    if (Option.isNone(answer) || answer.value.choice !== "Ship") return yield* stop("held back");
+    return { shipped: payload.name };
+  }),
+);</code></pre>
+
+  <h3><code>workflow(name, options, body)</code> Configuration Options</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 18%;">Option</th>
+        <th style="width: 12%;">Required</th>
+        <th style="width: 70%;">Behavior &amp; Versioning Semantics</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>version</code></td>
+        <td>Yes</td>
+        <td>Integer version; every <code>(name, version)</code> pair must be unique. Keep old versions defined while active runs finish; bump <code>version</code> to deploy new step layouts alongside in-flight runs.</td>
+      </tr>
+      <tr>
+        <td><code>payload</code></td>
+        <td>Yes</td>
+        <td>Effect v4 <code>Schema</code> for input validation (e.g., <code>Schema.Struct</code>, <code>Tick</code>, <code>WebhookRequest</code>, <code>Issue</code>, <code>PullRequest</code>).</td>
+      </tr>
+      <tr>
+        <td><code>returns</code></td>
+        <td>No</td>
+        <td>Optional <code>Schema</code> for the workflow's return value; defaults to any JSON value or <code>undefined</code>.</td>
+      </tr>
+      <tr>
+        <td><code>triggers</code></td>
+        <td>No</td>
+        <td>Array of automatic triggers: <code>every("1 day")</code>, <code>daily(...)</code>, <code>webhook(...)</code>, or <code>issues</code> / <code>pullRequests</code> pollers.</td>
+      </tr>
+      <tr>
+        <td><code>resumeAfter</code></td>
+        <td>No</td>
+        <td>Auto-resume backoff for paused code steps. Default: <code>["5 minutes", "20 minutes", "80 minutes"]</code> (checked ~every 15s).</td>
+      </tr>
+      <tr>
+        <td><code>asks</code></td>
+        <td>No</td>
+        <td>Map of question kinds to labels (e.g. <code>{ feature: "Feature wanted?" }</code>) for filtering in <strong>Needs you</strong> and CLI.</td>
+      </tr>
+      <tr>
+        <td><code>concurrency</code></td>
+        <td>No</td>
+        <td>Whole-workflow cap (e.g. <code>concurrency: 4</code>). Excess runs queue in FIFO order as <strong>Queued</strong>.</td>
+      </tr>
+      <tr>
+        <td><code>onEnd</code></td>
+        <td>No</td>
+        <td><code>(payload, { id, outcome, reason }) =&gt; Effect</code> cleanup hook executed once on complete, stop, skip, or cancel.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 3 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: CHAPTER 3 — PRIMITIVES, POOLS & CLEANUP ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Primitives &amp; Control</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">Body Primitives, Concurrency Pools &amp; <code>onEnd</code> Cleanup</h2>
+  <p class="page-lead">
+    Every named primitive journals its result under a unique step name across the run. Colliding names (such as <code>ask("fix", ...)</code> and <code>agent("fix", ...)</code>) are rejected by the engine.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 30%;">Primitive</th>
+        <th style="width: 44%;">Durable Behavior</th>
+        <th style="width: 26%;">Return Shape</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>step</code> / <code>step.try</code></td>
+        <td>Runs code once and journals output. <code>step</code> pauses on error (supports <code>retry: { times, schedule }</code>); <code>step.try</code> returns failure as data.</td>
+        <td><code>A</code> or <code>{ outcome: "done"|"failed" }</code></td>
+      </tr>
+      <tr>
+        <td><code>agent</code> / <code>agent.try</code></td>
+        <td>Runs an agent in a hidden thread (supports <code>project</code>, <code>thread</code>, <code>workspace</code>, <code>runtimeMode</code>, <code>interactionMode</code>, <code>returns</code>, linked <code>environment</code>).</td>
+        <td><code>{ value, thread }</code></td>
+      </tr>
+      <tr>
+        <td><code>ask(name, opts)</code></td>
+        <td>Prompts a human with <code>title</code>, <code>choices</code> (supports <code>{ value, description, requireReason }</code>), <code>links</code>, <code>kind</code>, <code>data</code>, <code>timeout</code>.</td>
+        <td><code>Option&lt;{ choice, reason? }&gt;</code></td>
+      </tr>
+      <tr>
+        <td><code>wait</code> / <code>pullRequests.wait</code></td>
+        <td><code>wait</code> sleeps for a signal (<code>runId+wait</code> or <code>workflow+channel</code>); <code>pullRequests.wait</code> sleeps until CI settles or PR merges/closes.</td>
+        <td><code>Option&lt;A&gt;</code> / <code>Option&lt;Standing&gt;</code></td>
+      </tr>
+      <tr>
+        <td><code>sleep</code> / <code>invoke</code></td>
+        <td><code>sleep(name, "2 days")</code> survives restarts. <code>invoke(name, wf, payload, { key? })</code> runs a child workflow and awaits its outcome.</td>
+        <td><code>void</code> / <code>{ outcome, value|reason }</code></td>
+      </tr>
+      <tr>
+        <td><code>title</code> / <code>tags</code> / <code>subject</code></td>
+        <td>Metadata helpers (no step name): set display title (max 200 chars), replace filter tags, or bind an <code>Issue</code>, <code>PullRequest</code>, <code>{ threadId }</code>, or URL.</td>
+        <td><code>void</code></td>
+      </tr>
+      <tr>
+        <td><code>stop</code> / <code>skip</code></td>
+        <td>Body-only terminal calls: <code>stop(reason)</code> ends as <code>stopped</code>; <code>skip(reason)</code> ends as <code>skipped</code> (hidden from default lists; up to 500 kept).</td>
+        <td><code>never</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Run State Machine, Auto-Retries &amp; Cleanup</h3>
+  <div class="figure-box" style="background:#070b18; padding:9px 12px;">
+    <svg viewBox="0 0 700 135" width="100%" height="135" xmlns="http://www.w3.org/2000/svg">
+      <!-- Nodes -->
+      <rect x="12" y="42" width="96" height="46" rx="7" fill="#111834" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="60" y="62" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Queued</text>
+      <text x="60" y="76" text-anchor="middle" fill="#a5b4fc" font-size="7.0">FIFO pool wait</text>
+
+      <path d="M108 65 L140 65" stroke="#818cf8" stroke-width="1.8"/>
+      <polygon points="140,60 148,65 140,70" fill="#818cf8"/>
+
+      <rect x="148" y="42" width="110" height="46" rx="7" fill="#0d1b38" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="203" y="62" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Running</text>
+      <text x="203" y="76" text-anchor="middle" fill="#7dd3fc" font-size="7.0">step / agent / Effect.all</text>
+
+      <!-- Branch Up: Waiting -->
+      <path d="M203 42 L203 18 L302 18" stroke="#34d399" stroke-width="1.5" fill="none"/>
+      <polygon points="302,13 310,18 302,23" fill="#34d399"/>
+      <rect x="310" y="6" width="150" height="36" rx="6" fill="#082420" stroke="#10b981" stroke-width="1.4"/>
+      <text x="385" y="21" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Waiting (ask / sleep / PR)</text>
+      <text x="385" y="34" text-anchor="middle" fill="#a7f3d0" font-size="6.9">Checked every ~15s; Option&lt;T&gt;</text>
+
+      <!-- Branch Down: Paused -->
+      <path d="M203 88 L203 114 L302 114" stroke="#f59e0b" stroke-width="1.5" fill="none"/>
+      <polygon points="302,109 310,114 302,119" fill="#f59e0b"/>
+      <rect x="310" y="92" width="150" height="38" rx="6" fill="#1f160c" stroke="#f59e0b" stroke-width="1.4"/>
+      <text x="385" y="108" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Paused (Error / Timeout)</text>
+      <text x="385" y="121" text-anchor="middle" fill="#fde68a" font-size="6.8">Code: 5m/20m/80m; Agent: manual</text>
+
+      <!-- Merge to Terminal -->
+      <path d="M258 65 L492 65" stroke="#38bdf8" stroke-width="1.8"/>
+      <polygon points="492,60 500,65 492,70" fill="#38bdf8"/>
+      <path d="M460 24 L480 24 L480 65" stroke="#34d399" stroke-width="1.4" fill="none"/>
+
+      <rect x="500" y="28" width="90" height="74" rx="7" fill="#13192b" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="545" y="48" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="800">Terminal</text>
+      <text x="545" y="62" text-anchor="middle" fill="#86efac" font-size="7.0">completed</text>
+      <text x="545" y="74" text-anchor="middle" fill="#cbd5e1" font-size="7.0">stopped / skipped</text>
+      <text x="545" y="86" text-anchor="middle" fill="#fca5a5" font-size="7.0">cancelled</text>
+
+      <!-- Arrow to onEnd -->
+      <path d="M590 65 L612 65" stroke="#c084fc" stroke-width="1.8"/>
+      <polygon points="612,60 620,65 612,70" fill="#c084fc"/>
+      <rect x="620" y="34" width="70" height="62" rx="7" fill="#1d1135" stroke="#a855f7" stroke-width="1.5"/>
+      <text x="655" y="55" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="800">onEnd</text>
+      <text x="655" y="69" text-anchor="middle" fill="#e9d5ff" font-size="6.7">3x normal</text>
+      <text x="655" y="81" text-anchor="middle" fill="#e9d5ff" font-size="6.7">5x cancel</text>
+    </svg>
+  </div>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">P</span> Step Pools &amp; Parallelism</div>
+      <p style="font-size:7.8pt; margin:0 0 3px 0;">Wrap constrained work in <code>within("builders", { limit: 4 }, ...)</code> (use <code>limit: 1</code> as a mutex lock). Resumed runs re-acquire pools ahead of newly queued runs. Run parallel steps with <code>Effect.all([...], { concurrency: 2 })</code>.</p>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">Avoid nesting <code>within</code> on the same pool name or holding a lock across <code>invoke</code> if the child needs the same pool. Step names starting with <code>@pool:</code> are reserved.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">C</span> Idempotent <code>onEnd</code> Cleanup</div>
+      <p style="font-size:7.8pt; margin:0 0 3px 0;"><code>onEnd</code> runs with step services (<code>store</code>, <code>signal</code>, <code>issues</code>) but cannot read body locals—name external resources after <code>run.id</code> so cleanup stays deterministic even if cancelled early.</p>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">Normal end retries 3x before pausing; cancel waits for in-flight steps then retries up to 5x (5m, 20m, 80m, 5h apart).</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 4 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: CHAPTER 4 — TRIGGERS, UI & CLI OPS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; Triggers &amp; CLI Operations</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">Triggers, Human Approvals &amp; <code>t3 workflow</code> CLI</h2>
+  <p class="page-lead">
+    Connect workflows to recurring schedules, rate-limited HTTPS webhooks, and Git/issue pollers, then operate runs from the keyboard-driven Needs You inbox or the terminal.
+  </p>
+
+  <div class="grid-3" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">T</span> Schedules</div>
+      <p style="font-size:7.8pt; margin:0;"><code>every("1 day")</code> runs on an interval (minimum 1 minute). <code>daily(...)</code> fires at a local time of day and skips automatically if missed by &gt;10 minutes while offline.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">H</span> Webhooks</div>
+      <p style="font-size:7.8pt; margin:0;">Run <code>t3 workflow hooks</code> for secret paths. Deduplicates retries by delivery header (e.g. <code>X-GitHub-Delivery</code>), rejects bodies &gt;1 MiB, caps at 60 runs/min (<code>429</code>). Policy can disable.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">I</span> Issues &amp; PRs</div>
+      <p style="font-size:7.8pt; margin:0;">Polled ~every minute via <strong>Settings &rarr; Source control &amp; issues</strong>. Only items opened <em>after</em> the workflow first loads trigger runs. Linked runs appear on issue/PR views via <code>subject()</code>.</p>
+    </div>
+  </div>
+
+  <h3>Operating Runs in the App: <em>Needs You</em> &amp; <em>All Runs</em></h3>
+  <div class="ui-window" style="margin-bottom: 6px;">
+    <div class="ui-topbar">
+      <div class="ui-dots"><span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span></div>
+      <span style="color:#c7d2fe; font-weight:700;">Open workflows (Cmd/Ctrl+K) &mdash; Needs you (2) | All runs | Definitions</span>
+      <span style="color:#94a3b8;">Keys: J/K nav &bull; 1-9 + Enter answer &bull; L open issue/PR</span>
+    </div>
+    <div style="padding: 8px 11px; display:grid; grid-template-columns: 1.15fr 1fr; gap: 10px;">
+      <div style="background:#111834; border:1px solid #26315e; border-radius:6px; padding:7px 9px;">
+        <div style="color:#38bdf8; font-weight:700; margin-bottom:3px;">[1] release &bull; Release v2.4.0 <span style="color:#fcd34d;">(Needs you: ship)</span></div>
+        <div style="color:#cbd5e1; font-size:7.1pt; margin-bottom:4px;">Subject: PR #412 &bull; Tags: <code>release</code>, <code>prod</code> &bull; Links: <code>Changelog</code></div>
+        <div style="color:#a7f3d0; font-size:7.1pt;">Choices: <strong>[1] Ship</strong> &bull; <strong>[2] Hold</strong> (<code>requireReason: true</code>) &rarr; records <code>answeredAt</code> &amp; <code>answeredBy</code></div>
+      </div>
+      <div style="background:#0d1426; border:1px solid #1e294f; border-radius:6px; padding:7px 9px;">
+        <div style="color:#e2e8f0; font-weight:700; margin-bottom:3px;">Live Agent Thread &amp; Recovery</div>
+        <div style="color:#94a3b8; font-size:7.1pt;">&bull; Open any <code>agent</code> step's hidden thread live from the run timeline.</div>
+        <div style="color:#94a3b8; font-size:7.1pt;">&bull; Failed code steps auto-retry (5m/20m/80m) or immediately on <strong>Resume</strong>.</div>
+        <div style="color:#94a3b8; font-size:7.1pt;">&bull; Cancelling stops active agent turns and child runs permanently.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Complete <code>t3 workflow</code> CLI Reference</h3>
+  <pre><code># Start (use --key to deduplicate retries and version bumps) &amp; inspect runs
+t3 workflow start release --input '{"name":"v2.4.0"}' --key release-2.4.0
+t3 workflow list --status paused --tag prod --subject https://github.com/org/repo/pull/412
+t3 workflow show &lt;run-id&gt;
+t3 workflow resume &lt;run-id&gt;
+t3 workflow cancel &lt;run-id&gt; --reason "superseded by hotfix"
+
+# Answer questions, signal channel waits (buffered 7 days before wait), or withdraw asks
+t3 workflow questions --kind ship
+t3 workflow signal '{"choice":"Ship"}' --run &lt;run-id&gt; --wait ship
+t3 workflow signal '{"deploy":"ok"}' --workflow release --channel ci-ready
+t3 workflow withdraw --run &lt;run-id&gt; --wait ship --reason "no longer needed"
+
+# Webhook secret paths &amp; persistent cross-run key-value store
+t3 workflow hooks
+t3 workflow store list
+t3 workflow store set last-release '{"version":"2.4.0"}'</code></pre>
+
+  <div class="callout sky">
+    <div class="callout-title">Skipped Run Retention &amp; Signal Buffering</div>
+    Up to <strong>500</strong> skipped top-level runs are retained per workflow (tune via <strong>Settings &rarr; Labs &rarr; Skipped runs kept</strong> or <code>"workflowSkippedRunsKept"</code> in <code>settings.json</code>). Channel signals sent before a workflow reaches <code>wait()</code> are buffered for <strong>7 days</strong> by default.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 5 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: CHAPTER 5 — PARALLEL SUBAGENTS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Parallel Subagents</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">Subagents, <code>delegate_task</code> &amp; Cross-Machine Delegation</h2>
+  <p class="page-lead">
+    Fan out research, code edits, and second-opinion reviews in parallel across models, isolated git worktrees, and linked remote machines without leaving your parent thread.
+  </p>
+
+  <h3>Two Subagent Architectures</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 21%;">Subagent Type</th>
+        <th style="width: 34%;">How It Starts</th>
+        <th style="width: 21%;">Interactive?</th>
+        <th style="width: 24%;">Approval Routing</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>T3-delegated subagent</strong></td>
+        <td>Parent agent calls <code>delegate_task</code>—can pick another provider/model, an isolated git worktree, or a linked remote machine.</td>
+        <td><strong>Yes</strong> &mdash; has its own full composer for follow-up steering.</td>
+        <td>In the child thread and surfaced through the parent thread.</td>
+      </tr>
+      <tr>
+        <td><strong>Provider-native subagent</strong></td>
+        <td>Spawned internally by Claude, Codex, Grok Build, Antigravity, fx, or Pi inside its own runtime.</td>
+        <td><strong>Read-only</strong> &mdash; send steering messages to the parent thread instead.</td>
+        <td>Bubbles up to the parent thread tagged with the subagent's name.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Multi-Model &amp; Cross-Machine Delegation Flow</h3>
+  <div class="figure-box" style="background:#070b18; padding:10px 12px;">
+    <svg viewBox="0 0 700 148" width="100%" height="148" xmlns="http://www.w3.org/2000/svg">
+      <!-- Parent Thread -->
+      <rect x="12" y="24" width="176" height="100" rx="8" fill="#111834" stroke="#6366f1" stroke-width="1.6"/>
+      <text x="100" y="45" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Parent Thread</text>
+      <text x="100" y="60" text-anchor="middle" fill="#c7d2fe" font-size="7.3">Prompt: "Review with @opus</text>
+      <text x="100" y="72" text-anchor="middle" fill="#c7d2fe" font-size="7.3">and benchmark on @linux-box"</text>
+      <rect x="24" y="84" width="152" height="28" rx="5" fill="#070b18" stroke="#4f46e5"/>
+      <text x="100" y="101" text-anchor="middle" fill="#38bdf8" font-size="7.5" font-weight="700">Owns PR Watch &amp; Stop</text>
+
+      <!-- Fan-out arrows -->
+      <path d="M188 52 L248 30" stroke="#38bdf8" stroke-width="1.8"/>
+      <polygon points="246,26 255,28 249,35" fill="#38bdf8"/>
+      <path d="M188 74 L248 74" stroke="#34d399" stroke-width="1.8"/>
+      <polygon points="248,69 256,74 248,79" fill="#34d399"/>
+      <path d="M188 96 L248 118" stroke="#f59e0b" stroke-width="1.8"/>
+      <polygon points="249,113 255,120 246,122" fill="#f59e0b"/>
+
+      <!-- Child 1 -->
+      <rect x="256" y="10" width="234" height="36" rx="6" fill="#0d1b38" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="373" y="25" text-anchor="middle" fill="#ffffff" font-size="8.0" font-weight="700">Child A: @opus:opencode (Alternate Model)</text>
+      <text x="373" y="38" text-anchor="middle" fill="#7dd3fc" font-size="6.9">Interactive composer &bull; Permission &le; parent</text>
+
+      <!-- Child 2 -->
+      <rect x="256" y="56" width="234" height="36" rx="6" fill="#082420" stroke="#10b981" stroke-width="1.4"/>
+      <text x="373" y="71" text-anchor="middle" fill="#ffffff" font-size="8.0" font-weight="700">Child B: Isolated Git Worktree</text>
+      <text x="373" y="84" text-anchor="middle" fill="#a7f3d0" font-size="6.9">Parallel edits &amp; tests with zero index collision</text>
+
+      <!-- Child 3 -->
+      <rect x="256" y="102" width="234" height="36" rx="6" fill="#1f160c" stroke="#f59e0b" stroke-width="1.4"/>
+      <text x="373" y="117" text-anchor="middle" fill="#ffffff" font-size="8.0" font-weight="700">Child C: Linked Remote Machine</text>
+      <text x="373" y="130" text-anchor="middle" fill="#fde68a" font-size="6.9">Regular host thread &bull; Watch live (read-only)</text>
+
+      <!-- Return arrows -->
+      <path d="M490 28 L536 62" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <path d="M490 74 L536 74" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <path d="M490 120 L536 86" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+      <!-- Wake Parent -->
+      <rect x="536" y="38" width="152" height="72" rx="8" fill="#181236" stroke="#a855f7" stroke-width="1.5"/>
+      <text x="612" y="60" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Wake Parent</text>
+      <text x="612" y="75" text-anchor="middle" fill="#e9d5ff" font-size="7.1">Returns structured result</text>
+      <text x="612" y="88" text-anchor="middle" fill="#e9d5ff" font-size="7.1">Opens in Right Panel tab</text>
+      <text x="612" y="100" text-anchor="middle" fill="#c4b5fd" font-size="6.8">(Cmd/Ctrl-click = main)</text>
+    </svg>
+  </div>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Targeting &amp; Inspection Controls</div>
+      <ul style="font-size:7.9pt; margin:0; padding-left:15px;">
+        <li><strong>Inline <code>@model</code> mention:</strong> Type <code>@opus</code> or <code>@opus:opencode</code> in your prompt to tell the agent which model to delegate to without changing the current thread's model.</li>
+        <li><strong>Inspect timeline:</strong> Click a subagent card in chat or open <strong>Agents</strong> in the thread header.</li>
+        <li><strong>Panel placement:</strong> Opens as a tab in the right panel by default (<code>Cmd</code>/<code>Ctrl</code>-click or middle-click opens in main view). Configure via <strong>Settings &rarr; Chat &rarr; Open subagents and side chats in</strong>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">2</span> Guardrails, Stopping &amp; Linked Hosts</div>
+      <ul style="font-size:7.9pt; margin:0; padding-left:15px;">
+        <li><strong>Permission ceiling:</strong> A delegated subagent can never exceed its parent thread's permission mode.</li>
+        <li><strong>Stop &amp; archive:</strong> Pressing <strong>Stop</strong> on a parent thread also stops its delegated subagents. Wait for or cancel active delegated tasks before archiving the parent.</li>
+        <li><strong>PR watching:</strong> Subagents cannot watch pull requests—the parent thread owns PR watch events.</li>
+        <li><strong>Linked machines:</strong> Runs a regular thread on the remote host and wakes the parent when done; watch live (read-only) without pairing directly.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 6 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 7: CHAPTER 6 — MCP SERVERS & SKILLS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; MCP &amp; Skills</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">MCP Servers, OAuth Gateway &amp; Per-Project Overrides</h2>
+  <p class="page-lead">
+    Configure MCP servers once in <strong>Settings &rarr; Tools</strong> or <code>~/.t3/userdata/settings.json</code> and fan them out to every supported agent without modifying each provider's native config files.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Discovery, Secrets &amp; Naming</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Found in your agents:</strong> Settings &rarr; Tools discovers servers configured in Claude, Codex, Grok Build, Kiro, Antigravity, and fx. Click <strong>Add</strong> to copy into T3 (<code>${NAME}</code> refs copy; hardcoded secrets do not—T3 prompts again).</li>
+        <li><strong>Secret store:</strong> Values marked <strong>Secret</strong> (or saved via an agent's private card) store in T3's secret store and appear as <code>"valueRedacted": true</code>. Keep that line intact; renaming a server requires re-saving its keys.</li>
+        <li><strong>Server names:</strong> Lowercase letter start; lowercase letters, digits, <code>-</code>, <code>_</code>; max 48 chars. Reserved: <code>t3-code</code> and <code>t3-code-direct</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">2</span> OAuth &amp; MCP Gateway (Labs)</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Standard OAuth:</strong> First agent session shows a <strong>Sign in</strong> notice automatically.</li>
+        <li><strong>Custom OAuth client:</strong> For providers like Google, fill <strong>OAuth client</strong> in Settings &rarr; Tools or set <code>oauth: { clientId, clientSecret }</code>.</li>
+        <li><strong>Settings &rarr; Labs &rarr; MCP gateway:</strong> When ON, T3 signs in itself and proxies OAuth servers to every eligible agent, keeping tokens out of agent configs. When OFF, only Claude and Codex use <code>oauth</code>.</li>
+        <li><strong>Env expansion:</strong> <code>${NAME}</code>, <code>${NAME:-default}</code>, <code>${env:NAME}</code> resolve from T3's env + macOS/Linux login shell. Unset vars drop the server (logged).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Environment Config &amp; Per-Project Overrides (<code>~/.t3/userdata/settings.json</code>)</h3>
+  <pre><code>{
+  "mcpServers": {
+    "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"] },
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" }
+    },
+    "gmail": {
+      "url": "https://gmailmcp.googleapis.com/mcp/v1",
+      "oauth": { "clientId": "1234-abc.apps.googleusercontent.com", "clientSecret": "${GMAIL_CLIENT_SECRET}" }
+    }
+  },
+  "disabledSkills": ["grill-me"],
+  "projectSettingsOverrides": {
+    "&lt;project-id&gt;": {
+      "mcpServers": { "github": { "enabled": false }, "tracker": { "command": "tracker-mcp" } },
+      "disabledSkills": { "grill-me": false, "prepare-pr": true }
+    }
+  }
+}</code></pre>
+
+  <h3>Provider Compatibility Matrix</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Agent / Provider</th>
+        <th style="width: 28%;">T3 MCP Servers</th>
+        <th style="width: 24%;">URL / OAuth Servers</th>
+        <th style="width: 24%;"><code>disabledSkills</code></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Claude Code &amp; Codex</strong></td>
+        <td>Full support (command + URL)</td>
+        <td>Direct OAuth or MCP gateway</td>
+        <td>Supported (exact skill name)</td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode (1.x)</strong></td>
+        <td>When T3 starts OpenCode server (not URL-attached)</td>
+        <td>Via MCP gateway</td>
+        <td>Supported (exact skill name)</td>
+      </tr>
+      <tr>
+        <td><strong>Grok Build &amp; ACP (Kiro, Antigravity)</strong></td>
+        <td>Supported</td>
+        <td>Command servers + gateway OAuth if URL unsupported</td>
+        <td>Not supported (agent sees skill)</td>
+      </tr>
+      <tr>
+        <td><strong>Muse Code &amp; Pi</strong></td>
+        <td>Not supported yet</td>
+        <td>Not supported yet</td>
+        <td>Not supported</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 7 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 8: CHAPTER 7 — OUTSIDE AGENTS & HOST SCRIPTS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Outside Agents &amp; CLI</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">Outside Agents over MCP, Events &amp; <code>t3 thread</code> Scripts</h2>
+  <p class="page-lead">
+    Connect terminal CLIs (Claude Code, Codex), ChatGPT, or custom OAuth MCP clients to your T3 Code environment—or drive threads directly from local shell scripts with zero OAuth overhead.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Connecting External MCP Clients</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">Run <strong>Use T3 Code in another app (MCP)</strong> from <code>Cmd/Ctrl+K</code> or open <strong>Settings &rarr; Sharing &amp; access</strong> to copy <code>https://&lt;environment-address&gt;/mcp</code> (or <strong>Settings &rarr; Environments &rarr; Copy MCP URL</strong> for a saved remote).</p>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li>Cloud assistants (ChatGPT/Claude) require <strong>T3 Connect</strong> enabled.</li>
+        <li>OAuth requires <code>https://</code> or <code>localhost</code> (plain <code>http://</code> LAN/Tailscale cannot complete OAuth).</li>
+        <li>Enable <strong>Settings &rarr; Labs &rarr; Linked environments</strong> to reach linked machines through one MCP endpoint.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">2</span> Approval Tiers &amp; 30-Day Grants</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">First sign-in is approved via T3 Connect account, an authorized browser, or a one-time pairing code (<strong>Settings &rarr; Sharing &amp; access</strong> / <code>t3 auth pairing create</code>). Grants last <strong>30 days</strong> and can be revoked anytime.</p>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Read only:</strong> Inspect projects, threads, providers, and models.</li>
+        <li><strong>Supervised &rarr; Full access:</strong> Launch, message, and stop threads up to granted mode. Workflow management &amp; approval-skipping modes require <strong>Full access</strong> (or policy max).</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code># Connect Claude Code or Codex over OAuth HTTP MCP (add --no-browser on headless hosts)
+claude mcp add --transport http t3 https://&lt;environment-address&gt;/mcp &amp;&amp; claude mcp login t3
+codex mcp add t3 --url https://&lt;environment-address&gt;/mcp &amp;&amp; codex mcp login t3
+
+# Host scripts on the server machine itself (no OAuth required)
+id=$(t3 thread start . "Find why the tests are slow" --worktree main --provider codex --option reasoningEffort=high)
+t3 thread send "$id" "Now fix it" --wait --json
+t3 thread show "$id" &amp;&amp; t3 thread list</code></pre>
+
+  <h3>Outside MCP Tools, Event Streams &amp; <code>t3 thread</code> Flags</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 25%;">Surface</th>
+        <th style="width: 45%;">Key Tools / Flags</th>
+        <th style="width: 30%;">Operational Limits</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Outside MCP Tools</strong></td>
+        <td><code>t3_thread_launch</code>, <code>t3_thread_wait</code>, <code>t3_thread_read</code>, <code>t3_thread_list</code> (pass <code>projectId</code>, <code>threadId</code>, or <code>allProjects: true</code>).</td>
+        <td>Inside-only tools (<code>delegate_task</code>, <code>create_threads</code>, <code>request_secret</code>, <code>html_render</code>, <code>preview_*</code>, <code>device_*</code>, <code>t3_worktree_handoff</code>) are blocked externally.</td>
+      </tr>
+      <tr>
+        <td><strong>MCP Events</strong></td>
+        <td><code>io.modelcontextprotocol/events</code> &mdash; poll, stream, or subscribe via HTTPS webhooks for turn, approval, guest, PR watch, and workflow milestones.</td>
+        <td>Up to <strong>1-hour</strong> webhook leases; latest <strong>1,000</strong> milestones buffered in memory. For local testing set <code>T3CODE_MCP_WEBHOOK_ALLOWED_HOSTS=localhost,127.0.0.1</code>.</td>
+      </tr>
+      <tr>
+        <td><strong><code>t3 thread</code> CLI</strong></td>
+        <td><code>--worktree &lt;base&gt;</code>, <code>--title</code> / <code>--generate-title</code>, <code>--provider</code>, <code>--model</code>, <code>--option id=value</code> (e.g. <code>effort=high</code>), <code>-</code> for stdin.</td>
+        <td><code>--wait</code> prints reply and exits <code>1</code> on failure/stop or <code>2</code> when waiting for user input. Add <code>--json</code> for structured output with thread ID.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 8 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 9: CHAPTER 8 — LINEAR & JIRA TRACKERS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Issue Trackers</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">Linear &amp; Jira Cloud Issue Tracker Integration</h2>
+  <p class="page-lead">
+    Open <strong>Issues</strong> from the sidebar utility row or <strong>Open issues</strong> in the command palette to browse, filter, save views, comment, transition, and trigger workflows across Git hosts, Linear, and Jira Cloud.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 19%;">Capability</th>
+        <th style="width: 40%;">Linear (<code>@t3tools/issue-tracker-linear</code>)</th>
+        <th style="width: 41%;">Jira Cloud (<code>@t3tools/issue-tracker-jira</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Auth &amp; Setup</strong></td>
+        <td>Connect an API key in <strong>Settings &rarr; Source control &amp; issues</strong>. Supports multiple Linear accounts and workspaces.</td>
+        <td>Connect site (<code>yourteam.atlassian.net</code>), account email, and Atlassian API token. Supports multiple Jira sites &amp; accounts.</td>
+      </tr>
+      <tr>
+        <td><strong>Project Binding</strong></td>
+        <td>Bind one or more Linear teams per project. Agents file new issues in the <strong>first bound team</strong> unless another is named.</td>
+        <td>Bind one or more Jira projects per T3 project. New issues are created as type <strong>Task</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>API &amp; Rich Text</strong></td>
+        <td>Typed GraphQL queries (<code>T3Viewer</code>, <code>T3Issues</code>, <code>T3Issue</code>, <code>T3Comments</code>, <code>T3Team</code>) with native Markdown bodies and attachments.</td>
+        <td>Jira Cloud REST API with bidirectional Atlassian Document Format (ADF) conversion (<code>adf.ts</code>) for descriptions and comments.</td>
+      </tr>
+      <tr>
+        <td><strong>State Transitions</strong></td>
+        <td>Maps Linear team workflow states (triage, backlog, unstarted, started, completed, cancelled), labels, and reactions.</td>
+        <td>Issues move strictly along their Jira workflow transitions. Reactions and linked pull requests are not available.</td>
+      </tr>
+      <tr>
+        <td><strong>URL &amp; Special Modes</strong></td>
+        <td>Any issue linked by full URL needs no project binding—even <strong>No project</strong> threads can open and update it within account permissions.</td>
+        <td>On <strong>Jira Service Management (JSM)</strong> issues, comments default to <strong>Internal note</strong> (hidden from customers) unless switched to <strong>Reply to customer</strong>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Tracker-Driven Workflow Automation Pipeline</h3>
+  <div class="figure-box" style="background:#070b18; padding:10px 12px;">
+    <svg viewBox="0 0 700 132" width="100%" height="132" xmlns="http://www.w3.org/2000/svg">
+      <rect x="12" y="24" width="144" height="84" rx="7" fill="#111834" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="84" y="46" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">1. Issue Poller</text>
+      <text x="84" y="62" text-anchor="middle" fill="#c7d2fe" font-size="7.1">Linear / Jira / GitHub</text>
+      <text x="84" y="75" text-anchor="middle" fill="#a5b4fc" font-size="6.9">Polled ~every minute</text>
+      <text x="84" y="88" text-anchor="middle" fill="#a5b4fc" font-size="6.9">New issues post-load</text>
+
+      <path d="M156 66 L186 66" stroke="#818cf8" stroke-width="1.8"/>
+      <polygon points="186,61 194,66 186,71" fill="#818cf8"/>
+
+      <rect x="194" y="24" width="148" height="84" rx="7" fill="#0d1b38" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="268" y="46" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">2. Bind Subject</text>
+      <text x="268" y="62" text-anchor="middle" fill="#7dd3fc" font-size="7.1">yield* subject(issue)</text>
+      <text x="268" y="75" text-anchor="middle" fill="#bae6fd" font-size="6.9">Links run in Issues UI</text>
+      <text x="268" y="88" text-anchor="middle" fill="#bae6fd" font-size="6.9">&amp; --subject CLI filter</text>
+
+      <path d="M342 66 L372 66" stroke="#34d399" stroke-width="1.8"/>
+      <polygon points="372,61 380,66 372,71" fill="#34d399"/>
+
+      <rect x="380" y="24" width="144" height="84" rx="7" fill="#082420" stroke="#10b981" stroke-width="1.5"/>
+      <text x="452" y="46" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">3. Fix &amp; PR</text>
+      <text x="452" y="62" text-anchor="middle" fill="#a7f3d0" font-size="7.1">agent() in worktree</text>
+      <text x="452" y="75" text-anchor="middle" fill="#6ee7b7" font-size="6.9">pullRequests.wait()</text>
+      <text x="452" y="88" text-anchor="middle" fill="#6ee7b7" font-size="6.9">CI check settlement</text>
+
+      <path d="M524 66 L554 66" stroke="#f59e0b" stroke-width="1.8"/>
+      <polygon points="554,61 562,66 554,71" fill="#f59e0b"/>
+
+      <rect x="562" y="24" width="126" height="84" rx="7" fill="#1f160c" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="625" y="46" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">4. Transition</text>
+      <text x="625" y="62" text-anchor="middle" fill="#fde68a" font-size="7.1">step() updates issue</text>
+      <text x="625" y="75" text-anchor="middle" fill="#fcd34d" font-size="6.9">Posts PR link comment</text>
+      <text x="625" y="88" text-anchor="middle" fill="#fcd34d" font-size="6.9">Moves workflow state</text>
+    </svg>
+  </div>
+
+  <div class="callout amber" style="margin-top: 5px;">
+    <div class="callout-title">Jira Service Management Safety Default</div>
+    When commenting on a Jira Service Management ticket from T3 Code, every comment defaults to an <strong>Internal note</strong> so draft investigations never leak to external customers. Explicitly toggle <strong>Reply to customer</strong> only when publishing a customer-facing response.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 9 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 10: CHAPTER 9 — HANDOFFS & PROMPT LINKS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Handoffs &amp; Links</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">Portable Context Handoffs &amp; One-Click Prompt Links</h2>
+  <p class="page-lead">
+    Switch models mid-thread without losing momentum, recover automatically from context-window limits, and share prefilled repair prompts in PR comments via safe <code>app.t3.codes</code> links.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> What Transfers in a Portable Handoff</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Triggered by:</strong> Switching providers mid-thread, continuing after a portable restart, forking an unresumable session, or overflowing context (auto-starts a fresh session—no manual <code>/compact</code> needed).</li>
+        <li><strong>Included:</strong> Short threads transfer intact. Long threads prioritize the original request, recent user/assistant turns (including interrupted partial work), and key command outcomes. Your new prompt is <em>never</em> shortened.</li>
+        <li><strong>Excluded:</strong> Reasoning traces, raw tool-call state, and attachments are not copied. Omitted turns remain accessible on demand via T3's thread-reading tool.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">2</span> Token Budgets &amp; Fallback Math</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>History cap:</strong> <code>T3CODE_CONTEXT_HANDOFF_TOKEN_CAP</code> defaults to <code>16000</code> (valid range <code>1024</code>&ndash;<code>64000</code>). Imported history has a separate <strong>64,000-byte</strong> ceiling.</li>
+        <li><strong>Fallback model estimate:</strong> When capacity is unknown, T3 assumes a <strong>128,000-token</strong> window, reserves &ge;16,000 tokens (or 25%) for instructions/tools, and estimates 1 token/UTF-8 byte, 8,192 tokens/image, and 4,096 tokens/other attachment.</li>
+        <li><strong>Background work:</strong> Stays intact during recovery—let it finish or stop it before retrying.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Prompt Links (<code>https://app.t3.codes/new</code>) &amp; Thread Sharing</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 16%;">Parameter</th>
+        <th style="width: 44%;">Accepted Format &amp; Constraints</th>
+        <th style="width: 40%;">Routing Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>prompt</code></td>
+        <td>URL-encoded draft text (up to <strong>8,000</strong> characters). Required unless <code>pr</code> is set.</td>
+        <td>Prefills composer only—<strong>never</strong> auto-sends or changes permission mode, branch, or worktree.</td>
+      </tr>
+      <tr>
+        <td><code>repo</code></td>
+        <td><code>owner/name</code> on GitHub, or full repo URL (GitLab, Bitbucket Cloud, etc.).</td>
+        <td>Opens most recent project for that repo (or offers <strong>Clone</strong> / <strong>Use without project</strong>). Non-GitHub shows host.</td>
+      </tr>
+      <tr>
+        <td><code>provider</code> / <code>model</code></td>
+        <td>Provider ID (e.g. <code>codex</code>, <code>claude</code>) and model ID/name.</td>
+        <td>Applied if configured; otherwise falls back to your default with a notice.</td>
+      </tr>
+      <tr>
+        <td><code>pr</code></td>
+        <td><code>owner/name/123</code> on GitHub or full PR URL on any supported host.</td>
+        <td>Opens the linked PR thread, or prepares a new worktree draft on the PR branch after you confirm checkout.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre><code># Share a one-click fix prompt in a PR comment or Slack message (always opens as a draft)
+https://app.t3.codes/new?prompt=Fix%20the%20build&amp;repo=owner/name&amp;provider=codex&amp;model=gpt-5.5
+https://app.t3.codes/new?pr=owner/name/123&amp;prompt=Fix%20the%20failing%20check
+
+# Prefill an existing thread composer (asks before overwriting an active draft) or share a thread chip
+https://app.t3.codes/&lt;environment&gt;/&lt;thread&gt;?prompt=Re-run%20unit%20tests
+https://app.t3.codes/threads/&lt;environment&gt;/&lt;thread&gt;</code></pre>
+
+  <div class="callout emerald">
+    <div class="callout-title">Invisible-Character Sanitization &amp; Host Validation</div>
+    T3 Code automatically strips invisible characters (zero-width spaces and hidden tag characters) from incoming prompt links and warns you if any were present. Unsupported source control hosts are refused, and <strong>Copy thread</strong> links only open for users connected to that thread's machine.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 10 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 11: CHAPTER 10 — SELF-TRIAGE & RECIPES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Self-Triage &amp; Recipes</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">Automated Issue Triage &amp; Production Automation Recipes</h2>
+  <p class="page-lead">
+    Use T3 Code's built-in triage playbook when diagnosing app problems, and adapt these three verified automation recipes for nightly audits, headless CI runs, and gated issue-to-PR flows.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> In-App &amp; Terminal Issue Triage</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">Open <code>Cmd/Ctrl+K</code> &rarr; <strong>Triage an issue</strong> to launch a no-project thread with the triage playbook attached. Your agent inspects local logs/state, checks your installed version's source and known issues, and drafts a GitHub issue—always asking before applying fixes or posting.</p>
+      <p style="font-size:7.7pt; color:#475569; margin:0;">If the app won't start, run <code>npx t3 triage</code> in a terminal (supports Claude Code, Codex, and standalone Antigravity <code>agy</code> on <code>PATH</code>).</p>
+    </div>
+    <div class="card-dark">
+      <div class="card-title">Terminal Triage Commands</div>
+      <pre style="margin:3px 0 0 0; border:none; padding:4px 6px; background:#070b18;"><code>npx t3 triage
+npx t3 triage --agent codex --model &lt;model-id&gt;
+npx t3 triage --agent antigravity</code></pre>
+    </div>
+  </div>
+
+  <h3>Recipe 1: Nightly Dependency Audit with Human Approval Gate (<code>~/.t3/workflows/deps.ts</code>)</h3>
+  <pre><code>const { workflow, agent, ask, stop, title, every, Tick } = T3;
+
+workflow(
+  "dependency-report",
+  { version: 1, payload: Tick, triggers: [every("1 day")], concurrency: 1 },
+  Effect.fn(function* (tick) {
+    yield* title(`Dependencies ${tick.scheduledAt.slice(0, 10)}`);
+    const audit = yield* agent("audit", {
+      project: "/home/me/app",
+      brief: "List outdated dependencies. Do not modify any files.",
+      returns: Schema.Struct({ outdated: Schema.Array(Schema.Struct({ name: Schema.String, latest: Schema.String })) }),
+    });
+    if (audit.value.outdated.length === 0) return yield* stop("all up to date");
+    const ans = yield* ask("approve-upgrade", {
+      title: `Upgrade ${audit.value.outdated.length} packages?`,
+      choices: ["upgrade", "skip"], data: audit.value, timeout: "2 days",
+    });
+    if (Option.isNone(ans) || ans.value.choice === "skip") return yield* stop("not approved");
+    yield* agent("upgrade", { thread: audit.thread, brief: "Upgrade listed packages and run tests." });
+  }),
+);</code></pre>
+
+  <h3>Recipe 2: Headless CI Script with Exit-Code Handling (<code>t3 thread</code>)</h3>
+  <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+tid=$(t3 thread start . "Run test suite and fix flaky timeouts" --worktree main --generate-title --json | jq -r .threadId)
+t3 thread send "$tid" "Summarize root cause and open draft PR" --wait || rc=$?
+if [ "${rc:-0}" -eq 2 ]; then echo "Thread $tid waiting on human input"; exit 0; fi</code></pre>
+
+  <h3>Recipe 3: Webhook-Triggered Pool-Locked Verification</h3>
+  <pre><code># 1. Inspect generated secret webhook path and prepend your server URL
+t3 workflow hooks
+# 2. Wrap build/test steps inside within("ci-runners", { limit: 2 }, ...) so concurrent hooks queue FIFO
+# 3. Inspect or signal a paused run from CI
+t3 workflow list --status paused &amp;&amp; t3 workflow signal '{"choice":"Ship"}' --run &lt;run-id&gt; --wait ship</code></pre>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 11 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 12: CHAPTER 11 — TROUBLESHOOTING & CHECKLIST ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; Troubleshooting &amp; Pre-Flight</span>
+    <span>T3 Code Workflows, Subagents &amp; Automation</span>
+  </div>
+
+  <h2 class="page-title">Automation Troubleshooting Clinic &amp; Pre-Flight Checklist</h2>
+  <p class="page-lead">
+    Diagnose the most common workflow engine, MCP gateway, outside-agent OAuth, and handoff failures quickly using verified T3 Code error modes.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Symptom</th>
+        <th style="width: 34%;">Root Cause</th>
+        <th style="width: 42%;">Verified Fix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>ReferenceError: step is not defined</code> or runtime mismatch</td>
+        <td>Missing <code>const { step } = T3;</code> destructuring, or explicit <code>import ... from "effect"</code> loaded a second runtime.</td>
+        <td>Remove all <code>effect</code> imports and destructure primitives from the global <code>T3</code> object. Use only erasable TypeScript syntax.</td>
+      </tr>
+      <tr>
+        <td>Workflow file ignored on reload</td>
+        <td>Filename contains spaces/unsupported characters, starts with <code>.</code>, or sits inside a subfolder.</td>
+        <td>Rename using only letters, digits, <code>-</code>, <code>_</code>, <code>.</code> directly under <code>~/.t3/workflows/</code> (keep helpers in subfolders).</td>
+      </tr>
+      <tr>
+        <td>Webhook returns <code>429</code> or fails</td>
+        <td>Exceeded 60 runs/min rate limit, payload &gt;1 MiB, or managed policy disabled webhooks.</td>
+        <td>Throttle caller below 60/min, trim body under 1 MiB, pass delivery-ID headers for dedupe, and verify managed policy.</td>
+      </tr>
+      <tr>
+        <td>MCP server missing from agent session</td>
+        <td>Referenced <code>${VAR}</code> is unset in server env/login shell, or invalid JSON reverted <code>settings.json</code> to defaults.</td>
+        <td>Check server log for the missing variable or JSON parse error; export the variable or save the secret via Settings &rarr; Tools.</td>
+      </tr>
+      <tr>
+        <td>Outside agent OAuth login fails</td>
+        <td>Using a plain <code>http://</code> LAN or Tailscale URL instead of <code>https://</code> or <code>localhost</code>.</td>
+        <td>Enable <strong>T3 Connect</strong> (or HTTPS reverse proxy) and copy the HTTPS endpoint from <strong>Settings &rarr; Sharing &amp; access</strong>.</td>
+      </tr>
+      <tr>
+        <td><code>t3 thread --wait</code> exits <code>2</code></td>
+        <td>Agent paused waiting for human approval or input (not a crash; crashes exit <code>1</code>).</td>
+        <td>Open the thread ID in T3 Code to answer the prompt, or grant the appropriate permission mode before re-running.</td>
+      </tr>
+      <tr>
+        <td>Portable handoff rejected as too large</td>
+        <td>New prompt + attachments alone exceed target model's context window.</td>
+        <td>Shorten the prompt, drop heavy attachments (8,192 tok/image fallback), or switch to a larger-context model.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Production Automation Pre-Flight Checklist</h3>
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">A</span> Workflows &amp; Trackers</div>
+      <ul class="check-list">
+        <li><code>"workflowsEnabled": true</code> enabled on an always-on host (server stays online for active runs).</li>
+        <li>Older workflow <code>version</code> numbers kept defined until all in-flight runs finish or cancel.</li>
+        <li><code>concurrency</code> caps and <code>within()</code> pools set; <code>onEnd</code> cleanup keyed by <code>run.id</code>.</li>
+        <li>Linear teams / Jira projects bound in <strong>Settings &rarr; Source control &amp; issues</strong>; JSM internal note default verified.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">B</span> MCP, Secrets &amp; Outside Access</div>
+      <ul class="check-list">
+        <li>Zero raw API keys in <code>settings.json</code>—every token uses <code>${NAME}</code> or T3's secret store (<code>valueRedacted: true</code>).</li>
+        <li><strong>Settings &rarr; Labs &rarr; MCP gateway</strong> enabled if sharing OAuth MCP servers across non-Claude/Codex agents.</li>
+        <li>Outside MCP clients scoped to least privilege (<strong>Read only</strong> vs <strong>Supervised</strong> vs <strong>Full access</strong>); stale 30-day grants audited.</li>
+        <li><code>t3 workflow hooks</code> secret URLs stored only in webhook sender secrets, never committed to Git.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
+    <span class="page-num">Page 12 of 12</span>
+  </div>
+</section>
+
+</body>
+</html>

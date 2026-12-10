@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>T3 Code Providers &amp; Multi-Model Setup</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">T3 Code Series &bull; Field Guide</div>
+    <h1>T3 Code Providers &amp; <span>Multi-Model Setup</span></h1>
+    <p class="cover-sub">
+      The complete 12-page engineering handbook to configuring Claude Code, Codex, Antigravity, Grok Build, OpenCode, Kiro, Pi, Muse Code, fx, ACP Registry agents, dedicated text generators, and pooled usage quotas across environments.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">10+ Native &amp; ACP Providers</span>
+      <span class="cover-badge">Multi-Account Isolation</span>
+      <span class="cover-badge">Shadow Homes &amp; Routers</span>
+      <span class="cover-badge">Dedicated Text Generators</span>
+      <span class="cover-badge">Pooled Usage &amp; Quotas</span>
+      <span class="cover-badge">CLIProxyAPI &amp; HTTP Hubs</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="Isometric dark-navy multi-model provider router matrix with luminous cyan, violet, and emerald signal conduits feeding distinct AI coding model cores" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Bring-Your-Own Agent Fleet</div>
+      <div class="cover-stat-desc">Drive native Claude, Codex, Antigravity, Grok Build, OpenCode, Kiro, Pi, Muse Code, and fx runtimes alongside any ACP Registry or local ACP binary.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Clean Multi-Account Routing</div>
+      <div class="cover-stat-desc">Isolate work, personal, and OpenRouter presets with <code>CLAUDE_CONFIG_DIR</code>, Codex shadow homes, per-instance env vars, and dedicated text generators.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Unified Usage &amp; Quota Hubs</div>
+      <div class="cover-stat-desc">Track 92-day token costs, map custom model prices, redeem reset credits, and aggregate limits via CLIProxyAPI hubs or custom HTTP quota endpoints.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: CHAPTER 1 — MENTAL MODEL & ARCHITECTURE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Foundations</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">The T3 Code Multi-Provider Architecture</h2>
+  <p class="page-lead">
+    T3 Code separates its UI and thread orchestration from the underlying model runtimes. Every provider runs on your selected environment server using its own CLI, SDK, or ACP adapter while sharing one unified composer, permission model, and usage ledger.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. Multi-Provider Architecture</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. ACP Registry &amp; Local ACP Agents</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. Provider Capability &amp; Auth Matrix</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. Dedicated Text Generation Models</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Claude Code &amp; Multi-Account Setup</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Usage Tracking, Pricing &amp; Filters</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. OpenAI Codex &amp; Shadow Homes</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Quotas, CLIProxyAPI &amp; HTTP Hubs</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Antigravity &amp; Grok Build</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. Troubleshooting &amp; Pre-Flight List</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. OpenCode, Kiro, Pi, Muse &amp; fx</strong></span><span class="toc-pg">p. 7</span></div>
+  </div>
+
+  <div class="grid-3" style="margin: 2px 0 6px 0;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">E</span> Environment-Scoped</div>
+      <p style="font-size:7.8pt; margin:0;">Providers install and authenticate on the server machine (local desktop or remote host). Settings live under <strong>Settings &rarr; Providers</strong> per environment, with per-project enable/disable overrides.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">I</span> Multi-Instance Ready</div>
+      <p style="font-size:7.8pt; margin:0;">Create multiple instances of the same provider (e.g., Work vs. Personal Claude or Codex, or an OpenRouter preset) with isolated config directories, credentials, and environment variables.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">T</span> Task-Split Models</div>
+      <p style="font-size:7.8pt; margin:0;">Keep heavy coding agents for threads and review guides while routing titles, commit messages, PR descriptions, and voice cleanup to fast, low-cost <strong>Text generators</strong>.</p>
+    </div>
+  </div>
+
+  <h3>System Architecture: Composer &rarr; Provider Adapters &rarr; Runtimes &amp; Telemetry</h3>
+  <div class="figure-box" style="background:#070b1a; padding:10px 12px;">
+    <svg viewBox="0 0 700 170" width="100%" height="170" xmlns="http://www.w3.org/2000/svg">
+      <!-- Composer & Settings -->
+      <rect x="10" y="16" width="142" height="138" rx="8" fill="#111834" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="81" y="36" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">T3 Code Clients</text>
+      <text x="81" y="49" text-anchor="middle" fill="#93c5fd" font-size="7.1">Desktop, Web &amp; Mobile</text>
+      <rect x="20" y="59" width="122" height="26" rx="5" fill="#070b1a" stroke="#0284c7"/>
+      <text x="81" y="75" text-anchor="middle" fill="#e0f2fe" font-size="7.6" font-weight="700">Model &amp; Mode Picker</text>
+      <rect x="20" y="90" width="122" height="26" rx="5" fill="#070b1a" stroke="#0284c7"/>
+      <text x="81" y="106" text-anchor="middle" fill="#e0f2fe" font-size="7.6" font-weight="700">$ Skills &amp; / Commands</text>
+      <rect x="20" y="121" width="122" height="24" rx="5" fill="#070b1a" stroke="#6366f1"/>
+      <text x="81" y="136" text-anchor="middle" fill="#c7d2fe" font-size="7.4" font-weight="700">Usage &amp; Limits (mod+u)</text>
+
+      <!-- Arrow 1 -->
+      <path d="M152 85 L186 85" stroke="#38bdf8" stroke-width="2"/>
+      <polygon points="186,80 194,85 186,90" fill="#38bdf8"/>
+
+      <!-- Environment Server -->
+      <rect x="194" y="16" width="154" height="138" rx="8" fill="#12172f" stroke="#a78bfa" stroke-width="1.6"/>
+      <text x="271" y="36" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Environment Server</text>
+      <text x="271" y="49" text-anchor="middle" fill="#c4b5fd" font-size="7.1">Per-Instance Env &amp; Policy</text>
+      <rect x="204" y="59" width="134" height="26" rx="5" fill="#070b1a" stroke="#7c3aed"/>
+      <text x="271" y="75" text-anchor="middle" fill="#ddd6fe" font-size="7.5" font-weight="700">Native Provider Adapters</text>
+      <rect x="204" y="90" width="134" height="26" rx="5" fill="#070b1a" stroke="#7c3aed"/>
+      <text x="271" y="106" text-anchor="middle" fill="#ddd6fe" font-size="7.5" font-weight="700">ACP v2 / v1 Negotiator</text>
+      <rect x="204" y="121" width="134" height="24" rx="5" fill="#070b1a" stroke="#0d9488"/>
+      <text x="271" y="136" text-anchor="middle" fill="#99f6e4" font-size="7.4" font-weight="700">Text Generator Router</text>
+
+      <!-- Arrow 2 -->
+      <path d="M348 85 L382 85" stroke="#34d399" stroke-width="2"/>
+      <polygon points="382,80 390,85 382,90" fill="#34d399"/>
+
+      <!-- Runtimes -->
+      <rect x="390" y="16" width="166" height="138" rx="8" fill="#082022" stroke="#10b981" stroke-width="1.6"/>
+      <text x="473" y="36" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Agent Runtimes</text>
+      <rect x="400" y="47" width="146" height="22" rx="4" fill="#041314" stroke="#059669"/>
+      <text x="473" y="61" text-anchor="middle" fill="#a7f3d0" font-size="7.3" font-weight="700">Claude Code &amp; Codex CLI</text>
+      <rect x="400" y="73" width="146" height="22" rx="4" fill="#041314" stroke="#059669"/>
+      <text x="473" y="87" text-anchor="middle" fill="#a7f3d0" font-size="7.3" font-weight="700">Antigravity &amp; Grok Build</text>
+      <rect x="400" y="99" width="146" height="22" rx="4" fill="#041314" stroke="#059669"/>
+      <text x="473" y="113" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">OpenCode, Kiro, Pi, Muse, fx</text>
+      <rect x="400" y="125" width="146" height="22" rx="4" fill="#041314" stroke="#0d9488"/>
+      <text x="473" y="139" text-anchor="middle" fill="#99f6e4" font-size="7.2" font-weight="700">ACP Registry / Local ACP</text>
+
+      <!-- Arrow 3 -->
+      <path d="M556 85 L584 85" stroke="#fbbf24" stroke-width="2"/>
+      <polygon points="584,80 592,85 584,90" fill="#fbbf24"/>
+
+      <!-- Telemetry & Hubs -->
+      <rect x="592" y="16" width="98" height="138" rx="8" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="641" y="36" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Telemetry</text>
+      <rect x="600" y="48" width="82" height="29" rx="4" fill="#100c05" stroke="#b45309"/>
+      <text x="641" y="61" text-anchor="middle" fill="#fde68a" font-size="7.0" font-weight="700">92d Ledger</text>
+      <text x="641" y="72" text-anchor="middle" fill="#cbd5e1" font-size="6.4">Tokens &amp; Cost</text>
+      <rect x="600" y="83" width="82" height="29" rx="4" fill="#100c05" stroke="#b45309"/>
+      <text x="641" y="96" text-anchor="middle" fill="#fde68a" font-size="7.0" font-weight="700">Quota Pool</text>
+      <text x="641" y="107" text-anchor="middle" fill="#cbd5e1" font-size="6.4">Limits &amp; Resets</text>
+      <rect x="600" y="118" width="82" height="28" rx="4" fill="#100c05" stroke="#b45309"/>
+      <text x="641" y="131" text-anchor="middle" fill="#fde68a" font-size="7.0" font-weight="700">External Hubs</text>
+      <text x="641" y="142" text-anchor="middle" fill="#cbd5e1" font-size="6.4">Proxy &amp; HTTP</text>
+    </svg>
+    <div class="figure-caption">Figure 1.1: T3 Code separates client controls from server-side provider adapters, allowing native CLIs, ACP agents, and API text generators to coexist cleanly.</div>
+  </div>
+
+  <div class="callout cyan" style="margin-top: 5px;">
+    <div class="callout-title">Security Principle: Credentials Stay on the Server</div>
+    Provider logins live in each agent's own credential store or in per-instance <strong>Environment variables</strong> (marked <strong>Sensitive</strong>). T3 Code never asks for your Claude or Google passwords, and API keys for Antigravity are stored outside <code>settings.json</code>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 2 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: CHAPTER 2 — PROVIDER CAPABILITY & AUTH MATRIX ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; Selection Matrix</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">Provider Capability, Auth &amp; Permission Matrix</h2>
+  <p class="page-lead">
+    Every provider integrates with T3 Code's permission modes (<code>mod+shift+a</code>), session lifecycle, and usage telemetry slightly differently. Use this matrix to choose the right runtime for each workload.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 14%;">Provider</th>
+        <th style="width: 19%;">Runtime &amp; Min Version</th>
+        <th style="width: 24%;">Auth &amp; Account Isolation</th>
+        <th style="width: 21%;">Permission Modes</th>
+        <th style="width: 22%;">Key Capabilities</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Claude Code</strong></td>
+        <td>Anthropic CLI (auto-installed via Welcome)</td>
+        <td>Browser (claude.ai), Console, <code>claude auth login</code>; isolate via <code>CLAUDE_CONFIG_DIR</code></td>
+        <td>Supervised, Auto-accept, Native Auto, Full access</td>
+        <td>Auto/idle compaction, MCP OAuth, <code>--chrome</code>, OpenRouter preset</td>
+      </tr>
+      <tr>
+        <td><strong>Codex</strong></td>
+        <td>OpenAI Codex CLI or built-in ChatGPT runtime</td>
+        <td>ChatGPT browser/device code, API key, <code>codex login</code>; share threads via <strong>shadow home</strong></td>
+        <td>Supervised, Auto-accept, Auto, Full access</td>
+        <td>Image gen, async questions, Daybreak, <code>/feedback</code>, Fast/Ultrafast (CLI)</td>
+      </tr>
+      <tr>
+        <td><strong>Antigravity</strong></td>
+        <td>Google <code>agy</code> 1.5.1+ (1.5.22+ rec.) or 1.25+ GiB managed</td>
+        <td>Google, Gemini Enterprise, Gemini API key, Vertex AI / ADC; multi-instance</td>
+        <td>Supervised, Auto-accept, Auto (plan-dep.), Full access*</td>
+        <td>Claude/GPT/Gemini models, <code>/plan</code>, <code>/goal</code>, native audio/video, <code>agy usage</code></td>
+      </tr>
+      <tr>
+        <td><strong>Grok Build</strong></td>
+        <td>Bundled Cursor SDK (Node.js 22.13+); ID: <code>cursor</code></td>
+        <td>Browser sign-in or <code>CURSOR_API_KEY</code> (overrides browser); per-instance login</td>
+        <td>Supervised, Auto-accept*, Auto, Full access (SDK sandbox)</td>
+        <td>Read-only <code>task</code> subagents, portable fork handoffs, <code>~/.cursor/mcp.json</code></td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode</strong></td>
+        <td>1.14.19+ (limited) or 2.0.18+ (<code>@opencode/cli</code>)</td>
+        <td>Server auth + managed local server or external Server URL + password</td>
+        <td>Supervised, Auto-accept, Full access (Auto = Supervised)</td>
+        <td><code>opencode.json</code> compaction &amp; project models, Go/Console usage limits</td>
+      </tr>
+      <tr>
+        <td><strong>Kiro</strong></td>
+        <td>Kiro CLI (V3 engine) via <code>cli.kiro.dev</code></td>
+        <td><code>kiro-cli login</code> or <code>KIRO_API_KEY</code> (Pro+)</td>
+        <td>Supervised &amp; Full access only (Autopilot)</td>
+        <td>Custom user agents (<code>~/.kiro/agents</code>), Reasoning effort, native forks</td>
+      </tr>
+      <tr>
+        <td><strong>Pi</strong></td>
+        <td>Pi 0.84.3+ (Node.js 22.19+)</td>
+        <td><code>pi</code> then <code>/login</code> on server, or provider API key env var</td>
+        <td>Supervised, Auto-accept edits, Full access (no Auto)</td>
+        <td><code>serviceTiers</code> speed picker, extension UI dialogs, native session rewind</td>
+      </tr>
+      <tr>
+        <td><strong>Muse Code</strong></td>
+        <td>Muse Code CLI (disabled by default)</td>
+        <td><code>muse login</code> on host, or per-instance <code>META_API_KEY</code></td>
+        <td>Supervised, Auto (Muse reviewer), Full access (no Auto-accept)</td>
+        <td>T3 MCP tools, session/weekly limits; no rewind or <code>$</code> skills menu</td>
+      </tr>
+      <tr>
+        <td><strong>fx</strong></td>
+        <td>fx 0.0.13+ (0.0.14+ for Full access)</td>
+        <td><code>fx login</code> on host (shared across fx instances on same machine)</td>
+        <td>Supervised, Auto, Full access (0.0.14+; no Auto-accept)</td>
+        <td>Vercel AI Gateway, Codex, Grok &amp; custom backends; <code>~/.fx/mcp.json</code></td>
+      </tr>
+      <tr>
+        <td><strong>ACP Registry</strong></td>
+        <td>ACP v2 preview / v1 auto-negotiated</td>
+        <td>Browser sign-in, in-app terminal sign-in, or instance API key env vars</td>
+        <td>Supervised, Auto-accept edits, Auto &amp; Full access</td>
+        <td>SHA-256 registry install, local ACP commands, <code>List sessions</code> import</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 2px;">
+    <div class="callout">
+      <div class="callout-title">Permission Mode Nuances to Remember</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:14px;">
+        <li><strong>Default for new threads</strong> is <strong>Full access</strong> (configured in <strong>Settings &rarr; Threads &rarr; New threads &rarr; Permissions</strong>; projects can override, managed policies can cap).</li>
+        <li><strong>Antigravity</strong> may still surface native approval prompts even in Full access.</li>
+        <li><strong>Grok Build on Windows</strong> lacks an SDK filesystem sandbox, so Auto-accept edits cannot start on Windows.</li>
+      </ul>
+    </div>
+    <div class="callout amber">
+      <div class="callout-title">Git Push Hook Guard (Below Full Access)</div>
+      <p style="font-size:7.8pt; margin:0;">
+        When any agent below <strong>Full access</strong> opens a PR via T3 Code's built-in tool and pushing would trigger local Git hooks (<code>pre-push</code>, <code>reference-transaction</code>, or <code>hook.&lt;name&gt;.command</code>), T3 Code prompts you every time—naming the branch and hook files—with no "always allow" shortcut. Plan mode prompts too.
+      </p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 3 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: CHAPTER 3 — CLAUDE CODE DEEP DIVE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Claude Code</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">Claude Code: Multi-Account, Compaction &amp; Routers</h2>
+  <p class="page-lead">
+    T3 Code drives your Claude Code installation, login, skills, plugins, and MCP OAuth flows directly. Use separate <code>CLAUDE_CONFIG_DIR</code> directories to run work, personal, and OpenRouter presets side by side without touching <code>HOME</code>.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Guided Setup &amp; Sign-In</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li>Click <strong>Set up</strong> on the Welcome page or open <strong>Settings &rarr; Providers &rarr; Claude Code</strong>. T3 Code runs Anthropic's installer if missing.</li>
+        <li>Choose <strong>Claude subscription</strong> or <strong>Anthropic Console</strong> at <code>claude.ai</code>. For remote devices, paste the sign-in code into T3 Code, or run <code>claude auth login</code> in a terminal.</li>
+        <li>Add <code>--chrome</code> to <strong>Launch arguments</strong> to enable the Claude in Chrome extension (direct Anthropic <code>/login</code> only; unsupported on API keys, <code>setup-token</code>, Bedrock/Vertex, or WSL).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Steering, Tasks, Skills &amp; MCP</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Steering:</strong> Follow-ups wait for active tool calls, then enter the same turn (or queue for the next turn if Claude exits).</li>
+        <li><strong>Task lists:</strong> Set <code>CLAUDE_CODE_ENABLE_TODO_TOOLS=1</code> in <strong>Environment &rarr; Variables</strong> to render Claude's todo progress in threads.</li>
+        <li><strong>Skills (<code>$</code>):</strong> Loaded from <code>&lt;CLAUDE_CONFIG_DIR&gt;/skills</code>, project <code>.claude/skills</code> (config dir wins collisions), and enabled plugins (e.g., <code>plugin:review</code>).</li>
+        <li><strong>MCP OAuth:</strong> Click <strong>Sign in</strong> on the thread notice, approve in browser, paste redirect URL into <strong>Finish sign-in</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Multi-Account Isolation &amp; OpenRouter Preset</h3>
+  <pre><code># Create a second isolated Claude account (never override HOME so keychain paths stay intact)
+mkdir -p ~/.claude_personal
+CLAUDE_CONFIG_DIR=~/.claude_personal claude auth login
+# Then in Settings -> Providers -> Add Claude instance: set CLAUDE_CONFIG_DIR path = ~/.claude_personal</code></pre>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div>
+      <table class="clean-table" style="margin:0;">
+        <thead>
+          <tr>
+            <th style="width: 44%;">OpenRouter Env Var</th>
+            <th style="width: 56%;">Value (in Instance Environment)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ANTHROPIC_BASE_URL</code></td>
+            <td><code>https://openrouter.ai/api</code></td>
+          </tr>
+          <tr>
+            <td><code>ANTHROPIC_AUTH_TOKEN</code></td>
+            <td>OpenRouter API key (mark <strong>Sensitive</strong>)</td>
+          </tr>
+          <tr>
+            <td><code>ANTHROPIC_API_KEY</code></td>
+            <td>Explicitly empty string</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:7.6pt; color:#475569; margin:4px 0 0 0;">
+        Use a dedicated config dir (e.g., <code>~/.claude_openrouter</code>; run <code>/logout</code> first if it held an Anthropic login) and add unlisted models via <strong>Add custom model</strong>. Put keys in <strong>Environment variables</strong>, never Launch arguments.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">3</span> Compaction Controls (&gt;200k Tokens)</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Auto-compact after:</strong> Set <code>100000</code>&ndash;<code>1000000</code> tokens per instance to summarize earlier without shrinking the context window.</li>
+        <li><strong>Manual:</strong> Send <code>/compact</code> in chat anytime.</li>
+        <li><strong>Compact idle threads</strong> (<strong>Settings &rarr; Providers &rarr; Advanced</strong>):
+          <strong>When you return</strong> (default; shows <strong>Compact</strong> chip after cache expires: ~1h subscription, 5m API/Bedrock/Vertex),
+          <strong>Before the cache expires (beta)</strong> (auto-sends <code>/compact</code> while cached), or <strong>Never</strong>.
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="figure-box" style="background:#070b1a; padding:8px 12px;">
+    <svg viewBox="0 0 700 105" width="100%" height="105" xmlns="http://www.w3.org/2000/svg">
+      <rect x="12" y="14" width="195" height="76" rx="7" fill="#111834" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="109" y="33" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Instance A: Work (Default)</text>
+      <text x="109" y="48" text-anchor="middle" fill="#7dd3fc" font-size="7.3">CLAUDE_CONFIG_DIR: ~/.claude</text>
+      <text x="109" y="63" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Anthropic Subscription + --chrome</text>
+      <text x="109" y="77" text-anchor="middle" fill="#94a3b8" font-size="6.8">Threads stay bound to ~/.claude</text>
+
+      <rect x="252" y="14" width="195" height="76" rx="7" fill="#12172f" stroke="#a78bfa" stroke-width="1.4"/>
+      <text x="349" y="33" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Instance B: Personal</text>
+      <text x="349" y="48" text-anchor="middle" fill="#c4b5fd" font-size="7.3">CLAUDE_CONFIG_DIR: ~/.claude_personal</text>
+      <text x="349" y="63" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Separate claude.ai login &amp; skills</text>
+      <text x="349" y="77" text-anchor="middle" fill="#94a3b8" font-size="6.8">System keychain path preserved</text>
+
+      <rect x="492" y="14" width="195" height="76" rx="7" fill="#082022" stroke="#34d399" stroke-width="1.4"/>
+      <text x="589" y="33" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Instance C: OpenRouter</text>
+      <text x="589" y="48" text-anchor="middle" fill="#6ee7b7" font-size="7.3">CLAUDE_CONFIG_DIR: ~/.claude_openrouter</text>
+      <text x="589" y="63" text-anchor="middle" fill="#cbd5e1" font-size="7.0">ANTHROPIC_BASE_URL + AUTH_TOKEN</text>
+      <text x="589" y="77" text-anchor="middle" fill="#94a3b8" font-size="6.8">ANTHROPIC_API_KEY="" + custom models</text>
+    </svg>
+    <div class="figure-caption">Figure 3.1: Existing Claude threads can only switch between instances sharing the same <code>CLAUDE_CONFIG_DIR</code>. Paths in <code>--settings</code> and <code>--append-system-prompt-file</code> expand <code>~</code> to the server home.</div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 4 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: CHAPTER 4 — OPENAI CODEX & SHADOW HOMES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; OpenAI Codex</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">OpenAI Codex, Shadow Homes &amp; ChatGPT Connections</h2>
+  <p class="page-lead">
+    T3 Code supports two Codex runtimes: the official <strong>Codex CLI</strong> (full limits, Fast/Ultrafast speeds, shadow homes) and a built-in <strong>ChatGPT account connection</strong>. Master shadow homes to switch accounts mid-thread without losing history.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Four Codex CLI Sign-In Paths</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Same computer:</strong> Click <strong>Set up</strong> on Welcome or <strong>Settings &rarr; Providers &rarr; Add provider &rarr; Codex &rarr; Sign in to Codex</strong>. Installs CLI if missing and opens OpenAI sign-in.</li>
+        <li><strong>Another device:</strong> Uses device code sign-in (enable device code sign-in in ChatGPT security settings the first time).</li>
+        <li><strong>API key:</strong> Choose <strong>API key</strong> as the sign-in method and paste your key.</li>
+        <li><strong>Manual / Custom binary:</strong> Run <code>codex login</code> on the host and add an instance via <strong>Configure manually</strong>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> ChatGPT Account Connection Tradeoffs</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li>Available via <strong>Add provider &rarr; Codex &rarr; Connect a ChatGPT account instead</strong> (runs T3 Code's own Codex runtime).</li>
+        <li><strong>Limits:</strong> Cannot display 5-hour/weekly quotas inside T3 Code (<strong>Manage usage</strong> opens ChatGPT).</li>
+        <li><strong>Speed:</strong> Fast and Ultrafast speeds are unavailable (use Codex CLI sign-in for those).</li>
+        <li><strong>Remote &amp; Upgrade:</strong> Paste the full <code>localhost</code> redirect URL on remote sign-in; click <strong>Use existing CLI</strong> anytime to switch to Codex CLI.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Multi-Account Shadow Home Architecture (Mid-Thread Switching)</h3>
+  <pre><code># 1. Authenticate your secondary account into a fresh shadow directory (do NOT copy ~/.codex into it)
+mkdir -p ~/.codex_personal
+CODEX_HOME=~/.codex_personal codex login
+# 2. If status checks time out on slower hardware, raise the server probe timeout:
+export T3CODE_CODEX_PROBE_TIMEOUT_MS=60000</code></pre>
+
+  <div class="figure-box" style="background:#070b1a; padding:9px 12px;">
+    <svg viewBox="0 0 700 120" width="100%" height="120" xmlns="http://www.w3.org/2000/svg">
+      <!-- Work Instance -->
+      <rect x="12" y="14" width="210" height="40" rx="6" fill="#111834" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="117" y="30" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">Codex Work Instance</text>
+      <text x="117" y="44" text-anchor="middle" fill="#7dd3fc" font-size="7.1">CODEX_HOME: ~/.codex | Shadow: (empty)</text>
+
+      <!-- Personal Instance -->
+      <rect x="12" y="66" width="210" height="40" rx="6" fill="#12172f" stroke="#a78bfa" stroke-width="1.4"/>
+      <text x="117" y="82" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">Codex Personal Instance</text>
+      <text x="117" y="96" text-anchor="middle" fill="#c4b5fd" font-size="7.1">CODEX_HOME: ~/.codex | Shadow: ~/.codex_personal</text>
+
+      <!-- Arrows to shared home -->
+      <path d="M222 34 L286 52" stroke="#38bdf8" stroke-width="1.8"/>
+      <path d="M222 86 L286 68" stroke="#a78bfa" stroke-width="1.8"/>
+
+      <!-- Shared Home -->
+      <rect x="286" y="24" width="186" height="72" rx="7" fill="#082022" stroke="#34d399" stroke-width="1.5"/>
+      <text x="379" y="44" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">Shared ~/.codex State</text>
+      <text x="379" y="60" text-anchor="middle" fill="#a7f3d0" font-size="7.2">Thread sessions &amp; history</text>
+      <text x="379" y="74" text-anchor="middle" fill="#a7f3d0" font-size="7.2">Shared config.toml &amp; skills</text>
+      <text x="379" y="88" text-anchor="middle" fill="#6ee7b7" font-size="6.9">Switch mid-thread via model picker</text>
+
+      <!-- Arrow to shadow auth -->
+      <path d="M472 60 L512 60" stroke="#fbbf24" stroke-width="1.8"/>
+      <polygon points="512,55 520,60 512,65" fill="#fbbf24"/>
+
+      <!-- Shadow Auth -->
+      <rect x="520" y="24" width="168" height="72" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.4"/>
+      <text x="604" y="44" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">File-Based Auth</text>
+      <text x="604" y="60" text-anchor="middle" fill="#fde68a" font-size="7.2">~/.codex_personal/auth.json</text>
+      <text x="604" y="75" text-anchor="middle" fill="#cbd5e1" font-size="6.9">Keep shadow dir fresh</text>
+      <text x="604" y="88" text-anchor="middle" fill="#94a3b8" font-size="6.8">Or use separate CODEX_HOME</text>
+    </svg>
+    <div class="figure-caption">Figure 4.1: Sharing <code>CODEX_HOME</code> with a fresh shadow home (<code>auth.json</code> credential storage) lets Work and Personal accounts continue the exact same thread. Use separate <code>CODEX_HOME</code> paths for complete session isolation.</div>
+  </div>
+
+  <h3>Codex Features, Launch Flags &amp; Slash Commands</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Feature</th>
+        <th style="width: 76%;">Configuration &amp; Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Image Generation</strong></td>
+        <td>Supported when version/model/account allow it. If disabled in Codex config, add <code>-c features.image_generation=true</code> to the instance's <strong>Launch arguments</strong> (applies to new sessions).</td>
+      </tr>
+      <tr>
+        <td><strong>Async Questions &amp; Approvals</strong></td>
+        <td>Codex can ask questions while still working (answer to steer or start a new turn, or dismiss). External app access approvals support one-time, session, or permanent scopes.</td>
+      </tr>
+      <tr>
+        <td><strong>Daybreak &amp; MCP OAuth</strong></td>
+        <td>Cyber-access models expose <strong>Cyber Access</strong> (<code>Standard</code> or <code>Daybreak</code>, from <code>daybreak = true</code> in <code>config.toml</code>). MCP OAuth uses the in-thread <strong>Sign in</strong> &rarr; <strong>Finish sign-in</strong> redirect flow.</td>
+      </tr>
+      <tr>
+        <td><strong>Feedback &amp; Chrome Ext.</strong></td>
+        <td>Send <code>/feedback &lt;description&gt;</code> in a Codex thread to upload logs to OpenAI. OpenAI's Chrome extension requires a browser connection (forward remote ports; T3's built-in preview browser uses a separate session).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 5 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: CHAPTER 5 — ANTIGRAVITY & GROK BUILD ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Antigravity &amp; Grok Build</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">Antigravity (Google ACP) &amp; Grok Build (Cursor SDK)</h2>
+  <p class="page-lead">
+    Two major flagship runtimes use specialized adapters: Google's official Antigravity ACP agent (<code>agy</code>) with native multimodal attachments, and Grok Build running locally through the bundled Cursor SDK.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">A</span> Antigravity Runtime &amp; Updates</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:14px;">
+        <li><strong>Version:</strong> Requires <strong>1.5.1+</strong> (<strong>1.5.22+</strong> recommended for <code>agy usage</code> limits).</li>
+        <li><strong>Resolution:</strong> Prefers compatible <code>agy</code> on <code>PATH</code>; falls back to T3's managed runtime (<strong>1.25+ GiB</strong> disk; macOS, Linux x64/ARM64 glibc/musl, Windows x64/ARM64). Pin a binary via <strong>Binary path</strong>.</li>
+        <li><strong>Updates:</strong> Writable standalone <code>~/.local/bin/agy</code> or <code>%LOCALAPPDATA%\agy\bin\agy.exe</code> and managed runtimes update via the sidebar <strong>Update</strong> button.</li>
+        <li><strong>Planning &amp; Goals:</strong> Supports <code>/plan</code>, <code>/compact</code>, <code>/clear</code>, and <code>/goal &lt;objective&gt;</code> (use <strong>Stop</strong> then tell Antigravity to stop pursuing it; <code>pause</code>/<code>resume</code>/<code>clear</code> unsupported).</li>
+        <li><strong>Subagents &amp; Accounts:</strong> Inspect batched subagents read-only via <strong>Subagent work</strong>. Add separate instances per Google account (shared runtime on disk).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">G</span> Grok Build (Cursor SDK)</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:14px;">
+        <li><strong>Prerequisites:</strong> <strong>Node.js 22.13+</strong> on the server + paid Grok Build plan via browser sign-in or <code>CURSOR_API_KEY</code> (overrides browser login).</li>
+        <li><strong>Provider ID &amp; Migration:</strong> Config provider ID remains <code>cursor</code>. Legacy Grok ACP threads stay readable; continue in Grok Build via portable context handoff.</li>
+        <li><strong>Capabilities:</strong> Streaming text, reasoning, plans, image attachments, mid-turn text steering (attachments or mode changes restart the run), checkpoint rewind, and read-only <code>task</code> subagents.</li>
+        <li><strong>Forking &amp; Cloud:</strong> Forking uses a portable handoff into a fresh session. Cloud agents are not yet supported (runs locally).</li>
+        <li><strong>Sandbox:</strong> Restricted modes enable the SDK sandbox; <strong>Full access</strong> disables it. Windows has no SDK filesystem sandbox (<strong>Auto-accept edits</strong> cannot start on Windows).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Antigravity Sign-In Methods &amp; Multimodal Attachments</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Antigravity Sign-In Method</th>
+        <th style="width: 41%;">Required Credentials</th>
+        <th style="width: 35%;">Skills, MCP &amp; Attachment Rules</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Google account</strong></td>
+        <td>Personal Google browser sign-in (paste temporary code/URL for remote hosts)</td>
+        <td><strong>Project skills order:</strong> <code>.gemini/skills</code> &rarr; <code>.agents/skills</code> &rarr; <code>.agent/skills</code></td>
+      </tr>
+      <tr>
+        <td><strong>Gemini Enterprise</strong></td>
+        <td>Browser sign-in + GCP project + GCP location</td>
+        <td><strong>Global skills:</strong> <code>~/.gemini/config/skills</code> or <code>~/.gemini/antigravity-cli/skills</code></td>
+      </tr>
+      <tr>
+        <td><strong>Gemini API key</strong></td>
+        <td>API key stored outside <code>settings.json</code> (ambient <code>GEMINI_API_KEY</code> ignored)</td>
+        <td><strong>Global MCP:</strong> <code>~/.gemini/config/mcp_config.json</code> (10s startup budget; delegates titles/commits to another ready provider)</td>
+      </tr>
+      <tr>
+        <td><strong>Agent Platform / Vertex AI</strong></td>
+        <td>API key, or GCP project + location with Application Default Credentials</td>
+        <td><strong>Attachments:</strong> Images direct; PDFs/text as docs; audio (AAC/FLAC/MP3/M4A/MP4/OGG/WAV/WebM) &le;20 MiB; 50 MiB total/msg</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Grok Build MCP &amp; OAuth Login (Avoiding the <code>agent</code> Binary Collision)</h3>
+  <pre><code># Grok Build loads ~/.cursor/mcp.json, ~/.cursor/plugins, and (Full access only) project .cursor/mcp.json.
+# Only OAuth MCP servers require the Cursor Agent CLI. If Grok CLI is also installed, disambiguate `agent`:
+which -a agent
+~/.local/bin/agent mcp login &lt;server&gt;
+# Then run "Restart agent session" from the T3 Code command palette after adding skills, plugins, or MCP logins.</code></pre>
+
+  <div class="callout emerald" style="margin-top: 3px;">
+    <div class="callout-title">Antigravity Account Removal Lifecycle</div>
+    <strong>Disable</strong> stops sessions while keeping saved login and history. <strong>Sign out</strong> (or <code>/logout</code> in chat) removes saved login while keeping history. <strong>Remove downloaded runtime</strong> deletes the shared 1.25+ GiB runtime only after all instances are disabled, while preserving credentials.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 6 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 7: CHAPTER 6 — OPENCODE, KIRO, PI, MUSE & FX ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; Extended Providers</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">OpenCode, Kiro, Pi, Muse Code &amp; fx Setup</h2>
+  <p class="page-lead">
+    Beyond the big four, T3 Code natively wraps five specialized CLI coding agents. Each preserves its own auth store, custom agent configs, and compaction hooks on your environment server.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> OpenCode (1.14.19+ &amp; 2.0.18+)</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:14px;">
+        <li><strong>1.x vs 2.x:</strong> 1.x has <em>Limited support</em>. OpenCode 2 ships as <code>@opencode/cli</code> (<code>npm install -g @opencode/cli</code>). Never run 1.x and 2.x side by side—2.x converts the shared database on first run.</li>
+        <li><strong>Managed vs External Server:</strong> Leave <strong>Server URL</strong> empty for a managed local server (uses password or <code>OPENCODE_SERVER_PASSWORD</code>). For local background services, use exact host/port (<code>127.0.0.1</code> for <code>0.0.0.0</code>, <code>[::1]</code> for <code>[::]</code>, not <code>localhost</code>) so T3 can upgrade &amp; restart it.</li>
+        <li><strong>Compaction &amp; Approvals:</strong> Use <code>/compact</code> or configure <code>compaction</code> (<code>auto</code>, <code>buffer</code>, <code>keep.tokens</code>) in <code>opencode.json</code> (2.x). Reading <code>.env</code>/<code>.env.local</code> prompts in restricted modes (<code>.env.example</code> allowed).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Kiro CLI (V3 Engine)</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:14px;">
+        <li><strong>Install &amp; Auth:</strong> <code>curl -fsSL https://cli.kiro.dev/install | bash</code> (or <code>irm 'https://cli.kiro.dev/install.ps1' | iex</code> on Windows 11), then run <code>kiro-cli login</code> or set <code>KIRO_API_KEY</code> (Pro+).</li>
+        <li><strong>Models &amp; Custom Agents:</strong> Defaults to <code>auto</code> with a <strong>Reasoning</strong> effort picker. Select built-in (Spec, Plan) or user agents from <code>~/.kiro/agents</code> (project <code>.kiro/agents</code> not listed yet; thread model overrides agent <code>model</code>).</li>
+        <li><strong>Modes &amp; Forks:</strong> Supports only <strong>Supervised</strong> (prompts + end-of-turn file review) and <strong>Full access</strong> (Autopilot). Native conversation copy for forks; text steers mid-turn, images restart the turn.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">3</span> Pi (0.84.3+, Node.js 22.19+)</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:14px;">
+        <li><strong>Install &amp; Auth:</strong> Install via Pi's installer or <code>npm install -g --ignore-scripts @earendil-works/pi-coding-agent</code>, then run <code>pi</code> and <code>/login</code> (or set model API key in instance env).</li>
+        <li><strong>Extensions &amp; Tiers:</strong> Surfaces <code>serviceTiers</code> as a speed picker; renders extension <code>select</code>, <code>confirm</code>, <code>input</code>, and <code>editor</code> dialogs in the composer.</li>
+        <li><strong>Project Trust:</strong> If Pi skips project skills/extensions/MCP, run <code>pi</code> in that folder (matching <code>PI_CODING_AGENT_DIR</code>) and run <code>/trust</code>, or pass <code>--no-approve</code> in Launch arguments.</li>
+        <li><strong>Launch Args Rule:</strong> <code>--provider</code> must pair with <code>--model</code>; flags altering execution mode or session selection are rejected.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">4</span> Muse Code (Disabled by Default)</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:14px;">
+        <li><strong>Auth &amp; Billing:</strong> Run <code>muse login</code> on the server as the T3 Code user. Provider status does <em>not</em> verify login—signed-out turns fail until you log in.</li>
+        <li><strong>Per-Instance API Key:</strong> T3 ignores inherited server <code>META_API_KEY</code>. Set <code>META_API_KEY</code> in the instance's <strong>Environment</strong> settings to bill via API key and isolate instances.</li>
+        <li><strong>Limits &amp; Modes:</strong> Supports <strong>Supervised</strong>, <strong>Auto</strong> (Muse reviewer), and <strong>Full access</strong> (no Auto-accept edits). Uses T3 MCP tools; loads host <code>muse skills</code> (not in <code>$</code> menu); no conversation rewind.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 5px;">
+    <div class="card-title"><span class="num-badge slate">5</span> fx (0.0.13+; Full Access Requires 0.0.14+)</div>
+    <div class="grid-2" style="gap:10px;">
+      <ul style="font-size:7.6pt; margin:0; padding-left:14px;">
+        <li><strong>Install &amp; Backends:</strong> <code>curl -fsSL https://fx.sh/setup.sh | bash</code>, then <code>fx login</code> (shared across fx instances on the host). Exposes <strong>Vercel AI Gateway</strong>, <strong>Codex</strong>, <strong>Grok</strong>, and custom OpenAI-compatible backends under separate model-picker headings without changing terminal <code>fx provider</code> defaults.</li>
+        <li><strong>Skills &amp; MCP:</strong> Invoke fx skills via <code>$</code> (case-insensitive dedupe); MCP servers load from <code>~/.fx/mcp.json</code>.</li>
+      </ul>
+      <ul style="font-size:7.6pt; margin:0; padding-left:14px;">
+        <li><strong>Modes &amp; Steering:</strong> <strong>Supervised</strong>, <strong>Auto</strong>, and <strong>Full access</strong> (0.0.14+; also updates fx's saved default mode). Steering stops the running turn and answers in the same session.</li>
+        <li><strong>Sub-agents &amp; Limits:</strong> fx does not forward sub-agent permission prompts—use <strong>Auto</strong> or <strong>Full access</strong> so sub-agents do not stall. Does not support T3 text generation (pick another provider).</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code># Quick server setup reference for OpenCode 2, Kiro, Pi, and fx
+npm install -g @opencode/cli                                        # OpenCode 2.x (upgrade without mixing 1.x)
+curl -fsSL https://cli.kiro.dev/install | bash &amp;&amp; kiro-cli login    # Kiro CLI V3
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent     # Pi 0.84.3+ (then run `pi` and `/login`)
+curl -fsSL https://fx.sh/setup.sh | bash &amp;&amp; fx login                # fx 0.0.14+ (standalone updates via `fx upgrade`)</code></pre>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 7 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 8: CHAPTER 7 — ACP REGISTRY & LOCAL ACP AGENTS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; ACP Protocol</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">ACP Registry &amp; Custom Local ACP Agents</h2>
+  <p class="page-lead">
+    Any coding agent implementing the Agent Client Protocol (ACP) can run inside T3 Code—either installed with SHA-256 verification from the official ACP Registry or launched as a custom local command.
+  </p>
+
+  <div class="figure-box" style="background:#070b1a; padding:10px 12px;">
+    <svg viewBox="0 0 700 135" width="100%" height="135" xmlns="http://www.w3.org/2000/svg">
+      <!-- Step 1 -->
+      <rect x="10" y="18" width="146" height="98" rx="7" fill="#111834" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="83" y="38" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">1. Discovery</text>
+      <text x="83" y="54" text-anchor="middle" fill="#7dd3fc" font-size="7.2">Settings &rarr; Providers</text>
+      <text x="83" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Show more &rarr; Registry</text>
+      <text x="83" y="82" text-anchor="middle" fill="#cbd5e1" font-size="7.0">or Local ACP command</text>
+      <text x="83" y="102" text-anchor="middle" fill="#94a3b8" font-size="6.7">Review source &amp; license</text>
+
+      <path d="M156 67 L180 67" stroke="#38bdf8" stroke-width="2"/>
+      <polygon points="180,62 188,67 180,72" fill="#38bdf8"/>
+
+      <!-- Step 2 -->
+      <rect x="188" y="18" width="154" height="98" rx="7" fill="#12172f" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="265" y="38" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">2. Server Install</text>
+      <text x="265" y="54" text-anchor="middle" fill="#c4b5fd" font-size="7.0">&lt;t3-home&gt;/tools/</text>
+      <text x="265" y="67" text-anchor="middle" fill="#c4b5fd" font-size="7.0">&lt;agent-id&gt;/&lt;version&gt;/</text>
+      <text x="265" y="84" text-anchor="middle" fill="#cbd5e1" font-size="7.0">SHA-256 verified install</text>
+      <text x="265" y="102" text-anchor="middle" fill="#94a3b8" font-size="6.7">Or Executable override</text>
+
+      <path d="M342 67 L366 67" stroke="#a78bfa" stroke-width="2"/>
+      <polygon points="366,62 374,67 366,72" fill="#a78bfa"/>
+
+      <!-- Step 3 -->
+      <rect x="374" y="18" width="146" height="98" rx="7" fill="#082022" stroke="#34d399" stroke-width="1.5"/>
+      <text x="447" y="38" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">3. Protocol &amp; Auth</text>
+      <text x="447" y="54" text-anchor="middle" fill="#6ee7b7" font-size="7.2">ACP v2 preview &rarr; v1</text>
+      <text x="447" y="70" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Browser / Terminal / Key</text>
+      <text x="447" y="84" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Agent's own auth store</text>
+      <text x="447" y="102" text-anchor="middle" fill="#94a3b8" font-size="6.7">Background update check</text>
+
+      <path d="M520 67 L544 67" stroke="#34d399" stroke-width="2"/>
+      <polygon points="544,62 552,67 544,72" fill="#34d399"/>
+
+      <!-- Step 4 -->
+      <rect x="552" y="18" width="138" height="98" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="621" y="38" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">4. Thread Runtime</text>
+      <text x="621" y="54" text-anchor="middle" fill="#fde68a" font-size="7.1">Models, / cmds, $ skills</text>
+      <text x="621" y="70" text-anchor="middle" fill="#cbd5e1" font-size="7.0">List sessions import</text>
+      <text x="621" y="84" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Text gen model eligible</text>
+      <text x="621" y="102" text-anchor="middle" fill="#94a3b8" font-size="6.7">Fresh session on rewind</text>
+    </svg>
+    <div class="figure-caption">Figure 7.1: ACP Registry agents install onto your T3 Code server (including remote hosts) and negotiate ACP v2 preview automatically with graceful fallback to ACP v1.</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Adding Registry vs. Local ACP Agents</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>ACP Registry:</strong> Open <strong>Settings &rarr; Providers &rarr; Add provider &rarr; Show more</strong>, search compatible agents, click <strong>Add</strong>, and sign in. Updates check in the background and install on the next provider refresh.</li>
+        <li><strong>Local ACP command:</strong> Under <strong>Show more &rarr; Local ACP command</strong>, enter the executable name/path, <strong>literal arguments</strong> (one per row—no shell expansion, e.g., <code>dsh</code> with <code>--profile</code> and <code>acp</code>), and a display name.</li>
+        <li><strong>Force ACP v1 for Claude ACP:</strong> Set <code>CLAUDE_AGENT_ACP_EXPERIMENTAL_V2=0</code> in the instance's environment overrides if <code>claude-agent-acp</code> needs v1.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Sign-In, Commands &amp; Native Sessions</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Browser sign-in:</strong> Opens the auth URL on your device while the agent runs on the server.</li>
+        <li><strong>Terminal sign-in:</strong> Runs in an in-app server terminal (or uses a response field on mobile).</li>
+        <li><strong>API keys:</strong> Add required variables in the instance's <strong>Environment</strong> settings. Changing a shared login stops active threads for that agent while keeping history.</li>
+        <li><strong>Commands &amp; Import:</strong> Slash commands appear under <strong>Provider</strong> in <code>/</code>; <code>$</code>-prefixed commands appear in <code>$</code>. Expand the provider card, pick a project, and click <strong>List sessions</strong> to import native sessions.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Permissions, Terminals &amp; Checkpoints on ACP Providers</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Area</th>
+        <th style="width: 76%;">Exact T3 Code Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Approval Mapping</strong></td>
+        <td>File reads and searches never wait for approval. <strong>Supervised</strong> prompts in chat; <strong>Auto-accept edits</strong> auto-approves edits inside the thread's folders and asks for everything else; <strong>Auto</strong> and <strong>Full access</strong> approve automatically.</td>
+      </tr>
+      <tr>
+        <td><strong>Agent Sandboxes</strong></td>
+        <td>Registry agents still enforce their own sandbox and approval policies (switchable via their mode picker in model options).</td>
+      </tr>
+      <tr>
+        <td><strong>Terminals</strong></td>
+        <td><strong>Devin</strong> runs commands inside T3 Code terminals; other ACP agents run their own terminals and stream output/exit status back to the thread.</td>
+      </tr>
+      <tr>
+        <td><strong>Checkpoint Rewind</strong></td>
+        <td>File snapshots restore normally. Because ACP agents cannot rewind internal conversation state, the next turn starts a fresh ACP session seeded with the kept conversation history.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 8 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 9: CHAPTER 8 — DEDICATED TEXT GENERATION MODELS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Text Generators</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">Dedicated Text Generation Models &amp; Cost Offloading</h2>
+  <p class="page-lead">
+    By default, T3 Code spins up a full coding-agent session for every thread title, branch name, commit message, PR description, and voice transcript cleanup. Adding a dedicated API text generator makes these background tasks dramatically faster and cheaper.
+  </p>
+
+  <div class="figure-box" style="background:#070b1a; padding:10px 12px;">
+    <svg viewBox="0 0 700 140" width="100%" height="140" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background Tasks -->
+      <rect x="12" y="16" width="188" height="108" rx="7" fill="#111834" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="106" y="36" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Lightweight Text Tasks</text>
+      <text x="106" y="54" text-anchor="middle" fill="#bae6fd" font-size="7.3">&bull; Thread titles &amp; branch names</text>
+      <text x="106" y="70" text-anchor="middle" fill="#bae6fd" font-size="7.3">&bull; Git commit messages</text>
+      <text x="106" y="86" text-anchor="middle" fill="#bae6fd" font-size="7.3">&bull; PR titles &amp; descriptions</text>
+      <text x="106" y="102" text-anchor="middle" fill="#bae6fd" font-size="7.3">&bull; Voice transcript cleanup</text>
+
+      <!-- Arrow to Text Generator -->
+      <path d="M200 70 L248 70" stroke="#34d399" stroke-width="2"/>
+      <polygon points="248,65 256,70 248,75" fill="#34d399"/>
+      <text x="224" y="61" text-anchor="middle" fill="#6ee7b7" font-size="6.9" font-weight="700">direct API</text>
+
+      <!-- Text Generator Pool -->
+      <rect x="256" y="16" width="206" height="108" rx="7" fill="#082022" stroke="#10b981" stroke-width="1.5"/>
+      <text x="359" y="36" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Text Generators (Per Env)</text>
+      <rect x="268" y="45" width="182" height="20" rx="4" fill="#041314" stroke="#059669"/>
+      <text x="359" y="58" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">OpenAI / Anthropic API Key</text>
+      <rect x="268" y="70" width="182" height="20" rx="4" fill="#041314" stroke="#059669"/>
+      <text x="359" y="83" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">OpenRouter (Any Served Model)</text>
+      <rect x="268" y="95" width="182" height="20" rx="4" fill="#041314" stroke="#0d9488"/>
+      <text x="359" y="108" text-anchor="middle" fill="#99f6e4" font-size="7.1" font-weight="700">Custom (Ollama / LM Studio)</text>
+
+      <!-- Separate lane for Review Guides -->
+      <rect x="488" y="16" width="200" height="108" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="588" y="36" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Exception: Review Guides</text>
+      <text x="588" y="55" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">Requires Full Coding Agent</text>
+      <text x="588" y="72" text-anchor="middle" fill="#cbd5e1" font-size="7.1">Codex or Claude only</text>
+      <text x="588" y="88" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Reads PR in read-only checkout</text>
+      <text x="588" y="106" text-anchor="middle" fill="#94a3b8" font-size="6.8">Set in Source control &amp; issues</text>
+    </svg>
+    <div class="figure-caption">Figure 8.1: Offloading metadata generation to direct API or local Ollama endpoints avoids spawning full coding-agent sessions while keeping Claude or Codex for PR Review Guides.</div>
+  </div>
+
+  <h3>Configuring Text Generators &amp; Per-Surface Overrides</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Generator Type</th>
+        <th style="width: 44%;">Setup in Settings &rarr; Providers &rarr; Text generators</th>
+        <th style="width: 32%;">Operational Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>OpenAI / Anthropic</strong></td>
+        <td>Click <strong>Add generator</strong>, select provider, enter API key (supports T3 <strong>Secrets</strong> references).</td>
+        <td>Stored per environment; click <strong>Test</strong> beside any picker to verify credentials.</td>
+      </tr>
+      <tr>
+        <td><strong>OpenRouter</strong></td>
+        <td>Enter an OpenRouter API key to access any fast/cheap model OpenRouter serves.</td>
+        <td>Click <strong>Show models</strong> anytime to refresh the remote catalog.</td>
+      </tr>
+      <tr>
+        <td><strong>Custom (OpenAI-compatible)</strong></td>
+        <td>Enter a base URL such as Ollama (<code>http://localhost:11434/v1</code>) or LM Studio.</td>
+        <td><code>localhost</code> resolves on the <em>environment's server</em>, not your browser device.</td>
+      </tr>
+      <tr>
+        <td><strong>ACP / Coding Agent</strong></td>
+        <td>Select any ready coding agent (including ACP agents, but <em>not</em> fx) in <strong>Text generation model</strong>.</td>
+        <td>Fallback when a generator is disabled or removed; Antigravity delegates if <code>mcp_config.json</code> has servers.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Three Override Locations</div>
+      <ol style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Global Default:</strong> <strong>Settings &rarr; Threads &rarr; Text generation model</strong> (thread titles &amp; fallback).</li>
+        <li><strong>Git &amp; PR Override:</strong> <strong>Settings &rarr; Source control &amp; issues</strong> (commit messages, branch names, PR titles/descriptions).</li>
+        <li><strong>Voice Override:</strong> <strong>Settings &rarr; Voice</strong> (dedicated low-latency model for transcript cleanup).</li>
+      </ol>
+    </div>
+    <div class="callout amber" style="margin:0;">
+      <div class="callout-title">Managed Policy &amp; Review Guide Rules</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:14px;">
+        <li>A <strong>managed policy</strong> that restricts providers automatically disables text generators.</li>
+        <li><strong>Review guides</strong> never use text generators—configure <strong>Settings &rarr; Source control &amp; issues &rarr; Review guide model</strong> to use Claude or Codex.</li>
+        <li>Codex and Claude Code 2.0.63+ text-generation runs are excluded from Usage totals.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 9 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 10: CHAPTER 9 — USAGE TRACKING, PRICING & FILTERS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Usage &amp; Cost Ledger</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">Usage Tracking, Retention, Custom Pricing &amp; Filters</h2>
+  <p class="page-lead">
+    Press <code>mod+u</code> (or click <strong>Usage</strong> in the sidebar) to inspect token volume, cache hit rates, and API-equivalent costs aggregated across Codex, Claude Code, Grok Build, OpenCode, Antigravity, Pi, and Muse Code.
+  </p>
+
+  <div class="grid-3" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">K</span> Usage Shortcuts</div>
+      <p style="font-size:7.7pt; margin:0;">
+        <code>C</code> Cost &bull; <code>T</code> Tokens &bull; <code>L</code> Limits &bull; <code>mod+Shift+1/2/3/4</code> (24h / 7d / 30d / 90d) &bull; <code>Esc</code> Back.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">P</span> Opt-In Access</div>
+      <p style="font-size:7.7pt; margin:0;">
+        T3 only reads local history for enabled agents you grant permission to in <strong>Settings &rarr; Providers &rarr; Usage access</strong>. Quotas &amp; resets wait on this too.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">R</span> 92-Day Retention</div>
+      <p style="font-size:7.7pt; margin:0;">
+        Servers keep scanned history <strong>92 days</strong> (outlasting Claude's 30-day cleanup). Set <code>usageHistoryRetentionDays</code> to <code>365</code> or <code>"unlimited"</code>.
+      </p>
+    </div>
+  </div>
+
+  <h3>Custom Data Directory Environment Variables</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 34%;">Environment Variable</th>
+        <th style="width: 22%;">Provider / Scope</th>
+        <th style="width: 44%;">Usage Scanner Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>CODEX_HOME</code> / <code>CLAUDE_CONFIG_DIR</code></td>
+        <td>Codex / Claude Code</td>
+        <td>Scans custom account/config directories (absolute or <code>~/</code> paths).</td>
+      </tr>
+      <tr>
+        <td><code>GROK_HOME</code> / <code>ANTIGRAVITY_DATA_DIR</code></td>
+        <td>Grok Build / Antigravity</td>
+        <td>Locates local Grok history (including legacy ACP) and Antigravity logs.</td>
+      </tr>
+      <tr>
+        <td><code>PI_CODING_AGENT_DIR</code> / <code>PI_CODING_AGENT_SESSION_DIR</code></td>
+        <td>Pi</td>
+        <td>Reads Pi native session history from non-default data/session locations.</td>
+      </tr>
+      <tr>
+        <td><code>OPENCODE_DATA_DIR</code> / <code>XDG_DATA_HOME</code></td>
+        <td>OpenCode / Muse Code</td>
+        <td>Reads OpenCode database/history and Muse Code XDG data directories.</td>
+      </tr>
+      <tr>
+        <td><code>T3CODE_HOST_ID</code></td>
+        <td>Containers / Ephemeral VMs</td>
+        <td>Pins a stable host identity so usage history survives container rebuilds.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Custom Model Pricing, Aliasing &amp; <code>usageModelFilter</code></h3>
+  <div class="grid-2" style="margin-bottom: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">1</span> Model Prices &amp; Map To</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        Open <strong>Usage &rarr; Model prices</strong> (or click <strong>Set price</strong> on an unpriced model) to enter USD per million input, output, and cache tokens.
+      </p>
+      <p style="font-size:7.7pt; color:#475569; margin:0;">
+        Use <strong>Map to</strong> to merge a preview or alias model ID into a canonical model's totals. Note that <strong>Premium</strong> tracks Fast/Ultrafast surcharges and <strong>Other</strong> tracks unsplit provider-reported costs.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge slate">2</span> Filtering Models Before Mapping</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        Add <code>usageModelFilter</code> in <code>&lt;t3-home&gt;/userdata/settings.json</code> to include or exclude specific providers or model IDs. Filters run <em>before</em> <strong>Map to</strong> aliasing.
+      </p>
+      <p style="font-size:7.7pt; color:#475569; margin:0;">
+        Views display up to 90 days even when <code>usageHistoryRetentionDays</code> is set to <code>365</code> or <code>"unlimited"</code>.
+      </p>
+    </div>
+  </div>
+
+  <pre><code>// &lt;t3-home&gt;/userdata/settings.json — retention + model include/exclude filter
+{
+  "usageHistoryRetentionDays": 365,
+  "usageModelFilter": {
+    "include": [{ "provider": "claude", "model": "orbit-1" }, { "model": "orbit-2" }],
+    "exclude": [{ "model": "drift-9" }]
+  }
+}</code></pre>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 10 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 11: CHAPTER 10 — QUOTAS, CLIPROXYAPI & HTTP HUBS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Quotas &amp; Hubs</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">Subscription Limits, CLIProxyAPI &amp; HTTP Quota Sources</h2>
+  <p class="page-lead">
+    <strong>Usage &rarr; Limits</strong> pools subscription quotas per provider across all connected environments and hubs, deduplicating accounts signed in on multiple machines and exposing one-click reset credit redemption.
+  </p>
+
+  <div class="figure-box" style="background:#070b1a; padding:9px 12px;">
+    <svg viewBox="0 0 700 120" width="100%" height="120" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sources -->
+      <rect x="10" y="12" width="182" height="30" rx="5" fill="#111834" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="101" y="30" text-anchor="middle" fill="#e0f2fe" font-size="7.6" font-weight="700">Local &amp; Remote Environments</text>
+
+      <rect x="10" y="46" width="182" height="30" rx="5" fill="#12172f" stroke="#a78bfa" stroke-width="1.4"/>
+      <text x="101" y="64" text-anchor="middle" fill="#ddd6fe" font-size="7.6" font-weight="700">CLIProxyAPI Hub (URL + Key)</text>
+
+      <rect x="10" y="80" width="182" height="30" rx="5" fill="#082022" stroke="#34d399" stroke-width="1.4"/>
+      <text x="101" y="98" text-anchor="middle" fill="#a7f3d0" font-size="7.6" font-weight="700">Custom HTTP Quota Source (GET)</text>
+
+      <!-- Converging arrows -->
+      <path d="M192 27 L246 56" stroke="#38bdf8" stroke-width="1.6"/>
+      <path d="M192 61 L246 61" stroke="#a78bfa" stroke-width="1.6"/>
+      <path d="M192 95 L246 66" stroke="#34d399" stroke-width="1.6"/>
+
+      <!-- Pool Engine -->
+      <rect x="246" y="20" width="194" height="82" rx="7" fill="#111834" stroke="#6366f1" stroke-width="1.6"/>
+      <text x="343" y="40" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Usage &rarr; Limits Pool</text>
+      <text x="343" y="56" text-anchor="middle" fill="#c7d2fe" font-size="7.2">Deduplicates same account</text>
+      <text x="343" y="70" text-anchor="middle" fill="#c7d2fe" font-size="7.2">Pools Codex / Claude / Grok</text>
+      <text x="343" y="86" text-anchor="middle" fill="#6ee7b7" font-size="7.1" font-weight="700">Redeem banked Use reset</text>
+
+      <!-- Arrow to Surfaces -->
+      <path d="M440 61 L482 61" stroke="#fbbf24" stroke-width="2"/>
+      <polygon points="482,56 490,61 482,66" fill="#fbbf24"/>
+
+      <!-- Surfaces -->
+      <rect x="490" y="16" width="200" height="90" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="590" y="36" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">Live Quota Surfaces</text>
+      <text x="590" y="53" text-anchor="middle" fill="#fde68a" font-size="7.2">&bull; /usage-limits in composer</text>
+      <text x="590" y="69" text-anchor="middle" fill="#fde68a" font-size="7.2">&bull; Thread details card (draggable)</text>
+      <text x="590" y="85" text-anchor="middle" fill="#fde68a" font-size="7.2">&bull; iOS / Android home widget</text>
+      <text x="590" y="99" text-anchor="middle" fill="#94a3b8" font-size="6.7">Codex &amp; Claude mobile widget</text>
+    </svg>
+    <div class="figure-caption">Figure 10.1: Subscription quotas from environments, CLIProxyAPI hubs, and custom HTTP endpoints unify into <code>Usage &rarr; Limits</code> and thread detail cards.</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Provider Quota &amp; Reset Behavior</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:14px;">
+        <li><strong>In chat:</strong> Run <code>/usage-limits</code> for an instant snapshot without invoking the model, or enable <strong>Settings &rarr; Appearance &rarr; Thread details &rarr; Usage limits</strong>.</li>
+        <li><strong>Reset credits:</strong> Click an account row to redeem banked Codex/Claude resets via <strong>Use reset</strong> (Claude resets are unavailable on macOS Keychain logins).</li>
+        <li><strong>OpenCode 2:</strong> Shows Go allowances &amp; Console budgets (or local Go key via <code>OPENCODE_API_KEY</code>).</li>
+        <li><strong>Grok Build:</strong> Monthly Auto + API quotas via <code>CURSOR_AUTH_TOKEN</code> or default sign-in/<code>CURSOR_API_KEY</code>.</li>
+        <li><strong>Antigravity (1.5.22+):</strong> Reads Gemini &amp; Claude/GPT 5h/weekly limits via <code>agy usage</code> (not deduplicated across environments).</li>
+        <li><strong>Muse Code:</strong> Reports session/weekly limits after running in a thread (not persisted across restarts). Pure API keys generally report no subscription limits.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> CLIProxyAPI Hub &amp; HTTP Source</div>
+      <p style="font-size:7.6pt; margin:0 0 5px 0;">
+        <strong>CLIProxyAPI hub:</strong> Open <strong>Settings &rarr; Providers &rarr; Usage providers &rarr; Add hub</strong>, pick the environment, and enter the hub URL + management key. Pools Codex, Claude, and Grok accounts (including Codex <strong>Use reset</strong>). Point the provider's endpoint to the same URL to show hub limits inside threads.
+      </p>
+      <p style="font-size:7.6pt; margin:0;">
+        <strong>HTTP quota source:</strong> Open <strong>Add HTTP source</strong> with a <code>GET</code> URL (and optional bearer token). Valid window <code>kind</code> values are <code>session</code>, <code>weekly</code>, <code>monthly</code>, or <code>other</code>. Setting <code>providerInstanceId</code> binds windows directly to that instance's thread details card.
+      </p>
+    </div>
+  </div>
+
+  <pre><code>// HTTP Quota Source GET response schema (version 1)
+{
+  "version": 1,
+  "accounts": [{
+    "id": "primary", "label": "My coding plan", "providerInstanceId": "work-codex",
+    "windows": [{ "id": "monthly", "kind": "monthly", "label": "Monthly budget", "usedPercent": 35, "resetsAt": "2026-12-01T00:00:00Z" }]
+  }]
+}</code></pre>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 11 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 12: CHAPTER 11 — TROUBLESHOOTING & PRE-FLIGHT ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; Clinic &amp; Checklist</span>
+    <span>T3 Code Providers &amp; Multi-Model Setup</span>
+  </div>
+
+  <h2 class="page-title">Provider Troubleshooting Clinic &amp; Pre-Flight List</h2>
+  <p class="page-lead">
+    Diagnose the most common multi-provider auth, runtime, and quota edge cases in seconds, then run the 8-point production checklist before rolling out a multi-model team environment.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Symptom</th>
+        <th style="width: 34%;">Root Cause</th>
+        <th style="width: 40%;">Exact Fix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Codex status check times out</strong></td>
+        <td>Slow host CPU/disk exceeds default probe window.</td>
+        <td>Set <code>T3CODE_CODEX_PROBE_TIMEOUT_MS=60000</code> in server environment and restart.</td>
+      </tr>
+      <tr>
+        <td><strong>Grok Build <code>agent mcp login</code> fails</strong></td>
+        <td>Grok CLI's <code>agent</code> binary shadows Cursor Agent CLI on <code>PATH</code>.</td>
+        <td>Run <code>which -a agent</code>, call <code>~/.local/bin/agent mcp login &lt;server&gt;</code>, then <strong>Restart agent session</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Pi ignores project skills / MCP</strong></td>
+        <td>Workspace folder is not yet trusted by Pi on the server.</td>
+        <td>Run <code>pi</code> in that folder (with matching <code>PI_CODING_AGENT_DIR</code>), run <code>/trust</code>, or add <code>--no-approve</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Muse turns fail despite "ready"</strong></td>
+        <td>Muse provider status does not verify host login state.</td>
+        <td>Run <code>muse login</code> on the server as the T3 user, or set per-instance <code>META_API_KEY</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Antigravity skips titles/commits</strong></td>
+        <td><code>~/.gemini/config/mcp_config.json</code> lists MCP servers.</td>
+        <td>Expected behavior: keep another ready provider or a dedicated Text generator configured.</td>
+      </tr>
+      <tr>
+        <td><strong>Claude "Use reset" unavailable</strong></td>
+        <td>macOS Keychain login blocks programmatic reset redemption.</td>
+        <td>Use file-based auth or redeem directly in Claude; verify <strong>Usage access</strong> is enabled.</td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode 1.x / 2.x DB conflict</strong></td>
+        <td>Running 1.x and 2.x side by side corrupts/converts shared DB.</td>
+        <td>Upgrade fully to <code>@opencode/cli</code> 2.0.18+ and remove 1.x; existing 1.x threads continue on 2.x.</td>
+      </tr>
+      <tr>
+        <td><strong>fx sub-agents hang forever</strong></td>
+        <td>fx does not forward sub-agent permission prompts to T3 Code.</td>
+        <td>Switch thread to <strong>Auto</strong> or <strong>Full access</strong> (requires fx 0.0.14+; refresh provider after upgrade).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Multi-Model Production Pre-Flight Checklist</h3>
+  <div class="grid-2" style="margin-top: 3px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">A</span> Accounts, Isolation &amp; Runtimes</div>
+      <ol style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Isolate Claude accounts</strong> with <code>CLAUDE_CONFIG_DIR</code> (never <code>HOME</code>) and put router keys in <strong>Environment variables</strong> marked Sensitive.</li>
+        <li><strong>Configure Codex shadow homes</strong> with a fresh directory and <code>auth.json</code> credential storage so Work/Personal switch mid-thread.</li>
+        <li><strong>Verify runtime floors:</strong> Node.js 22.13+ (Grok Build), Node.js 22.19+ &amp; Pi 0.84.3+, Antigravity 1.5.22+, fx 0.0.14+, OpenCode 2.0.18+.</li>
+        <li><strong>Check per-project overrides</strong> in <strong>Settings &rarr; Providers</strong> so restricted repos only allow approved providers.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">B</span> Cost Offloading, Telemetry &amp; Quotas</div>
+      <ol start="5" style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Add a dedicated Text generator</strong> (OpenAI, Anthropic, OpenRouter, or local Ollama) and click <strong>Test</strong> to offload titles, commits, PRs, and voice cleanup.</li>
+        <li><strong>Pin a Review guide model</strong> (Claude or Codex) under <strong>Settings &rarr; Source control &amp; issues</strong>.</li>
+        <li><strong>Enable Usage access</strong> per agent, set <code>T3CODE_HOST_ID</code> on containers, and configure <code>usageHistoryRetentionDays</code> if you need &gt;92 days.</li>
+        <li><strong>Connect quota hubs</strong> (CLIProxyAPI or HTTP source with <code>providerInstanceId</code>) and pin the mobile <strong>Subscription usage</strong> widget.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="callout cyan" style="margin-top: 6px;">
+    <div class="callout-title">Quick Refresh Rule After Any CLI or Config Change</div>
+    Whenever you add models, change auth, update <code>opencode.json</code>, add <code>~/.kiro/agents</code>, or upgrade a CLI binary, click <strong>Refresh provider status</strong> (web/desktop) or <strong>Refresh models</strong> (mobile) before starting a new turn.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Providers &amp; Multi-Model Setup &bull; Field Guide</span>
+    <span class="page-num">Page 12 of 12</span>
+  </div>
+</section>
+
+</body>
+</html>

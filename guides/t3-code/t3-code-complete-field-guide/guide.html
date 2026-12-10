@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>T3 Code Complete Field Guide</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">T3 Code &bull; Complete Field Guide</div>
+    <h1>T3 Code <span>Complete Field Guide</span></h1>
+    <p class="cover-sub">
+      The 12-page visual handbook to running every coding agent you already own through one open-source control plane—covering installation, providers, parallel Git worktrees, the composer, permission modes, diff reviews, and V2 migration.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">Bring-Your-Own Agents</span>
+      <span class="cover-badge">Desktop, Web &amp; Mobile</span>
+      <span class="cover-badge">Isolated Git Worktrees</span>
+      <span class="cover-badge">4 Permission Modes</span>
+      <span class="cover-badge">Inline Diff Reviews</span>
+      <span class="cover-badge">MIT Open Source</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="T3 Code mission control plane connecting a local host workstation to parallel Git worktrees, diff panes, and a remote mobile client" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Control Plane, Not a Harness</div>
+      <div class="cover-stat-desc">Drives Claude Code, Codex, Grok Build, Antigravity, OpenCode, Kiro, Pi, Muse Code, fx, and ACP agents using your own subscriptions and API keys.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">One Host, Every Client</div>
+      <div class="cover-stat-desc">Run the T3 Code server where your code lives, then start a thread at your desk and approve the next step from iOS, Android, or <code>app.t3.codes</code>.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Worktrees &amp; Built-In Git</div>
+      <div class="cover-stat-desc">Isolate parallel tasks in dedicated Git worktrees, inspect turn diffs with inline review comments, and ship pull requests without leaving the thread.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: CHAPTER 1 - MENTAL MODEL ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Foundations</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">The T3 Code Mental Model: Host, Clients &amp; Harnesses</h2>
+  <p class="page-lead">
+    T3 Code is an open-source control plane for coding agents. Rather than reselling tokens or locking you into one vendor harness, it wraps the local agent CLIs already installed on your machine in a single fast interface.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. The T3 Code Mental Model &amp; Architecture</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Context Chips, Goals, Voice &amp; Questions</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. Installing CLI, Desktop, WSL &amp; Mobile</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. Permission Modes &amp; Push Hook Guards</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Welcome Page, Providers &amp; Session Import</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Diff Pane, Workspace Files &amp; Reviews</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. Threads, Worktrees &amp; Scratch Folders</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. V1-to-V2 Migration &amp; Storage Hygiene</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Sidebar Groups, Settle, Snooze &amp; Archive</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. FAQ, Privacy &amp; Production Checklist</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. Composer Formatting, Queue &amp; Stash</strong></span><span class="toc-pg">p. 7</span></div>
+  </div>
+
+  <div class="grid-3" style="margin: 2px 0 6px 0;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">H</span> Host vs. Clients</div>
+      <p style="font-size:7.8pt; margin:0;">A T3 Code <strong>server</strong> runs on the host environment holding your repos and CLIs. Desktop, web (<code>app.t3.codes</code> or local), and iOS/Android apps are thin clients connected to one or more environments.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">A</span> Bring-Your-Own Harness</div>
+      <p style="font-size:7.8pt; margin:0;">T3 Code drives harnesses you already own—Claude Code, Codex, Grok Build, Antigravity, OpenCode, Kiro, Pi, Muse Code, fx, or ACP. Switch models mid-thread or delegate across providers.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">S</span> Device vs. Server State</div>
+      <p style="font-size:7.8pt; margin:0;">Appearance, keybinding preferences, and saved PR views live per device. Provider configs, thread rules, worktree cleanup, and scheduled tasks live on each server environment.</p>
+    </div>
+  </div>
+
+  <h3>System Architecture: Clients &rarr; Host Server &rarr; Local Agent Harnesses &rarr; Direct Providers</h3>
+  <div class="figure-box" style="padding: 9px 11px;">
+    <svg viewBox="0 0 700 165" width="100%" height="165" xmlns="http://www.w3.org/2000/svg">
+      <!-- Clients -->
+      <rect x="8" y="14" width="144" height="136" rx="8" fill="#0f172a" stroke="#6366f1" stroke-width="1.6"/>
+      <text x="80" y="34" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Clients (Thin UI)</text>
+      <rect x="18" y="45" width="124" height="27" rx="5" fill="#070d1e" stroke="#4f46e5"/>
+      <text x="80" y="62" text-anchor="middle" fill="#c7d2fe" font-size="7.7" font-weight="700">Desktop App (macOS/Win/Linux)</text>
+      <rect x="18" y="79" width="124" height="27" rx="5" fill="#070d1e" stroke="#4f46e5"/>
+      <text x="80" y="96" text-anchor="middle" fill="#c7d2fe" font-size="7.7" font-weight="700">Web (app.t3.codes / Local)</text>
+      <rect x="18" y="113" width="124" height="27" rx="5" fill="#070d1e" stroke="#4f46e5"/>
+      <text x="80" y="130" text-anchor="middle" fill="#c7d2fe" font-size="7.7" font-weight="700">Mobile (iOS &amp; Android)</text>
+
+      <!-- Arrow 1 -->
+      <path d="M152 82 L198 82" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="198,77 206,82 198,87" fill="#22d3ee"/>
+      <text x="179" y="72" text-anchor="middle" fill="#67e8f9" font-size="6.8" font-weight="700">LAN / Tailscale</text>
+      <text x="179" y="97" text-anchor="middle" fill="#94a3b8" font-size="6.6">or T3 Connect</text>
+
+      <!-- Host Server -->
+      <rect x="206" y="14" width="156" height="136" rx="8" fill="#0d1b36" stroke="#22d3ee" stroke-width="1.6"/>
+      <text x="284" y="34" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">T3 Code Host Server</text>
+      <rect x="216" y="45" width="136" height="27" rx="5" fill="#070d1e" stroke="#0891b2"/>
+      <text x="284" y="62" text-anchor="middle" fill="#a5f3fc" font-size="7.5" font-weight="700">Projects, Git &amp; Worktrees</text>
+      <rect x="216" y="79" width="136" height="27" rx="5" fill="#070d1e" stroke="#0891b2"/>
+      <text x="284" y="96" text-anchor="middle" fill="#a5f3fc" font-size="7.5" font-weight="700">Threads, Diffs &amp; Approvals</text>
+      <rect x="216" y="113" width="136" height="27" rx="5" fill="#070d1e" stroke="#0891b2"/>
+      <text x="284" y="130" text-anchor="middle" fill="#a5f3fc" font-size="7.5" font-weight="700">SQLite State (~/.t3/userdata)</text>
+
+      <!-- Arrow 2 -->
+      <path d="M362 82 L404 82" stroke="#34d399" stroke-width="2"/>
+      <polygon points="404,77 412,82 404,87" fill="#34d399"/>
+      <text x="387" y="73" text-anchor="middle" fill="#6ee7b7" font-size="7.0" font-weight="700">drives</text>
+
+      <!-- Local Agent Harnesses -->
+      <rect x="412" y="14" width="150" height="136" rx="8" fill="#07221d" stroke="#10b981" stroke-width="1.6"/>
+      <text x="487" y="34" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Local Agent CLIs</text>
+      <rect x="422" y="45" width="130" height="27" rx="5" fill="#041411" stroke="#059669"/>
+      <text x="487" y="62" text-anchor="middle" fill="#a7f3d0" font-size="7.5" font-weight="700">Claude Code &amp; Codex CLI</text>
+      <rect x="422" y="79" width="130" height="27" rx="5" fill="#041411" stroke="#059669"/>
+      <text x="487" y="96" text-anchor="middle" fill="#a7f3d0" font-size="7.5" font-weight="700">Grok Build &amp; Antigravity</text>
+      <rect x="422" y="113" width="130" height="27" rx="5" fill="#041411" stroke="#059669"/>
+      <text x="487" y="130" text-anchor="middle" fill="#a7f3d0" font-size="7.3" font-weight="700">OpenCode, Kiro, Pi, fx &amp; ACP</text>
+
+      <!-- Arrow 3 -->
+      <path d="M562 82 L596 82" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="596,77 604,82 596,87" fill="#f59e0b"/>
+      <text x="583" y="73" text-anchor="middle" fill="#fde68a" font-size="6.8" font-weight="700">direct</text>
+
+      <!-- Providers -->
+      <rect x="604" y="14" width="88" height="136" rx="8" fill="#1e1710" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="648" y="34" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Providers</text>
+      <text x="648" y="66" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Anthropic</text>
+      <text x="648" y="84" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">OpenAI</text>
+      <text x="648" y="102" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Google / xAI</text>
+      <text x="648" y="120" text-anchor="middle" fill="#cbd5e1" font-size="6.7">Your billing &amp;</text>
+      <text x="648" y="132" text-anchor="middle" fill="#cbd5e1" font-size="6.7">subscriptions</text>
+    </svg>
+    <div class="figure-caption">Your code and prompts travel directly from your host machine to your chosen model provider—never through T3 Code servers.</div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 5px;">
+    <div class="callout-title">Key Operational Expectations Before You Start</div>
+    <strong>Keep the host awake:</strong> Mobile apps and <code>app.t3.codes</code> are remote controls—if your host sleeps, agents pause until it wakes (use <code>t3 service install</code> on always-on machines). <strong>Git is optional</strong>, but Git repositories unlock isolated worktrees, turn diffs, and one-click PRs. T3 Code targets frontier coding agents rather than local LLMs, though OpenAI-compatible endpoints like Ollama can handle lightweight text generation (such as thread titles).
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Foundations</span>
+    <span class="page-num">Page 2 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: CHAPTER 2 - INSTALLATION ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; Installation</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">Installing T3 Code Across CLI, Desktop, WSL &amp; Mobile</h2>
+  <p class="page-lead">
+    Always install T3 Code first on the machine where your repositories and coding agents live. You can run the standalone <code>t3</code> CLI server, the native desktop app (which bundles <code>t3</code>), or both.
+  </p>
+
+  <h3>Desktop App &amp; Package Manager Matrix</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Platform</th>
+        <th style="width: 44%;">Install Command / Package</th>
+        <th style="width: 32%;">Update &amp; Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>macOS</strong></td>
+        <td><code>brew install --cask t3-code</code></td>
+        <td>Also via GitHub Releases; bundles <code>t3</code> CLI.</td>
+      </tr>
+      <tr>
+        <td><strong>Windows</strong></td>
+        <td><code>winget install T3Tools.T3Code</code> or <code>scoop install extras/t3code</code></td>
+        <td>Supports running agents inside a WSL distro.</td>
+      </tr>
+      <tr>
+        <td><strong>Debian / Ubuntu</strong></td>
+        <td><code>sudo apt install ./T3-Code-*.deb</code></td>
+        <td>Download from Releases; self-updates with password prompt.</td>
+      </tr>
+      <tr>
+        <td><strong>Arch Linux</strong></td>
+        <td><code>yay -S t3code-bin</code> (or <code>t3code-nightly-bin</code>)</td>
+        <td>Update through your AUR helper (<code>yay -Syu</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Linux AppImage</strong></td>
+        <td><code>chmod +x ./T3-Code-*.AppImage &amp;&amp; ./T3-Code-*.AppImage</code></td>
+        <td>Available for both <code>x86_64</code> and <code>ARM64</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Nix / NixOS</strong></td>
+        <td><code>nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code</code></td>
+        <td>Includes <code>t3code-desktop</code> &amp; <code>t3</code>; update via Nix.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Standalone CLI Installer &amp; Core Lifecycle Commands</h3>
+  <pre><code># macOS / Linux (~/.local/bin)          | # Windows PowerShell
+curl -fsSL https://t3.codes/install.sh | sh
+irm https://t3.codes/install.ps1 | iex
+# Channels/pins: T3CODE_CHANNEL=nightly | T3CODE_VERSION=&lt;ver&gt; | Zero-install: npx t3@latest</code></pre>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 28%;">Task</th>
+        <th style="width: 31%;">Command</th>
+        <th style="width: 41%;">Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Start server &amp; open web UI</td>
+        <td><code>t3</code> or <code>t3 ./my-project</code></td>
+        <td>Launches foreground server and opens web app.</td>
+      </tr>
+      <tr>
+        <td>Headless server</td>
+        <td><code>t3 serve</code></td>
+        <td>Starts server without opening a local browser.</td>
+      </tr>
+      <tr>
+        <td>Open folder in desktop app</td>
+        <td><code>t3 app ../my-project</code></td>
+        <td>Opens path in running desktop app (or drag to sidebar).</td>
+      </tr>
+      <tr>
+        <td>Remote access / service</td>
+        <td><code>t3 up</code> / <code>t3 service install</code></td>
+        <td>Configures T3 Connect/LAN and background service.</td>
+      </tr>
+      <tr>
+        <td>Update / Repair / Remove</td>
+        <td><code>t3 update</code> / <code>t3 doctor</code> / <code>t3 uninstall</code></td>
+        <td>Updates binary/service, reclaims DB space, or removes cleanly.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 2px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">W</span> Desktop CLI, WSL &amp; Intel Macs</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Desktop <code>t3</code> PATH:</strong> Manage in <strong>Settings &rarr; About &rarr; t3 command</strong> (click <strong>Add to PATH</strong>, then open a new shell).</li>
+        <li><strong>WSL:</strong> Pick a distro in <strong>Settings &rarr; Sharing &amp; access</strong>; install provider CLIs inside it. T3 manages the WSL server automatically.</li>
+        <li><strong>Intel Macs:</strong> No standalone <code>t3</code> binary—use the desktop app, or build via <code>vp i &amp;&amp; vp run build:desktop</code> + <code>node apps/server/dist/bin.mjs</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge">M</span> Mobile App &amp; Multi-Instance Guard</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>iOS &amp; Android:</strong> Install from App Store / Google Play (QR in <strong>Settings &rarr; About &rarr; Mobile app</strong>). Works with Stable &amp; Nightly servers.</li>
+        <li><strong>Crash logs:</strong> Open <strong>Settings &rarr; Diagnostics</strong> on next launch to copy recent startup crash reports.</li>
+        <li><strong>Already running?</strong> Attach with <code>t3 pair</code> or isolate with a separate <code>--base-dir</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Installation</span>
+    <span class="page-num">Page 3 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: CHAPTER 3 - WELCOME & PROVIDERS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Onboarding &amp; Providers</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">Welcome Page, Provider Setup &amp; Session Import</h2>
+  <p class="page-lead">
+    On a fresh local install, the Welcome page verifies at least one agent, imports recent conversations from Claude Code, Codex, and Pi, and pairs your phone. Reopen it anytime via <strong>Settings &rarr; About &rarr; Welcome page &rarr; Open</strong>.
+  </p>
+
+  <h3>Supported Providers (Installed &amp; Authenticated on the Host Machine)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 19%;">Provider</th>
+        <th style="width: 49%;">Install &amp; Authenticate on Host</th>
+        <th style="width: 32%;">Key Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Codex</strong></td>
+        <td><strong>Set up</strong> on Welcome page, or install Codex CLI &amp; run <code>codex login</code></td>
+        <td>Lists first on Welcome page; supports ChatGPT sign-in.</td>
+      </tr>
+      <tr>
+        <td><strong>Claude</strong></td>
+        <td><strong>Set up</strong> on Welcome page, or install Claude Code &amp; run <code>claude auth login</code></td>
+        <td>Lists first; supports OpenRouter / extra instances.</td>
+      </tr>
+      <tr>
+        <td><strong>Antigravity</strong></td>
+        <td><strong>Set up</strong> on Welcome page (installs CLI or managed runtime) &amp; sign in with Google</td>
+        <td>Lists first; uses account model catalog.</td>
+      </tr>
+      <tr>
+        <td><strong>Grok Build</strong></td>
+        <td>Enable Grok Build and sign in in Settings, or set <code>CURSOR_API_KEY</code></td>
+        <td>SDK sandbox in restricted permission modes.</td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode</strong></td>
+        <td>Install OpenCode and run <code>opencode auth login</code></td>
+        <td>Supports local or external OpenCode servers.</td>
+      </tr>
+      <tr>
+        <td><strong>Kiro</strong> / <strong>Pi</strong></td>
+        <td>Kiro: <code>kiro-cli login</code> &bull; Pi (Node 22.19+): run <code>pi</code> &rarr; <code>/login</code></td>
+        <td>Enable Pi under <strong>Add more agents</strong> to import Pi chats.</td>
+      </tr>
+      <tr>
+        <td><strong>Muse Code</strong> / <strong>fx</strong></td>
+        <td>Muse: <code>muse login</code> &bull; fx: <code>fx login</code></td>
+        <td>fx Full access requires fx 0.0.14+.</td>
+      </tr>
+      <tr>
+        <td><strong>ACP Registry</strong></td>
+        <td><strong>Settings &rarr; Providers &rarr; Add provider &rarr; Show more</strong></td>
+        <td>Adds GitHub Copilot and any ACP-compatible agent.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Guided 3-Step Welcome Setup</div>
+      <ol style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Install:</strong> Runs the vendor's official installer (click <strong>Show command</strong> to inspect). Skipped if already installed.</li>
+        <li><strong>Sign in:</strong> Press <strong>Open</strong> to launch the vendor's auth tab (nothing opens automatically).</li>
+        <li><strong>Paste the code:</strong> Only needed when remote/cross-device; same-machine sign-in completes automatically.</li>
+      </ol>
+      <p style="font-size:7.6pt; color:#475569; margin:4px 0 0 0;">Use <strong>Set up all</strong> to install every missing agent in parallel, then step through sign-ins sequentially. Hosted <code>app.t3.codes</code> skips Welcome and prompts T3 Connect + <code>t3 connect</code>.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">2</span> Project &amp; Conversation Import</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li>Scans Claude Code, Codex, and Pi directories; pre-selects Git repos active in the <strong>last 30 days</strong> with <strong>&ge; 3 conversations</strong> (skips Codex scratch dirs and <code>Downloads</code>).</li>
+        <li><strong>Import limits:</strong> Keeps first prompt + most recent messages up to <strong>200 messages</strong> (omits tool activity/attachments). Skips files &gt; 4 GiB, sessions &gt; 32 MiB kept text, or &gt; 100,000 records.</li>
+        <li>Each pass reads up to <strong>100 conversations</strong> and <strong>4 GiB</strong> per project. Reopen <strong>Review all</strong> or <strong>Settings &rarr; Projects &rarr; Import projects and their threads</strong> to continue large batches.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Provider Binary Paths, Updates &amp; Readiness Probe Timeouts</h3>
+  <pre><code># If a working CLI times out during readiness checks (common with version managers), increase probe ms:
+T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
+# All probe timeout vars: T3CODE_{CODEX,CLAUDE,CURSOR,ANTIGRAVITY,KIRO,FX,PI,MUSE,OPENCODE,ACP_REGISTRY}_PROBE_TIMEOUT_MS</code></pre>
+
+  <div class="callout cyan" style="margin-top: 2px;">
+    <div class="callout-title">Version Managers &amp; Multiple Provider Instances</div>
+    If a CLI is missing from the server's <code>PATH</code>, set <strong>Binary path</strong> in <strong>Settings &rarr; Providers</strong>. Click <strong>Update now</strong> on outdated provider cards (supports Homebrew, mise <code>latest</code>, npm/pnpm/Yarn/Bun/Volta/Vite+, or built-in updaters). Add extra provider instances for separate work/personal accounts or custom endpoints, marking secret env vars as sensitive.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Onboarding &amp; Providers</span>
+    <span class="page-num">Page 4 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: CHAPTER 4 - THREADS & WORKTREES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; Threads &amp; Worktrees</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">Working with Threads, Worktrees &amp; Scratch Folders</h2>
+  <p class="page-lead">
+    Give every task its own thread. Choose <strong>New worktree</strong> whenever a task needs an isolated Git branch and working directory so parallel agents never collide or block branch switches.
+  </p>
+
+  <div class="grid-3" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Starting Threads</div>
+      <p style="font-size:7.7pt; margin:0;">Click <strong>New thread</strong> (<code>Shift</code>-click to stay in the current project). Reuse a worktree via <strong>New thread in this worktree</strong> on the branch toolbar. Threads inherit your last model/mode unless the project sets a model default.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Scratch Threads</div>
+      <p style="font-size:7.7pt; margin:0;">Pick <strong>No project</strong> or press <code>mod+alt+n</code> to start in <code>~/.t3/scratch/&lt;date&gt;-&lt;slug&gt;-&lt;id&gt;</code>. Deleting leaves the folder on disk. Promote anytime with <strong>Turn into project</strong> &rarr; <strong>Initialize Git</strong>.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">3</span> Parallel Velocity</div>
+      <p style="font-size:7.7pt; margin:0;"><strong>Background start:</strong> Press <code>Cmd/Ctrl+Enter</code> in a new thread to submit and open a fresh draft immediately. <strong>Multi-model:</strong> <code>Shift</code>-click multiple models in a Git project to spawn a separate thread &amp; worktree per model.</p>
+    </div>
+  </div>
+
+  <h3>Thread Lifecycle: From Draft &amp; Worktree Provisioning to Settlement</h3>
+  <div class="figure-box" style="padding: 9px 11px;">
+    <svg viewBox="0 0 700 165" width="100%" height="165" xmlns="http://www.w3.org/2000/svg">
+      <!-- Node 1: Draft -->
+      <rect x="10" y="24" width="126" height="116" rx="8" fill="#0f172a" stroke="#6366f1" stroke-width="1.6"/>
+      <text x="73" y="45" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">1. New Draft</text>
+      <rect x="20" y="56" width="106" height="22" rx="4" fill="#070d1e" stroke="#4f46e5"/>
+      <text x="73" y="70" text-anchor="middle" fill="#c7d2fe" font-size="7.2" font-weight="700">New Worktree (Isolated)</text>
+      <rect x="20" y="83" width="106" height="22" rx="4" fill="#070d1e" stroke="#4f46e5"/>
+      <text x="73" y="97" text-anchor="middle" fill="#c7d2fe" font-size="7.2" font-weight="700">Main Checkout (Shared)</text>
+      <rect x="20" y="110" width="106" height="22" rx="4" fill="#070d1e" stroke="#4f46e5"/>
+      <text x="73" y="124" text-anchor="middle" fill="#c7d2fe" font-size="7.2" font-weight="700">Scratch (~/.t3/scratch)</text>
+
+      <path d="M136 82 L170 82" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="170,77 178,82 170,87" fill="#22d3ee"/>
+
+      <!-- Node 2: Working -->
+      <rect x="178" y="24" width="136" height="116" rx="8" fill="#0d1b36" stroke="#22d3ee" stroke-width="1.6"/>
+      <text x="246" y="45" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">2. Working / Active</text>
+      <text x="246" y="66" text-anchor="middle" fill="#a5f3fc" font-size="7.3" font-weight="700">Running turns &amp; subagents</text>
+      <text x="246" y="84" text-anchor="middle" fill="#cbd5e1" font-size="7.1">Collapses into Working</text>
+      <text x="246" y="98" text-anchor="middle" fill="#cbd5e1" font-size="7.1">section while busy; pops</text>
+      <text x="246" y="112" text-anchor="middle" fill="#cbd5e1" font-size="7.1">to top of Active on</text>
+      <text x="246" y="126" text-anchor="middle" fill="#67e8f9" font-size="7.1" font-weight="700">finish / error / input</text>
+
+      <path d="M314 82 L348 82" stroke="#34d399" stroke-width="2"/>
+      <polygon points="348,77 356,82 348,87" fill="#34d399"/>
+
+      <!-- Node 3: Review & Ship -->
+      <rect x="356" y="24" width="136" height="116" rx="8" fill="#07221d" stroke="#10b981" stroke-width="1.6"/>
+      <text x="424" y="45" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">3. Review &amp; PR</text>
+      <rect x="366" y="56" width="116" height="22" rx="4" fill="#041411" stroke="#059669"/>
+      <text x="424" y="70" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Turn / Branch Diffs</text>
+      <rect x="366" y="83" width="116" height="22" rx="4" fill="#041411" stroke="#059669"/>
+      <text x="424" y="97" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Auto-Linked Open PR</text>
+      <rect x="366" y="110" width="116" height="22" rx="4" fill="#041411" stroke="#059669"/>
+      <text x="424" y="124" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Dev Servers &amp; Side Chats</text>
+
+      <path d="M492 82 L526 82" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="526,77 534,82 526,87" fill="#f59e0b"/>
+
+      <!-- Node 4: Triage -->
+      <rect x="534" y="24" width="156" height="116" rx="8" fill="#1e1710" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="612" y="45" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">4. Triage &amp; Close</text>
+      <rect x="544" y="56" width="136" height="22" rx="4" fill="#120d08" stroke="#d97706"/>
+      <text x="612" y="70" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Settle (runs cleanup hooks)</text>
+      <rect x="544" y="83" width="136" height="22" rx="4" fill="#120d08" stroke="#d97706"/>
+      <text x="612" y="97" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Snooze (wakes on alerts)</text>
+      <rect x="544" y="110" width="136" height="22" rx="4" fill="#120d08" stroke="#d97706"/>
+      <text x="612" y="124" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Archive (read-only vault)</text>
+    </svg>
+    <div class="figure-caption">Threads sharing the main checkout share its Git branch—T3 Code blocks branch switches while any thread on that checkout is running.</div>
+  </div>
+
+  <h3>Moving Threads, Missing Workspaces &amp; Right-Panel Multitasking</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">M</span> Move &amp; Missing-Folder Recovery</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Move to project...:</strong> From an idle thread's menu or command palette; keeps conversation &amp; link, runs the next turn in the new folder (existing files stay where you left them).</li>
+        <li><strong>Missing folder recovery:</strong> If a workspace folder disappears, T3 pauses sending and offers <strong>Check again</strong> (after restoring), <strong>Change project folder</strong> / <strong>Choose folder</strong> (for worktrees), or <strong>Continue without project</strong> (moves thread into a T3-managed empty folder).</li>
+        <li><strong>Send &amp; go to next:</strong> Press <code>Cmd/Ctrl+Enter</code> in an existing idle thread to send and jump to the next thread in the list (or open a new draft after the last thread).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge slate">R</span> Right Panel, Dev Servers &amp; Pop-Outs</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Right-panel tabs:</strong> Subagents, side chats, and linked-machine threads open beside your main thread by default (<code>Cmd/Ctrl</code>-click or middle-click opens in main view; configure in <strong>Settings &rarr; Chat</strong>).</li>
+        <li><strong>Running dev servers:</strong> Thread details lists local servers started by terminals or Claude with ports (macOS/Linux)—click to preview in the browser panel or click <strong>Stop</strong>.</li>
+        <li><strong>Pop-out windows (beta):</strong> Enable <strong>Settings &rarr; Labs &rarr; Thread pop-out windows</strong> on desktop to detach chat + composer onto another display (opening diffs/PRs returns the thread to the main window).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout amber" style="margin-top: 6px;">
+    <div class="callout-title">Scratch Thread Caveat &amp; Mobile Project Defaults</div>
+    Scratch threads are unavailable if your T3 data directory (<code>~/.t3</code>) itself resides inside a Git repository. On mobile, <strong>New thread</strong> reuses the current, filtered, or last-opened project unless you disable <strong>Settings &rarr; General &rarr; Use last project</strong>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Threads &amp; Worktrees</span>
+    <span class="page-num">Page 5 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: CHAPTER 5 - SIDEBAR ORGANIZATION ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Sidebar &amp; Triage</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">Sidebar Architecture: Groups, Settle, Snooze &amp; Archive</h2>
+  <p class="page-lead">
+    Keep dozens of concurrent agent threads under control with pin/reorder sync, automatic Working collapse, cross-project Thread Groups, and automated settlement rules.
+  </p>
+
+  <h3>Settle vs. Snooze vs. Archive</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 14%;">Action</th>
+        <th style="width: 24%;">When to Use</th>
+        <th style="width: 62%;">Exact Behavior &amp; Side Effects</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="chip chip-indigo">Settle</span></td>
+        <td>Task is done for now</td>
+        <td>Moves to <strong>Settled</strong>; stays searchable; any new message reactivates it. Closes idle terminals, stops actions with <code>stopOnSettle: true</code>, and runs <code>runOnSettle: true</code> cleanup hooks (e.g. <code>cargo clean</code>).</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-amber">Snooze</span></td>
+        <td>Defer until later</td>
+        <td>Hides until wake time (or <strong>Indefinitely</strong>) while background work continues. Automatically wakes early on approvals, questions, errors, or new messages. Customize presets in <strong>Settings &rarr; Threads &rarr; Snooze options</strong>.</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-slate">Archive</span></td>
+        <td>Out of the way permanently</td>
+        <td>Leaves sidebar and search; moves to <strong>Settings &rarr; Archive</strong>. <strong>Refuses all new messages</strong> (including from agents and scheduled tasks) until unarchived. Settle instead of archiving if a scheduled task targets the thread.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Working Section &amp; Boring Sidebar</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Working section (beta, on by default):</strong> Unpinned threads that are running—or waiting on subagents, watched PRs, or monitors—collapse below Active and pop to the top of Active when they finish, fail, or need input.</li>
+        <li><strong>Boring sidebar (group by project):</strong> Enable in <strong>Settings &rarr; Labs</strong> (per device) to group active threads into collapsible project folders (disables Working section and manual active reordering).</li>
+        <li><strong>Resize, drop &amp; undo:</strong> Drag the sidebar edge past minimum width to hide; drop files onto any thread row to attach; undo unpin/settle/snooze/archive/discard within <strong>5 seconds</strong> via <code>mod+z</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Thread Groups (Beta)</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li>Enable per machine in <strong>Settings &rarr; Labs &rarr; Thread groups</strong>. Groups unite related threads across <strong>different projects and machines</strong>.</li>
+        <li><strong>Auto-grouping:</strong> Threads spawned by another thread—or forked from one—automatically join its group (subagents, side chats, delegated tasks, and workflow steps do not).</li>
+        <li><strong>Clean rows:</strong> Each row displays only details that differ inside the group (machine, model, PR, or project). Agents can read and organize groups on local and linked machines.</li>
+        <li><strong>Batch actions:</strong> Right-click a group heading to rename, ungroup, pin, settle, reopen, snooze, or wake all threads under that heading.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Automatic Settlement, Drag-to-Settle &amp; Search</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">A</span> Settlement Rules &amp; Offline Sync</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Auto-settle defaults:</strong> Environments settle threads after <strong>7 days</strong> of inactivity or when a linked PR merges/closes (even while apps are closed). Active turns, pending approvals/questions, and waited-on work block auto-settle.</li>
+        <li><strong>Exemptions:</strong> Toggle <strong>Keep threads with a PR</strong> globally, or set <strong>Auto-settle behavior &rarr; Never</strong> per thread.</li>
+        <li><strong>Drag-to-settle:</strong> Press and drag down/up from any thread's Settle, Un-settle, or Wake button to act on a contiguous range (<code>Esc</code> cancels). Offline actions queue and sync on reconnect.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">F</span> Find, Link PRs &amp; Copy References</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Command palette (<code>Cmd/Ctrl+K</code>):</strong> Searches across all connected environments by title, branch, PR, project, and message contents (use <code>"exact phrase"</code> for literal matches).</li>
+        <li><strong>PR linking:</strong> Open PRs matching an unsettled branch link automatically. Right-click any PR link to <strong>Link to thread</strong> or <strong>Unlink from thread</strong>.</li>
+        <li><strong>Copy reference:</strong> Copies the linked PR URL (or a pasteable thread chip link). Use <strong>Copy &rarr; Thread</strong> or <strong>Thread ID</strong> for CLI scripts.</li>
+        <li><strong>Titles:</strong> Run <strong>Regenerate title</strong> or set global/project <strong>Thread title instructions</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 6px;">
+    <div class="callout-title">Subagents &amp; Usage Limit Recovery</div>
+    Track delegated subagents in the conversation card, <strong>Lineage</strong>, or right panel's <strong>Subagents</strong> tab (stopping a parent stops its delegated subagents; provider-native subagents are read-only). When a provider hits a rate limit (<strong>Limited</strong>), click <strong>Resume</strong> after reset, choose <strong>Resume at reset</strong> / <strong>Snooze until reset</strong>, or enable automatic defaults in <strong>Settings &rarr; Threads</strong>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Sidebar &amp; Triage</span>
+    <span class="page-num">Page 6 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 7: CHAPTER 6 - COMPOSER MASTERY ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; Composer Mastery</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">The Composer: Formatting, Attachments, Queueing &amp; Stash</h2>
+  <p class="page-lead">
+    T3 Code's rich-text composer gives you live Markdown rendering, 100-file attachments, live turn steering vs. server-side queueing, prompt stashing, and checkpoint rewind—while sending the exact raw Markdown you wrote.
+  </p>
+
+  <h3>Composer Limits, Attachments &amp; Live Formatting</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Capability</th>
+        <th style="width: 34%;">Exact Limit / Shortcut</th>
+        <th style="width: 42%;">Behavior &amp; Tips</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Message Length</strong></td>
+        <td>Up to <strong>120,000 characters</strong></td>
+        <td>Quoted text and comments count toward this limit.</td>
+      </tr>
+      <tr>
+        <td><strong>Large Pastes</strong></td>
+        <td><strong>32 KiB+</strong> auto-attaches as text file</td>
+        <td>Press <code>Cmd+Shift+V</code> (Apple) or <code>Ctrl+Shift+V</code> (Win/Linux) to paste inline.</td>
+      </tr>
+      <tr>
+        <td><strong>Attachments</strong></td>
+        <td>Up to <strong>100 files</strong> per message</td>
+        <td>Images: 10 MiB each / 80 MiB total (HEIC/HEIF auto-converted to JPEG &amp; resized). Other files/videos: 50 MiB each.</td>
+      </tr>
+      <tr>
+        <td><strong>Desktop Local Folders</strong></td>
+        <td>Drag folder or <strong>Folder...</strong> button</td>
+        <td>When host is local, adds path in place with <strong>no upload &amp; no size limit</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Live Markdown</strong></td>
+        <td><code>- </code>, <code>1. </code>, <code>- [ ] </code>, <code>&gt; </code>, <code># </code>, <code>---</code>, <code>```</code></td>
+        <td><code>Shift+Enter</code> continues lists/quotes; <code>Tab</code>/<code>Shift+Tab</code> indents. Toggle off in <strong>Settings &rarr; Chat &rarr; Rich text composer</strong>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">Q</span> Queue vs. Steer While Agent Works</div>
+      <p style="font-size:7.7pt; margin:0 0 4px 0;">Set your client default in <strong>Settings &rarr; Chat &rarr; Follow-up behavior</strong>: <strong>Queue</strong> holds messages on the server for the next turn; <strong>Steer</strong> injects them into the running turn.</p>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Opposite action:</strong> <code>Cmd/Ctrl+Enter</code> (add <code>Shift</code> if send requires <code>mod+Enter</code>; long-press send on mobile).</li>
+        <li><strong>Send oldest queued now:</strong> <code>Ctrl+Enter</code> (empty/unfocused on Win/Linux; anywhere on macOS) or <code>mod+Shift+Enter</code> everywhere outside terminals.</li>
+        <li><strong>Edit latest queued:</strong> <code>Option+Up</code> (macOS) / <code>Alt+Up</code> (Win/Linux) at composer start.</li>
+        <li><strong>Queued controls:</strong> Click <strong>Send now</strong>, <strong>Edit</strong> (keeps current draft), or <strong>Remove</strong>. Mobile queues &amp; previews attachments offline and resumes uploads on reconnect.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">S</span> Stash, Recall, Cite &amp; Rewind</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Prompt stash (<code>Cmd/Ctrl+S</code>):</strong> Saves draft + attachments (up to <strong>100 prompts</strong> in browser storage; never auto-deleted). Press in empty composer to restore. Uploaded files expire after <strong>24 hours</strong> and must restore in the same environment.</li>
+        <li><strong>Recall sent prompt:</strong> Press <code>ArrowUp</code> / <code>ArrowDown</code> in an empty composer to step through prior prompts with mentions intact.</li>
+        <li><strong>Cite response:</strong> Select assistant text or a proposed plan &rarr; click <strong>Cite</strong> (long-press on mobile) to attach a clickable quote chip with optional comment.</li>
+        <li><strong>Suggested next prompt (Labs):</strong> Predicts next prompt after Claude or Codex (CLI 0.165+) turns; <code>Tab</code>/<code>Right</code> accepts, <code>Esc</code> dismisses.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Edit an Earlier Prompt (Rewind) &amp; Custom Model Renaming</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">R</span> Checkpoint Rewind (Edit from here)</div>
+      <p style="font-size:7.7pt; margin:0 0 3px 0;">Select <strong>Edit from here</strong> under any sent message (web/desktop) to rewind conversation history and load the message back into the composer:</p>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Revert and keep changes:</strong> Rewinds conversation only.</li>
+        <li><strong>Revert files too:</strong> Restores workspace files to the pre-message checkpoint (including your own edits). Requires an unshared worktree thread.</li>
+      </ul>
+    </div>
+    <div class="card-dark">
+      <div class="card-title">Rename Built-In Models (<code>userdata/settings.json</code>)</div>
+      <pre style="margin:3px 0 0 0; padding:5px 7px; font-size:6.9pt; border:none;"><code>{
+  "providerInstances": {
+    "codex": {
+      "driver": "codex",
+      "config": { "customModels": [{ "slug": "gpt-5.5", "name": "Team GPT" }] }
+    }
+  }
+}</code></pre>
+    </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 6px;">
+    <div class="callout-title">Native Continuation &amp; Media Previews</div>
+    If you stop an agent or restart the server, queued messages pause in order—click <strong>Resume</strong> in an empty composer to continue natively without sending a new prompt. File previews unlock password-protected PDF, ZIP, Office, and OpenDocument files locally on your device. Video attachments pass a file path (Antigravity sends supported videos natively to Gemini).
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Composer Mastery</span>
+    <span class="page-num">Page 7 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 8: CHAPTER 7 - CONTEXT, GOALS, VOICE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Context, Goals &amp; Media</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">Context Chips, Autonomous Goals, Side Chats &amp; Voice</h2>
+  <p class="page-lead">
+    Reference pull requests, peer threads, external project folders, and models inline as lightweight chips—then steer multi-turn autonomous loops with <code>/goal</code>, ask quick side questions, or dictate hands-free.
+  </p>
+
+  <h3>Inline Context Chips &amp; Slash / Skill Triggers</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 18%;">Trigger</th>
+        <th style="width: 30%;">What It Inserts / Runs</th>
+        <th style="width: 52%;">Behavior &amp; Scope</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>#</code></td>
+        <td><strong>Pull requests</strong></td>
+        <td>Browse recent repo PRs (linked PRs first), match by number, or search by text.</td>
+      </tr>
+      <tr>
+        <td><code>@</code> + title</td>
+        <td><strong>Peer threads</strong></td>
+        <td>References threads on this server or linked machines (or drag from sidebar). Agent reads on demand; unlinked threads attach a transcript snapshot.</td>
+      </tr>
+      <tr>
+        <td><code>@</code> + project</td>
+        <td><strong>Project folder path</strong></td>
+        <td>Inserts full path of any project on the thread's machine without changing the workspace.</td>
+      </tr>
+      <tr>
+        <td><code>@</code> + model</td>
+        <td><strong>Model / provider ref</strong></td>
+        <td>E.g. <code>@opus</code> or <code>@opus:opencode</code> to specify a delegation model without changing thread model.</td>
+      </tr>
+      <tr>
+        <td><code>/</code> &amp; <code>$</code></td>
+        <td><strong>Commands &amp; skills</strong></td>
+        <td>Provider commands start the message; T3 commands (<code>/model</code>, <code>/compact</code>, <code>/clear</code>) &amp; <code>$</code> skills work on any line. Run <strong>Restart agent session</strong> after adding skills/MCPs.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">G</span> Autonomous <code>/goal</code> Loops</div>
+      <p style="font-size:7.6pt; margin:0 0 3px 0;">Supported on <strong>Codex</strong>, <strong>Claude</strong>, and <strong>OpenCode 2.2.5+</strong>. Keeps the agent iterating across turns until criteria pass:</p>
+      <pre style="margin:3px 0; padding:5px 8px; font-size:7.0pt;"><code>/goal all tests in packages/api pass
+/goal          # inspect active goal
+/goal pause    # Codex &amp; OpenCode only
+/goal resume   # Codex &amp; OpenCode only
+/goal clear    # remove goal</code></pre>
+      <p style="font-size:7.5pt; color:#475569; margin:0;">Unlike other slash commands, <code>/goal</code> can interrupt a running turn. On Claude, stopping ends the turn but keeps the goal active for your next message.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">S</span> Side Chats &amp; Question Attachments</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Side chats:</strong> Run <code>/side &lt;question&gt;</code>, <code>/btw &lt;question&gt;</code>, right-panel <strong>+ &rarr; Side chat</strong>, or select assistant text &rarr; <strong>Ask in side chat</strong>. Inherits parent context, folder, model, and permissions without polluting history.</li>
+        <li><strong>Promote answers:</strong> Click <strong>Add to chat</strong> or <code>@</code>-mention the side chat in the parent composer. Closing an unused side chat deletes it.</li>
+        <li><strong>Files in question answers:</strong> When an agent asks a custom-text question, attach up to <strong>100 files</strong> or paste images per answer set. Each question keeps its own draft attachments; files upload to the host and pass saved paths to the agent.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Voice Input &amp; Read Replies Aloud (Cloud &amp; Local TTS)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">V</span> Dictation &amp; Playback Controls</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Voice input:</strong> Press <code>mod+shift+d</code> (or microphone button) to dictate into the composer (<code>Esc</code> discards). Audio stays on-device (iOS, Android, macOS 26+) or routes only to your chosen environment/provider.</li>
+        <li><strong>Read aloud:</strong> Click <strong>Read aloud</strong> beside any completed reply (code blocks skipped by default). Click any word to jump, or select text &rarr; <strong>Read from here</strong>. Mobile supports <strong>Background playback</strong>.</li>
+        <li><strong>Word timing:</strong> ElevenLabs reports exact word timestamps; download the ~200 MB <strong>Word timing</strong> pack in <strong>Settings &rarr; Voice &rarr; Read aloud</strong> for exact alignment on Grok TTS, OpenRouter, and local models.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">L</span> Local &amp; Cloud TTS Providers</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Local models (private on host):</strong> Uses Metal (Apple silicon) or Vulkan (Windows/Linux, glibc 2.28+). Reuses Hugging Face cache or <strong>Use existing</strong> path.</li>
+        <li><strong>Kokoro (~220 MB):</strong> Default natural English + ES/FR/HI/IT/PT.</li>
+        <li><strong>Qwen3-TTS 1.7B (~2.8 GB, ~7 GB GPU RAM)</strong> &amp; <strong>0.6B (~2 GB):</strong> Highest naturalness for numbers/units across 10 languages.</li>
+        <li><strong>CPU-friendly tiny models:</strong> Kale TTS, Piper, Kitten TTS Mini, Pocket TTS.</li>
+        <li><strong>Cloud options:</strong> System voices, ElevenLabs, Grok TTS, or OpenRouter (supports <strong>Sign in with OpenRouter</strong> OAuth).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Context, Goals &amp; Media</span>
+    <span class="page-num">Page 8 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 9: CHAPTER 8 - PERMISSION MODES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Safety &amp; Permissions</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">Permission Modes, Git Push Hooks &amp; Provider Enforcement</h2>
+  <p class="page-lead">
+    Control exactly when an agent must pause for approval before running shell commands or modifying files. Toggle per thread with <code>mod+shift+a</code> or configure defaults in <strong>Settings &rarr; Threads &rarr; New threads &rarr; Permissions</strong>.
+  </p>
+
+  <h3>The Four Permission Modes</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Mode</th>
+        <th style="width: 44%;">Runtime Approval Behavior</th>
+        <th style="width: 34%;">Recommended Use Case</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="chip chip-amber">Supervised</span></td>
+        <td>Requests approval for commands and file changes (some read-only actions still proceed).</td>
+        <td>Production repos, unfamiliar codebases, or auditing sensitive migrations.</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-cyan">Auto-accept edits</span></td>
+        <td>Approves file edits automatically; shell commands and other actions may still ask.</td>
+        <td>Fast refactoring where you want manual review before tests/scripts run.</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-indigo">Auto</span></td>
+        <td>Uses the provider's automatic review to approve routine actions and prompt on risky ones.</td>
+        <td>Daily feature work on Codex, Claude, Grok Build, Antigravity, Muse, or fx.</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-emerald">Full access</span></td>
+        <td>Runs commands and edits without approval prompts (default for new threads unless capped).</td>
+        <td>Isolated Git worktrees, sandboxes, and autonomous <code>/goal</code> loops.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Permission Decision Pipeline: Policy Cap &rarr; Mode &rarr; Git Push Hook Guard</h3>
+  <div class="figure-box" style="padding: 8px 11px;">
+    <svg viewBox="0 0 700 155" width="100%" height="155" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="20" width="136" height="114" rx="8" fill="#0f172a" stroke="#6366f1" stroke-width="1.6"/>
+      <text x="76" y="42" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">1. Effective Mode</text>
+      <text x="76" y="62" text-anchor="middle" fill="#c7d2fe" font-size="7.2" font-weight="700">Managed Policy Cap</text>
+      <text x="76" y="77" text-anchor="middle" fill="#94a3b8" font-size="6.9">limits ceiling, then:</text>
+      <text x="76" y="94" text-anchor="middle" fill="#a5f3fc" font-size="7.1">Env Default (Full access)</text>
+      <text x="76" y="109" text-anchor="middle" fill="#a5f3fc" font-size="7.1">&rarr; Project Override</text>
+      <text x="76" y="124" text-anchor="middle" fill="#a5f3fc" font-size="7.1">&rarr; Thread (mod+shift+a)</text>
+
+      <path d="M144 77 L176 77" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="176,72 184,77 176,82" fill="#22d3ee"/>
+
+      <rect x="184" y="20" width="150" height="114" rx="8" fill="#0d1b36" stroke="#22d3ee" stroke-width="1.6"/>
+      <text x="259" y="42" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">2. Action Gate</text>
+      <rect x="194" y="53" width="130" height="22" rx="4" fill="#070d1e" stroke="#0891b2"/>
+      <text x="259" y="67" text-anchor="middle" fill="#a5f3fc" font-size="7.1" font-weight="700">Questions: Always Allowed</text>
+      <rect x="194" y="80" width="130" height="22" rx="4" fill="#070d1e" stroke="#0891b2"/>
+      <text x="259" y="94" text-anchor="middle" fill="#a5f3fc" font-size="7.1" font-weight="700">Subagents: Bubble to Parent</text>
+      <rect x="194" y="107" width="130" height="22" rx="4" fill="#070d1e" stroke="#0891b2"/>
+      <text x="259" y="121" text-anchor="middle" fill="#a5f3fc" font-size="7.1" font-weight="700">Edit / Shell: Mode Enforced</text>
+
+      <path d="M334 77 L366 77" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="366,72 374,77 366,82" fill="#f59e0b"/>
+
+      <rect x="374" y="20" width="154" height="114" rx="8" fill="#1e1710" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="451" y="42" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">3. Built-In PR Push Hook</text>
+      <text x="451" y="62" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Below Full Access Only</text>
+      <text x="451" y="79" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Detects pre-push,</text>
+      <text x="451" y="93" text-anchor="middle" fill="#cbd5e1" font-size="7.0">reference-transaction &amp;</text>
+      <text x="451" y="107" text-anchor="middle" fill="#cbd5e1" font-size="7.0">hook.&lt;name&gt;.command</text>
+      <text x="451" y="123" text-anchor="middle" fill="#fbbf24" font-size="7.0" font-weight="700">Prompts every time (no always)</text>
+
+      <path d="M528 77 L558 77" stroke="#34d399" stroke-width="2"/>
+      <polygon points="558,72 566,77 558,82" fill="#34d399"/>
+
+      <rect x="566" y="20" width="126" height="114" rx="8" fill="#07221d" stroke="#10b981" stroke-width="1.6"/>
+      <text x="629" y="42" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">4. Outcome</text>
+      <rect x="576" y="54" width="106" height="28" rx="4" fill="#041411" stroke="#059669"/>
+      <text x="629" y="71" text-anchor="middle" fill="#a7f3d0" font-size="7.3" font-weight="700">Approve &rarr; Execute</text>
+      <rect x="576" y="90" width="106" height="34" rx="4" fill="#1f1114" stroke="#e11d48"/>
+      <text x="629" y="105" text-anchor="middle" fill="#fecdd3" font-size="7.2" font-weight="700">Decline / Reply</text>
+      <text x="629" y="118" text-anchor="middle" fill="#fda4af" font-size="6.6">Cancels or sends feedback</text>
+    </svg>
+    <div class="figure-caption">Subagent approvals appear inline in the parent thread tagged with the subagent's name so you never have to switch threads to approve.</div>
+  </div>
+
+  <h3>Provider-Specific Enforcement Nuances</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">P</span> Claude, Codex &amp; Grok Build</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Claude:</strong> Supports Auto unless disabled by Claude settings/model. In Full access, Claude's own settings can still block dangerous removals. Typing a reply while an approval is pending declines it with direct feedback to that agent/subagent.</li>
+        <li><strong>Codex:</strong> In Full access, skips dangerous-command prompts, though managed network restrictions can still prompt unless allowed for the session.</li>
+        <li><strong>Grok Build:</strong> Restricted modes enable the SDK sandbox where supported.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">O</span> OpenCode, Kiro, fx, Muse, Antigravity &amp; ACP</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Auto fallback:</strong> Providers without native Auto review (including <strong>OpenCode</strong>) fall back to asking. <strong>Antigravity</strong> Auto is account-dependent and may still send native prompts in Full access.</li>
+        <li><strong>fx &amp; Muse Code:</strong> No Auto-accept edits; fx Full access requires <code>0.0.14+</code> (else Supervised).</li>
+        <li><strong>Kiro:</strong> Only Supervised and Full access; in Supervised, Kiro also asks you to review turn file changes.</li>
+        <li><strong>ACP Registry:</strong> T3 Code answers ACP approval requests per selected mode.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout amber" style="margin-top: 5px;">
+    <div class="callout-title">Built-In PR Push Hooks vs. Direct Shell Pushes</div>
+    Below Full access (including Plan mode), T3 Code's built-in PR tool names the branch and local Git hook commands before pushing—declining cancels the push, and providers that cannot show this prompt push without running hooks and notify the agent. Direct shell commands (<code>git push</code>, <code>gh pr create</code>) follow normal provider command approval rules.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Safety &amp; Permissions</span>
+    <span class="page-num">Page 9 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 10: CHAPTER 9 - DIFFS & WORKSPACE FILES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Diffs &amp; Workspace Files</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">Diff Pane, Workspace File Viewer &amp; Inline Review Comments</h2>
+  <p class="page-lead">
+    Audit every edit, browse or edit workspace files directly beside the conversation, and collect multi-file inline review comments into a single prompt without leaving T3 Code.
+  </p>
+
+  <h3>Annotated Right Panel: Diff Sources, Search &amp; Inline Comment Chips</h3>
+  <div class="ui-window" style="margin-bottom: 7px;">
+    <div class="ui-topbar">
+      <div class="ui-dots"><span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span></div>
+      <span style="color:#94a3b8; font-weight:700;">T3 Code Right Panel &mdash; Diff &amp; Workspace Inspector</span>
+      <span style="color:#67e8f9; font-weight:700;">mod+f Find in Diff</span>
+    </div>
+    <div style="display:grid; grid-template-columns: 1.35fr 1fr; gap:0;">
+      <div style="padding:10px 12px; border-right:1px solid #1e293b;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="background:#1e293b; color:#e2e8f0; padding:2px 7px; border-radius:4px; font-weight:700;"><span class="callout-pin">1</span> Source: Turn changes | Uncommitted | Changes | Commits (100)</span>
+          <span style="color:#a5b4fc; font-weight:700;"><span class="callout-pin">2</span> Repo Picker</span>
+        </div>
+        <div style="background:#0c1324; border:1px solid #1e293b; border-radius:6px; padding:7px 9px; font-family:'SF Mono',Menlo,Consolas,monospace; font-size:7.0pt; line-height:1.48;">
+          <div style="color:#94a3b8; margin-bottom:3px;">src/server/permissions.ts <span style="color:#34d399;">+14</span> <span style="color:#fb7185;">-3</span></div>
+          <div style="color:#94a3b8;"> 41  export function checkPushHooks(mode: PermissionMode) {</div>
+          <div style="background:rgba(244,63,94,0.18); color:#fda4af;">-42    if (mode === "supervised") return promptUser();</div>
+          <div style="background:rgba(16,185,129,0.18); color:#6ee7b7;">+42    if (mode !== "full-access") return promptPushHooks();</div>
+          <div style="background:rgba(99,102,241,0.25); border:1px solid #6366f1; border-radius:4px; padding:3px 6px; margin-top:4px; color:#e0e7ff;">
+            <span class="callout-pin">3</span> Inline Comment (L42): Verify Plan mode also triggers this prompt.
+          </div>
+        </div>
+      </div>
+      <div style="padding:10px 12px; background:#091022;">
+        <div style="font-weight:700; color:#ffffff; margin-bottom:5px;"><span class="callout-pin">4</span> Composer Context Chips</div>
+        <div style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:7px; margin-bottom:6px;">
+          <span style="display:inline-block; background:#312e81; color:#c7d2fe; padding:2px 6px; border-radius:4px; margin:0 4px 4px 0;">permissions.ts:42</span>
+          <span style="display:inline-block; background:#164e63; color:#a5f3fc; padding:2px 6px; border-radius:4px; margin:0 4px 4px 0;">#214 PR</span>
+          <div style="color:#cbd5e1; margin-top:3px;">Please address both inline review comments and re-run unit tests.</div>
+        </div>
+        <div style="color:#94a3b8; font-size:7.1pt; line-height:1.38;">
+          <strong style="color:#67e8f9;">1.</strong> Filter by turn, working tree, branch vs. base, or up to 100 local commits.<br/>
+          <strong style="color:#67e8f9;">2.</strong> Filter by repo in multi-repo projects.<br/>
+          <strong style="color:#67e8f9;">3.</strong> Select lines in any diff or file to queue comments.<br/>
+          <strong style="color:#67e8f9;">4.</strong> Chips bundle cleanly into one follow-up prompt.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">D</span> Diff Source Modes &amp; Search</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Turn changes:</strong> Isolates files edited, committed, or conflict-resolved by a specific turn—excluding unrelated files brought in by <code>git pull</code>, <code>merge</code>, or <code>rebase</code>.</li>
+        <li><strong>Uncommitted:</strong> Inspects current working-tree edits.</li>
+        <li><strong>Changes:</strong> Full branch diff against your base branch.</li>
+        <li><strong>Commits:</strong> Inspect up to the newest <strong>100 local commits</strong> individually.</li>
+        <li><strong>Find in diff (<code>mod+f</code>):</strong> Searches across all loaded files and auto-unfolds matching files (<code>Enter</code> / <code>Shift+Enter</code> steps through hits).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">F</span> Workspace File Viewer &amp; Editor</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li>Open files from agent file links, the file picker, or the Diff pane (remote editing requires the <code>filesystem:write</code> token scope).</li>
+        <li><strong>Supported formats:</strong> Syntax-highlighted code/JSON, rendered &amp; raw Markdown, HTML (sandboxed), CSV, TSV, PDF previews, and ZIP archive browsing.</li>
+        <li><strong>Large &amp; external files:</strong> Local large files open automatically; click <strong>Load anyway</strong> if a remote file exceeds the download limit. Files outside the workspace always open <strong>read-only</strong> (external HTML cannot load sibling scripts/styles/images).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Diff &amp; Pull Request Settings (<strong>Settings &rarr; Diffs &amp; pull requests</strong>)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 34%;">Setting</th>
+        <th style="width: 66%;">Options &amp; Impact</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Diff layout &amp; colors</strong></td>
+        <td>Choose <strong>Unified</strong> (stacked) or <strong>Split</strong> (side-by-side); switch between Standard and <strong>Colorblind-friendly</strong> palettes.</td>
+      </tr>
+      <tr>
+        <td><strong>Whitespace &amp; default file state</strong></td>
+        <td>Enable <strong>Hide whitespace changes</strong> to ignore formatting noise; default files to <strong>Expanded</strong> or <strong>Collapsed</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Proactive panels</strong></td>
+        <td>Automatically open relevant pull requests, changes, or Subagents panels when turns finish.</td>
+      </tr>
+      <tr>
+        <td><strong>Open PRs in T3 Code</strong></td>
+        <td>Opens PR and local commit links inside T3 Code instead of your external browser (<code>Cmd/Ctrl+Click</code> always uses the external browser).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Diffs &amp; Workspace Files</span>
+    <span class="page-num">Page 10 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 11: CHAPTER 10 - MIGRATION & DATA HYGIENE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Migration &amp; Data Hygiene</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">V1-to-V2 Thread Migration, Recovery Backups &amp; Storage</h2>
+  <p class="page-lead">
+    On first V2 launch, T3 Code copies your V1 database (<code>state.sqlite</code>) to <code>statev2.sqlite</code> in the same data directory and migrates it automatically—leaving V1 and V2 independent while sharing settings, attachments, and workspace files.
+  </p>
+
+  <h3>V1 &rarr; V2 Migration Coverage</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Category</th>
+        <th style="width: 76%;">Exact Items</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="chip chip-emerald">Migrated to V2</span></td>
+        <td>Thread metadata (title, project, provider/model, modes, branch/worktree, archive/settle/snooze/pin state, linked PR), user &amp; assistant messages, timestamps, and supported attachments. On desktop, first launch also copies V1 stashed prompts, drafts, layout, and theme.</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-amber">Not Migrated</span></td>
+        <td>Live provider sessions, old run records, checkpoints/diffs, tool activity logs, approval history, proposed plan history, and desktop browser cookies/caches.</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-indigo">Continuing Threads</span></td>
+        <td>Your first message in a migrated thread starts a fresh provider session using the portable handoff budget. Omitted text stays saved in the thread and readable by the agent—restate key constraints for critical threads.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Pre-Upgrade Backups &amp; Read-Only SQLite Recovery Playbook</h3>
+  <p style="font-size:8.2pt; margin-bottom:4px;">
+    T3 Code has no whole-thread export command. Before a major server update, stop the server and copy <code>~/.t3/userdata</code> (or <code>&lt;base-dir&gt;/userdata</code>). If a migrated transcript is ever missing, inspect your backup read-only without pointing a server at it:
+  </p>
+  <pre><code># 1. Open your recovery backup safely in read-only mode
+sqlite3 -readonly /path/to/recovery-copy/state.sqlite
+
+# 2. List legacy threads by most recently updated
+.headers on
+.mode tabs
+SELECT thread_id, title, updated_at
+FROM projection_threads
+ORDER BY updated_at DESC;
+
+# 3. Print a complete user/assistant transcript for one thread
+SELECT role, text, created_at
+FROM projection_thread_messages
+WHERE thread_id = '&lt;thread-id&gt;'
+  AND role IN ('user', 'assistant')
+ORDER BY created_at, message_id;</code></pre>
+
+  <div class="grid-2" style="margin-top: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Database &amp; Worktree Disk Hygiene</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Reclaim DB space:</strong> Run <code>t3 doctor</code> interactively, <code>t3 doctor --dry-run</code> to preview, or <code>t3 doctor --fix</code> for non-interactive maintenance. It also flags unreadable settings files.</li>
+        <li><strong>Legacy DB cleanup:</strong> <code>t3 doctor</code> offers to delete legacy pre-0.1.0 <code>state.sqlite</code> only when all active projects/threads exist in V2 (<code>--fix</code> never deletes it automatically).</li>
+        <li><strong>Worktree cleanup:</strong> Enable automatic cleanup or click <strong>Delete now</strong> in <strong>Settings &rarr; Worktrees &rarr; Cleanup</strong>, or add <code>"runOnSettle": true</code> actions in <code>t3.json</code> (e.g. <code>cargo clean</code>).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Data Directory &amp; Uninstall Safety</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Default data root:</strong> <code>~/.t3/userdata</code> holds <code>statev2.sqlite</code>, <code>settings.json</code>, and <code>keybindings.json</code>. Scratch threads live under <code>~/.t3/scratch/</code>.</li>
+        <li><strong>Safe uninstall:</strong> Running <code>t3 uninstall</code> removes the launcher and background service while preserving <code>~/.t3/userdata</code> so your history and configs stay intact.</li>
+        <li><strong>Isolated environments:</strong> Pass <code>--base-dir &lt;path&gt;</code> to <code>t3 serve</code> to run a completely separate server instance with its own database and settings.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 6px;">
+    <div class="callout-title">Migrated Thread Best Practice</div>
+    Keep a dated backup of <code>~/.t3/userdata</code> before major upgrades. Because V1 and V2 databases diverge immediately after migration, avoid running an old V1 binary and a V2 binary alternately on the same machine.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; Migration &amp; Data Hygiene</span>
+    <span class="page-num">Page 11 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 12: CHAPTER 11 - FAQ & CHECKLIST ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; FAQ &amp; Field Checklist</span>
+    <span>T3 Code Complete Field Guide</span>
+  </div>
+
+  <h2 class="page-title">Essential FAQ, Privacy Architecture &amp; Production Checklist</h2>
+  <p class="page-lead">
+    Clear answers on pricing, T3 Connect host limits, subscription safety, telemetry opt-outs, and open-source licensing—followed by a day-one readiness checklist.
+  </p>
+
+  <h3>Frequently Asked Questions</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 31%;">Question</th>
+        <th style="width: 69%;">Verified Answer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>What does T3 Code cost?</strong></td>
+        <td><strong>Free.</strong> You pay your own model/agent providers. T3 Connect is free for up to <strong>3 connected host machines</strong> (phones and browsers do not count). Link T3 Chat Pro for <strong>10 hosts</strong> or Premier for <strong>100 hosts</strong>, or use LAN/Tailscale.</td>
+      </tr>
+      <tr>
+        <td><strong>Does my code go to T3 servers?</strong></td>
+        <td><strong>No.</strong> Prompts and code go directly from your host to your provider. T3 Connect uses a Cloudflare tunnel (<code>cloudflared</code> on your host); T3's relay coordinates discovery without proxying HTTP/WebSocket traffic.</td>
+      </tr>
+      <tr>
+        <td><strong>How do I opt out of telemetry?</strong></td>
+        <td>T3 sends basic usage metadata (provider, model, token totals—never prompts or file contents). Opt out with <code>T3CODE_TELEMETRY_ENABLED=false</code> or <code>DO_NOT_TRACK=1</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Will my subscription get banned?</strong></td>
+        <td><strong>No.</strong> T3 Code operates within the TOS of Claude Code, Codex, Antigravity, Grok Build, and official ACP bindings. It intentionally omits auto-rotation multi-account switchers (separate work/personal accounts are supported; external pools like <code>CLIProxyAPI</code> can report Usage).</td>
+      </tr>
+      <tr>
+        <td><strong>Why did Claude 5h limits drain fast?</strong></td>
+        <td>Fixed in <strong>v0.1.7+</strong> (Claude now drains at the exact same rate as Claude Code directly). Update T3 Code on the machine running your agents if you still observe discrepancies.</td>
+      </tr>
+      <tr>
+        <td><strong>Why isn't my provider showing up?</strong></td>
+        <td>Usually the CLI is missing, unauthenticated, or off the <strong>server machine's</strong> <code>PATH</code>. Sign in on the host (<code>claude auth login</code> / <code>codex login</code>) and set <strong>Binary path</strong> in Settings if needed.</td>
+      </tr>
+      <tr>
+        <td><strong>Can I fork or redistribute T3 Code?</strong></td>
+        <td>Source code is <strong>MIT licensed</strong>, but trademarks, name, wordmark, logos, and icons are NOT (see <code>TRADEMARK.md</code>). Public forks must use their own branding and state clearly they are unofficial.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Day-One Production Readiness Checklist</h3>
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Host &amp; Providers Ready</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li>Install T3 Code on the machine holding your repos (<code>brew</code>/<code>winget</code>/<code>curl</code>) and confirm <code>t3</code> is on <code>PATH</code>.</li>
+        <li>Authenticate at least one provider on the host and verify readiness on the Welcome page or <strong>Settings &rarr; Providers</strong>.</li>
+        <li>For always-on workstations/VPS hosts, run <code>t3 up</code> and <code>t3 service install</code> so mobile clients stay connected.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">2</span> Workspace &amp; Safety Tuned</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li>Set default permission mode in <strong>Settings &rarr; Threads &rarr; New threads &rarr; Permissions</strong> (consider Supervised or Auto on shared/prod repos).</li>
+        <li>Use <strong>New worktree</strong> for parallel agent tasks and enable <strong>Settings &rarr; Worktrees &rarr; Cleanup</strong> + <code>runOnSettle</code> hooks.</li>
+        <li>Back up <code>~/.t3/userdata</code> before major upgrades and run <code>t3 doctor</code> periodically to keep SQLite compact.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout cyan" style="margin-top: 2px;">
+    <div class="callout-title">Diagnosing T3 Connect &amp; Choosing Your Next Field Guide</div>
+    If T3 Connect ever disconnects, open <strong>Settings &rarr; Environments</strong>, select the host, and click <strong>Details</strong>—the first failed check pinpoints the cause (Tailscale is a fast direct fallback). Ready for zero-mouse mastery? Pair this guide with the <strong>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet</strong>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Complete Field Guide &bull; FAQ &amp; Production Checklist</span>
+    <span class="page-num">Page 12 of 12</span>
+  </div>
+</section>
+
+</body>
+</html>
