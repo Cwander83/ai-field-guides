@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>T3 Code Git, Worktrees &amp; Source Control</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">T3 Code Series &bull; Field Guide</div>
+    <h1>T3 Code Git, Worktrees &amp; <span>Source Control</span></h1>
+    <p class="cover-sub">
+      The complete 12-page engineering handbook to connecting 8 Git forges, reviewing turn-scoped diffs, running PR Review Guides and GitHub stacks, scaling multi-repo Git worktrees, authoring <code>t3.json</code> lifecycles, and automating webhooks.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">8 Git Forges + Linear &amp; Jira</span>
+      <span class="cover-badge">Isolated Git Worktrees</span>
+      <span class="cover-badge">Multi-Repo Projects</span>
+      <span class="cover-badge">t3.json &amp; Custom Layouts</span>
+      <span class="cover-badge">PR Review Guides &amp; Stacks</span>
+      <span class="cover-badge">Webhooks &amp; Auto-Cleanup</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="Architectural visualization of parallel isolated Git worktree branches radiating from a central emerald trunk into synchronized multi-repo forge nodes and diff inspection streams" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Forge-Agnostic Source Control</div>
+      <div class="cover-stat-desc">Native GitHub, GitLab, Forgejo, Gitea, Bitbucket, Azure DevOps, GitCafe, Cursor Origin, and TanStack Source plus Linear and Jira Cloud issues.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Zero-Conflict Worktree Engine</div>
+      <div class="cover-stat-desc">Branch-per-thread isolation with sparse checkouts, macOS APFS CoW fast checkouts, multi-repo topologies, and safe automated storage cleanup.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Declarative <code>t3.json</code> &amp; Webhooks</div>
+      <div class="cover-stat-desc">Check setup, dev, settle, and custom <code>worktreeLayout</code> scripts into Git, and trigger HMAC-verified webhook automations through T3 Connect.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: CHAPTER 1 — FOUNDATIONS & ARCHITECTURE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Foundations</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">The Source Control &amp; Worktree Architecture</h2>
+  <p class="page-lead">
+    T3 Code treats Git worktrees, multi-repository workspaces, and hosted forges as first-class primitives. Every thread can isolate its own branch and checkout while staying wired to turn-scoped diffs, live PR checks, and issue trackers.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. Source Control Architecture</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Worktrees, Sparse &amp; Cleanup</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. Connecting All 8 Git Forges</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. Multi-Repo Projects &amp; Submodules</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Start, Clone, Publish &amp; Hooks</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. t3.json &amp; Custom Worktree Layouts</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. Diff Pane &amp; Inline Comments</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Scheduled Tasks &amp; Webhooks</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. PRs, Review Guides &amp; Stacks</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. Troubleshooting &amp; Pre-Flight List</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. Linked PRs, Watching &amp; Issues</strong></span><span class="toc-pg">p. 7</span></div>
+  </div>
+
+  <div class="grid-3" style="margin: 2px 0 6px 0;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">F</span> 8 Forges + 2 Trackers</div>
+      <p style="font-size:7.8pt; margin:0;">One registry covers GitHub, GitLab, Forgejo/Gitea, Bitbucket, Azure DevOps, GitCafe, Cursor Origin, and TanStack Source (beta), plus Linear and Jira Cloud.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">W</span> Worktree Per Thread</div>
+      <p style="font-size:7.8pt; margin:0;">Agents edit in isolated Git worktrees (single or multi-repo) with per-turn diff tracking that excludes noise from pulls, merges, and rebases.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">C</span> 4-Tier Inheritance</div>
+      <p style="font-size:7.8pt; margin:0;">Settings resolve cleanly: <strong>Project override &rarr; Environment setting &rarr; <code>t3.json</code> &rarr; Built-in default</strong>, with a layers inspector beside every server setting.</p>
+    </div>
+  </div>
+
+  <h3>System Architecture: Workspace &rarr; Worktree Engine &rarr; Forge Registry &rarr; Review Surfaces</h3>
+  <div class="figure-box" style="background:#041517; padding:10px 12px;">
+    <svg viewBox="0 0 700 168" width="100%" height="168" xmlns="http://www.w3.org/2000/svg">
+      <!-- Project & Config -->
+      <rect x="10" y="16" width="146" height="136" rx="8" fill="#0a2a2e" stroke="#34d399" stroke-width="1.6"/>
+      <text x="83" y="36" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">Project &amp; Config</text>
+      <rect x="20" y="48" width="126" height="27" rx="5" fill="#041517" stroke="#059669"/>
+      <text x="83" y="65" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">Single / Multi-Repo</text>
+      <rect x="20" y="81" width="126" height="27" rx="5" fill="#041517" stroke="#059669"/>
+      <text x="83" y="98" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">t3.json &amp; Overrides</text>
+      <rect x="20" y="114" width="126" height="27" rx="5" fill="#041517" stroke="#0d9488"/>
+      <text x="83" y="131" text-anchor="middle" fill="#99f6e4" font-size="7.3" font-weight="700">Sparse &amp; Submodules</text>
+
+      <!-- Arrow 1 -->
+      <path d="M156 84 L186 84" stroke="#34d399" stroke-width="2"/>
+      <polygon points="186,79 194,84 186,89" fill="#34d399"/>
+
+      <!-- Worktree Engine -->
+      <rect x="194" y="16" width="154" height="136" rx="8" fill="#092429" stroke="#2dd4bf" stroke-width="1.6"/>
+      <text x="271" y="36" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">Worktree Engine</text>
+      <rect x="204" y="48" width="134" height="27" rx="5" fill="#041517" stroke="#0d9488"/>
+      <text x="271" y="65" text-anchor="middle" fill="#ccfbf1" font-size="7.4" font-weight="700">Branch &amp; APFS CoW</text>
+      <rect x="204" y="81" width="134" height="27" rx="5" fill="#041517" stroke="#0d9488"/>
+      <text x="271" y="98" text-anchor="middle" fill="#ccfbf1" font-size="7.4" font-weight="700">Approved Layout Hooks</text>
+      <rect x="204" y="114" width="134" height="27" rx="5" fill="#041517" stroke="#0d9488"/>
+      <text x="271" y="131" text-anchor="middle" fill="#ccfbf1" font-size="7.4" font-weight="700">Hourly Safe Cleanup</text>
+
+      <!-- Arrow 2 -->
+      <path d="M348 84 L378 84" stroke="#2dd4bf" stroke-width="2"/>
+      <polygon points="378,79 386,84 378,89" fill="#2dd4bf"/>
+
+      <!-- Source Control Registry -->
+      <rect x="386" y="16" width="156" height="136" rx="8" fill="#102330" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="464" y="36" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">Forge Registry</text>
+      <rect x="396" y="48" width="136" height="27" rx="5" fill="#06141d" stroke="#0284c7"/>
+      <text x="464" y="65" text-anchor="middle" fill="#bae6fd" font-size="7.2" font-weight="700">GitHub, GitLab, Forgejo</text>
+      <rect x="396" y="81" width="136" height="27" rx="5" fill="#06141d" stroke="#0284c7"/>
+      <text x="464" y="98" text-anchor="middle" fill="#bae6fd" font-size="7.2" font-weight="700">Bitbucket, Azure, GitCafe</text>
+      <rect x="396" y="114" width="136" height="27" rx="5" fill="#06141d" stroke="#0284c7"/>
+      <text x="464" y="131" text-anchor="middle" fill="#bae6fd" font-size="7.2" font-weight="700">Origin, TanStack, Linear/Jira</text>
+
+      <!-- Arrow 3 -->
+      <path d="M542 84 L570 84" stroke="#fbbf24" stroke-width="2"/>
+      <polygon points="570,79 578,84 570,89" fill="#fbbf24"/>
+
+      <!-- Surfaces -->
+      <rect x="578" y="16" width="112" height="136" rx="8" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="634" y="36" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">Review &amp; Ops</text>
+      <rect x="586" y="48" width="96" height="27" rx="4" fill="#100c05" stroke="#b45309"/>
+      <text x="634" y="65" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Turn Diff Pane</text>
+      <rect x="586" y="81" width="96" height="27" rx="4" fill="#100c05" stroke="#b45309"/>
+      <text x="634" y="98" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Guides &amp; Watch</text>
+      <rect x="586" y="114" width="96" height="27" rx="4" fill="#100c05" stroke="#b45309"/>
+      <text x="634" y="131" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Webhooks &amp; CI</text>
+    </svg>
+    <div class="figure-caption">Figure 1.1: T3 Code separates local device preferences (Appearance, Confirmations) from server settings (Threads, Worktrees, Source control) stored on each environment.</div>
+  </div>
+
+  <div class="callout amber" style="margin-top: 5px;">
+    <div class="callout-title">API Auth vs. Git Transport Credentials</div>
+    Connecting a forge API token or CLI lets T3 Code list repos, open PRs, and watch CI. However, <code>git push</code> and <code>git clone</code> still require Git SSH keys or HTTPS credentials configured on the server machine itself.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 2 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: CHAPTER 2 — CONNECTING ALL 8 GIT FORGES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; Forge Integrations</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">Connecting All 8 Source Control Forges</h2>
+  <p class="page-lead">
+    Authenticate on the machine running your T3 Code server (for remote environments, run the CLI login on the remote host), then click <strong>Rescan</strong> in <strong>Settings &rarr; Source control &amp; issues</strong>.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 17%;">Forge</th>
+        <th style="width: 47%;">Server Authentication &amp; CLI Setup</th>
+        <th style="width: 36%;">Forge-Specific Behavior &amp; Capabilities</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>GitHub</strong></td>
+        <td>1) Save token in Settings, 2) <code>GH_TOKEN</code> (<code>GH_ENTERPRISE_TOKEN</code> + <code>GH_HOST</code>), or 3) <code>gh</code> 2.81.0+ (<code>gh auth login</code>; <code>--hostname</code> for Enterprise).</td>
+        <td>Auto-merge, fork workflow approval, revert PRs, native viewed-file sync, PR stacks, multi-account picker.</td>
+      </tr>
+      <tr>
+        <td><strong>GitLab</strong></td>
+        <td>Install GitLab CLI (<code>glab</code>) and run <code>glab auth login</code> on the server.</td>
+        <td>Supports MRs, issues, auto-merge, and automatic MR linking via <code>glab mr create</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Forgejo / Gitea</strong></td>
+        <td>Install <code>fj</code> (<code>fj --host &lt;url&gt; auth add-token</code>) or <code>gt</code> 2.0+ (<code>gt auth login --host &lt;url&gt;</code>; replaces archived <code>tea</code>).</td>
+        <td>Prefers <code>fj</code>, falls back to <code>gt</code> (use <code>gt</code> for subpath-hosted servers). Supports issues &amp; PRs.</td>
+      </tr>
+      <tr>
+        <td><strong>Bitbucket</strong></td>
+        <td>Save Access token or Atlassian email + API token (repo/PR RW, <code>read:user:bitbucket</code>, <code>read:workspace:bitbucket</code>) in Settings or <code>T3CODE_BITBUCKET_*</code> env.</td>
+        <td>Also reads <code>service.env</code>. Declined PRs cannot be reopened via API.</td>
+      </tr>
+      <tr>
+        <td><strong>Azure DevOps</strong></td>
+        <td>Install Azure CLI (<code>az</code>), run <code>az extension add --name azure-devops</code>, then <code>az login</code>.</td>
+        <td>Supports auto-merge and issues. PR comments must be edited on the Azure DevOps site.</td>
+      </tr>
+      <tr>
+        <td><strong>GitCafe</strong></td>
+        <td>Save token in Settings, set <code>CAFE_TOKEN</code> (+ <code>CAFE_HOST</code>), or install <code>@gitcafe/cli</code> and run <code>cafe auth login --host https://git.cafe/api</code>.</td>
+        <td>Native stack merges &amp; updates; inline line comments are not yet supported.</td>
+      </tr>
+      <tr>
+        <td><strong>Cursor Origin</strong></td>
+        <td>Install Origin CLI and run <code>origin auth login</code> (run <code>origin auth setup-git</code> if push prompts for credentials).</td>
+        <td>Uses private HTTPS repos; GitHub-mirrored PRs stay managed on GitHub.</td>
+      </tr>
+      <tr>
+        <td><strong>TanStack Source</strong> <em>(beta)</em></td>
+        <td>Set <code>T3CODE_FEATURE_FLAGS=tanstack_source</code> &amp; restart server. Save token, set <code>SRC_TOKEN</code>, or run <code>src auth login --web</code>.</td>
+        <td>Live CI logs, private PRs on public repositories, and integrated issue tracking.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 3px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Multi-Host <code>gt</code> (Gitea) Configuration</div>
+      <pre style="margin:4px 0 0 0;"><code># Default server when multiple gt servers exist (no fj):
+gt config set default_host https://your-server
+# Switch between multiple gt accounts on one server:
+gt auth switch &lt;user&gt; --host https://your-server
+# Map SSH remote when hostname differs from web URL:
+gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> URL Claim &amp; Remote Recognition Order</div>
+      <p style="font-size:7.6pt; margin:0 0 4px 0;">
+        Because GitHub and Forgejo match generic routes on any hostname, T3 Code's <code>source-control-definitions</code> registry resolves PR URLs in strict precedence:
+      </p>
+      <p style="font-size:7.5pt; margin:0 0 4px 0;">
+        <strong>Change-request URLs first:</strong> <code>GitCafe &rarr; TanStack Source &rarr; Cursor Origin &rarr; Azure DevOps &rarr; GitLab (/-/) &rarr; GitHub / Forgejo / Bitbucket</code>.
+      </p>
+      <p style="font-size:7.5pt; color:#475569; margin:0;">
+        GitHub acts as the client default for unknown hosts; pass full URLs when multiple Forgejo/Gitea servers are configured.
+      </p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 3 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: CHAPTER 3 — START, CLONE, PUBLISH & HOOKS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Repository Lifecycle</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">Start, Clone, Publish, Auto-Pull &amp; Push Hooks</h2>
+  <p class="page-lead">
+    Go from zero to an isolated coding thread without waiting on slow clones or fighting remote URLs. T3 Code automates repo initialization, transport fallback, default-branch syncing, and Git hook safety checks.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> New, Clone &amp; Publish Flows</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>New project:</strong> Run <strong>New project</strong> (<code>Cmd/Ctrl+K</code>) or <strong>Add Project</strong> to initialize a Git repo in <code>~/.t3/projects/&lt;slug&gt;</code> with a README, icon, and initial commit (plus optional private GitHub repo creation).</li>
+        <li><strong>Background clone:</strong> Pick a host (enable non-GitHub hosts in <strong>Settings &rarr; Source control &amp; issues</strong>) or paste any Git/web URL. Cloning runs in the background so you can draft your first prompt immediately.</li>
+        <li><strong>Transport fallback:</strong> Falls back to HTTPS if SSH auth fails, and falls back to SSH if GitHub HTTPS auth fails.</li>
+        <li><strong>Publish Repository:</strong> For local repos without a remote, creates the hosted repo, wires <code>origin</code>, and pushes commits in one step.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Organization, Icons &amp; Auto-Pull</div>
+      <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong><code>ghq</code>-style paths:</strong> Enable <strong>Clone into host folders</strong> (<strong>Settings &rarr; Threads</strong>, or <strong>Source control</strong> on mobile) to clone into <code>&lt;host&gt;/&lt;owner&gt;/&lt;repo&gt;</code>.</li>
+        <li><strong>Pin &amp; Archive:</strong> Pin projects with <code>mod+shift+p</code> on a highlighted row so they sort first everywhere. Archive finished projects in <strong>Settings &rarr; Projects</strong> (keeps threads, settings, and files; multi-machine pin/archive requires all machines connected).</li>
+        <li><strong>Project icons:</strong> Set an icon, monogram, or image across checkouts (auto-generates a 2-character monogram or single CJK character if unset).</li>
+        <li><strong>Automatically pull:</strong> Enable in <strong>Settings &rarr; Source control &amp; issues</strong> to fast-forward clean default-branch checkouts from upstream (skips dirty trees, untracked files, local commits, or other branches).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Git Push Hook Safety Gate (Below Full Access)</h3>
+  <div class="figure-box" style="background:#041517; padding:9px 12px;">
+    <svg viewBox="0 0 700 112" width="100%" height="112" xmlns="http://www.w3.org/2000/svg">
+      <rect x="12" y="18" width="150" height="76" rx="7" fill="#0a2a2e" stroke="#34d399" stroke-width="1.4"/>
+      <text x="87" y="38" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">Agent Opens PR</text>
+      <text x="87" y="54" text-anchor="middle" fill="#a7f3d0" font-size="7.1">Via built-in PR tool</text>
+      <text x="87" y="69" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Mode &lt; Full access</text>
+      <text x="87" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.7">(Includes Plan mode)</text>
+
+      <path d="M162 56 L192 56" stroke="#34d399" stroke-width="2"/>
+      <polygon points="192,51 200,56 192,61" fill="#34d399"/>
+
+      <rect x="200" y="18" width="176" height="76" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="288" y="38" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">Local Hook Inspector</text>
+      <text x="288" y="54" text-anchor="middle" fill="#fde68a" font-size="7.1">Checks pre-push,</text>
+      <text x="288" y="68" text-anchor="middle" fill="#fde68a" font-size="7.1">reference-transaction,</text>
+      <text x="288" y="82" text-anchor="middle" fill="#fde68a" font-size="7.1">hook.&lt;name&gt;.command</text>
+
+      <path d="M376 56 L406 56" stroke="#fbbf24" stroke-width="2"/>
+      <polygon points="406,51 414,56 406,61" fill="#fbbf24"/>
+
+      <rect x="414" y="18" width="274" height="76" rx="7" fill="#102330" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="551" y="38" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">Explicit Per-Push Prompt</text>
+      <text x="551" y="54" text-anchor="middle" fill="#bae6fd" font-size="7.2">Names exact branch + hook files/commands</text>
+      <text x="551" y="69" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Approve: runs push &bull; Decline: cancels (no Always Allow)</text>
+      <text x="551" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.8">Providers without prompt push with hooks skipped</text>
+    </svg>
+    <div class="figure-caption">Figure 3.1: Direct shell pushes (<code>git push</code>, <code>gh pr create</code>) follow normal command approval rules, while T3's built-in PR tool explicitly guards local Git hooks below Full access.</div>
+  </div>
+
+  <div class="callout" style="margin-top: 4px;">
+    <div class="callout-title">Commit &amp; PR Writing Style Configuration</div>
+    Configure AI-generated commit messages and PR descriptions under <strong>Settings &rarr; Source control &amp; issues &rarr; Commits &amp; pull requests</strong> using either <strong>Repository conventions</strong> (auto-inferred) or <strong>Custom instructions</strong>. Pair with a dedicated Text generator for instant, low-cost drafts.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 4 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: CHAPTER 4 — DIFF PANE & INLINE REVIEW COMMENTS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; Diffs &amp; Files</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">Diff Pane, Workspace Files &amp; Inline Review Comments</h2>
+  <p class="page-lead">
+    Inspect exact turn-level edits, browse rendered docs or ZIP archives, and attach multi-file line-specific review comments directly into your composer without ever leaving the thread.
+  </p>
+
+  <h3>The Four Diff Pane Sources (Right Panel &mdash; Web &amp; Desktop)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Diff Source</th>
+        <th style="width: 46%;">What It Shows</th>
+        <th style="width: 32%;">Best Used When</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Turn changes</strong></td>
+        <td>Only files edited, committed, or conflict-resolved by a specific turn—<em>excludes</em> unrelated files pulled in by <code>git pull</code>, <code>merge</code>, or <code>rebase</code>.</td>
+        <td>Auditing exactly what the agent touched in its last response.</td>
+      </tr>
+      <tr>
+        <td><strong>Uncommitted</strong></td>
+        <td>Current working-tree staged and unstaged changes (per repository in multi-repo projects).</td>
+        <td>Checking dirty state before committing or rewinding.</td>
+      </tr>
+      <tr>
+        <td><strong>Changes</strong></td>
+        <td>Full branch comparison against your base branch.</td>
+        <td>Final end-to-end review before opening or updating a PR.</td>
+      </tr>
+      <tr>
+        <td><strong>Commits</strong></td>
+        <td>Inspect up to the newest <strong>100 local commits</strong> one by one (local commit links open here; <code>Cmd/Ctrl+Click</code> opens in browser).</td>
+        <td>Reviewing stacked or multi-step commit history sequentially.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="figure-box" style="background:#041517; padding:9px 12px;">
+    <svg viewBox="0 0 700 118" width="100%" height="118" xmlns="http://www.w3.org/2000/svg">
+      <rect x="12" y="16" width="192" height="86" rx="7" fill="#0a2a2e" stroke="#34d399" stroke-width="1.4"/>
+      <text x="108" y="36" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">1. Diff / Workspace File</text>
+      <text x="108" y="53" text-anchor="middle" fill="#a7f3d0" font-size="7.1">Press mod+f to Find in diff</text>
+      <text x="108" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Auto-unfolds matching files</text>
+      <text x="108" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.9">Select lines &rarr; Add comment</text>
+
+      <path d="M204 59 L246 59" stroke="#34d399" stroke-width="2"/>
+      <polygon points="246,54 254,59 246,64" fill="#34d399"/>
+
+      <rect x="254" y="16" width="196" height="86" rx="7" fill="#102330" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="352" y="36" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">2. Composer Context Chips</text>
+      <text x="352" y="53" text-anchor="middle" fill="#bae6fd" font-size="7.1">Comments attach as inline chips</text>
+      <text x="352" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Batch feedback across files</text>
+      <text x="352" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.9">Send all remarks in one turn</text>
+
+      <path d="M450 59 L492 59" stroke="#fbbf24" stroke-width="2"/>
+      <polygon points="492,54 500,59 492,64" fill="#fbbf24"/>
+
+      <rect x="500" y="16" width="188" height="86" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.4"/>
+      <text x="594" y="36" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">3. Targeted Agent Fix</text>
+      <text x="594" y="53" text-anchor="middle" fill="#fde68a" font-size="7.1">Exact file + line range context</text>
+      <text x="594" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Clean next-turn diff verified</text>
+      <text x="594" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.9">Zero copy-paste line numbers</text>
+    </svg>
+    <div class="figure-caption">Figure 4.1: Selecting lines in any diff or workspace file turns human code-review remarks into structured composer chips sent together in one turn.</div>
+  </div>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Workspace File Viewer &amp; Editor</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li>Open from agent file links, file picker, or Diff pane beside the conversation.</li>
+        <li><strong>Formats:</strong> Syntax-highlighted code/JSON; rendered &amp; raw views for Markdown, HTML, CSV, and TSV; PDF previews; and ZIP archive browsing.</li>
+        <li><strong>Bounds &amp; Remote:</strong> Editing remotely requires <code>filesystem:write</code>. Files outside the workspace open read-only. Large local files open automatically; click <strong>Load anyway</strong> for large remote previews.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Settings &rarr; Diffs &amp; Pull Requests</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Diff layout:</strong> Unified (stacked) or split (side-by-side).</li>
+        <li><strong>Diff colors:</strong> Standard or colorblind-friendly palettes.</li>
+        <li><strong>Hide whitespace changes:</strong> Ignore whitespace-only edits.</li>
+        <li><strong>Default diff file state:</strong> Expanded or collapsed by default.</li>
+        <li><strong>Proactive panels:</strong> Auto-open PR/changes panels when turns finish.</li>
+        <li><strong>Open PRs in T3 Code:</strong> Route PR &amp; local commit links in-app (<code>Cmd/Ctrl+Click</code> always uses your external browser).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 5 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: CHAPTER 5 — PRS, REVIEW GUIDES & GITHUB STACKS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Pull Requests &amp; Stacks</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">Pull Requests, AI Review Guides &amp; GitHub Stacks</h2>
+  <p class="page-lead">
+    Review, comment, and merge pull requests across desktop, web, and offline-cached mobile—augmented by AI-authored Review Guides, native GitHub stack operations, and opt-in cross-environment PR routing.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Core PR Review Workflow</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Draft comments &amp; freshness:</strong> Draft line comments stay local until submitted. If new commits arrive mid-review, click <strong>Load new commits</strong> before merging or submitting.</li>
+        <li><strong>Mark files viewed:</strong> Check off files in the <strong>Code</strong> tab to collapse them (reopens as <strong>Changed</strong> on new pushes). Syncs natively with GitHub; stored on your T3 server for other forges.</li>
+        <li><strong>Saved views &amp; bulk triage:</strong> Save filter/sort setups under <strong>Views &rarr; Save current view</strong> (per device). Hold <code>Shift</code> in the GitHub PR list to drag-close multiple PRs (<code>Esc</code> cancels).</li>
+        <li><strong>Remove agent credits when merging:</strong> Strips recognized agent co-author/generated-by trailers on GitHub merge/squash commits while preserving human co-authors.</li>
+        <li><strong>Mobile offline &amp; Work on PR:</strong> PR lists, details, guides, and diffs stay cached offline; tap <strong>Work on PR</strong> to spawn a worktree thread on the PR's branch.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> AI Review Guides (Beta)</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Enable:</strong> Turn on <strong>Settings &rarr; Source control &amp; issues &rarr; Review guides</strong> to add a <strong>Guide</strong> tab to pull requests.</li>
+        <li><strong>How it works:</strong> Click <strong>Write guide</strong> to have <strong>Claude or Codex</strong> (configured under <strong>Review guide model</strong>) read the PR inside a temporary read-only checkout and produce an ordered walkthrough.</li>
+        <li><strong>Smart ordering:</strong> Highlights <strong>Look closely</strong> risk spots first and groups mechanical boilerplate changes at the end.</li>
+        <li><strong>Interactive stops:</strong> On web, select lines in any stop to add review comments or ask an agent directly about that stop.</li>
+        <li><strong>Customize &amp; refresh:</strong> Tune emphasis via <strong>Review guide instructions</strong> (project-overridable). Click <strong>Rewrite guide</strong> from the <strong>&hellip;</strong> menu after new pushes, or ask an agent to generate guides for multiple PRs.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>GitHub Stacks &amp; Cross-Environment PR Sharing</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Capability</th>
+        <th style="width: 44%;">How It Works</th>
+        <th style="width: 32%;">Guardrails &amp; Requirements</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>GitHub Stack Navigation</strong></td>
+        <td>The Pull requests page shows stack layer positions and links between dependent PRs.</td>
+        <td>GitCafe also supports native stack merges and updates.</td>
+      </tr>
+      <tr>
+        <td><strong>Merge stack</strong></td>
+        <td>Merges the selected PR and every open layer below it together.</td>
+        <td>Respects repository branch protection rules and merge queues.</td>
+      </tr>
+      <tr>
+        <td><strong>Rebase stack</strong></td>
+        <td>Updates remote branches bottom-to-top without touching your local checkout.</td>
+        <td>May rewrite remote branch history and restart CI checks.</td>
+      </tr>
+      <tr>
+        <td><strong>PR Sharing Across Environments</strong></td>
+        <td>Route PR reads or actions through another connected environment signed into the same account on the same host (<strong>Settings &rarr; Environments &rarr; Pull request sharing</strong>).</td>
+        <td>Disabled by default. Opt in on <em>both</em> source and target to <strong>Read PRs</strong> or <strong>Read and act</strong> (credentials never leave their machines).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout amber" style="margin-top: 3px;">
+    <div class="callout-title">Agent PR Merge Guard</div>
+    Agents can read, open, update, comment on, and merge PRs in the thread's repo using your configured sign-in—and T3 Code automatically refuses an agent merge if the PR's head commit moved since the agent last read it.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 6 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 7: CHAPTER 6 — LINKED PRS, WATCHING & ISSUES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; PR Watching &amp; Issues</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">Linked Pull Requests, PR Watching &amp; Issue Trackers</h2>
+  <p class="page-lead">
+    Link multiple pull requests and issues to a single thread, let the server babysit CI and review comments on a 2-minute polling loop, and triage issues across 6 platforms including Linear and Jira Cloud.
+  </p>
+
+  <div class="figure-box" style="background:#041517; padding:9px 12px;">
+    <svg viewBox="0 0 700 124" width="100%" height="124" xmlns="http://www.w3.org/2000/svg">
+      <!-- Trigger -->
+      <rect x="10" y="16" width="146" height="92" rx="7" fill="#0a2a2e" stroke="#34d399" stroke-width="1.5"/>
+      <text x="83" y="36" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">1. Link &amp; Watch</text>
+      <text x="83" y="52" text-anchor="middle" fill="#a7f3d0" font-size="7.0">gh pr create / glab mr</text>
+      <text x="83" y="66" text-anchor="middle" fill="#a7f3d0" font-size="7.0">link_pull_request tool</text>
+      <text x="83" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Click eye icon or ask</text>
+      <text x="83" y="94" text-anchor="middle" fill="#94a3b8" font-size="6.7">Parent thread only</text>
+
+      <path d="M156 62 L182 62" stroke="#34d399" stroke-width="2"/>
+      <polygon points="182,57 190,62 182,67" fill="#34d399"/>
+
+      <!-- Poller -->
+      <rect x="190" y="16" width="166" height="92" rx="7" fill="#102330" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="273" y="36" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">2. 2-Min Server Poll</text>
+      <text x="273" y="53" text-anchor="middle" fill="#bae6fd" font-size="7.0">Failed or passed checks</text>
+      <text x="273" y="67" text-anchor="middle" fill="#bae6fd" font-size="7.0">New comments / reviews</text>
+      <text x="273" y="81" text-anchor="middle" fill="#bae6fd" font-size="7.0">Conflicts &amp; queue drops</text>
+      <text x="273" y="95" text-anchor="middle" fill="#bae6fd" font-size="7.0">Merge or close events</text>
+
+      <path d="M356 62 L382 62" stroke="#38bdf8" stroke-width="2"/>
+      <polygon points="382,57 390,62 382,67" fill="#38bdf8"/>
+
+      <!-- Wake -->
+      <rect x="390" y="16" width="142" height="92" rx="7" fill="#092429" stroke="#2dd4bf" stroke-width="1.5"/>
+      <text x="461" y="36" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">3. Wake Agent</text>
+      <text x="461" y="54" text-anchor="middle" fill="#ccfbf1" font-size="7.0">Stays in Working list</text>
+      <text x="461" y="69" text-anchor="middle" fill="#ccfbf1" font-size="7.0">Never auto-settles</text>
+      <text x="461" y="84" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Fixes CI / reviews</text>
+      <text x="461" y="98" text-anchor="middle" fill="#94a3b8" font-size="6.7">Pushes new commits</text>
+
+      <path d="M532 62 L558 62" stroke="#fbbf24" stroke-width="2"/>
+      <polygon points="558,57 566,62 558,67" fill="#fbbf24"/>
+
+      <!-- Auto-stop -->
+      <rect x="566" y="16" width="124" height="92" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="628" y="36" text-anchor="middle" fill="#ffffff" font-size="8.3" font-weight="800">4. Auto-Stop</text>
+      <text x="628" y="53" text-anchor="middle" fill="#fde68a" font-size="6.9">&bull; Merged or closed</text>
+      <text x="628" y="67" text-anchor="middle" fill="#fde68a" font-size="6.9">&bull; Stop / settle / archive</text>
+      <text x="628" y="81" text-anchor="middle" fill="#fde68a" font-size="6.9">&bull; 10 comment wakes</text>
+      <text x="628" y="95" text-anchor="middle" fill="#fde68a" font-size="6.9">&bull; 8 read failures</text>
+    </svg>
+    <div class="figure-caption">Figure 6.1: Subagents cannot watch PRs—the parent thread owns watching. For custom review URLs, pass the full URL, repository path, and numeric review ID.</div>
+  </div>
+
+  <h3>Unified Issues: Forges, Linear &amp; Jira Cloud</h3>
+  <p style="font-size:8.0pt; margin:0 0 5px 0;">
+    Open <strong>Issues</strong> from the sidebar utility row or <strong>Open issues</strong> in the command palette to browse, filter, save views, comment, edit, and transition issues across <strong>GitHub, GitLab, Azure DevOps, Forgejo, Linear, and Jira Cloud</strong>. Link any issue to a thread via <strong>Link to this thread</strong> or <code>link_issue</code>. Remote issue writes require the <code>source-control:write</code> scope.
+  </p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">L</span> Linear Integration</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li>Connect an API key in <strong>Settings &rarr; Source control &amp; issues</strong> (supports multiple Linear accounts).</li>
+        <li>Bind one or more Linear teams per project—agents file new issues into the <strong>first bound team</strong> unless another team is named.</li>
+        <li><strong>No binding needed for full URLs:</strong> Any thread (including No-project threads) can open and modify a Linear issue linked by its full URL within your account's permissions.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">J</span> Jira Cloud Integration</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li>Connect your site (<code>yourteam.atlassian.net</code>), account email, and Atlassian API token, then bind Jira projects (supports multiple sites/accounts).</li>
+        <li>Issues move along native workflow transitions; new issues are filed as a <strong>Task</strong>; reactions and linked PRs are unavailable.</li>
+        <li><strong>Jira Service Management (JSM):</strong> Comments default to <strong>Internal note</strong> (hidden from customers) unless you explicitly switch to <strong>Reply to customer</strong> before sending.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 7 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 8: CHAPTER 7 — WORKTREES, SPARSE & CLEANUP ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Git Worktrees</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">Worktree Branching, Sparse Checkout, CoW &amp; Cleanup</h2>
+  <p class="page-lead">
+    Configure <strong>Settings &rarr; Worktrees</strong> (environment default or project override) to control branch naming, nested submodules, monorepo sparse checkouts, APFS copy-on-write acceleration, and safe hourly disk cleanup.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Branching, Location &amp; Submodules</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Branch naming:</strong> Static prefix (default <code>t3/</code>), model-selected semantic prefix (<code>feat/</code>, <code>fix/</code>), or custom instructions (falls back to temporary branch on failure/collision).</li>
+        <li><strong>Worktree location (per machine):</strong> Point new worktrees to an absolute path like <code>D:\worktrees</code> or <code>~/worktrees</code>. Existing worktrees stay put; cleanup covers both folders.</li>
+        <li><strong>Submodules (Advanced):</strong> Defaults to <code>recursive</code>; set to <strong>Top level only</strong> (<code>top-level</code>) or <strong>Skip</strong> (<code>none</code>) for heavy nested submodule trees.</li>
+        <li><strong>Nested repo guard:</strong> An uncommitted project folder inside a parent Git repo cannot start a worktree—either add the parent repo root or run <code>git init</code> + an initial commit inside the folder.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Sparse Checkout &amp; Fast CoW (macOS)</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Sparse checkout (Git 2.35+):</strong> Set <code>"worktreeSparsePatternsPath"</code> in <code>t3.json</code> to a repo-relative file of <strong>non-cone</strong> Git sparse-checkout patterns (enables <code>extensions.worktreeConfig</code>). Set Submodules to <strong>Skip</strong> to avoid initializing excluded submodules.</li>
+        <li><strong>Fast worktree checkout (macOS beta):</strong> Enable <strong>Settings &rarr; Labs &rarr; Fast worktree checkout</strong> (Git 2.42+) to clone new worktrees via <strong>APFS copy-on-write</strong> from a local cache.</li>
+        <li><strong>Automatic CoW fallbacks:</strong> Falls back to standard checkout for cross-drive paths, sparse checkouts, or Git LFS/filter repositories.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Automatic Storage Cleanup (Settings &rarr; Worktrees &rarr; Cleanup)</h3>
+  <p style="font-size:7.9pt; margin:0 0 4px 0;">
+    Off by default; once enabled, runs on startup, on settings change, and <strong>hourly</strong>. Projects can set <strong>Automatic worktree cleanup</strong> to <strong>Inherit</strong>, <strong>Off</strong>, or <strong>Custom</strong>. Click <strong>Delete now</strong> to run immediately and inspect removed, kept, or orphaned folders (untracked folders are listed but never auto-deleted).
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Cleanup Dimension</th>
+        <th style="width: 76%;">Rules &amp; Safety Guarantees</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Eligibility Triggers</strong></td>
+        <td>Inactive days; days after settlement (<code>0</code> = next cleanup); merged PRs (including GitHub squash/rebase merges into the default branch); or settled/archived threads with zero commits beyond the default branch.</td>
+      </tr>
+      <tr>
+        <td><strong>Local Change Protection</strong></td>
+        <td>Active sessions &amp; shared worktrees are <em>never</em> removed. <strong>Keep worktrees with local changes</strong> defaults to <strong>Uncommitted changes</strong> (protects tracked edits &amp; untracked files; removes ignored files like <code>.env</code>/build output). Alternatives: <strong>Any local files</strong> (protects ignored files except <code>node_modules</code>) or <strong>Edited tracked files</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Deleted Threads</strong></td>
+        <td>Enable <strong>Delete worktrees with deleted threads</strong> to clean up safe worktrees automatically when their last thread is deleted.</td>
+      </tr>
+      <tr>
+        <td><strong>Scratch Folders &amp; Logs</strong></td>
+        <td>Inactive/settled rules also clean no-project scratch folders (skipped if they contain a Git repo or enabled scheduled task; unrecoverable once deleted). Browser captures and rotated logs use separate machine-wide retention periods.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 8 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 9: CHAPTER 8 — MULTI-REPO PROJECTS & SUBMODULES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Multi-Repo Workspaces</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">Multi-Repo Projects, External Folders &amp; Submodules</h2>
+  <p class="page-lead">
+    Span a single T3 Code project—and a single isolated worktree thread—across multiple Git repositories, sibling checkouts, or submodules without forcing everything into a monorepo.
+  </p>
+
+  <div class="figure-box" style="background:#041517; padding:9px 12px;">
+    <svg viewBox="0 0 700 132" width="100%" height="132" xmlns="http://www.w3.org/2000/svg">
+      <!-- Project Root -->
+      <rect x="12" y="14" width="188" height="104" rx="7" fill="#0a2a2e" stroke="#34d399" stroke-width="1.5"/>
+      <text x="106" y="34" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">Project Folder (Plain or Git)</text>
+      <text x="106" y="51" text-anchor="middle" fill="#a7f3d0" font-size="7.1">shop/t3.json (only root read)</text>
+      <text x="106" y="66" text-anchor="middle" fill="#cbd5e1" font-size="7.0">&bull; shop/api (auto-discovered)</text>
+      <text x="106" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.0">&bull; shop/packages/web (2 deep)</text>
+      <text x="106" y="94" text-anchor="middle" fill="#fde68a" font-size="7.0">&bull; --track ../shared-lib (ext)</text>
+      <text x="106" y="108" text-anchor="middle" fill="#94a3b8" font-size="6.7">vendor/big ignored in t3.json</text>
+
+      <!-- Arrow -->
+      <path d="M200 66 L246 66" stroke="#2dd4bf" stroke-width="2"/>
+      <polygon points="246,61 254,66 246,71" fill="#2dd4bf"/>
+      <text x="223" y="57" text-anchor="middle" fill="#99f6e4" font-size="6.8" font-weight="700">New worktree</text>
+
+      <!-- Thread Worktree Mirror -->
+      <rect x="254" y="14" width="222" height="104" rx="7" fill="#102330" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="365" y="34" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">Mirrored Thread Worktree</text>
+      <text x="365" y="51" text-anchor="middle" fill="#bae6fd" font-size="7.1">Each selected repo &rarr; own worktree</text>
+      <text x="365" y="66" text-anchor="middle" fill="#cbd5e1" font-size="7.0">&le;8 repos: all selected by default</text>
+      <text x="365" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.0">&gt;8 repos: pick manually before send</text>
+      <text x="365" y="94" text-anchor="middle" fill="#fde68a" font-size="7.0">Non-repo root files are linked (shared)</text>
+      <text x="365" y="108" text-anchor="middle" fill="#94a3b8" font-size="6.7">Add more later via Other repositories...</text>
+
+      <!-- Arrow -->
+      <path d="M476 66 L512 66" stroke="#fbbf24" stroke-width="2"/>
+      <polygon points="512,61 520,66 512,71" fill="#fbbf24"/>
+
+      <!-- Per-Repo Ops -->
+      <rect x="520" y="14" width="168" height="104" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="604" y="34" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">Per-Repo Operations</text>
+      <text x="604" y="52" text-anchor="middle" fill="#fde68a" font-size="7.0">Turn diffs grouped by repo</text>
+      <text x="604" y="67" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Diff pane repo picker</text>
+      <text x="604" y="82" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Commit / Push / PR per repo</text>
+      <text x="604" y="97" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Rewind restores each snap</text>
+    </svg>
+    <div class="figure-caption">Figure 8.1: T3 Code discovers repos 1 level down plus 1 level inside non-repo directories (like <code>src/</code> or <code>packages/</code>), ignoring worktrees of other repos.</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Adding &amp; Ignoring Repositories</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Three supported shapes:</strong> A plain folder containing repos (e.g., <code>shop/api</code> + <code>shop/web</code>), a repo paired with external sibling repos anywhere on disk, or a repo with Git submodules.</li>
+        <li><strong>External folders (up to 128/project, per machine):</strong> Use <strong>Settings &rarr; Projects &rarr; Repositories &rarr; Add folder</strong>, import a <code>.code-workspace</code> file, or run <code>t3 project add &lt;path&gt; --track &lt;folder&gt;</code>. Removing never deletes files.</li>
+        <li><strong>Ignore repos (shared via Git):</strong> Add relative paths to <code>"ignoreRepositories"</code> in the project folder's <code>t3.json</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Submodules, Branching &amp; Rewind</div>
+      <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
+        <li><strong>Submodules:</strong> Checked out automatically in new worktrees (if checkout fails, run <code>git submodule update --init</code>). Modified submodules appear as their own repo in diffs/Git actions while the parent shows the updated pin.</li>
+        <li><strong>Base branches:</strong> Each selected repo branches from the thread's base branch if it exists, otherwise its own default branch. Repos with no commits are excluded.</li>
+        <li><strong>Rewind:</strong> Restores every repo with an earlier snapshot; plain-folder files outside repos and repos without an earlier snapshot keep current contents (skipped repos are reported).</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code># Track an external sibling repository in an existing multi-repo project via CLI:
+t3 project add ~/code/shop --track ~/code/shared-contracts
+# Note: Only the project folder's t3.json is read; nested repo t3.json files are ignored.</code></pre>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 9 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 10: CHAPTER 9 — T3.JSON & CUSTOM WORKTREE LAYOUTS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Project Config &amp; Hooks</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title"><code>t3.json</code> Schema, Project Actions &amp; <code>worktreeLayout</code></h2>
+  <p class="page-lead">
+    Commit <code>t3.json</code> to your repository root to standardize setup, dev, test, settle, and custom worktree creation scripts for every developer opening the repo in T3 Code.
+  </p>
+
+  <pre><code>{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "iconPath": "assets/logo.svg",
+  "defaultThreadEnvMode": "worktree",          // "local" | "worktree"
+  "worktreeSubmodules": "top-level",           // "recursive" (default) | "top-level" | "none"
+  "worktreeSparsePatternsPath": ".t3/sparse-checkout",
+  "ignoreRepositories": ["vendor/big"],
+  "worktreeLayout": { "create": "./scripts/new-workspace.sh", "remove": "./scripts/remove-workspace.sh" },
+  "scripts": [
+    { "name": "Setup", "command": "pnpm install", "icon": "configure", "runOnWorktreeCreate": true, "async": false },
+    { "name": "Dev",   "command": "pnpm dev",     "icon": "play", "previewUrl": "http://localhost:3000", "autoOpenPreview": true, "stopOnSettle": true },
+    { "name": "Clean", "command": "cargo clean",  "icon": "build", "runOnSettle": true }
+  ]
+}</code></pre>
+
+  <h3>Project Actions (<code>scripts</code> &mdash; Up to 50 Actions, Bindable via <code>script.&lt;id&gt;.run</code>)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Script Field</th>
+        <th style="width: 76%;">Behavior &amp; Execution Rules</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>runOnWorktreeCreate</code> &amp; <code>async</code></td>
+        <td>Runs automatically when a worktree is created (skipped for agent-initiated worktrees below <strong>Full access</strong>). <code>async: true</code> (default) starts the agent immediately; <code>false</code> blocks until the script finishes.</td>
+      </tr>
+      <tr>
+        <td><code>stopOnSettle</code> &amp; <code>runOnSettle</code></td>
+        <td><code>stopOnSettle</code> terminates the action's terminal &amp; children on settle. <code>runOnSettle</code> runs in the worktree on settle (skipped in main checkouts; serialized server-wide; terminal closes on success, stays open on failure).</td>
+      </tr>
+      <tr>
+        <td><code>previewUrl</code> &amp; <code>autoOpenPreview</code></td>
+        <td>Opens <code>previewUrl</code> in the in-app browser (desktop only); <code>autoOpenPreview: true</code> opens the browser panel automatically on script start. Icons: <code>play</code>, <code>test</code>, <code>lint</code>, <code>configure</code>, <code>build</code>, <code>debug</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 3px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> <code>worktreeLayout</code> Environment Variables</div>
+      <p style="font-size:7.4pt; margin:0 0 3px 0;"><code>create</code> runs in the project folder (10-min timeout, serialized per project) and must create linked worktrees via <code>git worktree add</code> idempotently (failed runs roll back):</p>
+      <ul style="font-size:7.3pt; margin:0; padding-left:14px;">
+        <li><code>T3_PROJECT_ROOT</code> &amp; <code>T3_WORKTREE_ROOT</code></li>
+        <li><code>T3_WORKTREE_PROJECT_PATH</code> (target project path)</li>
+        <li><code>T3_WORKTREE_BRANCH</code> &amp; <code>T3_WORKTREE_BASE</code></li>
+        <li><code>T3_WORKTREE_REPOSITORIES</code> (one path per line)</li>
+      </ul>
+    </div>
+    <div class="callout amber" style="margin:0;">
+      <div class="callout-title">Command Approval &amp; Security Model</div>
+      <ul style="font-size:7.5pt; margin:0; padding-left:14px;">
+        <li>You must approve the <strong>exact</strong> <code>create</code> and <code>remove</code> command strings on web/desktop (<strong>Settings &rarr; Projects &rarr; Worktree layout</strong>; requires <code>terminal:operate</code>).</li>
+        <li>Any edit to the string invalidates approval. Unapproved commands block mobile, scheduled tasks, and agents.</li>
+        <li>Agents can never approve commands and need <strong>Full access</strong> to trigger <code>worktreeLayout</code>. Admins can disable via <code>worktreeLayoutCommands</code> policy.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 10 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 11: CHAPTER 10 — SCHEDULED TASKS & WEBHOOKS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Automations &amp; Webhooks</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">Scheduled Tasks &amp; HMAC-Verified Webhook Automations</h2>
+  <p class="page-lead">
+    Run recurring maintenance threads on a schedule or trigger agent runs directly from GitHub PR, CI, and forge webhooks via T3 Connect—with built-in HMAC verification, prompt-injection sanitization, filtering, and coalescing.
+  </p>
+
+  <div class="figure-box" style="background:#041517; padding:9px 12px;">
+    <svg viewBox="0 0 700 124" width="100%" height="124" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="16" width="142" height="92" rx="7" fill="#0a2a2e" stroke="#34d399" stroke-width="1.5"/>
+      <text x="81" y="36" text-anchor="middle" fill="#ffffff" font-size="8.3" font-weight="800">1. T3 Connect URL</text>
+      <text x="81" y="53" text-anchor="middle" fill="#a7f3d0" font-size="7.0">GitHub / Forge POST</text>
+      <text x="81" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Rotate URL anytime</text>
+      <text x="81" y="83" text-anchor="middle" fill="#cbd5e1" font-size="7.0">24h offline buffer</text>
+      <text x="81" y="97" text-anchor="middle" fill="#94a3b8" font-size="6.7">Optional max-age skip</text>
+
+      <path d="M152 62 L176 62" stroke="#34d399" stroke-width="2"/>
+      <polygon points="176,57 184,62 176,67" fill="#34d399"/>
+
+      <rect x="184" y="16" width="156" height="92" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="262" y="36" text-anchor="middle" fill="#ffffff" font-size="8.3" font-weight="800">2. Verify &amp; Filter</text>
+      <text x="262" y="53" text-anchor="middle" fill="#fde68a" font-size="7.0">HMAC x-hub-signature-256</text>
+      <text x="262" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Path filters (AND logic)</text>
+      <text x="262" y="83" text-anchor="middle" fill="#cbd5e1" font-size="7.0">7d Dedupe key</text>
+      <text x="262" y="97" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Coalesce (10-3600s)</text>
+
+      <path d="M340 62 L364 62" stroke="#fbbf24" stroke-width="2"/>
+      <polygon points="364,57 372,62 364,67" fill="#fbbf24"/>
+
+      <rect x="372" y="16" width="156" height="92" rx="7" fill="#102330" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="450" y="36" text-anchor="middle" fill="#ffffff" font-size="8.3" font-weight="800">3. Sanitize Prompt</text>
+      <text x="450" y="53" text-anchor="middle" fill="#bae6fd" font-size="7.0">{{body.path}} / {{headers}}</text>
+      <text x="450" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Wrapped in</text>
+      <text x="450" y="81" text-anchor="middle" fill="#6ee7b7" font-size="6.9">&lt;webhook-data-...&gt;</text>
+      <text x="450" y="97" text-anchor="middle" fill="#cbd5e1" font-size="6.9">Neutralizes $, @, leading /</text>
+
+      <path d="M528 62 L552 62" stroke="#38bdf8" stroke-width="2"/>
+      <polygon points="552,57 560,62 552,67" fill="#38bdf8"/>
+
+      <rect x="560" y="16" width="130" height="92" rx="7" fill="#092429" stroke="#2dd4bf" stroke-width="1.5"/>
+      <text x="625" y="36" text-anchor="middle" fill="#ffffff" font-size="8.3" font-weight="800">4. Thread Run</text>
+      <text x="625" y="53" text-anchor="middle" fill="#ccfbf1" font-size="7.0">New thread each run</text>
+      <text x="625" y="68" text-anchor="middle" fill="#ccfbf1" font-size="7.0">Continue 1 thread</text>
+      <text x="625" y="83" text-anchor="middle" fill="#ccfbf1" font-size="7.0">Fresh session in 1</text>
+      <text x="625" y="97" text-anchor="middle" fill="#94a3b8" font-size="6.7">Inspect in Deliveries</text>
+    </svg>
+    <div class="figure-caption">Figure 10.1: Untrusted webhook payloads are wrapped in <code>&lt;webhook-data-...&gt;</code> tags and stripped of skill/command triggers (<code>$</code>, <code>@</code>, leading <code>/</code>) before reaching the agent.</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Scheduled Tasks (Settings &rarr; Scheduled tasks)</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:14px;">
+        <li><strong>Time zones:</strong> Recurring fixed-time schedules use the <em>target environment's</em> time zone. <strong>Once</strong> uses your local time zone (runs on reconnect if offline).</li>
+        <li><strong>Destinations:</strong> <strong>New thread each run</strong>, <strong>One thread (continue conversation)</strong>, or <strong>One thread (fresh session each run)</strong>.</li>
+        <li><strong>Lifecycle caveat:</strong> Deleting a target thread deletes tasks bound to it; <strong>archiving</strong> a target thread causes runs to fail (<strong>settle</strong> it instead).</li>
+        <li><strong>Controls:</strong> Edit, pause, resume, run now (except webhook tasks), or delete from web, desktop, or mobile.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">2</span> Webhook Security, Dedupe &amp; Offline Buffering</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:14px;">
+        <li><strong>HMAC signatures:</strong> Enable <strong>Require signature</strong> (for GitHub, keep <code>x-hub-signature-256</code>, hex, <code>sha256=</code> prefix, and <code>application/json</code>).</li>
+        <li><strong>Filters (no braces):</strong> e.g. <code>headers.x-github-event</code> equals <code>pull_request</code> AND <code>body.action</code> in <code>opened, reopened</code>. Non-matches log as <strong>Filtered</strong>.</li>
+        <li><strong>Dedupe &amp; Coalesce:</strong> <strong>Duplicate request key</strong> (e.g., <code>{{headers.delivery-id}}</code>) ignores repeats for 7 days. <strong>Coalesce key</strong> buffers bursts for 10&ndash;3600s (default 120s; 60/min rate limit, <code>HTTP 429</code>).</li>
+        <li><strong>Offline delivery:</strong> Enable <strong>Settings &rarr; Sharing &amp; access &rarr; Hold webhooks while offline</strong> to buffer up to <strong>24 hours</strong>; inspect payloads in <strong>Deliveries</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code># Example GitHub PR Webhook Prompt Template (with safe placeholders)
+Triage PR #{{body.number}} ("{{body.pull_request.title}}") in {{body.repository.full_name}}.
+Delivery: {{headers.x-github-delivery}} | Action: {{body.action}} | Sender: {{body.sender.login}}
+Review the diff, check CI status, and summarize blocking issues without merging.</code></pre>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 11 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 12: CHAPTER 11 — TROUBLESHOOTING & PRE-FLIGHT ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; Clinic &amp; Checklist</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control</span>
+  </div>
+
+  <h2 class="page-title">Source Control Troubleshooting &amp; Pre-Flight Checklist</h2>
+  <p class="page-lead">
+    Resolve forge authentication, worktree creation, multi-repo config, and webhook edge cases rapidly, then run the 8-point team checklist before rolling out <code>t3.json</code> across your repositories.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Symptom</th>
+        <th style="width: 34%;">Root Cause</th>
+        <th style="width: 40%;">Exact Fix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Forge shows "Not authenticated"</strong></td>
+        <td>CLI login ran on client instead of server, or cache is stale.</td>
+        <td>Authenticate on the T3 server machine (or verify Settings/env tokens) and click <strong>Rescan</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>GitHub verification fails</strong></td>
+        <td>Installed <code>gh</code> CLI is older than 2.81.0.</td>
+        <td>Upgrade <code>gh</code> to <strong>2.81.0+</strong> on the server, or save a GitHub token directly in Settings.</td>
+      </tr>
+      <tr>
+        <td><strong>PR works, but <code>git push</code> fails</strong></td>
+        <td>API tokens do not authenticate Git SSH/HTTPS transport.</td>
+        <td>Configure SSH keys or HTTPS credential helper on the server (<code>origin auth setup-git</code> for Origin).</td>
+      </tr>
+      <tr>
+        <td><strong>Fork PR badge is missing</strong></td>
+        <td>Local branch has no upstream tracking ref configured.</td>
+        <td>Run <code>git branch --set-upstream-to=&lt;remote&gt;/&lt;branch&gt;</code> in the worktree.</td>
+      </tr>
+      <tr>
+        <td><strong>Worktree blocked on mobile/agents</strong></td>
+        <td><code>worktreeLayout</code> command in <code>t3.json</code> is unapproved or edited.</td>
+        <td>Approve the exact command string on web/desktop under <strong>Settings &rarr; Projects &rarr; Worktree layout</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Nested repo <code>t3.json</code> ignored</strong></td>
+        <td>Multi-repo projects read only the top project folder's <code>t3.json</code>.</td>
+        <td>Consolidate scripts, <code>ignoreRepositories</code>, and layouts into the project root's <code>t3.json</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Nested folder can't create worktree</strong></td>
+        <td>Folder sits inside a parent Git repo without its own commits.</td>
+        <td>Add the parent repo root as the project, or run <code>git init</code> and make an initial commit.</td>
+      </tr>
+      <tr>
+        <td><strong>Scheduled task fails on target thread</strong></td>
+        <td>Bound target thread was archived instead of settled.</td>
+        <td>Unarchive the thread and <strong>settle</strong> it instead of archiving when using single-thread schedules.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Team Source Control &amp; Worktree Pre-Flight Checklist</h3>
+  <div class="grid-2" style="margin-top: 3px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">A</span> Forges, Worktrees &amp; Multi-Repo</div>
+      <ol style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Authenticate both layers:</strong> Verify forge API/CLI auth (<code>Rescan</code>) <em>and</em> server Git SSH/HTTPS push credentials.</li>
+        <li><strong>Commit <code>t3.json</code></strong> with <code>"$schema": "https://t3.codes/schema/t3.json"</code>, <code>defaultThreadEnvMode: "worktree"</code>, and <code>runOnWorktreeCreate</code> setup.</li>
+        <li><strong>Tune heavy repos:</strong> Set <code>worktreeSubmodules</code> (<code>top-level</code>/<code>none</code>), <code>worktreeSparsePatternsPath</code> (Git 2.35+), and macOS Fast CoW (Git 2.42+).</li>
+        <li><strong>Enable safe Cleanup:</strong> Turn on hourly worktree cleanup with <strong>Uncommitted changes</strong> or <strong>Any local files</strong> protection.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">B</span> Reviews, Issues &amp; Webhooks</div>
+      <ol start="5" style="font-size:7.8pt; margin:0; padding-left:15px;">
+        <li><strong>Enable Review Guides</strong> with Claude or Codex selected, and customize <strong>Review guide instructions</strong> for your codebase's invariants.</li>
+        <li><strong>Configure merge hygiene:</strong> Set commit/PR conventions and enable <strong>Remove agent credits when merging</strong> if required by your org.</li>
+        <li><strong>Bind issue trackers:</strong> Connect Linear teams or Jira Cloud projects (remember JSM comments default to <strong>Internal note</strong>).</li>
+        <li><strong>Harden webhooks:</strong> Require HMAC signatures, add strict path filters, set 7-day dedupe or coalesce keys, and enable 24h offline buffering.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="callout teal" style="margin-top: 6px;">
+    <div class="callout-title">Inspecting Effective Settings Across Tiers</div>
+    Click the <strong>layers icon</strong> beside any server setting in <strong>Settings</strong> to inspect its live inheritance chain (<code>Project override &rarr; Environment &rarr; t3.json &rarr; Built-in default</code>), jump to overriding projects, or click <strong>Reset all</strong>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span class="page-num">Page 12 of 12</span>
+  </div>
+</section>
+
+</body>
+</html>

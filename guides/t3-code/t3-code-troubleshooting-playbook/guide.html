@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>T3 Code Troubleshooting &amp; Diagnostics Playbook</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">T3 Code Field Guide Series &bull; Dec 2026</div>
+    <h1>T3 Code Troubleshooting <span>&amp; Diagnostics Playbook</span></h1>
+    <p class="cover-sub">
+      The complete 12-page incident-response handbook for diagnosing T3 Code hosts, background services, SQLite databases, T3 Connect tunnels, local NDJSON traces, OTLP telemetry, and Axiom relay alerts.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">Agent-Led Triage</span>
+      <span class="cover-badge">t3 trace &amp; Event Loops</span>
+      <span class="cover-badge">t3 doctor &amp; OOM Guard</span>
+      <span class="cover-badge">T3 Connect 4-Stage</span>
+      <span class="cover-badge">OTLP &amp; Heap Snapshots</span>
+      <span class="cover-badge">Axiom Relay &amp; Mobile</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="Obsidian and amber systems diagnostics shield surrounded by glowing telemetry trace spans, flamegraph bars, and health waveforms" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Agent-Led First Response</div>
+      <div class="cover-stat-desc">Run <code>Cmd/Ctrl+K</code> &rarr; <strong>Triage an issue</strong> or <code>npx t3 triage</code> so your own coding agent reads local logs, installed source, and known issues before proposing fixes.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Local &amp; Distributed Telemetry</div>
+      <div class="cover-stat-desc">Summarize rotated NDJSON traces offline with <code>t3 trace summary</code>, isolate &gt;2 s event-loop stalls, export OTLP to Grafana LGTM, and capture <code>SIGUSR2</code> heap snapshots.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Host, Update &amp; Relay Recovery</div>
+      <div class="cover-stat-desc">Fix systemd linger, Linux OOM kills, SQLite bloat (<code>t3 doctor</code>), Stable/Nightly update mismatches, Cloudflare 7844 blocks, and Axiom/PlanetScale/APNs relay alerts.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: CH 1 — TRIAGE FIRST & MENTAL MODEL ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Triage Workflow</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">Triage First: Diagnostic Entry Points &amp; Decision Tree</h2>
+  <p class="page-lead">
+    Start every T3 Code investigation by isolating whether the fault lives in the client surface, the network transport, the host server/OS, or the cloud relay—or let your own coding agent triage logs and installed source automatically.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. Triage First &amp; Decision Tree</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Local NDJSON Traces &amp; Event Loops</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. Maintenance, Diagnostics &amp; Activity</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. OTLP Export, LGTM &amp; Heap Snapshots</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Background Service &amp; Systemd Clinic</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Relay Observability &amp; Axiom Alerts</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. OOM Protection &amp; t3 doctor Repair</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Mobile Crashes, APL &amp; dSYM Stacks</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Updating, Tracks &amp; Crash Recovery</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. Rapid-Fire FAQ &amp; Pre-Escalation</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. T3 Connect 4-Stage Diagnostics</strong></span><span class="toc-pg">p. 7</span></div>
+  </div>
+
+  <h3>Incident Triage Decision Tree</h3>
+  <div class="figure-box" style="padding: 9px 12px;">
+    <svg viewBox="0 0 700 156" width="100%" height="156" xmlns="http://www.w3.org/2000/svg">
+      <!-- Entry -->
+      <rect x="10" y="42" width="126" height="72" rx="8" fill="#151c2e" stroke="#fbbf24" stroke-width="1.6"/>
+      <text x="73" y="64" text-anchor="middle" fill="#fde68a" font-size="8.6" font-weight="800">Incident Reported</text>
+      <text x="73" y="79" text-anchor="middle" fill="#e2e8f0" font-size="7.2">Cmd/Ctrl+K Triage</text>
+      <text x="73" y="92" text-anchor="middle" fill="#94a3b8" font-size="7.0">or npx t3 triage</text>
+
+      <!-- Branch lines -->
+      <path d="M136 78 L172 78 M172 24 L172 132" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M172 24 L196 24 M172 60 L196 60 M172 96 L196 96 M172 132 L196 132" stroke="#94a3b8" stroke-width="1.5"/>
+
+      <!-- Lane 1 -->
+      <rect x="196" y="8" width="184" height="30" rx="5" fill="#1b1409" stroke="#f59e0b"/>
+      <text x="288" y="21" text-anchor="middle" fill="#fde68a" font-size="7.6" font-weight="700">Connection / Tunnel Failure</text>
+      <text x="288" y="32" text-anchor="middle" fill="#cbd5e1" font-size="6.7">Environments &rarr; Details + t3 connect status</text>
+      <path d="M380 23 L414 23" stroke="#f59e0b" stroke-width="1.5"/>
+      <rect x="414" y="8" width="276" height="30" rx="5" fill="#0d1321" stroke="#334155"/>
+      <text x="552" y="21" text-anchor="middle" fill="#ffffff" font-size="7.3" font-weight="700">Ch 6 (p. 7) &bull; Check Port 7844, DNS, Clock</text>
+      <text x="552" y="32" text-anchor="middle" fill="#94a3b8" font-size="6.6">Artifact: ~/.t3/userdata/logs/relay-client.ndjson</text>
+
+      <!-- Lane 2 -->
+      <rect x="196" y="44" width="184" height="30" rx="5" fill="#08243a" stroke="#38bdf8"/>
+      <text x="288" y="57" text-anchor="middle" fill="#7dd3fc" font-size="7.6" font-weight="700">Host Slow / OOM / Disk Full</text>
+      <text x="288" y="68" text-anchor="middle" fill="#cbd5e1" font-size="6.7">t3 service status + t3 trace summary</text>
+      <path d="M380 59 L414 59" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="414" y="44" width="276" height="30" rx="5" fill="#0d1321" stroke="#334155"/>
+      <text x="552" y="57" text-anchor="middle" fill="#ffffff" font-size="7.3" font-weight="700">Ch 3–4, 7–8 (p. 4–5, 8–9) &bull; protect / doctor</text>
+      <text x="552" y="68" text-anchor="middle" fill="#94a3b8" font-size="6.6">Artifacts: server.trace.ndjson + event-loop-stalls.ndjson</text>
+
+      <!-- Lane 3 -->
+      <rect x="196" y="80" width="184" height="30" rx="5" fill="#062121" stroke="#10b981"/>
+      <text x="288" y="93" text-anchor="middle" fill="#6ee7b7" font-size="7.6" font-weight="700">Update / Provider / Desktop Boot</text>
+      <text x="288" y="104" text-anchor="middle" fill="#cbd5e1" font-size="6.7">Sidebar Update + Settings &rarr; Providers</text>
+      <path d="M380 95 L414 95" stroke="#10b981" stroke-width="1.5"/>
+      <rect x="414" y="80" width="276" height="30" rx="5" fill="#0d1321" stroke="#334155"/>
+      <text x="552" y="93" text-anchor="middle" fill="#ffffff" font-size="7.3" font-weight="700">Ch 5 &amp; 11 (p. 6, 12) &bull; Version Parity &amp; PATH</text>
+      <text x="552" y="104" text-anchor="middle" fill="#94a3b8" font-size="6.6">Recovery window / t3 update --channel stable</text>
+
+      <!-- Lane 4 -->
+      <rect x="196" y="116" width="184" height="30" rx="5" fill="#290f18" stroke="#fb7185"/>
+      <text x="288" y="129" text-anchor="middle" fill="#fda4af" font-size="7.6" font-weight="700">Relay Outage / Mobile Crash</text>
+      <text x="288" y="140" text-anchor="middle" fill="#cbd5e1" font-size="6.7">relay.t3.codes/health + Axiom APL</text>
+      <path d="M380 131 L414 131" stroke="#fb7185" stroke-width="1.5"/>
+      <rect x="414" y="116" width="276" height="30" rx="5" fill="#0d1321" stroke="#334155"/>
+      <text x="552" y="129" text-anchor="middle" fill="#ffffff" font-size="7.3" font-weight="700">Ch 9–10 (p. 10–11) &bull; Axiom + R2 dSYM/Hermes</text>
+      <text x="552" y="140" text-anchor="middle" fill="#94a3b8" font-size="6.6">Mobile: Settings &rarr; Diagnostics (7-day crash log)</text>
+    </svg>
+  </div>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Agent-Led Triage (In-App &amp; Terminal)</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        Press <code>Cmd/Ctrl+K</code> and run <strong>Triage an issue</strong> to open a no-project thread on the active host with the triage playbook attached. Your agent inspects local logs, state, installed source, and known issues—and <strong>always asks</strong> before applying fixes or posting anything.
+      </p>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">
+        Terminal triage supports Claude Code, Codex, and standalone Antigravity (<code>agy</code> on <code>PATH</code> with its own sign-in; T3's managed ACP runtime does not include the standalone CLI).
+      </p>
+    </div>
+    <div>
+      <pre style="margin:0;"><code># Terminal triage when desktop or web won't start
+npx t3 triage
+
+# Pin a specific CLI agent and model
+npx t3 triage --agent codex --model &lt;model-id&gt;
+npx t3 triage --agent antigravity
+
+# Fast read-only host health snapshot
+t3 status --json
+t3 service status</code></pre>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 2 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: CH 2 — MAINTENANCE, DIAGNOSTICS & ACTIVITY LOG ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; Built-In Diagnostics</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">Maintenance, Power, Diagnostics View &amp; Activity Log</h2>
+  <p class="page-lead">
+    Tune per-environment background polling and sleep prevention, inspect live server logs and child processes from the Diagnostics panel, and filter agent tool noise without missing approvals or errors.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">A</span> Settings &rarr; Maintenance (Per Environment)</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>Background activity:</strong> Choose <strong>Balanced</strong>, <strong>Performance</strong>, or <strong>Battery saver</strong>, or open <strong>Advanced</strong> to pause on host lock / low-power / battery and tune <strong>Git fetch interval</strong> and provider health-check intervals.</li>
+        <li><strong>Keep awake while agents work:</strong> Prevents the host OS from sleeping mid-turn.</li>
+        <li><strong>Continue threads after restarts:</strong> Auto-resumes active threads after updates, crashes, or reboots.</li>
+        <li><strong>Provider update checks:</strong> Required to fetch newer provider CLIs and updated model catalogs.</li>
+        <li><strong>Artifacts and logs / Delete now:</strong> Triggers storage cleanup and database compaction.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">B</span> Diagnostics View &amp; Mobile Crash Log</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        Open <strong>Settings &rarr; Maintenance &rarr; Diagnostics</strong> (pick any connected environment) to inspect:
+      </p>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>Live server logs and recent failures.</li>
+        <li>Trace spans and CPU/memory resource history.</li>
+        <li><strong>Running child processes</strong> with controls to signal or stop runaway subprocesses.</li>
+        <li><strong>OpenTelemetry export</strong> configuration (OTLP HTTP endpoints).</li>
+        <li><strong>Mobile:</strong> Startup crashes from the last <strong>7 days</strong> are stored under <strong>Settings &rarr; Diagnostics</strong> for bug reports.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Activity Log: Inspecting Tool Calls &amp; Controlling Chat Noise</h3>
+  <p style="font-size:8.0pt; margin-bottom:4px;">
+    Expand any summary group on web or desktop to inspect commands, tool inputs, status, exit codes, and live-streaming command output, or click <strong>Open diff</strong> on file changes. Configure <strong>Settings &rarr; Chat &rarr; Tool calls in chat</strong> (desktop/web) or <strong>Settings &rarr; Appearance &rarr; Tool calls in chat</strong> (mobile) per device:
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Tool Visibility Mode</th>
+        <th style="width: 76%;">Behavior (Approvals, Questions &amp; Errors Are Always Shown)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Show all</strong> (default)</td>
+        <td>Displays every shell command, file edit, search, and tool call summary inline.</td>
+      </tr>
+      <tr>
+        <td><strong>Hide successful</strong></td>
+        <td>Shows a tool call while it runs, then keeps it visible only if it fails—ideal for diagnosing flaky builds.</td>
+      </tr>
+      <tr>
+        <td><strong>Hide all</strong></td>
+        <td>Hides every tool call and shows <strong>Thinking</strong> while the agent works.</td>
+      </tr>
+      <tr>
+        <td><strong>Zen</strong></td>
+        <td>Also hides intermediate agent messages, showing only your prompt and the final reply (plus any reply finished before a steer). Opening <strong>Find</strong> on web/desktop temporarily reveals hidden intermediate messages.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout sky" style="margin-top: 3px;">
+    <div class="callout-title">Screen Reader Announcements &amp; Status Window Titles (Per Device)</div>
+    Under <strong>Settings &rarr; Chat &rarr; Screen reader announcements</strong>, pick <strong>Status only</strong> (turn start/approval/done), <strong>Status and messages</strong> (also reads completed intermediate messages; final reply is never auto-read), or <strong>Everything</strong> (current step; agent reasoning text is never read). Enabling <strong>Screen reader window title</strong> prefixes the window title with <strong>Working</strong>, <strong>Needs approval</strong>, or <strong>Needs your input</strong>—note this is visible on shared screens and splits time-tracker grouping.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 3 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: CH 3 — BACKGROUND SERVICE & SYSTEMD CLINIC ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Background Service</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">Background Service Lifecycle, <code>service.env</code> &amp; Systemd</h2>
+  <p class="page-lead">
+    Run T3 Code as an OS-managed user service so hosts stay reachable after SSH disconnects. Most "server died when I closed SSH" bugs trace back to systemd lingering or malformed <code>service.env</code> overrides.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div>
+      <h3 style="margin-top:0;">Core Service Commands</h3>
+      <table class="clean-table" style="margin-bottom:0;">
+        <thead>
+          <tr>
+            <th style="width: 44%;">Command</th>
+            <th style="width: 56%;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>t3 up</code> / <code>t3 up --lan</code></td><td>Set up remote access (or enable LAN/Tailscale).</td></tr>
+          <tr><td><code>t3 service install</code></td><td>Install and start (or repair) the user service.</td></tr>
+          <tr><td><code>t3 service status</code></td><td>Print health checks and exact log file path.</td></tr>
+          <tr><td><code>t3 service restart</code></td><td>Apply <code>service.env</code>, updates, or OOM rules.</td></tr>
+          <tr><td><code>t3 service uninstall</code></td><td>Stop and remove from OS startup.</td></tr>
+          <tr><td><code>t3 uninstall</code></td><td>Remove service/launcher/downloads (keeps <code>~/.t3/userdata</code> &amp; <code>service.env</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3 style="margin-top:0;"><code>~/.t3/service.env</code> Rules</h3>
+      <pre style="margin:0 0 5px 0;"><code># Literal KEY=VALUE (no shell expansion; quote spaces/#)
+T3CODE_PORT=3773
+T3CODE_HOST=127.0.0.1
+T3CODE_LAN=true</code></pre>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li>Survives installs and updates; run <code>t3 service restart</code> after editing (<code>chmod 600 ~/.t3/service.env</code> if holding secrets).</li>
+        <li><code>T3CODE_HOST</code> overrides <code>T3CODE_LAN</code>.</li>
+        <li><strong>Cannot override:</strong> <code>PATH</code>, <code>T3CODE_HOME</code>, <code>T3_BOOT_SERVICE_UNIT</code>, <code>T3_SERVICE_LAUNCHER_CONTEXT</code>.</li>
+        <li>Pairing codes are never written to logs; signing out of T3 Connect does not stop the service.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3><code>t3 service status</code> Error Resolution Matrix</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Status Code</th>
+        <th style="width: 74%;">Root Cause &amp; Exact Remediation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>linger-disabled</code></td>
+        <td>Linux systemd stops user services when SSH logs out. Run <code>sudo loginctl enable-linger "$(id -un)"</code> (or <code>ssh -t your-server '...'</code>), then retry setup as your normal user. <strong>Never run T3 Code as root.</strong></td>
+      </tr>
+      <tr>
+        <td><code>linger-unavailable</code></td>
+        <td>Verify <code>systemd-logind</code> is running and inspect <code>loginctl show-user "$(id -un)" --property=Linger</code>.</td>
+      </tr>
+      <tr>
+        <td><code>user-manager-unavailable</code></td>
+        <td>No active systemd user instance. Run <code>systemctl --user status</code> inside a real login session to verify systemd user support.</td>
+      </tr>
+      <tr>
+        <td><code>service-disabled</code> / <code>service-stopped</code></td>
+        <td>Inspect the log path shown by <code>t3 service status</code> and run <code>systemctl --user status t3code.service</code>, then repair with <code>t3 service install</code>.</td>
+      </tr>
+      <tr>
+        <td><code>restart-pending</code></td>
+        <td>A newer release was installed but the old process is still active. Run <code>t3 service restart</code> to cut over.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout emerald" style="margin-top: 3px;">
+    <div class="callout-title">macOS &amp; Windows Unattended Host Gotchas</div>
+    <strong>macOS:</strong> LaunchAgent starts at login and stops at logout—keep the Mac logged in and awake. If agents cannot read Desktop/Documents/Downloads, grant Full Disk Access to the <code>t3</code> path inside <code>~/Library/LaunchAgents/com.t3tools.t3code.service.plist</code>. <strong>Windows:</strong> Runs windowless via Task Scheduler (<code>t3code-&lt;domain&gt;-&lt;user&gt;</code>) and auto-restarts on exit—lock the screen instead of signing out.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 4 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: CH 4 — OOM PROTECTION & T3 DOCTOR ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; Resource &amp; DB Recovery</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">Memory Pressure, OOM Protection &amp; <code>t3 doctor</code></h2>
+  <p class="page-lead">
+    Heavy parallel builds can trigger the Linux OOM killer or exhaust disk space with worktrees and freed SQLite pages. Protect the T3 server process, act on host trouble notices, and reclaim space safely with <code>t3 doctor</code>.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge rose">1</span> Linux OOM-Killer Protection</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        On Linux, agent processes run at lower priority than the server, but heavy RAM pressure can still kill the T3 server, SSH, or Tailscale. Run as your normal user:
+      </p>
+      <pre style="margin:4px 0;"><code>t3 service protect
+t3 service restart       # Required to take effect
+t3 service protect --undo # Revert system changes</code></pre>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">
+        Previews system changes, prompts for confirmation and <code>sudo</code>, and optionally protects <strong>Tailscale</strong> and <strong>SSH</strong> alongside T3 Code.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge">2</span> Host Trouble Notices &amp; Force-Stop</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>When a host struggles, the sidebar (or mobile bottom pill) warns: <strong>Low on memory</strong> (triggers before exhaustion), <strong>Almost out of disk space</strong> (data &amp; worktree volume), or <strong>Machine overloaded</strong> (CPU or disk wait).</li>
+        <li>A merely busy host shows nothing; multiple troubled hosts combine into one notice.</li>
+        <li>On <strong>Linux</strong>, the warning names the top RAM/CPU agents with a direct <strong>force stop</strong> action, and marks their threads with warning icons.</li>
+        <li>Hide per device (until clears / 1 hr / tomorrow; mobile swipe hides until clear; older hosts offer only timed hides / 1-hr swipe).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Reclaiming SQLite Database Space &amp; Worktree Storage</h3>
+  <p style="font-size:8.0pt; margin-bottom:4px;">
+    T3 Code automatically prunes old internal history while preserving conversations. When at least <strong>1 GiB</strong> is reclaimable on an older database, <strong>Settings &rarr; Maintenance</strong> shows a <strong>Reclaim</strong> button (pauses server/agents during repair). For CLI repair, stop any hand-started server or desktop app first:
+  </p>
+
+  <pre><code># Inspect what t3 doctor would repair without modifying files
+t3 doctor --dry-run
+
+# Interactive repair (auto-stops and restarts a managed background service)
+t3 doctor
+
+# Non-interactive recommended repairs (never auto-deletes legacy pre-0.1.0 state.sqlite)
+t3 doctor --fix</code></pre>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Maintenance Task</th>
+        <th style="width: 37%;">Precondition / Space Budget</th>
+        <th style="width: 37%;">Safety Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>SQLite Compaction (<code>t3 doctor</code>)</strong></td>
+        <td>Requires free disk space of <strong>~2&times; active data size</strong> in both <code>TMPDIR</code>/<code>/var/tmp</code> and beside the database.</td>
+        <td>Large databases can take <strong>over an hour</strong>. Do not kill mid-compaction; ensure disk headroom first.</td>
+      </tr>
+      <tr>
+        <td><strong>Legacy <code>state.sqlite</code> Cleanup</strong></td>
+        <td>Pre-0.1.0 backup file left after older upgrades.</td>
+        <td>Interactive <code>t3 doctor</code> offers removal only when all active projects and threads exist in the current DB; <code>--fix</code> never auto-deletes it.</td>
+      </tr>
+      <tr>
+        <td><strong>Worktree Disk Bloat</strong></td>
+        <td>Accumulated Git worktrees eating host disk space.</td>
+        <td>Enable automatic cleanup or click <strong>Delete now</strong> in <strong>Settings &rarr; Worktrees &rarr; Cleanup</strong>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 5 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: CH 5 — UPDATING, TRACKS & CRASH RECOVERY ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Updates &amp; Recovery</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">Updating, Release Tracks, Crash Loops &amp; Mismatches</h2>
+  <p class="page-lead">
+    Clients and remote servers can run on different machines, but they must share a compatible orchestration protocol. Use one-click fleet updates, understand crash-recovery cutoffs, and fix track downgrades cleanly.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">A</span> One-Click Fleet Updates &amp; Tracks</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>Click <strong>Update</strong> at the bottom of the sidebar (web/desktop) to update outdated providers, behind servers, and the desktop app together (hover to preview; click while running to retry failures; choose <strong>Later</strong> to defer desktop restart).</li>
+        <li><strong>Stable &harr; Nightly:</strong> Switch connected machines via <strong>Settings &rarr; About &rarr; Update track</strong> in desktop. Moving a background service to an older Stable release requires <code>t3 update --channel stable --allow-downgrade</code> on that host.</li>
+        <li><strong>Schema guard:</strong> Track switches are blocked if the DB has schema changes the target track lacks. macOS desktop apps must switch on that Mac.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge">B</span> Automatic Crash Recovery Limits</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>Continue threads after restarts</strong> (on by default under <strong>Settings &rarr; Maintenance</strong>) resumes supported active threads after an update, crash, or reboot.</li>
+        <li>Threads waiting on subagents or monitors are woken and notified that background work stopped.</li>
+        <li><strong>Skipped:</strong> Threads waiting for your approval, answer, or secret—or archived, snoozed, or settled.</li>
+        <li><strong>Crash-loop circuit breaker:</strong> After <strong>3 consecutive crash recoveries</strong> of an unfinished turn, auto-resume stops and the thread waits for your next message.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Manual Server Updates &amp; Update Failure Remediation</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Situation / Failure</th>
+        <th style="width: 74%;">Verified Command or Fix (<code>docs/user/updating.md</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Installed <code>t3</code> CLI / Service</strong></td>
+        <td>Run <code>t3 update</code> (pass <code>--yes</code> in scripts), pin via <code>t3 update &lt;version&gt;</code>, or switch with <code>--channel nightly</code>. Run <code>t3 service restart</code> if you declined the restart prompt.</td>
+      </tr>
+      <tr>
+        <td><strong><code>npx</code> / Nix / AUR Server</strong></td>
+        <td>Stop and relaunch <code>npx t3@&lt;version&gt;</code> with your usual flags, or update via your OS package manager. Each server uses its own local npm/Homebrew/pnpm registry &amp; proxy.</td>
+      </tr>
+      <tr>
+        <td><strong>Provider CLI Updates</strong></td>
+        <td>Open <strong>Settings &rarr; Providers</strong> &rarr; <strong>Update now</strong> or <strong>Update all</strong>. Active chats keep their current CLI until ended; ensure <strong>Provider update checks</strong> is enabled in Maintenance for model catalogs.</td>
+      </tr>
+      <tr>
+        <td><strong>Version Mismatch / Failed Update</strong></td>
+        <td>Update whichever side (app or server) the notice names. Confirm you updated the <strong>host machine</strong> (not just the client) and that only <strong>one server owns the T3 home directory</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>macOS Alpha &rarr; Beta</strong></td>
+        <td>Open <code>/Applications/T3 Code (Beta).app</code> manually and re-pin it to the Dock.</td>
+      </tr>
+      <tr>
+        <td><strong>Desktop Won't Start</strong></td>
+        <td>Use the recovery window's <strong>Update</strong> button, install the linked last-working build, or click <strong>Copy details</strong> for a bug report. Mobile OTA updates apply on next app switch and preserve drafts.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre><code># Downgrade a background service from Nightly back to Stable
+t3 update --channel stable --allow-downgrade --yes
+t3 service restart</code></pre>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 6 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 7: CH 6 — T3 CONNECT 4-STAGE DIAGNOSTICS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; Connectivity Clinic</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">T3 Connect 4-Stage Connection Diagnostics</h2>
+  <p class="page-lead">
+    When T3 Connect disconnects or refuses a session, open <strong>Settings &rarr; Environments &rarr; Details</strong> on the client—the first failed stage pinpoints the exact fault boundary. Cross-check with <code>t3 connect status</code> on the host.
+  </p>
+
+  <div class="figure-box" style="padding: 9px 12px;">
+    <svg viewBox="0 0 700 132" width="100%" height="132" xmlns="http://www.w3.org/2000/svg">
+      <!-- Stage 1 -->
+      <rect x="8" y="14" width="150" height="104" rx="8" fill="#08243a" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="83" y="33" text-anchor="middle" fill="#7dd3fc" font-size="8.0" font-weight="800">STAGE 1</text>
+      <text x="83" y="48" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="700">Client Network</text>
+      <text x="83" y="67" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Captive portal / Wi-Fi</text>
+      <text x="83" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.0">VPN, firewall, ad blocker</text>
+      <text x="83" y="93" text-anchor="middle" fill="#94a3b8" font-size="6.8">iPhone Connectivity Assist</text>
+
+      <path d="M158 66 L180 66" stroke="#38bdf8" stroke-width="1.8"/>
+      <polygon points="180,61 188,66 180,71" fill="#38bdf8"/>
+
+      <!-- Stage 2 -->
+      <rect x="188" y="14" width="150" height="104" rx="8" fill="#1b1409" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="263" y="33" text-anchor="middle" fill="#fde68a" font-size="8.0" font-weight="800">STAGE 2</text>
+      <text x="263" y="48" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="700">T3 Connect Auth</text>
+      <text x="263" y="67" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Wrong account / expired</text>
+      <text x="263" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Clock skew / 3-host cap</text>
+      <text x="263" y="93" text-anchor="middle" fill="#94a3b8" font-size="6.8">Pending device approval</text>
+
+      <path d="M338 66 L360 66" stroke="#fbbf24" stroke-width="1.8"/>
+      <polygon points="360,61 368,66 360,71" fill="#fbbf24"/>
+
+      <!-- Stage 3 -->
+      <rect x="368" y="14" width="150" height="104" rx="8" fill="#290f18" stroke="#fb7185" stroke-width="1.5"/>
+      <text x="443" y="33" text-anchor="middle" fill="#fda4af" font-size="8.0" font-weight="800">STAGE 3</text>
+      <text x="443" y="48" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="700">Host Tunnel</text>
+      <text x="443" y="67" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Host asleep / stopped</text>
+      <text x="443" y="80" text-anchor="middle" fill="#fda4af" font-size="7.1" font-weight="700">Outbound TCP/UDP 7844</text>
+      <text x="443" y="93" text-anchor="middle" fill="#94a3b8" font-size="6.8">Exit node / 7+ day offline</text>
+
+      <path d="M518 66 L540 66" stroke="#fb7185" stroke-width="1.8"/>
+      <polygon points="540,61 548,66 540,71" fill="#fb7185"/>
+
+      <!-- Stage 4 -->
+      <rect x="548" y="14" width="144" height="104" rx="8" fill="#062121" stroke="#10b981" stroke-width="1.5"/>
+      <text x="620" y="33" text-anchor="middle" fill="#6ee7b7" font-size="8.0" font-weight="800">STAGE 4</text>
+      <text x="620" y="48" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="700">Host T3 Server</text>
+      <text x="620" y="67" text-anchor="middle" fill="#cbd5e1" font-size="7.0">No reply on 127.0.0.1</text>
+      <text x="620" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Crashed or wrong port</text>
+      <text x="620" y="93" text-anchor="middle" fill="#94a3b8" font-size="6.8">T3CODE_HOST non-loopback</text>
+    </svg>
+  </div>
+
+  <h3>Exact Error &amp; Symptom Playbook</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 28%;">Error / Stage Fault</th>
+        <th style="width: 72%;">Diagnosis &amp; Resolution</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Port 7844 Blocked (Stage 3)</strong></td>
+        <td><code>cloudflared</code> needs outbound <strong>TCP &amp; UDP 7844</strong> (normal HTTPS works when blocked). Run <code>tailscale set --exit-node=</code>, open 7844 on corporate firewall, or add a direct Tailscale route.</td>
+      </tr>
+      <tr>
+        <td><strong>Tunnel Up, No Reply (Stage 4)</strong></td>
+        <td>Server crashed, still booting, port changed, or <code>T3CODE_HOST</code> bound only a non-loopback IP. Run <code>t3 service restart</code> and verify with <code>t3 connect status</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>DNS / Address Fails</strong></td>
+        <td>Stale DNS caches expire in ~30 min. If the address points elsewhere, toggle T3 Connect off/on or run <code>t3 connect link</code> and restart the server.</td>
+      </tr>
+      <tr>
+        <td><code>environment_link_limit_exceeded</code></td>
+        <td>Free 3-host cap reached. Deregister an unused host or link a paid T3 Chat account (10 Pro / 100 Premier), then restart the host.</td>
+      </tr>
+      <tr>
+        <td><code>auth_invalid</code> / <code>invalid_bearer</code></td>
+        <td>Run <code>t3 connect login</code> (or <code>t3 connect logout &amp;&amp; t3 connect</code>), then restart the server.</td>
+      </tr>
+      <tr>
+        <td><strong>Expired Proof / Clock Skew</strong></td>
+        <td>Enable automatic date &amp; time on both host and client, update T3 Code, and restart. Hosts offline 7+ days on older versions must update to recreate their tunnel.</td>
+      </tr>
+      <tr>
+        <td><strong>HTTP 403 / 408 / 429 / 5xx</strong></td>
+        <td>403: approve pending device (<code>t3 auth connect-device approve &lt;code&gt;</code>) or check proxies and save the Cloudflare Ray ID. 408/429/5xx: temporary—wait a few minutes for automatic retry.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top: 3px;">
+    <div class="callout-title">Required Artifacts for T3 Connect Bug Reports</div>
+    Attach: (1) <strong>Copy diagnostics</strong> from the environment's <strong>Details</strong> screen, (2) <code>t3 connect status</code> output on the host, (3) any <strong>Trace ID</strong>, and (4) <code>~/.t3/userdata/logs/relay-client.ndjson</code> (tunnel tokens are pre-stripped).
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 7 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 8: CH 7 — LOCAL NDJSON TRACES & EVENT-LOOP STALLS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Local Traces</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">Local NDJSON Traces, <code>t3 trace</code> &amp; Event-Loop Stalls</h2>
+  <p class="page-lead">
+    Every T3 server continuously writes an always-on local NDJSON trace file alongside stdout logs. You can summarize latency percentiles, failures, SQLite lock waits, and event-loop stalls offline—even while a server is wedged or stopped.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 30%;">Server Launch Mode</th>
+        <th style="width: 70%;">Default Trace &amp; Log File Locations</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Production / <code>--home-dir</code> / <code>T3CODE_HOME</code></strong></td>
+        <td><code>&lt;home&gt;/userdata/logs/server.trace.ndjson</code> (and <code>event-loop-stalls.ndjson</code> beside it)</td>
+      </tr>
+      <tr>
+        <td><strong>Linked Worktree Dev Run</strong></td>
+        <td><code>&lt;worktree&gt;/.t3/userdata/logs/server.trace.ndjson</code></td>
+      </tr>
+      <tr>
+        <td><strong>Non-Worktree Dev Run</strong></td>
+        <td><code>~/.t3/dev/logs/server.trace.ndjson</code></td>
+      </tr>
+      <tr>
+        <td><strong>SSH-Managed Launch Stdout</strong></td>
+        <td><code>~/.t3/ssh-launch/&lt;state&gt;/server.log</code> (stdout is otherwise pretty-printed and not persisted locally)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre><code># Summarize top 25 busiest spans, or narrow by time window and limit
+t3 trace summary
+t3 trace summary --since 30m --limit 40
+t3 trace summary --since 2h --limit 50 --base-dir /custom/t3-home
+
+# Inspect a copied or development trace file directly
+T3CODE_TRACE_FILE=/path/to/server.trace.ndjson t3 trace summary --since 30m</code></pre>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge rose">1</span> Event-Loop Stalls &amp; SQLite Contention</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>Event-loop stalls (&gt;2 s):</strong> Emit <code>server.eventLoop.stall</code> spans and append entries to <code>event-loop-stalls.ndjson</code> right beside the trace file.</li>
+        <li><strong>SQLite diagnostics:</strong> Every SQLite span carries <code>db.connection</code> (<code>writer</code> or <code>reader</code>) and <code>db.lock_wait_ms</code>.</li>
+        <li><strong>Read <code>db.lock_wait_ms</code> carefully:</strong> It measures queue wait <em>off</em> the event loop—always subtract <code>db.lock_wait_ms</code> from total span duration before blaming raw SQL query speed.</li>
+        <li><strong>Span-attached logs:</strong> <code>Effect.log*</code> calls inside an active span attach as span events unless <code>T3CODE_OTLP_LOGS_URL</code> is configured (which exports log records directly to avoid duplicates).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge">2</span> Understanding Routine Span Sampling</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        At default trace level (<code>Info</code>) with timing enabled, the local file samples high-volume routine spans—SQLite queries, workflow body spans (step code, retry schedules, cleanup, and spawned agent threads are excluded), and <code>routineSpan</code> sweeps:
+      </p>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>A routine span that <strong>succeeds in &lt;10 ms without events</strong> is kept only when its own span ID ends in <code>00</code> (~1 in 256).</li>
+        <li>Counts and averages in the local file and <strong>Settings &rarr; Diagnostics</strong> are therefore a <strong>biased sample</strong> for fast routine spans.</li>
+        <li>Set <code>T3CODE_TRACE_MIN_LEVEL=Debug</code> to keep 100% of spans. Sampling <strong>never</strong> applies to OTLP export.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout sky" style="margin-top: 5px;">
+    <div class="callout-title">Local Trace Rotation &amp; Tuning Environment Variables</div>
+    Control local NDJSON behavior via <code>T3CODE_TRACE_FILE</code>, <code>T3CODE_TRACE_MAX_BYTES</code>, <code>T3CODE_TRACE_MAX_FILES</code>, <code>T3CODE_TRACE_MIN_LEVEL</code>, and <code>T3CODE_TRACE_TIMING_ENABLED</code>. Remember that in-process metrics are not persisted to disk unless OTLP export is enabled.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 8 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 9: CH 8 — OTLP EXPORT, LGTM & HEAP SNAPSHOTS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; OTLP &amp; Memory Profiling</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">OTLP Export, Grafana LGTM &amp; <code>SIGUSR2</code> Heap Snapshots</h2>
+  <p class="page-lead">
+    Stream full unsampled traces, metrics, and logs to a local Grafana LGTM stack or enterprise OpenTelemetry collector, and capture live V8 heap snapshots from macOS and Linux servers using <code>SIGUSR2</code>.
+  </p>
+
+  <div class="figure-box" style="padding: 9px 12px;">
+    <svg viewBox="0 0 700 132" width="100%" height="132" xmlns="http://www.w3.org/2000/svg">
+      <!-- Fixed Services -->
+      <rect x="10" y="14" width="166" height="104" rx="8" fill="#151c2e" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="93" y="33" text-anchor="middle" fill="#fde68a" font-size="8.4" font-weight="800">Fixed OTel Services</text>
+      <rect x="20" y="42" width="146" height="20" rx="4" fill="#0b0f19" stroke="#f59e0b"/>
+      <text x="93" y="55" text-anchor="middle" fill="#ffffff" font-size="7.2" font-weight="700">t3code-server (traces/met/log)</text>
+      <rect x="20" y="67" width="146" height="20" rx="4" fill="#0b0f19" stroke="#38bdf8"/>
+      <text x="93" y="80" text-anchor="middle" fill="#e0f2fe" font-size="7.2" font-weight="700">t3code-desktop (traces/logs)</text>
+      <rect x="20" y="92" width="146" height="20" rx="4" fill="#0b0f19" stroke="#10b981"/>
+      <text x="93" y="105" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">t3code-web (UI spans)</text>
+
+      <!-- Arrow to Local -->
+      <path d="M176 46 L230 34" stroke="#38bdf8" stroke-width="1.6"/>
+      <polygon points="229,29 238,32 231,39" fill="#38bdf8"/>
+
+      <!-- Local Disk -->
+      <rect x="238" y="12" width="196" height="48" rx="7" fill="#08243a" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="336" y="30" text-anchor="middle" fill="#7dd3fc" font-size="8.0" font-weight="800">Local Disk Artifacts</text>
+      <text x="336" y="44" text-anchor="middle" fill="#cbd5e1" font-size="6.9">server.trace.ndjson + event-loop-stalls</text>
+      <text x="336" y="54" text-anchor="middle" fill="#94a3b8" font-size="6.6">SIGUSR2 &rarr; server-&lt;pid&gt;-&lt;ts&gt;.heapsnapshot</text>
+
+      <!-- Arrow to OTLP -->
+      <path d="M176 86 L230 96" stroke="#fbbf24" stroke-width="1.6"/>
+      <polygon points="231,91 238,98 229,101" fill="#fbbf24"/>
+
+      <!-- OTLP Exporter -->
+      <rect x="238" y="70" width="196" height="50" rx="7" fill="#1b1409" stroke="#f59e0b" stroke-width="1.4"/>
+      <text x="336" y="87" text-anchor="middle" fill="#fde68a" font-size="8.0" font-weight="800">OTLP Exporter (Unsampled)</text>
+      <text x="336" y="100" text-anchor="middle" fill="#cbd5e1" font-size="6.9">T3CODE_OTLP_* (http/json) outranks</text>
+      <text x="336" y="111" text-anchor="middle" fill="#94a3b8" font-size="6.7">OTEL_EXPORTER_OTLP_* (http/protobuf)</text>
+
+      <!-- Arrow to LGTM -->
+      <path d="M434 95 L480 95" stroke="#10b981" stroke-width="1.8"/>
+      <polygon points="480,90 488,95 480,100" fill="#10b981"/>
+
+      <!-- Grafana LGTM -->
+      <rect x="488" y="20" width="202" height="96" rx="8" fill="#062121" stroke="#10b981" stroke-width="1.5"/>
+      <text x="589" y="40" text-anchor="middle" fill="#6ee7b7" font-size="8.6" font-weight="800">Grafana LGTM / Collector</text>
+      <text x="589" y="56" text-anchor="middle" fill="#e2e8f0" font-size="7.2">UI: http://localhost:3000 (admin/admin)</text>
+      <text x="589" y="71" text-anchor="middle" fill="#a7f3d0" font-size="7.1">OTLP HTTP :4318 &bull; gRPC :4317</text>
+      <text x="589" y="88" text-anchor="middle" fill="#94a3b8" font-size="6.8">Tag via OTEL_RESOURCE_ATTRIBUTES</text>
+      <text x="589" y="101" text-anchor="middle" fill="#94a3b8" font-size="6.7">(OTEL_SERVICE_NAME is ignored)</text>
+    </svg>
+  </div>
+
+  <pre><code># 1. Start local Grafana LGTM stack and export OTLP URLs in the same shell
+docker run --name lgtm -p 3000:3000 -p 4317:4317 -p 4318:4318 --rm -ti grafana/otel-lgtm
+export T3CODE_OTLP_TRACES_URL=http://localhost:4318/v1/traces
+export T3CODE_OTLP_METRICS_URL=http://localhost:4318/v1/metrics
+export T3CODE_OTLP_LOGS_URL=http://localhost:4318/v1/logs
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=development
+vp run dev   # Packaged desktop apps launched from Finder/Dock/Start Menu do not inherit shell env
+
+# 2. Capture a live V8 heap snapshot on macOS / Linux (never Windows)
+pid="$(jq .pid "${T3CODE_HOME:-$HOME/.t3}/userdata/server-runtime.json")"
+ps -p "$pid" -o command=   # Verify it is the T3 server—never signal desktop or launcher!
+kill -USR2 "$pid"          # Writes &lt;logsDir&gt;/server-&lt;pid&gt;-&lt;timestamp&gt;.heapsnapshot</code></pre>
+
+  <div class="grid-2" style="margin-top: 3px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">A</span> Kill Switches &amp; Precedence</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><code>T3CODE_OTEL_SDK_DISABLED</code> (accepts standard booleans; outranks <code>OTEL_SDK_DISABLED=true</code>) turns off all OTLP export in server &amp; desktop while keeping local traces and stdout intact.</li>
+        <li><code>OTEL_{TRACES,METRICS,LOGS}_EXPORTER=none</code> disables one signal unless overridden by <code>T3CODE_OTLP_*_URL</code>.</li>
+        <li><code>T3CODE_OTLP_HEADERS</code> / <code>T3CODE_OTLP_PROTOCOL</code> apply only to <code>T3CODE_OTLP_*</code> endpoints.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge rose">B</span> Heap Snapshot Safety Rules</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li>Writing pauses the server (up to 1+ minute on large heaps) and needs ~1&times; heap size in free RAM—send <strong>once</strong> and avoid on swapping hosts.</li>
+        <li>Load the output in Chrome DevTools <strong>Memory</strong> tab.</li>
+        <li><strong>Secret warning:</strong> Snapshots contain tokens, secrets, and thread content. Never share publicly, and delete manually when finished.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 9 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 10: CH 9 — RELAY OBSERVABILITY & AXIOM ALERTS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Relay Ops</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">Relay Observability: Axiom, Cloudflare &amp; PlanetScale</h2>
+  <p class="page-lead">
+    The relay Alchemy stack (<code>infra/relay</code>) provisions stage-scoped Axiom datasets, health dashboards, and threshold monitors. Prefer Axiom dashboards and APL queries over tailing the Cloudflare Worker.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">1</span> Axiom Datasets &amp; Auth</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Datasets:</strong> <code>t3-code-relay-traces-&lt;stage&gt;</code>, <code>t3-code-mobile-logs-&lt;stage&gt;</code>, <code>t3-code-mobile-metrics-&lt;stage&gt;</code>.</li>
+        <li><strong>Dashboards:</strong> <code>t3-code-relay-health</code> and <code>t3-code-mobile-health</code>; R2 bucket <code>t3-code-mobile-sourcemaps-&lt;stage&gt;</code>.</li>
+        <li><strong>Querying:</strong> Runtime ingest tokens are write-only—scripted queries need account-level <code>AXIOM_TOKEN</code> + <code>AXIOM_ORG_ID</code>.</li>
+        <li>Effect HTTP attrs live under <code>attributes.http.*</code>; relay annotations under <code>attributes.custom</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge">2</span> Alert Monitor Semantics</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li>Monitors in <code>infra/relay/src/monitoring.ts</code> activate when <code>RELAY_ALERT_NOTIFIER_ID</code> is set (warnings go to <code>RELAY_WARNING_NOTIFIER_ID</code>).</li>
+        <li><strong>HTTP status, not span errors:</strong> A 9 s relay timeout returns HTTP <code>504</code> even without a span error flag, and <code>/connect</code> <code>502</code>s are normal for offline hosts.</li>
+        <li>Always check <code>https://relay.t3.codes/health</code> first on a traffic drop.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Relay Incident Alert Runbook</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Alert / Symptom</th>
+        <th style="width: 74%;">Span / Metric Inspection &amp; Remediation (<code>docs/operations/05_relay-observability.md</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Links Failing / CF 429s</strong></td>
+        <td>Check "Link failures by reason" on <code>t3-code-relay-health</code>. Sustained 429s = Cloudflare API rate limit or recovery loop; slow Postgres points at DB/Hyperdrive. Check CF Tunnel status before blaming hosts.</td>
+      </tr>
+      <tr>
+        <td><strong>Push Delivery Failing</strong></td>
+        <td>Inspect <code>relay.apns_deliveries.process_signed_job</code> or <code>relay.fcm.process</code> errors—an expired APNs key or Firebase service account fails every job.</td>
+      </tr>
+      <tr>
+        <td><strong>Tunnel Cleanup Failing</strong></td>
+        <td>Inspect <code>relay.managed_endpoint_reaper.sweep</code> spans and CF API errors. To pause cleanup during an incident, set <code>RELAY_TUNNEL_CLEANUP_MODE=off</code> and redeploy the relay.</td>
+      </tr>
+      <tr>
+        <td><strong>DB Waiting / High CPU</strong></td>
+        <td>5-min cron logs PlanetScale primary CPU + Hyperdrive pool peaks on <code>relay.database_health.sample</code>. Waiting clients + low CPU = raise Hyperdrive limit in <code>infra/relay/src/db.ts</code>; CPU ~100% = optimize queries (never put PgBouncer behind Hyperdrive).</td>
+      </tr>
+      <tr>
+        <td><strong>DB Metrics Missing</strong></td>
+        <td><code>PLANETSCALE_METRICS_TOKEN_ID</code> / <code>PLANETSCALE_METRICS_TOKEN</code> (permission <code>read_metrics_endpoints</code>) expires every <strong>90 days</strong>. Check <code>relay.database_health.planetscale_failed</code> / <code>hyperdrive_failed</code>, rotate both GitHub secrets, and redeploy.</td>
+      </tr>
+      <tr>
+        <td><strong>Account Deletions Stuck</strong></td>
+        <td>Query <code>select * from relay_account_deletions where completed_at is null order by attempts desc</code>; inspect failed <code>relay.account_deletion.delete_account</code> spans under <code>process_pending</code> (usually CF tunnel teardown; retries every 5 min).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 10 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 11: CH 10 — MOBILE CRASHES, APL & SYMBOLICATION ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Mobile Telemetry</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">Mobile Crash Analysis, APL Queries &amp; Symbolication</h2>
+  <p class="page-lead">
+    The mobile app sends <code>expo-observe</code> telemetry to <code>/v1/mobile/observe</code>, where the relay forwards logs, metrics, and spans to Axiom and symbolicates release Hermes JS stacks against source maps stored in R2.
+  </p>
+
+  <h3>Filtering Real Native Crashes in Axiom APL</h3>
+  <p style="font-size:8.0pt; margin-bottom:4px;">
+    Fatal JS errors also trigger a native abort. To count true native crashes—and avoid double-counting JS fatals or Android OS memory/swipe <code>SIGKILL</code>s—filter out <code>relay.crash.js_fatal</code> (and verify <code>relay.symbolication.status</code> for Hermes JS frames):
+  </p>
+
+  <pre><code>['t3-code-mobile-logs-prod']
+| where ['attributes.expo.error.source'] == 'nativeCrash'
+| where isnull(['attributes.relay.crash.js_fatal'])
+| summarize count() by ['attributes.exception.type'], ['attributes.exception.message']</code></pre>
+
+  <h3>Symbolicating iOS Native Crashes with R2 dSYM Archives</h3>
+  <p style="font-size:8.0pt; margin-bottom:4px;">
+    Download the matching build's dSYM archive from the R2 bucket at <code>ios/dsym/&lt;easBuildId&gt;.zip</code> and resolve frame offsets (<code>T3Code + &lt;offset&gt;</code>) on macOS with <code>atos</code>:
+  </p>
+
+  <pre><code>unzip &lt;easBuildId&gt;.zip
+atos -arch arm64 -o T3Code.app.dSYM/Contents/Resources/DWARF/T3Code -l 0x100000000 \
+  $(printf '0x%x' $((0x100000000 + &lt;offset&gt;)))</code></pre>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge rose">1</span> Reading Mobile Alert Spikes</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        Mobile threshold monitors live in <code>infra/relay/src/mobileTelemetry/monitoring.ts</code>:
+      </p>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>Immediate post-release crash spike:</strong> Usually points to a bad OTA bundle—<strong>roll back in EAS</strong> immediately.</li>
+        <li><strong>Lagging Android OS-kill spike:</strong> Appears hours or days after release and indicates a memory leak or main-thread freeze triggering Android <code>SIGKILL</code>.</li>
+        <li><strong>On-device startup crashes:</strong> Users can pull the last 7 days of startup crashes from mobile <strong>Settings &rarr; Diagnostics</strong>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">2</span> Source Map R2 Upload Secret</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        Retrieve <code>MOBILE_SOURCEMAPS_R2</code> from Alchemy output <code>mobileSourceMapsUploadCredentials</code>:
+      </p>
+      <pre style="margin:4px 0;"><code>cd infra/relay
+vp exec alchemy state read T3CodeRelay/prod/output</code></pre>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">
+        Store it as a <strong>GitHub Actions secret</strong> (for OTA updates) and as an EAS <strong><code>production</code>-only</strong> secret—never in <code>preview</code>, which builds untrusted PR code.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 5px;">
+    <div class="callout-title">Quick Check: Verify Symbolication Before Debugging Minified Stacks</div>
+    Inspect <code>attributes.relay.symbolication.status</code> in <code>t3-code-mobile-logs-prod</code>. If release JS frames arrive un-symbolicated, verify that the OTA or EAS production build uploaded source maps to <code>t3-code-mobile-sourcemaps-prod</code> with a valid <code>MOBILE_SOURCEMAPS_R2</code> credential.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 11 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 12: CH 11 — RAPID-FIRE FAQ & PRE-ESCALATION ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; FAQ &amp; Escalation</span>
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook</span>
+  </div>
+
+  <h2 class="page-title">Rapid-Fire FAQ &amp; Pre-Escalation Master Checklist</h2>
+  <p class="page-lead">
+    Resolve the most common setup, provider, quota, privacy, and platform misconceptions in seconds—then collect the exact evidence bundle needed for a fast GitHub issue turnaround.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 28%;">Common Question / Symptom</th>
+        <th style="width: 72%;">Verified Answer &amp; Fix (<code>docs/user/faq.md</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Provider Not Showing Up</strong></td>
+        <td>The provider CLI is missing, unsigned-in, or not on the <strong>server machine's</strong> <code>PATH</code> (common with version managers). Sign in on the server (<code>codex login</code> / <code>claude auth login</code>) and set <strong>Binary path</strong> in <strong>Settings &rarr; Providers</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Claude 5-Hour Limit Draining Fast</strong></td>
+        <td>Resolved since <strong>v0.1.7</strong> (earlier Anthropic Agent SDK discrepancy). Update T3 Code on the <strong>host machine</strong> running your agents.</td>
+      </tr>
+      <tr>
+        <td><strong>Local Models / Is T3 a Harness?</strong></td>
+        <td>No—T3 Code drives frontier coding agent harnesses you already own (Claude Code, Codex, Grok Build, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx, or any ACP agent). Local models are not supported.</td>
+      </tr>
+      <tr>
+        <td><strong>Multiple Accounts / API Keys</strong></td>
+        <td>No automatic multi-account switcher (protects against provider TOS bans). Add work/personal provider instances or API keys/OpenRouter in <strong>Settings &rarr; Providers</strong>; use CLIProxyAPI for external pools.</td>
+      </tr>
+      <tr>
+        <td><strong>Does Code Go to T3 Servers?</strong></td>
+        <td>No. Code and prompts go directly from your host to your provider. Disable basic product usage events (provider, model, token totals—no prompts/files) with <code>T3CODE_TELEMETRY_ENABLED=false</code> or <code>DO_NOT_TRACK=1</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Intel Mac / Windows / Voice</strong></td>
+        <td>No standalone <code>t3</code> CLI binary for Intel Macs (use the desktop app). Windows supports native + WSL agents. Voice input runs on-device (iOS, Android, macOS 26+) or via a paired host.</td>
+      </tr>
+      <tr>
+        <td><strong>Forking &amp; Licensing</strong></td>
+        <td>Source code is <strong>MIT</strong>, but trademarks, name, wordmark, logos, and icons are excluded (<code>TRADEMARK.md</code>). Public forks must use distinct branding and state they are unofficial.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card-dark" style="margin-top: 5px;">
+    <div class="card-title">6-Step Pre-Escalation Checklist Before Filing a GitHub Issue</div>
+    <ol style="font-size:7.8pt; margin:4px 0 0 0; padding-left:16px; color:#e2e8f0;">
+      <li><strong>Run automated triage first:</strong> Press <code>Cmd/Ctrl+K</code> &rarr; <strong>Triage an issue</strong> (or run <code>npx t3 triage</code>) so your agent cross-checks local state and installed source.</li>
+      <li><strong>Verify host health &amp; versions:</strong> Run <code>t3 status --json</code>, <code>t3 service status</code>, and <code>t3 connect status</code> on the host machine—confirm host and client are both updated.</li>
+      <li><strong>Capture offline trace summary:</strong> Run <code>t3 trace summary --since 30m --limit 40</code> and check <code>event-loop-stalls.ndjson</code> if the UI or server felt frozen.</li>
+      <li><strong>Grab connectivity diagnostics:</strong> Click <strong>Settings &rarr; Environments &rarr; Details &rarr; Copy diagnostics</strong>, record any <strong>Trace ID</strong> or Cloudflare Ray ID, and attach <code>~/.t3/userdata/logs/relay-client.ndjson</code>.</li>
+      <li><strong>Collect mobile / desktop boot logs:</strong> Copy mobile startup crashes from <strong>Settings &rarr; Diagnostics</strong> (7-day window) or desktop recovery window <strong>Copy details</strong>.</li>
+      <li><strong>Scrub secrets before posting:</strong> Never attach pairing URLs, <code>service.env</code> secrets, or raw <code>.heapsnapshot</code> files to public issues.</li>
+    </ol>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Troubleshooting &amp; Diagnostics Playbook &bull; Field Guide</span>
+    <span class="page-num">Page 12 of 12</span>
+  </div>
+</section>
+
+</body>
+</html>

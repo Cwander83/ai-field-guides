@@ -4,14 +4,14 @@
 [![License: MIT](https://img.shields.io/badge/Code_License-MIT-065F46)](../LICENSE)
 [![MCP](https://img.shields.io/badge/Protocol-MCP_Stdio-181714)](https://modelcontextprotocol.io)
 
-Official Model Context Protocol (MCP) server for **[Twelve Pages](https://twelve-pages.com)** — search, browse, and read **103+ visual 12-page AI, developer, and creative studio handbooks** directly inside Claude Code, Claude Desktop, Cursor, Windsurf, OpenCode, and Google Antigravity.
+Official Model Context Protocol (MCP) server for **[Twelve Pages](https://twelve-pages.com)** — search, browse, and read **113+ visual 12-page AI, developer, and creative studio handbooks** directly inside Claude Code, Claude Desktop, Cursor, Windsurf, OpenCode, and Google Antigravity.
 
 Every tool response returns clean, structured Markdown engineered for LLM context windows while citing canonical links to the illustrated Web Edition, head-to-head Comparisons, and printable 12-page magazine PDFs on **[twelve-pages.com](https://twelve-pages.com)**.
 
 ## Explore Twelve Pages Online
 
-- **Full Visual Bookshelf (103+ Handbooks):** [https://twelve-pages.com](https://twelve-pages.com)
-- **13 Ecosystem Topic Hubs:** [https://twelve-pages.com/topics](https://twelve-pages.com/topics)
+- **Full Visual Bookshelf (113+ Handbooks):** [https://twelve-pages.com](https://twelve-pages.com)
+- **14 Ecosystem Topic Hubs:** [https://twelve-pages.com/topics](https://twelve-pages.com/topics)
 - **Head-to-Head AI Tool Comparisons:** [https://twelve-pages.com/compare](https://twelve-pages.com/compare)
 - **Copy-Paste Prompt & Agent Config Library:** [https://twelve-pages.com/prompts](https://twelve-pages.com/prompts)
 - **Free Interactive AI Calculators & Config Generators:** [https://twelve-pages.com/tools](https://twelve-pages.com/tools)
@@ -116,11 +116,11 @@ You can also pair this server with the portable agent skill in [`../skills/twelv
 
 ### `list_handbooks`
 
-Browse available Twelve Pages 12-page handbooks across all 13 ecosystems or filter to a single topic hub.
+Browse available Twelve Pages 12-page handbooks across all 14 ecosystems or filter to a single topic hub.
 
 - **Arguments:**
-  - `topic` *(string, optional)* — Ecosystem ID such as `google`, `claude`, `openai`, `vercel`, `agent-engineering`, `obsidian`, `creative-media`, `visibility-and-workflows`, `open-harnesses`, `desktop-and-os`, `product-and-design`, `cloud-data-and-commerce`, or `ai-ides`.
-  - `limit` *(number, optional, default `25`, max `110`)* — Maximum handbooks to return.
+  - `topic` *(string, optional)* — Ecosystem ID such as `google`, `claude`, `openai`, `vercel`, `agent-engineering`, `obsidian`, `creative-media`, `visibility-and-workflows`, `open-harnesses`, `desktop-and-os`, `product-and-design`, `cloud-data-and-commerce`, `ai-ides`, or `t3-code`.
+  - `limit` *(number, optional, default `25`, max `150`)* — Maximum handbooks to return.
 - **Returns:** Structured Markdown summary of matching handbooks with canonical Web URL (`https://twelve-pages.com/guides/<ecosystem>/<slug>`), clean Markdown URL (`.md`), and 12-page printable PDF URL.
 
 ### `search_handbooks`
@@ -128,7 +128,7 @@ Browse available Twelve Pages 12-page handbooks across all 13 ecosystems or filt
 Full-library ranked search across handbook titles, subtitles, tags, core takeaways, and 11-chapter outlines.
 
 - **Arguments:**
-  - `query` *(string, required)* — Keywords, tool names, or workflow problem (for example `"MCP OAuth"`, `"Cursor rules"`, `"Obsidian Second Brain"`, `"DuckDB"`, `"LiveKit voice"`).
+  - `query` *(string, required)* — Keywords, tool names, or workflow problem (for example `"MCP OAuth"`, `"T3 Code"`, `"Cursor rules"`, `"Obsidian Second Brain"`, `"DuckDB"`, `"LiveKit voice"`).
   - `topic` *(string, optional)* — Optional ecosystem filter.
   - `limit` *(number, optional, default `8`, max `50`)* — Maximum ranked results to return.
 - **Returns:** Top-ranked handbooks with descriptions, matching tags, chapter highlights, and canonical `https://twelve-pages.com/guides/...` links.
@@ -148,8 +148,8 @@ Read the clean Markdown edition of any Twelve Pages handbook in full or jump str
 
 | Resource URI | MIME Type | Description |
 | --- | --- | --- |
-| `twelve-pages://index/llms.txt` | `text/plain` | Concise directory of all 103+ handbooks and discovery endpoints ([`https://twelve-pages.com/llms.txt`](https://twelve-pages.com/llms.txt)) |
-| `twelve-pages://topics/list` | `text/markdown` | All 13 ecosystem topic hubs with handbook counts, descriptions, and `https://twelve-pages.com/topics/<id>` URLs |
+| `twelve-pages://index/llms.txt` | `text/plain` | Concise directory of all 113+ handbooks and discovery endpoints ([`https://twelve-pages.com/llms.txt`](https://twelve-pages.com/llms.txt)) |
+| `twelve-pages://topics/list` | `text/markdown` | All 14 ecosystem topic hubs with handbook counts, descriptions, and `https://twelve-pages.com/topics/<id>` URLs |
 
 ---
 

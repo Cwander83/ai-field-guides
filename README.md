@@ -4,21 +4,21 @@
 
 Every handbook in this repository is authored as a self-contained **12-page visual handbook**—complete with custom editorial illustrations, annotated UI tours, vector architecture diagrams, color-coded prompt formulas, real-world recipes, and troubleshooting cheat sheets—alongside its editable HTML/CSS source so any guide can be updated in seconds as tools evolve.
 
-> **Read Online at [twelve-pages.com](https://twelve-pages.com)** — Browse all 103 handbooks in a clean, mobile-friendly web reader or download any 12-page magazine PDF in one click.
+> **Read Online at [twelve-pages.com](https://twelve-pages.com)** — Browse all 113 handbooks in a clean, mobile-friendly web reader or download any 12-page magazine PDF in one click.
 
 ## Quick Links & Developer Tools
 
-- **[Browse All 103 Visual Handbooks](https://twelve-pages.com)** — Clean, mobile-friendly web reader with vector diagrams, copyable prompts & one-click PDF downloads.
-- **[13 Topic Hubs](https://twelve-pages.com/topics)** — Curated ecosystem portals across Google AI, Claude, OpenAI, Vercel, Obsidian, Agent Engineering & more.
+- **[Browse All 113 Visual Handbooks](https://twelve-pages.com)** — Clean, mobile-friendly web reader with vector diagrams, copyable prompts & one-click PDF downloads.
+- **[14 Topic Hubs](https://twelve-pages.com/topics)** — Curated ecosystem portals across Google AI, Claude, OpenAI, Vercel, Obsidian, Agent Engineering, T3 Code & more.
 - **[Head-to-Head AI Tool Comparisons](https://twelve-pages.com/compare)** — 15 engineering decision matrices comparing AI IDEs, terminal harnesses, meeting agents & RAG stacks.
 - **[Copy-Paste Prompt & Config Library](https://twelve-pages.com/prompts)** — Production prompt formulas, `AGENTS.md` / `SKILL.md` blueprints, MCP configs & CLI recipes.
 - **[Free Interactive AI Calculators & Config Generators](https://twelve-pages.com/tools)** ([`AGENTS.md` Generator](https://twelve-pages.com/tools/agents-md-generator) · [AI `robots.txt` Builder](https://twelve-pages.com/tools/ai-robots-txt-generator) · [Local LLM VRAM Calculator](https://twelve-pages.com/tools/local-llm-vram-calculator))
 - **[Official MCP Server (`mcp/`)](mcp/README.md)** & **[Portable Agent Skill (`SKILL.md`)](skills/twelve-pages/SKILL.md)** · [`/llms.txt`](https://twelve-pages.com/llms.txt)
 
 <!-- STATS:START -->
-![Library Size](https://img.shields.io/badge/Library-103%20Guides-2563eb?style=for-the-badge)
-![Illustrated Pages](https://img.shields.io/badge/Total-1236%20Pages-059669?style=for-the-badge)
-![Ecosystems](https://img.shields.io/badge/Scope-13%20Ecosystems-7c3aed?style=for-the-badge)
+![Library Size](https://img.shields.io/badge/Library-113%20Guides-2563eb?style=for-the-badge)
+![Illustrated Pages](https://img.shields.io/badge/Total-1356%20Pages-059669?style=for-the-badge)
+![Ecosystems](https://img.shields.io/badge/Scope-14%20Ecosystems-7c3aed?style=for-the-badge)
 ![Format](https://img.shields.io/badge/Format-PDF%20%2B%20HTML%2FCSS-ea580c?style=for-the-badge)
 <!-- STATS:END -->
 
@@ -29,7 +29,7 @@ Every handbook in this repository is authored as a self-contained **12-page visu
 Click any cover card or **Read Online** link below to open the full illustrated handbook on [twelve-pages.com](https://twelve-pages.com), download the 12-page print PDF, or inspect the editable HTML/CSS source.
 
 <!-- CATALOG:START -->
-**Jump to Ecosystem:** [Google AI & Creative Studios](#google-ai-creative-studios) &bull; [Anthropic Claude & Workspace Studios](#anthropic-claude-workspace-studios) &bull; [OpenAI Codex, Agents & Realtime Studios](#openai-codex-agents-realtime-studios) &bull; [Vercel & Full-Stack AI Applications](#vercel-full-stack-ai-applications) &bull; [AI Agent Engineering & Architecture](#ai-agent-engineering-architecture) &bull; [Obsidian & AI Knowledge Systems](#obsidian-ai-knowledge-systems) &bull; [AI Music, Cinema & Presentation Studios](#ai-music-cinema-presentation-studios) &bull; [AI Search Visibility, Agentic Web & Workflows](#ai-search-visibility-agentic-web-workflows) &bull; [Open Harnesses, AI Terminals & Local Models](#open-harnesses-ai-terminals-local-models) &bull; [AI Desktop, OS Power Workflows & Personal Ops](#ai-desktop-os-power-workflows-personal-ops) &bull; [AI Product, Design & Team Workspaces](#ai-product-design-team-workspaces) &bull; [AI Backends, Databases & Agent Commerce](#ai-backends-databases-agent-commerce) &bull; [AI Code Editors & Agentic IDEs](#ai-code-editors-agentic-ides)
+**Jump to Ecosystem:** [Google AI & Creative Studios](#google-ai-creative-studios) &bull; [Anthropic Claude & Workspace Studios](#anthropic-claude-workspace-studios) &bull; [OpenAI Codex, Agents & Realtime Studios](#openai-codex-agents-realtime-studios) &bull; [Vercel & Full-Stack AI Applications](#vercel-full-stack-ai-applications) &bull; [AI Agent Engineering & Architecture](#ai-agent-engineering-architecture) &bull; [Obsidian & AI Knowledge Systems](#obsidian-ai-knowledge-systems) &bull; [AI Music, Cinema & Presentation Studios](#ai-music-cinema-presentation-studios) &bull; [AI Search Visibility, Agentic Web & Workflows](#ai-search-visibility-agentic-web-workflows) &bull; [Open Harnesses, AI Terminals & Local Models](#open-harnesses-ai-terminals-local-models) &bull; [AI Desktop, OS Power Workflows & Personal Ops](#ai-desktop-os-power-workflows-personal-ops) &bull; [AI Product, Design & Team Workspaces](#ai-product-design-team-workspaces) &bull; [AI Backends, Databases & Agent Commerce](#ai-backends-databases-agent-commerce) &bull; [AI Code Editors & Agentic IDEs](#ai-code-editors-agentic-ides) &bull; [T3 Code Open-Source Agent Workspace](#t3-code-open-source-agent-workspace)
 
 ### Google AI & Creative Studios
 Publication-grade 12-page visual handbooks covering Google AI Ultra's creative studios, Google ADK & Agent2Agent (A2A) protocol, Antigravity 2.0 customizations & swarms, Gemini 3.8 Live & Omni 1.2 Flash voice/video pipelines, agentic Firebase & Android CLI workflows, and autonomous browser agents. **[Explore the Google AI & Creative Studios Topic Hub on twelve-pages.com →](https://twelve-pages.com/topics/google)**
@@ -1050,6 +1050,102 @@ Publication-grade 12-page visual handbooks for modern AI-first code editors and 
   </tr>
 </table>
 
+### T3 Code Open-Source Agent Workspace
+Publication-grade 12-page visual handbooks for T3 Code—covering the complete field guide, CLI & keybindings, 10+ coding agent providers & ACP, multi-repo Git worktrees & 8 forges, remote access & T3 Connect, troubleshooting & observability, Effect workflows & subagents, built-in browser/terminal/voice/SnapShots, enterprise security & 1Password secrets, and contributor internals. **[Explore the T3 Code Open-Source Agent Workspace Topic Hub on twelve-pages.com →](https://twelve-pages.com/topics/t3-code)**
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-complete-field-guide"><img src="guides/t3-code/t3-code-complete-field-guide/cover.png" alt="T3 Code Complete Field Guide Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-complete-field-guide">T3 Code Complete Field Guide</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Run every coding agent you already own through one open-source control plane—covering installation, providers, parallel Git worktrees, the composer, permission modes, diff reviews, and V2 migration.</p>
+      <p><code>T3 Code</code> &middot; <code>Multi-Agent IDE</code> &middot; <code>Open Source</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-complete-field-guide"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-complete-field-guide/T3_Code_Complete_Field_Guide.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-complete-field-guide">&#128736; Source</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet"><img src="guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet/cover.png" alt="T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet">T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Desk reference for T3 Code power users and automation engineers—covering every t3 subcommand, composer &amp; navigation shortcut, keybindings.json schema, F6 keyboard focus, and provider permission enforcement.</p>
+      <p><code>T3 CLI</code> &middot; <code>Keybindings</code> &middot; <code>Permission Modes</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet/T3_Code_CLI_and_Keybindings_Cheat_Sheet.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet">&#128736; Source</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-providers-and-model-setup"><img src="guides/t3-code/t3-code-providers-and-model-setup/cover.png" alt="T3 Code Providers &amp; Multi-Model Setup Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-providers-and-model-setup">T3 Code Providers &amp; Multi-Model Setup</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Configure Claude Code, Codex, Antigravity, Grok Build, OpenCode, Kiro, Pi, Muse Code, fx, ACP Registry agents, dedicated text generators, and pooled usage quotas across T3 Code environments.</p>
+      <p><code>Multi-Model</code> &middot; <code>ACP Registry</code> &middot; <code>Providers</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-providers-and-model-setup"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-providers-and-model-setup/T3_Code_Providers_and_Model_Setup.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-providers-and-model-setup">&#128736; Source</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-git-worktrees-and-source-control"><img src="guides/t3-code/t3-code-git-worktrees-and-source-control/cover.png" alt="T3 Code Git, Worktrees &amp; Source Control Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-git-worktrees-and-source-control">T3 Code Git, Worktrees &amp; Source Control</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Connect 8 Git forges, review turn-scoped diffs, run PR Review Guides and GitHub stacks, scale multi-repo Git worktrees, author t3.json lifecycles, and automate repository webhooks in T3 Code.</p>
+      <p><code>Git Worktrees</code> &middot; <code>t3.json</code> &middot; <code>8 Git Forges</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-git-worktrees-and-source-control"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-git-worktrees-and-source-control/T3_Code_Git_Worktrees_and_Source_Control.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-git-worktrees-and-source-control">&#128736; Source</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-remote-access-mobile-and-connect"><img src="guides/t3-code/t3-code-remote-access-mobile-and-connect/cover.png" alt="T3 Code Remote Access, Mobile &amp; T3 Connect Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-remote-access-mobile-and-connect">T3 Code Remote Access, Mobile &amp; T3 Connect</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Drive remote T3 Code hosts from mobile, desktop, and app.t3.codes—covering T3 Connect relay tunnels, LAN, Tailscale HTTPS, SSH, remote browsers and devices, guest links, and peer-linked environments.</p>
+      <p><code>T3 Connect</code> &middot; <code>Mobile &amp; Push</code> &middot; <code>Tailscale &amp; SSH</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-remote-access-mobile-and-connect"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-remote-access-mobile-and-connect/T3_Code_Remote_Access_Mobile_and_Connect.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-remote-access-mobile-and-connect">&#128736; Source</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-troubleshooting-playbook"><img src="guides/t3-code/t3-code-troubleshooting-playbook/cover.png" alt="T3 Code Troubleshooting &amp; Diagnostics Playbook Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-troubleshooting-playbook">T3 Code Troubleshooting &amp; Diagnostics Playbook</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Incident-response playbook for diagnosing T3 Code hosts, background services, SQLite databases, T3 Connect tunnels, local NDJSON traces, OTLP telemetry, and Axiom relay alerts.</p>
+      <p><code>Diagnostics</code> &middot; <code>NDJSON &amp; OTLP</code> &middot; <code>Incident Response</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-troubleshooting-playbook"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-troubleshooting-playbook/T3_Code_Troubleshooting_Playbook.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-troubleshooting-playbook">&#128736; Source</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-workflows-subagents-and-automation"><img src="guides/t3-code/t3-code-workflows-subagents-and-automation/cover.png" alt="T3 Code Workflows, Subagents &amp; Automation Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-workflows-subagents-and-automation">T3 Code Workflows, Subagents &amp; Automation</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Build durable Effect v4 workflows, parallel subagent delegation, MCP tool gateways, outside-agent bridges, Linear and Jira Cloud trackers, portable handoffs, and automated self-triage in T3 Code.</p>
+      <p><code>Effect Workflows</code> &middot; <code>Subagents</code> &middot; <code>Linear &amp; Jira</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-workflows-subagents-and-automation"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-workflows-subagents-and-automation/T3_Code_Workflows_Subagents_and_Automation.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-workflows-subagents-and-automation">&#128736; Source</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-workspace-tools-browser-terminal-voice"><img src="guides/t3-code/t3-code-workspace-tools-browser-terminal-voice/cover.png" alt="T3 Code Workspace Tools: Browser, Terminal, Voice &amp; SnapShots Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-workspace-tools-browser-terminal-voice">T3 Code Workspace Tools: Browser, Terminal, Voice &amp; SnapShots</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Master T3 Code's interactive developer cockpit—built-in preview browser, session imports, persistent host terminals, local and cloud voice dictation, desktop SnapShots, sandboxed HTML renders, and mobile devices.</p>
+      <p><code>Preview Browser</code> &middot; <code>Voice &amp; Terminal</code> &middot; <code>SnapShots</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-workspace-tools-browser-terminal-voice"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-workspace-tools-browser-terminal-voice/T3_Code_Workspace_Tools_Browser_Terminal_Voice.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-workspace-tools-browser-terminal-voice">&#128736; Source</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-security-secrets-and-team-admin"><img src="guides/t3-code/t3-code-security-secrets-and-team-admin/cover.png" alt="T3 Code Security, Secrets &amp; Team Admin Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-security-secrets-and-team-admin">T3 Code Security, Secrets &amp; Team Admin</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Operational guide to T3 Code trust boundaries, scoped DPoP authentication, MDM/GPO managed policies, 1Password secret injection, Linux/macOS/Windows background services, telemetry controls, and security auditing.</p>
+      <p><code>Managed Policy</code> &middot; <code>1Password Secrets</code> &middot; <code>DPoP Auth</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-security-secrets-and-team-admin"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-security-secrets-and-team-admin/T3_Code_Security_Secrets_and_Team_Admin.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-security-secrets-and-team-admin">&#128736; Source</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://twelve-pages.com/guides/t3-code/t3-code-contributor-and-extender-handbook"><img src="guides/t3-code/t3-code-contributor-and-extender-handbook/cover.png" alt="T3 Code Contributor &amp; Extender Handbook Cover" width="100%" /></a>
+      <h3><a href="https://twelve-pages.com/guides/t3-code/t3-code-contributor-and-extender-handbook">T3 Code Contributor &amp; Extender Handbook</a></h3>
+      <p><sub><strong>v1.0</strong> &bull; Updated <code>2026-12</code> &bull; 12 Pages</sub></p>
+      <p>Engineering blueprint to T3 Code's event-sourced architecture, Effect service conventions, ACP &amp; provider adapters, shared connection runtime, React Compiler &amp; i18n, custom desktop frontends, and release operations.</p>
+      <p><code>Effect Services</code> &middot; <code>Provider Adapters</code> &middot; <code>Custom Frontends</code></p>
+      <p><a href="https://twelve-pages.com/guides/t3-code/t3-code-contributor-and-extender-handbook"><strong>&#128214; Read Online</strong></a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-contributor-and-extender-handbook/T3_Code_Contributor_and_Extender_Handbook.pdf">&#128196; PDF</a> &nbsp;|&nbsp; <a href="guides/t3-code/t3-code-contributor-and-extender-handbook">&#128736; Source</a></p>
+    </td>
+  </tr>
+</table>
+
 ### Quick-Reference Index
 | Guide | Ecosystem | Version | Updated | Pages | Direct Links |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -1156,6 +1252,16 @@ Publication-grade 12-page visual handbooks for modern AI-first code editors and 
 | **[Windsurf & Devin Desktop: Cascade & Autonomous Tasks](https://twelve-pages.com/guides/ai-ides/windsurf-and-devin-desktop-flows)** — Master flow-state agentic coding in Windsurf and Devin Desktop—combining Cascade & Devin Local multi-file edits on SWE-2.1, Memories & Rules, live Previews, MCP integrations, and cloud-to-desktop Devin handoffs. | AI Code Editors & Agentic IDEs | `v1.2` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/ai-ides/windsurf-and-devin-desktop-flows) &middot; [PDF](guides/ai-ides/windsurf-and-devin-desktop-flows/Windsurf_and_Devin_Desktop_Flows_Complete_How_To_Guide.pdf) &middot; [Source](guides/ai-ides/windsurf-and-devin-desktop-flows) |
 | **[Cline, Roo Code & Open-Source VS Code Agents](https://twelve-pages.com/guides/ai-ides/cline-roo-code-and-open-vscode-agents)** — Run transparent, BYOK, and local-model coding agents inside standard VS Code using Cline, Roo Code custom modes & Boomerang orchestration, Kilo Code, checkpoints, and MCP tools—with zero vendor lock-in. | AI Code Editors & Agentic IDEs | `v1.1` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/ai-ides/cline-roo-code-and-open-vscode-agents) &middot; [PDF](guides/ai-ides/cline-roo-code-and-open-vscode-agents/Cline_Roo_Code_and_Open_VS_Code_Agents_Complete_How_To_Guide.pdf) &middot; [Source](guides/ai-ides/cline-roo-code-and-open-vscode-agents) |
 | **[Cross-IDE Portability: AGENTS.md, SKILL.md & Shared MCP](https://twelve-pages.com/guides/ai-ides/cross-ide-agents-md-skills-and-mcp)** — Write repo instructions, portable SKILL.md playbooks, and MCP server configs once so every developer on your team gets identical agent behavior across Cursor, Claude Code, Codex, Copilot, Windsurf / Devin Desktop, OpenCode, and Antigravity. | AI Code Editors & Agentic IDEs | `v1.1` | `2026-11` | 12 | [Web](https://twelve-pages.com/guides/ai-ides/cross-ide-agents-md-skills-and-mcp) &middot; [PDF](guides/ai-ides/cross-ide-agents-md-skills-and-mcp/Cross_IDE_AGENTS_md_SKILL_md_and_MCP_Complete_How_To_Guide.pdf) &middot; [Source](guides/ai-ides/cross-ide-agents-md-skills-and-mcp) |
+| **[T3 Code Complete Field Guide](https://twelve-pages.com/guides/t3-code/t3-code-complete-field-guide)** — Run every coding agent you already own through one open-source control plane—covering installation, providers, parallel Git worktrees, the composer, permission modes, diff reviews, and V2 migration. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-complete-field-guide) &middot; [PDF](guides/t3-code/t3-code-complete-field-guide/T3_Code_Complete_Field_Guide.pdf) &middot; [Source](guides/t3-code/t3-code-complete-field-guide) |
+| **[T3 Code CLI, Keybindings & Permission Modes Cheat Sheet](https://twelve-pages.com/guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet)** — Desk reference for T3 Code power users and automation engineers—covering every t3 subcommand, composer & navigation shortcut, keybindings.json schema, F6 keyboard focus, and provider permission enforcement. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet) &middot; [PDF](guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet/T3_Code_CLI_and_Keybindings_Cheat_Sheet.pdf) &middot; [Source](guides/t3-code/t3-code-cli-and-keybindings-cheat-sheet) |
+| **[T3 Code Providers & Multi-Model Setup](https://twelve-pages.com/guides/t3-code/t3-code-providers-and-model-setup)** — Configure Claude Code, Codex, Antigravity, Grok Build, OpenCode, Kiro, Pi, Muse Code, fx, ACP Registry agents, dedicated text generators, and pooled usage quotas across T3 Code environments. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-providers-and-model-setup) &middot; [PDF](guides/t3-code/t3-code-providers-and-model-setup/T3_Code_Providers_and_Model_Setup.pdf) &middot; [Source](guides/t3-code/t3-code-providers-and-model-setup) |
+| **[T3 Code Git, Worktrees & Source Control](https://twelve-pages.com/guides/t3-code/t3-code-git-worktrees-and-source-control)** — Connect 8 Git forges, review turn-scoped diffs, run PR Review Guides and GitHub stacks, scale multi-repo Git worktrees, author t3.json lifecycles, and automate repository webhooks in T3 Code. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-git-worktrees-and-source-control) &middot; [PDF](guides/t3-code/t3-code-git-worktrees-and-source-control/T3_Code_Git_Worktrees_and_Source_Control.pdf) &middot; [Source](guides/t3-code/t3-code-git-worktrees-and-source-control) |
+| **[T3 Code Remote Access, Mobile & T3 Connect](https://twelve-pages.com/guides/t3-code/t3-code-remote-access-mobile-and-connect)** — Drive remote T3 Code hosts from mobile, desktop, and app.t3.codes—covering T3 Connect relay tunnels, LAN, Tailscale HTTPS, SSH, remote browsers and devices, guest links, and peer-linked environments. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-remote-access-mobile-and-connect) &middot; [PDF](guides/t3-code/t3-code-remote-access-mobile-and-connect/T3_Code_Remote_Access_Mobile_and_Connect.pdf) &middot; [Source](guides/t3-code/t3-code-remote-access-mobile-and-connect) |
+| **[T3 Code Troubleshooting & Diagnostics Playbook](https://twelve-pages.com/guides/t3-code/t3-code-troubleshooting-playbook)** — Incident-response playbook for diagnosing T3 Code hosts, background services, SQLite databases, T3 Connect tunnels, local NDJSON traces, OTLP telemetry, and Axiom relay alerts. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-troubleshooting-playbook) &middot; [PDF](guides/t3-code/t3-code-troubleshooting-playbook/T3_Code_Troubleshooting_Playbook.pdf) &middot; [Source](guides/t3-code/t3-code-troubleshooting-playbook) |
+| **[T3 Code Workflows, Subagents & Automation](https://twelve-pages.com/guides/t3-code/t3-code-workflows-subagents-and-automation)** — Build durable Effect v4 workflows, parallel subagent delegation, MCP tool gateways, outside-agent bridges, Linear and Jira Cloud trackers, portable handoffs, and automated self-triage in T3 Code. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-workflows-subagents-and-automation) &middot; [PDF](guides/t3-code/t3-code-workflows-subagents-and-automation/T3_Code_Workflows_Subagents_and_Automation.pdf) &middot; [Source](guides/t3-code/t3-code-workflows-subagents-and-automation) |
+| **[T3 Code Workspace Tools: Browser, Terminal, Voice & SnapShots](https://twelve-pages.com/guides/t3-code/t3-code-workspace-tools-browser-terminal-voice)** — Master T3 Code's interactive developer cockpit—built-in preview browser, session imports, persistent host terminals, local and cloud voice dictation, desktop SnapShots, sandboxed HTML renders, and mobile devices. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-workspace-tools-browser-terminal-voice) &middot; [PDF](guides/t3-code/t3-code-workspace-tools-browser-terminal-voice/T3_Code_Workspace_Tools_Browser_Terminal_Voice.pdf) &middot; [Source](guides/t3-code/t3-code-workspace-tools-browser-terminal-voice) |
+| **[T3 Code Security, Secrets & Team Admin](https://twelve-pages.com/guides/t3-code/t3-code-security-secrets-and-team-admin)** — Operational guide to T3 Code trust boundaries, scoped DPoP authentication, MDM/GPO managed policies, 1Password secret injection, Linux/macOS/Windows background services, telemetry controls, and security auditing. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-security-secrets-and-team-admin) &middot; [PDF](guides/t3-code/t3-code-security-secrets-and-team-admin/T3_Code_Security_Secrets_and_Team_Admin.pdf) &middot; [Source](guides/t3-code/t3-code-security-secrets-and-team-admin) |
+| **[T3 Code Contributor & Extender Handbook](https://twelve-pages.com/guides/t3-code/t3-code-contributor-and-extender-handbook)** — Engineering blueprint to T3 Code's event-sourced architecture, Effect service conventions, ACP & provider adapters, shared connection runtime, React Compiler & i18n, custom desktop frontends, and release operations. | T3 Code Open-Source Agent Workspace | `v1.0` | `2026-12` | 12 | [Web](https://twelve-pages.com/guides/t3-code/t3-code-contributor-and-extender-handbook) &middot; [PDF](guides/t3-code/t3-code-contributor-and-extender-handbook/T3_Code_Contributor_and_Extender_Handbook.pdf) &middot; [Source](guides/t3-code/t3-code-contributor-and-extender-handbook) |
 <!-- CATALOG:END -->
 
 ---

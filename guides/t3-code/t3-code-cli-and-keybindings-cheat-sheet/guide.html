@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">T3 Code &bull; Quick Reference Cheat Sheet</div>
+    <h1>T3 Code CLI, Keybindings &amp; <span>Permission Modes</span></h1>
+    <p class="cover-sub">
+      The 12-page desk reference for power users and automation engineers—covering every <code>t3</code> subcommand, composer &amp; navigation shortcut, <code>keybindings.json</code> schema, <code>F6</code> keyboard focus, and provider permission enforcement.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">t3 CLI Reference</span>
+      <span class="cover-badge">Composer Shortcuts</span>
+      <span class="cover-badge">keybindings.json</span>
+      <span class="cover-badge">15 When Conditions</span>
+      <span class="cover-badge">F6 Keyboard Focus</span>
+      <span class="cover-badge">4 Permission Modes</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="Minimalist dark mechanical keyboard matrix routing luminous cyan, amber, and emerald command streams into security permission shields" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Complete t3 CLI Matrix</div>
+      <div class="cover-stat-desc">Every server, background service, T3 Connect, pairing, thread scripting, workflow, policy, and diagnostic command with exact flags.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Zero-Mouse Navigation</div>
+      <div class="cover-stat-desc">Master <code>mod</code> shortcuts, <code>F6</code> workspace focus cycling, tablet hardware keyboards, and custom <code>when</code> rules in <code>keybindings.json</code>.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Granular Permission Controls</div>
+      <div class="cover-stat-desc">Compare Supervised, Auto-accept edits, Auto, and Full access across all 9+ providers plus local Git push hook guards.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: CHAPTER 1 - TOPOLOGY & QUICK NAV ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Control Plane Map</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">T3 Code Control Plane: CLI &amp; Shortcut Topology</h2>
+  <p class="page-lead">
+    Use this cheat sheet as your rapid lookup for running the <code>t3</code> CLI on hosts, navigating desktop/web/tablet clients without touching a mouse, and enforcing safe permission boundaries.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. CLI &amp; Shortcut Control Topology</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Customizing keybindings.json &amp; When</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. Install, Server &amp; Remote Access CLI</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. The Four Permission Modes &amp; Policy</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Services, Scripting, Policy &amp; Diagnostics</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Push Hook Guards &amp; Provider Matrix</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. Composer, Picker &amp; Follow-Up Keys</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Slash Commands, Triggers &amp; Triage</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Navigation, Find &amp; Reference Keys</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. Power-User Recipes &amp; Quick Fixes</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. Keyboard Focus (F6) &amp; Tablet Keys</strong></span><span class="toc-pg">p. 7</span></div>
+  </div>
+
+  <div class="grid-3" style="margin: 2px 0 6px 0;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">M</span> The <code>mod</code> Convention</div>
+      <p style="font-size:7.7pt; margin:0;">Throughout T3 Code and <code>keybindings.json</code>, <code>mod</code> means <kbd>Cmd</kbd> on macOS and <kbd>Ctrl</kbd> on Windows and Linux. Customize or unassign any binding in <strong>Settings &rarr; Keybindings</strong>.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">C</span> Host-Side CLI (<code>t3</code>)</div>
+      <p style="font-size:7.7pt; margin:0;">The <code>t3</code> binary lives at <code>~/.local/bin/t3</code> (or bundled with the desktop app). Run <code>t3 --help</code> or <code>t3 &lt;command&gt; --help</code> on the host for full flag syntax.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">P</span> Permission Ceiling</div>
+      <p style="font-size:7.7pt; margin:0;">Press <kbd>mod+shift+a</kbd> to switch a thread's permission mode on the fly. New threads default to <strong>Full access</strong> unless overridden by project settings or capped by managed policy.</p>
+    </div>
+  </div>
+
+  <h3>Control Topology: CLI Layer &rarr; Host Server &rarr; Keyboard Focus &rarr; Permission Gate</h3>
+  <div class="figure-box" style="padding: 9px 11px;">
+    <svg viewBox="0 0 700 165" width="100%" height="165" xmlns="http://www.w3.org/2000/svg">
+      <!-- CLI Layer -->
+      <rect x="8" y="16" width="150" height="132" rx="8" fill="#0f172a" stroke="#14b8a6" stroke-width="1.6"/>
+      <text x="83" y="36" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">Host CLI (t3)</text>
+      <rect x="18" y="47" width="130" height="24" rx="4" fill="#071018" stroke="#0d9488"/>
+      <text x="83" y="62" text-anchor="middle" fill="#5eead4" font-size="7.3" font-weight="700">t3 / serve / up / pair</text>
+      <rect x="18" y="77" width="130" height="24" rx="4" fill="#071018" stroke="#0d9488"/>
+      <text x="83" y="92" text-anchor="middle" fill="#5eead4" font-size="7.3" font-weight="700">service / update / doctor</text>
+      <rect x="18" y="107" width="130" height="24" rx="4" fill="#071018" stroke="#0d9488"/>
+      <text x="83" y="122" text-anchor="middle" fill="#5eead4" font-size="7.3" font-weight="700">thread / workflow / policy</text>
+
+      <path d="M158 82 L192 82" stroke="#2dd4bf" stroke-width="2"/>
+      <polygon points="192,77 200,82 192,87" fill="#2dd4bf"/>
+
+      <!-- Keyboard & Focus Layer -->
+      <rect x="200" y="16" width="154" height="132" rx="8" fill="#0e1d32" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="277" y="36" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">Client Keyboard Layer</text>
+      <rect x="210" y="47" width="134" height="24" rx="4" fill="#071018" stroke="#0284c7"/>
+      <text x="277" y="62" text-anchor="middle" fill="#bae6fd" font-size="7.3" font-weight="700">F6 / mod+F6 Area Cycling</text>
+      <rect x="210" y="77" width="134" height="24" rx="4" fill="#071018" stroke="#0284c7"/>
+      <text x="277" y="92" text-anchor="middle" fill="#bae6fd" font-size="7.3" font-weight="700">mod+shift+* Picker Keys</text>
+      <rect x="210" y="107" width="134" height="24" rx="4" fill="#071018" stroke="#0284c7"/>
+      <text x="277" y="122" text-anchor="middle" fill="#bae6fd" font-size="7.3" font-weight="700">keybindings.json + when</text>
+
+      <path d="M354 82 L388 82" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="388,77 396,82 388,87" fill="#f59e0b"/>
+
+      <!-- Permission Gate -->
+      <rect x="396" y="16" width="150" height="132" rx="8" fill="#1e1710" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="471" y="36" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">Permission Gate</text>
+      <rect x="406" y="47" width="130" height="24" rx="4" fill="#120d08" stroke="#d97706"/>
+      <text x="471" y="62" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">Supervised / Auto-accept</text>
+      <rect x="406" y="77" width="130" height="24" rx="4" fill="#120d08" stroke="#d97706"/>
+      <text x="471" y="92" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">Auto / Full Access</text>
+      <rect x="406" y="107" width="130" height="24" rx="4" fill="#120d08" stroke="#d97706"/>
+      <text x="471" y="122" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">PR Push Hook Guard</text>
+
+      <path d="M546 82 L578 82" stroke="#34d399" stroke-width="2"/>
+      <polygon points="578,77 586,82 578,87" fill="#34d399"/>
+
+      <!-- Harness -->
+      <rect x="586" y="16" width="106" height="132" rx="8" fill="#07221d" stroke="#10b981" stroke-width="1.6"/>
+      <text x="639" y="36" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Agent Harness</text>
+      <text x="639" y="62" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Claude / Codex</text>
+      <text x="639" y="80" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Grok / Antigravity</text>
+      <text x="639" y="98" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">OpenCode / Kiro</text>
+      <text x="639" y="116" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Pi / Muse / fx / ACP</text>
+    </svg>
+    <div class="figure-caption">Every local CLI invocation and keyboard action flows through the host server and active permission mode before reaching a provider harness.</div>
+  </div>
+
+  <h3>Five-Command Survival Strip</h3>
+  <pre><code>curl -fsSL https://t3.codes/install.sh | sh   # Install t3 CLI (~/.local/bin)
+t3 ./my-project                               # Start foreground server &amp; open web UI
+t3 up --connect --lan --yes                   # Non-interactive remote access + background service
+t3 status --json                              # Inspect reachability endpoints as JSON
+t3 doctor --dry-run                           # Preview database space reclamation &amp; config checks</code></pre>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Topology</span>
+    <span class="page-num">Page 2 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: CHAPTER 2 - INSTALL & RUNNING CLI ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; CLI: Install &amp; Connect</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">Install, Server Startup &amp; Remote Access CLI</h2>
+  <p class="page-lead">
+    Exact installation one-liners, package manager commands, server startup flags, and T3 Connect / LAN / Tailscale commands verified from <code>docs/user/install.md</code> and <code>docs/user/cli.md</code>.
+  </p>
+
+  <h3>Installers &amp; Package Managers</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Target</th>
+        <th style="width: 76%;">Exact Command</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>CLI (macOS / Linux)</strong></td>
+        <td><code>curl -fsSL https://t3.codes/install.sh | sh</code> (env: <code>T3CODE_CHANNEL=nightly</code>, <code>T3CODE_VERSION=&lt;ver&gt;</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>CLI (Windows PS)</strong></td>
+        <td><code>irm https://t3.codes/install.ps1 | iex</code> &bull; Zero-install trial: <code>npx t3@latest</code></td>
+      </tr>
+      <tr>
+        <td><strong>macOS / Windows App</strong></td>
+        <td><code>brew install --cask t3-code</code> &bull; <code>winget install T3Tools.T3Code</code> &bull; <code>scoop install extras/t3code</code></td>
+      </tr>
+      <tr>
+        <td><strong>Linux / Nix</strong></td>
+        <td><code>sudo apt install ./T3-Code-*.deb</code> &bull; <code>yay -S t3code-bin</code> &bull; <code>nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Running &amp; Connecting Commands (<code>t3</code>)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 27%;">Command</th>
+        <th style="width: 31%;">Key Flags / Subcommands</th>
+        <th style="width: 42%;">What It Does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>t3 [path]</code> / <code>t3 start</code></td>
+        <td>Optional project directory</td>
+        <td>Starts a foreground server and opens the web app.</td>
+      </tr>
+      <tr>
+        <td><code>t3 serve</code></td>
+        <td><code>--lan</code>, <code>--tailscale-serve</code>, <code>--host</code>, <code>--port</code>, <code>--base-dir</code></td>
+        <td>Starts the server headlessly without opening a browser.</td>
+      </tr>
+      <tr>
+        <td><code>t3 app [path]</code></td>
+        <td>Optional directory path</td>
+        <td>Opens a folder as a project/thread in the running desktop app.</td>
+      </tr>
+      <tr>
+        <td><code>t3 up</code></td>
+        <td><code>--connect</code>, <code>--lan</code>, <code>--no-lan</code>, <code>--yes</code></td>
+        <td>Interactive (or scripted) remote access + background service setup.</td>
+      </tr>
+      <tr>
+        <td><code>t3 connect</code></td>
+        <td><code>--for &lt;email&gt;</code>, <code>request</code>, <code>status</code>, <code>login</code>, <code>logout</code>, <code>link</code>, <code>unlink</code></td>
+        <td>Manages T3 Connect tunnel auth, approval requests, and linking.</td>
+      </tr>
+      <tr>
+        <td><code>t3 status</code></td>
+        <td><code>--json</code></td>
+        <td>Prints how other devices can reach this host (LAN/Tailscale/Connect).</td>
+      </tr>
+      <tr>
+        <td><code>t3 pair</code></td>
+        <td><code>--tailscale</code>, <code>--scope &lt;scope&gt;</code></td>
+        <td>Generates a one-time pairing URL / QR code (repeatable <code>--scope</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Scoped Pairing Tokens &amp; Provider Readiness Probe Timeouts</h3>
+  <pre><code># Issue a least-privilege pairing link (repeatable --scope)
+t3 pair --scope orchestration:read --scope filesystem:read
+# Available scopes include: orchestration:read, source-control:write,
+# filesystem:read, filesystem:write, terminal:operate, relay:configure
+
+# Raise CLI readiness probe timeouts (milliseconds) on slow shells/version managers
+T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 \
+T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 \
+T3CODE_OPENCODE_PROBE_TIMEOUT_MS=60000 \
+t3 serve --lan</code></pre>
+
+  <div class="callout sky" style="margin-top: 4px;">
+    <div class="callout-title">All 10 Provider Probe Timeout Environment Variables</div>
+    <code>T3CODE_CODEX_PROBE_TIMEOUT_MS</code>, <code>T3CODE_CLAUDE_PROBE_TIMEOUT_MS</code>, <code>T3CODE_CURSOR_PROBE_TIMEOUT_MS</code> (Grok Build), <code>T3CODE_ANTIGRAVITY_PROBE_TIMEOUT_MS</code>, <code>T3CODE_KIRO_PROBE_TIMEOUT_MS</code>, <code>T3CODE_FX_PROBE_TIMEOUT_MS</code>, <code>T3CODE_PI_PROBE_TIMEOUT_MS</code>, <code>T3CODE_MUSE_PROBE_TIMEOUT_MS</code>, <code>T3CODE_OPENCODE_PROBE_TIMEOUT_MS</code>, and <code>T3CODE_ACP_REGISTRY_PROBE_TIMEOUT_MS</code>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Install &amp; Connect CLI</span>
+    <span class="page-num">Page 3 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: CHAPTER 3 - SERVICES, AUTOMATION, DIAGNOSTICS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; CLI: Services &amp; Automation</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">Background Services, Thread Scripting, Policy &amp; Diagnostics</h2>
+  <p class="page-lead">
+    Manage always-on background daemons, drive headless threads and durable workflows from shell scripts, administer linked environments and MDM policies, and inspect server traces.
+  </p>
+
+  <h3>Background Service &amp; Updates</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Command</th>
+        <th style="width: 34%;">Subcommands &amp; Flags</th>
+        <th style="width: 40%;">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>t3 service</code></td>
+        <td><code>install</code>, <code>status</code>, <code>restart</code>, <code>uninstall</code>, <code>protect [--undo]</code></td>
+        <td>Manages user service; <code>protect</code> adds Linux OOM-killer protection (restart required).</td>
+      </tr>
+      <tr>
+        <td><code>t3 update [ver]</code></td>
+        <td><code>--channel nightly</code>, <code>--allow-downgrade</code>, <code>--yes</code></td>
+        <td>Updates <code>t3</code> and restarts service (<code>--yes</code> skips prompt).</td>
+      </tr>
+      <tr>
+        <td><code>t3 install</code> / <code>uninstall</code></td>
+        <td>&mdash;</td>
+        <td>Installs or removes launcher &amp; service (preserves <code>~/.t3/userdata</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Threads, Projects &amp; Durable Workflows</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Command</th>
+        <th style="width: 42%;">Subcommands &amp; Flags</th>
+        <th style="width: 36%;">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>t3 thread</code></td>
+        <td><code>start</code>, <code>send</code>, <code>show</code>, <code>list</code> &bull; <code>--wait</code>, <code>--json</code>, <code>--worktree</code>, <code>--provider</code>, <code>--model</code>, <code>--option</code></td>
+        <td>Script agent threads directly on the host machine.</td>
+      </tr>
+      <tr>
+        <td><code>t3 project</code></td>
+        <td><code>add &lt;path&gt; --track &lt;folder&gt;</code></td>
+        <td>Register and configure projects on the host.</td>
+      </tr>
+      <tr>
+        <td><code>t3 workflow</code></td>
+        <td><code>start</code>, <code>list</code>, <code>show</code>, <code>resume</code>, <code>cancel</code>, <code>questions</code>, <code>signal</code>, <code>withdraw</code>, <code>hooks</code>, <code>store</code></td>
+        <td>Start, inspect, and steer durable multi-stage TypeScript workflows.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Environments, Auth, Themes, Policy &amp; Diagnostics</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 23%;">Command</th>
+        <th style="width: 41%;">Subcommands &amp; Flags</th>
+        <th style="width: 36%;">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>t3 environment</code></td>
+        <td><code>name "Big Box"</code> (<code>--reset</code>); <code>link &lt;addr&gt; --pairing-code &lt;c&gt; --access &lt;m&gt;</code> (<code>--from &lt;file&gt;</code>)</td>
+        <td>Names host across all clients or links peer environments.</td>
+      </tr>
+      <tr>
+        <td><code>t3 auth</code></td>
+        <td><code>pairing create</code>; <code>session list|revoke|issue</code>; <code>connect-device list|approve|revoke</code></td>
+        <td>Administers pairing codes, sessions, and T3 Connect device approvals.</td>
+      </tr>
+      <tr>
+        <td><code>t3 theme</code></td>
+        <td><code>set &lt;id&gt;</code>, <code>clear</code>, <code>show</code></td>
+        <td>Publishes or inspects server-published environment themes.</td>
+      </tr>
+      <tr>
+        <td><code>t3 policy</code></td>
+        <td><code>check</code>, <code>show</code>, <code>settings</code>, <code>templates</code></td>
+        <td>Validates managed policies and generates macOS MDM / Windows GPO templates.</td>
+      </tr>
+      <tr>
+        <td><code>t3 doctor</code></td>
+        <td><code>--dry-run</code>, <code>--fix</code></td>
+        <td>Inspects DB size, reclaims disk space, and flags unreadable settings files.</td>
+      </tr>
+      <tr>
+        <td><code>t3 browser setup</code></td>
+        <td>Run with <code>sudo</code> on Linux</td>
+        <td>One-time Linux AppArmor sandbox, library, and font setup for preview browser.</td>
+      </tr>
+      <tr>
+        <td><code>t3 trace summary</code></td>
+        <td><code>--since 30m</code>, <code>--limit 50</code></td>
+        <td>Summarizes local server trace latency and errors.</td>
+      </tr>
+      <tr>
+        <td><code>t3 triage</code> / <code>feedback</code></td>
+        <td><code>feedback list [--json]</code>, <code>--kind</code>, <code>--subject</code>, <code>--expected</code>, <code>--actual</code></td>
+        <td>Launches agent triage playbook in terminal or sends/lists feedback reports.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top: 3px;">
+    <div class="callout-title">Service Environment File (<code>~/.t3/service.env</code>)</div>
+    Background services bind to localhost by default. Run <code>t3 up --lan</code> (sets <code>T3CODE_LAN=true</code> in <code>service.env</code>) or <code>t3 up --no-lan</code>. After manual edits to <code>~/.t3/service.env</code>, run <code>chmod 600 ~/.t3/service.env</code> if it contains secrets and reload with <code>t3 service restart</code>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Services &amp; Diagnostics CLI</span>
+    <span class="page-num">Page 4 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: CHAPTER 4 - COMPOSER & PICKER SHORTCUTS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; Composer Shortcuts</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">Composer, Model Picker &amp; Follow-Up Keybindings</h2>
+  <p class="page-lead">
+    Switch models, hosts, effort, permissions, workspace modes, and Git branches without leaving the composer. Configure whether <kbd>Enter</kbd> sends or requires <kbd>mod+Enter</kbd> in <strong>Settings &rarr; Chat &rarr; Send shortcut</strong> (<kbd>Shift+Enter</kbd> always inserts a newline).
+  </p>
+
+  <h3>Complete Composer &amp; Picker Shortcut Table</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 31%;">Action</th>
+        <th style="width: 24%;">Default Shortcut</th>
+        <th style="width: 45%;">Behavior &amp; Remapping Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Start / finish dictation</strong></td>
+        <td><kbd>mod+shift+d</kbd></td>
+        <td>Starts or finishes voice input; <kbd>Esc</kbd> discards recording.</td>
+      </tr>
+      <tr>
+        <td><strong>Opposite queue / steer</strong></td>
+        <td><kbd>mod+Enter</kbd></td>
+        <td>Uses non-default follow-up behavior while a turn runs (add <kbd>Shift</kbd> if send needs <code>mod+Enter</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Start thread in background</strong></td>
+        <td><kbd>mod+Alt+Enter</kbd></td>
+        <td>Also <kbd>mod+Enter</kbd> in a new thread; submits and opens a fresh draft with same workspace/base.</td>
+      </tr>
+      <tr>
+        <td><strong>Send &amp; go to next thread</strong></td>
+        <td><kbd>mod+Enter</kbd></td>
+        <td>In an existing idle thread; jumps to next thread (or new draft after last).</td>
+      </tr>
+      <tr>
+        <td><strong>Send oldest queued message</strong></td>
+        <td><kbd>Ctrl+Enter</kbd> / <kbd>mod+Shift+Enter</kbd></td>
+        <td><code>thread.steerQueuedMessage</code>: steers if running, starts turn if stopped. <code>mod+Shift+Enter</code> works while typing.</td>
+      </tr>
+      <tr>
+        <td><strong>Edit latest queued message</strong></td>
+        <td><kbd>Option+Up</kbd> / <kbd>Alt+Up</kbd></td>
+        <td><code>thread.editQueuedMessage</code>: press at the start of the composer.</td>
+      </tr>
+      <tr>
+        <td><strong>Pick model</strong></td>
+        <td><kbd>mod+shift+m</kbd></td>
+        <td>Inside picker: <kbd>mod+shift+Up/Down</kbd> switches providers.</td>
+      </tr>
+      <tr>
+        <td><strong>Pick host / environment</strong></td>
+        <td><kbd>mod+shift+h</kbd></td>
+        <td>Bind <strong>Composer: Cycle Host</strong> to step without opening a menu.</td>
+      </tr>
+      <tr>
+        <td><strong>Pick effort level</strong></td>
+        <td><kbd>mod+shift+e</kbd></td>
+        <td>Bind <strong>Increase / Decrease Effort</strong> to step directly.</td>
+      </tr>
+      <tr>
+        <td><strong>Pick permission mode</strong></td>
+        <td><kbd>mod+shift+a</kbd></td>
+        <td>Opens Supervised / Auto-accept edits / Auto / Full access menu.</td>
+      </tr>
+      <tr>
+        <td><strong>Pick workspace mode</strong></td>
+        <td><kbd>mod+shift+x</kbd></td>
+        <td>Press <kbd>mod+shift+l</kbd> to reuse the previous worktree directly.</td>
+      </tr>
+      <tr>
+        <td><strong>Pick Git branch</strong></td>
+        <td><kbd>mod+shift+g</kbd></td>
+        <td>Opens branch selector for the current repository.</td>
+      </tr>
+      <tr>
+        <td><strong>Stash / restore draft</strong></td>
+        <td><kbd>mod+s</kbd></td>
+        <td>Stashes draft + attachments (up to 100); press in empty composer to restore.</td>
+      </tr>
+      <tr>
+        <td><strong>Paste large text inline</strong></td>
+        <td><kbd>mod+Shift+V</kbd></td>
+        <td>Bypasses the 32 KiB+ auto-attachment rule and pastes inline.</td>
+      </tr>
+      <tr>
+        <td><strong>Recall / accept suggestion</strong></td>
+        <td><kbd>ArrowUp</kbd> / <kbd>Tab</kbd></td>
+        <td><kbd>ArrowUp</kbd>/<kbd>Down</kbd> recalls sent prompts; <kbd>Tab</kbd>/<kbd>Right</kbd> accepts suggested next prompt (<kbd>Esc</kbd> dismisses).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 2px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">P</span> Model Picker Internal Navigation</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><kbd>Left</kbd> or <kbd>Shift+Tab</kbd>: Move focus to the provider list.</li>
+        <li><kbd>Right</kbd>: Return to search input or move into effort levels.</li>
+        <li><kbd>Up</kbd> / <kbd>Down</kbd> / <kbd>Enter</kbd>: Highlight and select model.</li>
+        <li><kbd>Shift</kbd>+click models in a new Git thread: Run the same prompt across multiple models in parallel worktrees.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">M</span> Markdown Composer Keys</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li>Triggers: <code>- </code>, <code>1. </code>, <code>- [ ] </code>, <code>&gt; </code>, <code># </code>, <code>---</code>, and <code>```</code> + <kbd>Enter</kbd>.</li>
+        <li>Lists &amp; quotes: <kbd>Shift+Enter</kbd> continues (or exits on empty line); <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> indents or outdents.</li>
+        <li>Code blocks: <kbd>Enter</kbd> preserves indentation; closing <code>```</code> + <kbd>Enter</kbd> (or two blank lines) exits.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Composer Shortcuts</span>
+    <span class="page-num">Page 5 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: CHAPTER 5 - NAVIGATION, FIND & REFERENCES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Navigation &amp; Find</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">Navigation, Find, References &amp; Reserved Platform Keys</h2>
+  <p class="page-lead">
+    Jump between threads, search across conversations, diffs, PDFs, and desktop preview tabs, copy PR/thread references in one stroke, and avoid browser or <code>tmux</code> shortcut collisions.
+  </p>
+
+  <h3>Navigation, References &amp; Special Commands</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 28%;">Command / Action</th>
+        <th style="width: 22%;">Default Key</th>
+        <th style="width: 50%;">Exact Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Command palette</strong></td>
+        <td><kbd>mod+k</kbd></td>
+        <td>Searches threads across connected environments by title, branch, PR, project, and message text (use <code>"exact phrase"</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Copy PR URL / thread link</strong></td>
+        <td><kbd>mod+shift+c</kbd></td>
+        <td>Copies open PR's URL, or a pasteable thread chip link when no PR is open (<strong>Copy Link or Thread</strong>).</td>
+      </tr>
+      <tr>
+        <td><strong>Copy PR #number</strong></td>
+        <td><kbd>mod+shift+k</kbd></td>
+        <td>Copies the open PR's <code>#number</code> (<strong>Copy Number</strong>).</td>
+      </tr>
+      <tr>
+        <td><strong>Jump to threads 1–9</strong></td>
+        <td><kbd>mod+1</kbd>–<kbd>mod+9</kbd></td>
+        <td>Defaults to <code>isDesktop</code> so web browser tabs are not hijacked; remove condition in Settings for web.</td>
+      </tr>
+      <tr>
+        <td><strong>New scratch thread</strong></td>
+        <td><kbd>mod+alt+n</kbd></td>
+        <td><code>chat.newWithoutProject</code> (also <code>chat.new</code> &amp; <code>chat.newLocal</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Undo sidebar action</strong></td>
+        <td><kbd>mod+z</kbd></td>
+        <td><code>thread.undo</code>: reverts unpin, settle, snooze, archive, or draft discard within <strong>5 seconds</strong> (supports consecutive undos).</td>
+      </tr>
+      <tr>
+        <td><strong>History Back / Forward</strong></td>
+        <td><kbd>mod+[</kbd> / <kbd>mod+]</kbd></td>
+        <td><code>navigation.back</code> and <code>navigation.forward</code> across visited pages.</td>
+      </tr>
+      <tr>
+        <td><strong>Close terminal / panel tab</strong></td>
+        <td><kbd>mod+w</kbd> (desktop)</td>
+        <td>Closes focused terminal, selected tab range, or active right-panel tab. On web, rebind <code>rightPanel.close</code> / <code>terminal.close</code> (e.g. <kbd>alt+w</kbd>).</td>
+      </tr>
+      <tr>
+        <td><strong>Reopen closed panel tab</strong></td>
+        <td><kbd>mod+shift+t</kbd></td>
+        <td>Reopens closed files, diffs, PRs, browsers (fresh session), and devices in order.</td>
+      </tr>
+      <tr>
+        <td><strong>Stop turn / Regen title</strong></td>
+        <td>Unbound by default</td>
+        <td>Bind <code>thread.stop</code> (interrupts running turn) and <code>thread.regenerateTitle</code> in Settings.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Find (<code>mod+f</code>) Across Four Contexts</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Context</th>
+        <th style="width: 22%;">Command ID</th>
+        <th style="width: 54%;">Scope &amp; Caveats</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Current thread</strong></td>
+        <td><code>chat.find</code></td>
+        <td>Searches all messages and plans in the thread (outside terminals/previews). <kbd>Enter</kbd> / <kbd>Shift+Enter</kbd> navigates; <kbd>Esc</kbd> closes.</td>
+      </tr>
+      <tr>
+        <td><strong>Diff / PR Code tab</strong></td>
+        <td>Built-in (fixed)</td>
+        <td>Searches all loaded files in the diff and auto-unfolds matches. Not configurable. Very large uncommitted diffs search loaded files only.</td>
+      </tr>
+      <tr>
+        <td><strong>PDF preview</strong></td>
+        <td><code>preview.find</code></td>
+        <td>Searches the loaded PDF document when the PDF pane is focused (<kbd>Esc</kbd> closes).</td>
+      </tr>
+      <tr>
+        <td><strong>Desktop browser tab</strong></td>
+        <td><code>preview.find</code></td>
+        <td>Searches the open page (use browser <strong>&vellip;</strong> menu if page intercepts <code>mod+f</code>). Not supported in web clients or streamed tabs.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 2px;">
+    <div class="callout amber" style="margin: 0;">
+      <div class="callout-title">Desktop Quit Protection (<kbd>Cmd+Q</kbd> / <kbd>Ctrl+Q</kbd>)</div>
+      Defaults to <strong>Hold</strong> mode: hold for <strong>1.2 seconds</strong> or press twice within <strong>500 ms</strong>. Switch to <strong>Direct</strong> or <strong>Double press</strong> in <strong>Settings &rarr; General &rarr; Confirmations &rarr; Quit shortcut</strong>. Quitting from the app menu exits immediately.
+    </div>
+    <div class="callout" style="margin: 0;">
+      <div class="callout-title">Preserving <code>tmux</code> &amp; Terminal Input</div>
+      <code>sidebar.toggle</code> ignores <kbd>Ctrl+B</kbd> inside terminals so <code>tmux</code> keeps its prefix (<kbd>Cmd+B</kbd> still toggles on macOS). Always add <code>"when": "!terminalFocus"</code> to custom shortcuts that shouldn't intercept terminal input.
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Navigation &amp; Find</span>
+    <span class="page-num">Page 6 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 7: CHAPTER 6 - KEYBOARD FOCUS & HARDWARE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; Keyboard Focus &amp; Tablets</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">Full Keyboard Workspace Focus (<code>F6</code>) &amp; Tablet Keyboards</h2>
+  <p class="page-lead">
+    Navigate the entire T3 Code workspace—sidebar, conversation, composer, right panels, and Settings—purely from the keyboard on desktop, web, iPad, and Android hardware keyboards.
+  </p>
+
+  <h3>Workspace Focus Ring: <code>F6</code> / <code>Shift+F6</code> (Desktop) &amp; <code>mod+F6</code> / <code>mod+Shift+F6</code> (Web)</h3>
+  <div class="figure-box" style="padding: 9px 11px;">
+    <svg viewBox="0 0 700 160" width="100%" height="160" xmlns="http://www.w3.org/2000/svg">
+      <!-- Area 1 -->
+      <rect x="12" y="24" width="144" height="86" rx="8" fill="#0f172a" stroke="#14b8a6" stroke-width="1.6"/>
+      <text x="84" y="47" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">1. Threads Sidebar</text>
+      <text x="84" y="65" text-anchor="middle" fill="#5eead4" font-size="7.2">Up/Down, Tab, Enter</text>
+      <text x="84" y="80" text-anchor="middle" fill="#94a3b8" font-size="7.0">Right/Left groups, F2</text>
+      <text x="84" y="95" text-anchor="middle" fill="#94a3b8" font-size="7.0">Shift+F10 context menu</text>
+
+      <path d="M156 67 L186 67" stroke="#2dd4bf" stroke-width="2"/>
+      <polygon points="186,62 194,67 186,72" fill="#2dd4bf"/>
+
+      <!-- Area 2 -->
+      <rect x="194" y="24" width="144" height="86" rx="8" fill="#0e1d32" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="266" y="47" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">2. Conversation</text>
+      <text x="266" y="65" text-anchor="middle" fill="#bae6fd" font-size="7.2">Messages, Plans &amp; Cards</text>
+      <text x="266" y="80" text-anchor="middle" fill="#94a3b8" font-size="7.0">chat.find (mod+f)</text>
+      <text x="266" y="95" text-anchor="middle" fill="#94a3b8" font-size="7.0">Remembers last control</text>
+
+      <path d="M338 67 L368 67" stroke="#38bdf8" stroke-width="2"/>
+      <polygon points="368,62 376,67 368,72" fill="#38bdf8"/>
+
+      <!-- Area 3 -->
+      <rect x="376" y="24" width="140" height="86" rx="8" fill="#1e1710" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="446" y="47" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">3. Composer</text>
+      <text x="446" y="65" text-anchor="middle" fill="#fde68a" font-size="7.2">Prompts, Chips &amp; Pickers</text>
+      <text x="446" y="80" text-anchor="middle" fill="#94a3b8" font-size="7.0">Palette closes back here</text>
+      <text x="446" y="95" text-anchor="middle" fill="#94a3b8" font-size="7.0">Kept during term startup</text>
+
+      <path d="M516 67 L546 67" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="546,62 554,67 546,72" fill="#f59e0b"/>
+
+      <!-- Area 4 -->
+      <rect x="554" y="24" width="134" height="86" rx="8" fill="#07221d" stroke="#10b981" stroke-width="1.6"/>
+      <text x="621" y="47" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">4. Open Panels</text>
+      <text x="621" y="65" text-anchor="middle" fill="#a7f3d0" font-size="7.2">Diff, Files, Terminal, PR</text>
+      <text x="621" y="80" text-anchor="middle" fill="#94a3b8" font-size="7.0">Hidden areas skipped</text>
+      <text x="621" y="95" text-anchor="middle" fill="#94a3b8" font-size="7.0">In Settings: List &harr; Pane</text>
+
+      <!-- Return loop -->
+      <path d="M621 110 L621 136 L84 136 L84 118" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <polygon points="79,118 84,110 89,118" fill="#64748b"/>
+      <text x="352" y="149" text-anchor="middle" fill="#cbd5e1" font-size="7.4" font-weight="700">F6 / Shift+F6 (Desktop) &bull; mod+F6 / mod+Shift+F6 (Web) &bull; Command Palette: Focus Next / Previous Workspace Area</text>
+    </svg>
+    <div class="figure-caption">Each workspace area remembers its last focused control, and collapsed or hidden areas are automatically skipped during cycling.</div>
+  </div>
+
+  <h3>Sidebar &amp; Settings Keyboard Controls</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Key</th>
+        <th style="width: 76%;">Action in Threads Sidebar &amp; Settings</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><kbd>Tab</kbd></td>
+        <td>Moves through each thread row and its inline hover/action buttons.</td>
+      </tr>
+      <tr>
+        <td><kbd>Up</kbd> / <kbd>Down</kbd></td>
+        <td>Moves focus between threads (or Settings sections) without opening them.</td>
+      </tr>
+      <tr>
+        <td><kbd>Enter</kbd></td>
+        <td>Opens the focused thread or toggles a thread group.</td>
+      </tr>
+      <tr>
+        <td><kbd>Right</kbd> / <kbd>Left</kbd></td>
+        <td>Expands and collapses thread groups (or project folders in Boring sidebar).</td>
+      </tr>
+      <tr>
+        <td><kbd>F2</kbd></td>
+        <td>Renames the focused thread inline.</td>
+      </tr>
+      <tr>
+        <td><kbd>Shift+F10</kbd></td>
+        <td>Opens the focused thread's context menu (also the Context Menu key; <kbd>Esc</kbd> closes).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">F</span> Smart Focus Preservation Rules</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li>Closing the command palette returns focus to the <strong>composer</strong> in chat (or the previous control elsewhere).</li>
+        <li>While the command palette or model picker is open, number keys select its entries instead of switching threads.</li>
+        <li>If you resume typing in the composer while a terminal is starting, the composer keeps focus when the terminal finishes loading.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">T</span> iPad &amp; Android Hardware Keyboards</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>iPad:</strong> <kbd>Cmd+1</kbd>–<kbd>Cmd+9</kbd> open first 9 visible threads; <kbd>Cmd+K</kbd> opens command palette (prefix <code>&gt;</code> for actions only); <kbd>Cmd+Shift+H</kbd> cycles host on a new thread.</li>
+        <li><strong>Send keys:</strong> <kbd>Return</kbd> sends, <kbd>Shift+Return</kbd> inserts newline, <kbd>Cmd+Return</kbd> (iPad) / <kbd>Ctrl+Return</kbd> (Android) triggers opposite follow-up.</li>
+        <li><strong>Android &amp; settings:</strong> On-screen keyboard Return always inserts a newline; customize Return behavior in <strong>Settings &rarr; Keyboard</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Keyboard Focus &amp; Tablets</span>
+    <span class="page-num">Page 7 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 8: CHAPTER 7 - KEYBINDINGS.JSON ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Custom keybindings.json</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title"><code>keybindings.json</code> Schema, <code>when</code> Context Keys &amp; Precedence</h2>
+  <p class="page-lead">
+    Keybindings are stored on the environment's machine at <code>~/.t3/userdata/keybindings.json</code> as a JSON array. New defaults are added on startup without overwriting your rules; invalid rules are ignored and unparseable files fall back to defaults.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 5px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Rule Shape &amp; Key Syntax</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Required fields:</strong> <code>key</code> and <code>command</code>, plus optional <code>when</code> condition.</li>
+        <li><strong>Project scripts:</strong> Bind any project action with <code>script.{id}.run</code> (e.g. <code>script.test.run</code>).</li>
+        <li><strong>Modifiers (join with <code>+</code>):</strong> <code>mod</code>, <code>cmd</code>/<code>meta</code>, <code>ctrl</code>/<code>control</code>, <code>alt</code>/<code>option</code>, <code>shift</code>.</li>
+        <li><strong>Boolean ops in <code>when</code>:</strong> <code>!</code>, <code>&amp;&amp;</code>, <code>||</code>, and parentheses <code>()</code>. Unknown keys evaluate to <code>false</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">2</span> Precedence &amp; Unassigning</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Last matching rule wins</strong>—even across different commands. Always place more specific <code>when</code> rules <em>after</em> general ones.</li>
+        <li>To free a default shortcut without editing JSON, choose <strong>Unassign</strong> from its row menu in <strong>Settings &rarr; Keybindings</strong> (<strong>Reset to default</strong> restores it).</li>
+        <li>Every available command ID and default binding is listed live in <strong>Settings &rarr; Keybindings</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>All 15 Available <code>when</code> Context Keys</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Category</th>
+        <th style="width: 76%;">Exact Context Keys</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Panels &amp; Terminal</strong></td>
+        <td><code>terminalFocus</code>, <code>terminalOpen</code>, <code>previewFocus</code>, <code>previewOpen</code>, <code>rightPanelOpen</code></td>
+      </tr>
+      <tr>
+        <td><strong>Composer &amp; Thread</strong></td>
+        <td><code>composerFocus</code>, <code>composerEmpty</code>, <code>editableFocus</code>, <code>draftThreadRoute</code>, <code>turnRunning</code></td>
+      </tr>
+      <tr>
+        <td><strong>Overlays &amp; Views</strong></td>
+        <td><code>modelPickerOpen</code>, <code>usagePageOpen</code></td>
+      </tr>
+      <tr>
+        <td><strong>Platform / Client</strong></td>
+        <td><code>isMac</code>, <code>isWeb</code>, <code>isDesktop</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Copy-Paste Power-User <code>~/.t3/userdata/keybindings.json</code></h3>
+  <pre><code>[
+  { "key": "mod+g", "command": "terminal.toggle" },
+  { "key": "mod+shift+g", "command": "terminal.new", "when": "terminalFocus" },
+  { "key": "mod+j", "command": "terminal.toggle", "when": "terminalOpen &amp;&amp; !terminalFocus" },
+  { "key": "alt+w", "command": "rightPanel.close", "when": "isWeb &amp;&amp; rightPanelOpen &amp;&amp; !terminalFocus" },
+  { "key": "alt+w", "command": "terminal.close", "when": "isWeb &amp;&amp; terminalFocus" },
+  { "key": "mod+.", "command": "thread.stop", "when": "turnRunning &amp;&amp; !terminalFocus" },
+  { "key": "mod+shift+r", "command": "script.test.run", "when": "!editableFocus &amp;&amp; !terminalFocus" }
+]</code></pre>
+
+  <div class="callout sky" style="margin-top: 4px;">
+    <div class="callout-title">Why Ordering Matters in the Example Above</div>
+    Notice that the two <code>alt+w</code> web rules are mutually exclusive via <code>!terminalFocus</code> vs. <code>terminalFocus</code>, and <code>mod+shift+g</code> (<code>terminal.new</code>) only fires inside terminals so it never shadows the global Git branch picker (<kbd>mod+shift+g</kbd>) in the composer.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; keybindings.json</span>
+    <span class="page-num">Page 8 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 9: CHAPTER 8 - PERMISSION MODES DEEP DIVE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Permission Modes</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">The Four Permission Modes &amp; Policy Governance</h2>
+  <p class="page-lead">
+    Permission modes govern when an agent must ask before running commands or editing files. Switch per thread with <kbd>mod+shift+a</kbd> or via the model picker's <strong>Permissions</strong> menu.
+  </p>
+
+  <h3>Permission Mode Quick Reference</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 21%;">Mode</th>
+        <th style="width: 23%;">File Edits</th>
+        <th style="width: 26%;">Shell &amp; Tools</th>
+        <th style="width: 30%;">Built-In PR Push Hooks</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="chip chip-rose">Supervised</span></td>
+        <td>Asks approval</td>
+        <td>Asks approval (some read-only proceeds)</td>
+        <td>Prompts every time</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-amber">Auto-accept edits</span></td>
+        <td>Auto-approved</td>
+        <td>Commands &amp; other actions may ask</td>
+        <td>Prompts every time</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-sky">Auto</span></td>
+        <td>Provider auto-review</td>
+        <td>Routine auto-approved; risky asks</td>
+        <td>Prompts every time</td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-teal">Full access</span></td>
+        <td>Auto-approved</td>
+        <td>Runs without approval prompts</td>
+        <td>Runs without push-hook prompt</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Default Inheritance, Policy Caps &amp; Subagent Bubbling</h3>
+  <div class="figure-box" style="padding: 9px 11px;">
+    <svg viewBox="0 0 700 160" width="100%" height="160" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="18" width="152" height="124" rx="8" fill="#1e1710" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="86" y="40" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">1. Managed Policy</text>
+      <text x="86" y="59" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">Hard Enterprise Ceiling</text>
+      <text x="86" y="78" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Admins cap max mode via</text>
+      <text x="86" y="92" text-anchor="middle" fill="#cbd5e1" font-size="7.0">JSON, macOS MDM profile,</text>
+      <text x="86" y="106" text-anchor="middle" fill="#cbd5e1" font-size="7.0">or Windows GPO/registry</text>
+      <text x="86" y="126" text-anchor="middle" fill="#fbbf24" font-size="7.0" font-weight="700">t3 policy check</text>
+
+      <path d="M162 80 L194 80" stroke="#2dd4bf" stroke-width="2"/>
+      <polygon points="194,75 202,80 194,85" fill="#2dd4bf"/>
+
+      <rect x="202" y="18" width="152" height="124" rx="8" fill="#0f172a" stroke="#14b8a6" stroke-width="1.6"/>
+      <text x="278" y="40" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">2. New Thread Default</text>
+      <rect x="212" y="52" width="132" height="24" rx="4" fill="#071018" stroke="#0d9488"/>
+      <text x="278" y="67" text-anchor="middle" fill="#5eead4" font-size="7.1" font-weight="700">Env Default: Full access</text>
+      <rect x="212" y="81" width="132" height="24" rx="4" fill="#071018" stroke="#0d9488"/>
+      <text x="278" y="96" text-anchor="middle" fill="#5eead4" font-size="7.1" font-weight="700">Project Override (optional)</text>
+      <rect x="212" y="110" width="132" height="24" rx="4" fill="#071018" stroke="#0d9488"/>
+      <text x="278" y="125" text-anchor="middle" fill="#5eead4" font-size="7.1" font-weight="700">Thread: mod+shift+a</text>
+
+      <path d="M354 80 L386 80" stroke="#38bdf8" stroke-width="2"/>
+      <polygon points="386,75 394,80 386,85" fill="#38bdf8"/>
+
+      <rect x="394" y="18" width="144" height="124" rx="8" fill="#0e1d32" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="466" y="40" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800">3. Parent &amp; Subagents</text>
+      <text x="466" y="62" text-anchor="middle" fill="#bae6fd" font-size="7.2" font-weight="700">Subagent Approvals</text>
+      <text x="466" y="78" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Surface in parent thread</text>
+      <text x="466" y="92" text-anchor="middle" fill="#cbd5e1" font-size="7.0">with subagent's name.</text>
+      <text x="466" y="112" text-anchor="middle" fill="#7dd3fc" font-size="7.1" font-weight="700">Approve without</text>
+      <text x="466" y="126" text-anchor="middle" fill="#7dd3fc" font-size="7.1" font-weight="700">switching threads</text>
+
+      <path d="M538 80 L568 80" stroke="#34d399" stroke-width="2"/>
+      <polygon points="568,75 576,80 568,85" fill="#34d399"/>
+
+      <rect x="576" y="18" width="114" height="124" rx="8" fill="#07221d" stroke="#10b981" stroke-width="1.6"/>
+      <text x="633" y="40" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">4. Always Open</text>
+      <text x="633" y="66" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Clarifying</text>
+      <text x="633" y="80" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Questions</text>
+      <text x="633" y="102" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Never blocked by</text>
+      <text x="633" y="116" text-anchor="middle" fill="#cbd5e1" font-size="6.8">any permission</text>
+      <text x="633" y="130" text-anchor="middle" fill="#cbd5e1" font-size="6.8">mode</text>
+    </svg>
+    <div class="figure-caption">Configure the environment default in Settings &rarr; Threads &rarr; New threads &rarr; Permissions; projects can override within managed policy caps.</div>
+  </div>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Fast Mode Switching Rules</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li>Press <kbd>mod+shift+a</kbd> anytime to change permissions for the current thread.</li>
+        <li>New threads inherit your last mode unless overridden by project defaults.</li>
+        <li>Permission modes <strong>never</strong> block an agent from asking clarifying questions.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">2</span> Declining with Feedback</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li>On <strong>Claude</strong>, typing a reply while an approval prompt is pending automatically declines that action and delivers your message as direct feedback to that agent or subagent.</li>
+        <li>Approve mobile prompts remotely via iOS/Android push notifications.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Permission Modes</span>
+    <span class="page-num">Page 9 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 10: CHAPTER 9 - PUSH HOOKS & PROVIDER MATRIX ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Hooks &amp; Provider Matrix</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">Git Push Hook Guards &amp; 9-Provider Permission Matrix</h2>
+  <p class="page-lead">
+    Because T3 Code drives native provider harnesses, each provider enforces permission tiers slightly differently. Use this matrix to verify Auto support, sandboxes, and fallback behavior before launching unattended work.
+  </p>
+
+  <h3>Git Push Hooks Below Full Access</h3>
+  <div class="callout amber" style="margin-bottom: 6px;">
+    <div class="callout-title">Built-In Pull Request Tool Protection (Applies to Supervised, Auto-accept edits, Auto &amp; Plan Mode)</div>
+    When an agent below <strong>Full access</strong> opens a PR via T3 Code's built-in PR tool and pushing would run local Git hooks (<code>pre-push</code>, <code>reference-transaction</code>, or <code>hook.&lt;name&gt;.command</code>), T3 Code prompts you <strong>every time</strong>—naming the branch and hook files/commands. There is <strong>no "always allow"</strong> option; declining cancels the push. Providers that cannot display this prompt push without executing hooks and inform the agent. Direct shell commands (<code>git push</code>, <code>gh pr create</code>) use normal provider command approvals instead.
+  </div>
+
+  <h3>Provider-by-Provider Permission Enforcement Matrix</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 15%;">Provider</th>
+        <th style="width: 15%;">Auto Mode</th>
+        <th style="width: 18%;">Auto-Accept Edits</th>
+        <th style="width: 52%;">Full Access &amp; Special Enforcement Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Codex</strong></td>
+        <td><span class="chip chip-teal">Supported</span></td>
+        <td>Supported</td>
+        <td>Full access skips dangerous-command prompts, though managed network restrictions can still prompt unless allowed for the session.</td>
+      </tr>
+      <tr>
+        <td><strong>Claude</strong></td>
+        <td><span class="chip chip-teal">Supported</span></td>
+        <td>Supported</td>
+        <td>Auto asks on actions its review leaves open (unavailable if disabled in Claude settings/model). In Full access, Claude's own settings can still require approval or block dangerous removals.</td>
+      </tr>
+      <tr>
+        <td><strong>Grok Build</strong></td>
+        <td><span class="chip chip-teal">Supported</span></td>
+        <td>Supported</td>
+        <td>Restricted modes enable the SDK sandbox where supported (note Windows permission limits in provider docs).</td>
+      </tr>
+      <tr>
+        <td><strong>Antigravity</strong></td>
+        <td><span class="chip chip-amber">Account-dep.</span></td>
+        <td>Supported</td>
+        <td>Falls back to Supervised if Auto is unavailable on the account. May still send native approval prompts even in Full access.</td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode</strong></td>
+        <td><span class="chip chip-rose">Falls back</span></td>
+        <td>Supported</td>
+        <td>No provider Auto equivalent—falls back to asking for approval.</td>
+      </tr>
+      <tr>
+        <td><strong>fx</strong></td>
+        <td><span class="chip chip-teal">Supported</span></td>
+        <td><span class="chip chip-rose">Not supported</span></td>
+        <td>No Auto-accept edits; Full access requires <strong>fx 0.0.14+</strong> (older versions fall back to Supervised).</td>
+      </tr>
+      <tr>
+        <td><strong>Muse Code</strong></td>
+        <td><span class="chip chip-teal">Supported</span></td>
+        <td><span class="chip chip-rose">Not supported</span></td>
+        <td>No Auto-accept edits (falls back to Supervised).</td>
+      </tr>
+      <tr>
+        <td><strong>Kiro</strong></td>
+        <td><span class="chip chip-rose">Falls back</span></td>
+        <td><span class="chip chip-rose">Falls back</span></td>
+        <td>Only <strong>Supervised</strong> and <strong>Full access</strong> (other modes fall back to Supervised). In Supervised, Kiro also asks you to review turn file changes.</td>
+      </tr>
+      <tr>
+        <td><strong>ACP Registry</strong></td>
+        <td><span class="chip chip-sky">T3-managed</span></td>
+        <td>T3-managed</td>
+        <td>T3 Code answers ACP approval requests directly according to the selected mode.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top: 4px;">
+    <div class="callout-title">Read-Only Actions in Supervised Mode</div>
+    Even in <strong>Supervised</strong> mode, some read-only inspection actions proceed without prompting so agents can gather context before proposing edits or shell commands.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Hooks &amp; Provider Matrix</span>
+    <span class="page-num">Page 10 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 11: CHAPTER 10 - SLASH COMMANDS & TRIAGE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Triggers &amp; Thread Actions</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">Slash Commands, <code>@</code>/<code>#</code>/<code>$</code> Triggers &amp; Thread Triage</h2>
+  <p class="page-lead">
+    Pair keyboard shortcuts with inline composer triggers and sidebar triage actions to reference code, drive autonomous goals, and keep worktrees clean at scale.
+  </p>
+
+  <h3>Inline Composer Triggers &amp; Core Slash Commands</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Syntax / Command</th>
+        <th style="width: 28%;">Availability</th>
+        <th style="width: 48%;">Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>/</code> &amp; <code>$</code></td>
+        <td>Composer (any line for T3 / <code>$</code>)</td>
+        <td>Opens commands &amp; skills menu (provider commands must start the message). Toggle skills in <code>/</code> under <strong>Settings &rarr; Chat</strong>.</td>
+      </tr>
+      <tr>
+        <td><code>/compact</code> / <code>/clear</code></td>
+        <td>Supported providers</td>
+        <td><code>/compact</code> shrinks context; <code>/clear</code> starts a fresh provider session in the same thread below a <strong>New session</strong> divider.</td>
+      </tr>
+      <tr>
+        <td><code>/model</code></td>
+        <td>Any line in composer</td>
+        <td>Switches model inline without leaving the prompt.</td>
+      </tr>
+      <tr>
+        <td><code>/side &lt;q&gt;</code> / <code>/btw &lt;q&gt;</code></td>
+        <td>Web &amp; desktop</td>
+        <td>Opens a side chat with parent context, folder, model, and permissions without polluting main thread history.</td>
+      </tr>
+      <tr>
+        <td><code>/goal &lt;criteria&gt;</code></td>
+        <td>Codex, Claude, OpenCode 2.2.5+</td>
+        <td>Keeps agent working across turns until criteria pass. Also <code>/goal</code>, <code>/goal clear</code>, <code>/goal pause</code>, <code>/goal resume</code>.</td>
+      </tr>
+      <tr>
+        <td><code>#</code></td>
+        <td>Web &amp; desktop</td>
+        <td>Browse recent repo PRs (linked first), match by number, or search by text.</td>
+      </tr>
+      <tr>
+        <td><code>@</code></td>
+        <td>Threads, projects, models</td>
+        <td>Insert peer thread ref (local/linked), external project folder path, or model ref (e.g. <code>@opus</code>, <code>@opus:opencode</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Sidebar Triage &amp; Worktree Actions Cheat Sheet</h3>
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">T</span> Settle, Snooze &amp; Archive Rules</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Settle:</strong> Moves to Settled (searchable; reactivates on new message). Closes idle terminals, stops <code>stopOnSettle: true</code> actions, runs <code>runOnSettle: true</code> hooks (e.g. <code>cargo clean</code>).</li>
+        <li><strong>Snooze:</strong> Hides until wake time or <strong>Indefinitely</strong>; keeps running in background and wakes early on approvals, questions, errors, or messages.</li>
+        <li><strong>Archive:</strong> Leaves sidebar/search (<strong>Settings &rarr; Archive</strong>); <strong>refuses new messages &amp; scheduled tasks</strong> until unarchived.</li>
+        <li><strong>Drag-to-settle:</strong> Press and drag from any Settle, Un-settle, or Wake button across contiguous rows (<kbd>Esc</kbd> cancels).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">W</span> Multi-Thread Power Moves</div>
+      <ul style="font-size:7.6pt; margin:0;">
+        <li><strong>Multi-model bake-off:</strong> <kbd>Shift</kbd>-click multiple models in a new Git thread to launch a separate thread &amp; worktree per model.</li>
+        <li><strong>Reuse worktree:</strong> Choose <strong>New thread in this worktree</strong> from the branch toolbar, or press <kbd>mod+shift+l</kbd> in composer.</li>
+        <li><strong>Open in main view:</strong> <kbd>Cmd/Ctrl</kbd>-click (or middle-click) a subagent, side chat, or linked-machine thread to bypass the right panel.</li>
+        <li><strong>Reload config:</strong> After adding skills, plugins, or MCP servers, run <strong>Restart agent session</strong> from the command palette (<kbd>mod+k</kbd>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 2px;">
+    <div class="callout-title">Slash Command Queueing Exception</div>
+    Standard slash commands (like <code>/compact</code> or <code>/context</code>) wait for the running turn to finish rather than steering into it. <strong><code>/goal</code> is the exception:</strong> sending a new goal or <code>/goal resume</code> interrupts an active turn unless explicitly queued.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Triggers &amp; Thread Actions</span>
+    <span class="page-num">Page 11 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 12: CHAPTER 11 - RECIPES & DIAGNOSTICS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; Recipes &amp; Quick Fixes</span>
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes</span>
+  </div>
+
+  <h2 class="page-title">Power-User Recipes &amp; CLI / Shortcut Troubleshooting Card</h2>
+  <p class="page-lead">
+    Four copy-paste workflows combining the <code>t3</code> CLI, keyboard shortcuts, and permission modes—followed by instant fixes for the most common CLI and keybinding snags.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Headless Always-On Host (VPS / Linux)</div>
+      <pre style="margin:3px 0 0 0; font-size:6.8pt;"><code>curl -fsSL https://t3.codes/install.sh | sh
+t3 up --connect --lan --yes
+t3 environment name "Build Box"
+t3 service protect        # OOM-killer shield
+t3 service restart
+t3 status --json</code></pre>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge sky">2</span> Scripted Host Thread Automation</div>
+      <pre style="margin:3px 0 0 0; font-size:6.8pt;"><code>id=$(t3 thread start . "Find why tests are slow" \
+  --worktree --provider claude)
+t3 thread send "$id" "Now fix it" --wait
+t3 thread show "$id" --json
+t3 thread list</code></pre>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">3</span> Safe Multi-Model Bake-Off (Desktop/Web)</div>
+      <ol style="font-size:7.4pt; margin:2px 0 0 0; padding-left:15px;">
+        <li>Open new Git thread; press <kbd>mod+shift+x</kbd> &rarr; <strong>New worktree</strong>.</li>
+        <li>Press <kbd>mod+shift+a</kbd> &rarr; <strong>Auto</strong> (or <strong>Supervised</strong>).</li>
+        <li>Press <kbd>mod+shift+m</kbd>, <kbd>Shift</kbd>-click 2–3 models, and submit.</li>
+        <li>Compare diffs (<kbd>mod+f</kbd>), settle losers via drag-to-settle.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge slate">4</span> Zero-Mouse Triage &amp; Review Loop</div>
+      <ol style="font-size:7.4pt; margin:2px 0 0 0; padding-left:15px;">
+        <li><kbd>F6</kbd> (web: <kbd>mod+F6</kbd>) to Sidebar &rarr; <kbd>Up/Down</kbd> + <kbd>Enter</kbd>.</li>
+        <li><kbd>mod+f</kbd> in Diff pane; <kbd>mod+shift+c</kbd> to copy PR URL.</li>
+        <li><kbd>mod+Enter</kbd> in idle thread to send &amp; advance to next.</li>
+        <li>Accidental settle? Press <kbd>mod+z</kbd> within 5 seconds.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Quick Troubleshooting Matrix</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 32%;">Symptom</th>
+        <th style="width: 68%;">Verified Fix</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>t3</code> says server is already running</td>
+        <td>Attach to the running server with <code>t3 pair</code>, or start an isolated instance with <code>t3 serve --base-dir /path/to/dir</code>.</td>
+      </tr>
+      <tr>
+        <td>Browser intercepts <kbd>mod+w</kbd> or <kbd>F6</kbd></td>
+        <td>Use <kbd>mod+F6</kbd> / <kbd>mod+Shift+F6</kbd> on web. Rebind <code>rightPanel.close</code> and <code>terminal.close</code> to <kbd>alt+w</kbd> with <code>"when": "isWeb"</code>.</td>
+      </tr>
+      <tr>
+        <td>Need <kbd>mod+1</kbd>–<kbd>9</kbd> thread jumps on web</td>
+        <td>Default binding restricts to <code>isDesktop</code>; remove the <code>isDesktop</code> condition in <strong>Settings &rarr; Keybindings</strong>.</td>
+      </tr>
+      <tr>
+        <td>Custom shortcut eats terminal keys</td>
+        <td>Add <code>"!terminalFocus"</code> to the rule's <code>when</code> clause in <code>~/.t3/userdata/keybindings.json</code> (last matching rule wins).</td>
+      </tr>
+      <tr>
+        <td>Provider CLI times out on readiness</td>
+        <td>Set <code>T3CODE_&lt;PROVIDER&gt;_PROBE_TIMEOUT_MS=60000</code> in environment or <code>~/.t3/service.env</code> and run <code>t3 service restart</code>.</td>
+      </tr>
+      <tr>
+        <td>Service unhealthy or DB bloated</td>
+        <td>Run <code>t3 service status</code>, <code>t3 trace summary --since 30m</code>, and <code>t3 doctor --dry-run</code> (then <code>t3 doctor --fix</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code CLI, Keybindings &amp; Permission Modes Cheat Sheet &bull; Recipes &amp; Troubleshooting</span>
+    <span class="page-num">Page 12 of 12</span>
+  </div>
+</section>
+
+</body>
+</html>

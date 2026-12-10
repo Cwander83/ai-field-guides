@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>T3 Code Security, Secrets &amp; Team Admin: The Enterprise Operations Handbook</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">T3 Code Series &bull; Enterprise &amp; Security Handbook</div>
+    <h1>T3 Code Security, <span>Secrets &amp; Team Admin</span></h1>
+    <p class="cover-sub">
+      The 12-page operational field guide to T3 Code trust boundaries, scoped DPoP authentication, MDM/GPO managed policies, 1Password secret injection, Linux/macOS/Windows background services, telemetry controls, and security auditing.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">Managed Policies (MDM / GPO)</span>
+      <span class="cover-badge">1Password &amp; Secret Cards</span>
+      <span class="cover-badge">Scoped Auth &amp; DPoP</span>
+      <span class="cover-badge">Background Services &amp; OOM</span>
+      <span class="cover-badge">Telemetry &amp; OTLP Export</span>
+      <span class="cover-badge">Threat Model &amp; Audit</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="T3 Code enterprise security vault and zero-trust policy mesh connecting servers, desktops, and mobile clients" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Zero-Trust Policy Ceilings</div>
+      <div class="cover-stat-desc">Deploy fail-closed JSON, macOS <code>.mobileconfig</code>, or Windows GPO policies that cap permission modes, lock provider gateways, and disable remote surfaces.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Secret-Free Agent Workflows</div>
+      <div class="cover-stat-desc">Resolve <code>op://vault/item/field</code> references on demand via 1Password CLI, Service Accounts, or Connect, and capture one-off credentials in private thread cards.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Hardened Fleet Operations</div>
+      <div class="cover-stat-desc">Run unattended background services with OOM protection, govern usage quotas across teams, export OTLP traces, and audit against T3 Code&rsquo;s formal threat model.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: SECURITY MODEL & TRUST BOUNDARIES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Security Model</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">The T3 Code Security Model &amp; Trust Boundaries</h2>
+  <p class="page-lead">
+    A T3 Code environment is a server running as an OS user&mdash;not a sandbox. Security governs who obtains a session, what each principal can reach, and whether policy ceilings and revocations hold.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. Security Model &amp; Trust Boundaries</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Headless 1Password: Service Account &amp; Connect</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. Principals, Scoped Sessions &amp; DPoP Auth</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. Background Services, OOM &amp; Maintenance</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Execution Gates: Hooks, Layout &amp; Frontends</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Telemetry, Agent Feedback &amp; OTLP Export</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. Managed Policy Rollout (MDM, GPO, Files)</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Fleet Updates, Usage &amp; Quota Governance</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Policy Settings, Limits &amp; Provider Locks</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. Diagnostics, Traces &amp; Security Audit Runbook</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. Secrets Management &amp; In-Thread Secret Cards</strong></span><span class="toc-pg">p. 7</span></div>
+  </div>
+
+  <div class="grid-3" style="margin: 2px 0 6px 0;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">E</span> Environment Boundary</div>
+      <p style="font-size:7.8pt; margin:0;">The server intentionally runs agents and PTYs as its OS user. A full-scope session equals a shell via <code>terminal:operate</code> and <code>orchestration:operate</code>.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">C</span> Cloud vs. Local Trust</div>
+      <p style="font-size:7.8pt; margin:0;">Environments issue their own sessions. A T3 Connect relay token is never an environment login; relay isolates broker mint requests without seeing session tokens.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">P</span> Fail-Closed Policy</div>
+      <p style="font-size:7.8pt; margin:0;">Admin-deployed policies load at startup only. Unreadable files, unknown keys, or dual policy sources prevent the server from starting.</p>
+    </div>
+  </div>
+
+  <h3>Trust Boundaries: Callers &rarr; Auth &amp; Policy Gates &rarr; OS-User Execution</h3>
+  <div class="figure-box" style="background:#041219; padding:10px 12px;">
+    <svg viewBox="0 0 700 170" width="100%" height="170" xmlns="http://www.w3.org/2000/svg">
+      <!-- External Callers -->
+      <rect x="8" y="14" width="152" height="142" rx="8" fill="#07222d" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="84" y="33" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Callers &amp; Surfaces</text>
+      <rect x="18" y="42" width="132" height="24" rx="5" fill="#041219" stroke="#0891b2"/>
+      <text x="84" y="57" text-anchor="middle" fill="#e0f2fe" font-size="7.4" font-weight="700">Desktop / Web / Mobile</text>
+      <rect x="18" y="71" width="132" height="24" rx="5" fill="#041219" stroke="#0891b2"/>
+      <text x="84" y="86" text-anchor="middle" fill="#7dd3fc" font-size="7.4" font-weight="700">MCP Clients (/mcp OAuth)</text>
+      <rect x="18" y="100" width="132" height="24" rx="5" fill="#041219" stroke="#0891b2"/>
+      <text x="84" y="115" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">Guest HMAC / Webhooks</text>
+      <rect x="18" y="129" width="132" height="20" rx="4" fill="#041219" stroke="#f59e0b"/>
+      <text x="84" y="142" text-anchor="middle" fill="#fde68a" font-size="7.1" font-weight="700">T3 Connect Relay Broker</text>
+
+      <!-- Arrow 1 -->
+      <path d="M160 85 L196 85" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="196,80 204,85 196,90" fill="#22d3ee"/>
+      <text x="180" y="76" text-anchor="middle" fill="#67e8f9" font-size="6.8" font-weight="700">DPoP / WS</text>
+
+      <!-- Auth & Policy Gate -->
+      <rect x="204" y="14" width="160" height="142" rx="8" fill="#062820" stroke="#10b981" stroke-width="1.6"/>
+      <text x="284" y="33" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Auth &amp; Policy Gate</text>
+      <rect x="214" y="42" width="140" height="25" rx="5" fill="#041219" stroke="#059669"/>
+      <text x="284" y="58" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">EnvironmentAuth + DPoP</text>
+      <rect x="214" y="72" width="140" height="25" rx="5" fill="#041219" stroke="#059669"/>
+      <text x="284" y="88" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">RpcAuthorization Scopes</text>
+      <rect x="214" y="102" width="140" height="25" rx="5" fill="#041219" stroke="#059669"/>
+      <text x="284" y="118" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">Managed Policy Ceilings</text>
+      <text x="284" y="144" text-anchor="middle" fill="#94a3b8" font-size="6.9">Narrowing-only delegation</text>
+
+      <!-- Arrow 2 -->
+      <path d="M364 85 L400 85" stroke="#34d399" stroke-width="2"/>
+      <polygon points="400,80 408,85 400,90" fill="#34d399"/>
+      <text x="384" y="76" text-anchor="middle" fill="#6ee7b7" font-size="6.8" font-weight="700">enforce</text>
+
+      <!-- OS User Runtime -->
+      <rect x="408" y="14" width="154" height="142" rx="8" fill="#131b2e" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="485" y="33" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Environment (OS User)</text>
+      <rect x="418" y="42" width="134" height="25" rx="5" fill="#090f1d" stroke="#4f46e5"/>
+      <text x="485" y="58" text-anchor="middle" fill="#c7d2fe" font-size="7.4" font-weight="700">Providers &amp; Worktrees</text>
+      <rect x="418" y="72" width="134" height="25" rx="5" fill="#090f1d" stroke="#4f46e5"/>
+      <text x="485" y="88" text-anchor="middle" fill="#c7d2fe" font-size="7.4" font-weight="700">WorkspaceFileSystem</text>
+      <rect x="418" y="102" width="134" height="25" rx="5" fill="#090f1d" stroke="#4f46e5"/>
+      <text x="485" y="118" text-anchor="middle" fill="#c7d2fe" font-size="7.4" font-weight="700">TaskFolders &amp; Push Hooks</text>
+      <text x="485" y="144" text-anchor="middle" fill="#94a3b8" font-size="6.9">Writes stay in workspace</text>
+
+      <!-- Arrow 3 -->
+      <path d="M562 85 L594 85" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="594,80 602,85 594,90" fill="#f59e0b"/>
+
+      <!-- Secret & Audit Sinks -->
+      <rect x="602" y="14" width="90" height="142" rx="8" fill="#23180a" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="647" y="33" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Vaults &amp; Logs</text>
+      <rect x="610" y="44" width="74" height="28" rx="4" fill="#120c05" stroke="#d97706"/>
+      <text x="647" y="61" text-anchor="middle" fill="#fde68a" font-size="7.1" font-weight="700">1Password op</text>
+      <rect x="610" y="79" width="74" height="28" rx="4" fill="#120c05" stroke="#d97706"/>
+      <text x="647" y="96" text-anchor="middle" fill="#fde68a" font-size="7.1" font-weight="700">SQLite State</text>
+      <rect x="610" y="114" width="74" height="28" rx="4" fill="#120c05" stroke="#d97706"/>
+      <text x="647" y="131" text-anchor="middle" fill="#fde68a" font-size="7.1" font-weight="700">OTLP / Traces</text>
+    </svg>
+    <div class="figure-caption">Figure 1.1 &mdash; Every client and agent crosses EnvironmentAuth, per-RPC scope checks, and Managed Policy ceilings before touching OS-user providers, worktrees, or 1Password secrets.</div>
+  </div>
+
+  <div class="callout" style="margin-top: 5px;">
+    <div class="callout-title">Projects Are Organizational, Not Filesystem Sandboxes</div>
+    <code>filesystem:read</code> permits reading any file the server&rsquo;s OS user can read (including temp artifacts or linked folders). Filesystem <strong>writes</strong> stay inside the workspace root, symlinks included (<code>WorkspaceFileSystem.ts</code>).
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 2 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: PRINCIPALS, SCOPED SESSIONS & DPOP ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; Identity &amp; Auth</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Principals, Scoped Sessions &amp; DPoP Authentication</h2>
+  <p class="page-lead">
+    T3 Code models every caller&mdash;from full-scope desktops to read-only MCP agents and guest links&mdash;with strict scope narrowing, proof-key binding, and per-RPC authorization.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">Principal</th>
+        <th style="width:24%;">How It Gets In</th>
+        <th style="width:52%;">Allowed Authority &amp; Isolation Rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Unauthenticated caller</strong></td>
+        <td>Network access to port</td>
+        <td>Read environment descriptor, redeem a valid one-time pairing credential, or run OAuth flows. Nothing else.</td>
+      </tr>
+      <tr>
+        <td><strong>Full-scope client</strong></td>
+        <td>Pairing, exchange, Connect mint, <code>t3 auth session issue</code></td>
+        <td>Default grant. Full OS-user capabilities (<code>terminal:operate</code>, <code>orchestration:operate</code>, <code>access:write</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Narrow client</strong></td>
+        <td>Pairing link with explicit scopes</td>
+        <td>Only RPCs and HTTP routes its scopes allow. Token exchange can narrow a grant, never widen it.</td>
+      </tr>
+      <tr>
+        <td><strong>MCP client (<code>mcp-client</code>)</strong></td>
+        <td>Stateless PKCE OAuth on <code>/mcp</code></td>
+        <td>Only <code>/mcp</code>, within read-only or runtime-mode ceiling. Every non-<code>/mcp</code> HTTP/WS route rejects it.</td>
+      </tr>
+      <tr>
+        <td><strong>Peer link (<code>t3code-peer-link</code>)</strong></td>
+        <td>Linked-environment OAuth</td>
+        <td>Work carries <code>linkOrigin</code> and never exceeds paired access. Adopted threads lift limits only via local user action.</td>
+      </tr>
+      <tr>
+        <td><strong>Guest link</strong></td>
+        <td>HMAC token for one share</td>
+        <td>Read one thread and propose messages. Never a <code>SessionStore</code> row; rejected by RPC, WS, and MCP.</td>
+      </tr>
+      <tr>
+        <td><strong>Signed asset URL</strong></td>
+        <td>Minted with <code>filesystem:read</code></td>
+        <td>Bearer credential for one canonical file, rechecked by device/inode on serve (HTML workspace pages also serve non-hidden sub-assets).</td>
+      </tr>
+      <tr>
+        <td><strong>Webhook sender</strong></td>
+        <td>Task webhook URL + optional secret</td>
+        <td>Starts only that task&rsquo;s run with untrusted request data. Signature enforced whenever the task requires one.</td>
+      </tr>
+      <tr>
+        <td><strong>T3 Connect relay / Host request</strong></td>
+        <td>Environment link / <code>t3 connect --for</code></td>
+        <td>Relay brokers mint requests (never sees session tokens). Host requests need verified-email approval of exact env key.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> DPoP Binding &amp; WebSocket Tickets</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>No bearer fallback:</strong> DPoP binds tokens to a client proof key; an invalid proof fails outright rather than falling back to bearer auth.</li>
+        <li><strong>Renewal rules:</strong> Plain paired DPoP sessions renew in place so live sockets stay stable. T3 Connect, CLI, and desktop sessions never self-renew so revoking cuts them off immediately.</li>
+        <li><strong>Short-lived WS tickets:</strong> Bearer/DPoP clients mint short-lived tickets over HTTP so long-lived tokens never appear in socket URLs. DPoP tickets stay proof-key bound at upgrade.</li>
+        <li><strong>Per-RPC checks:</strong> Handshaking grants zero extra authority; every RPC declares and enforces its scope in <code>RpcAuthorization.ts</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Delegation &amp; Sensitive Scopes</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong><code>access:write</code>:</strong> Required on every route that mints a credential (pairing link, MCP approval, peer link code, guest link) plus every scope that credential carries. Revoking is uncapped.</li>
+        <li><strong><code>providers:manage</code>:</strong> Required on top of the method&rsquo;s scope whenever a request names a secret reference for the server to read (settings or one-off secret cards). Typed literals need only the method&rsquo;s scope.</li>
+        <li><strong><code>orchestration:operate</code>:</strong> Required on top of <code>settings:write</code> to save project scripts (since the host runs them on worktree creation/settle).</li>
+        <li><strong>No recoverable secrets:</strong> Only creation responses return raw pairing credentials; access listings expose metadata only.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout amber" style="margin-top: 6px;">
+    <div class="callout-title">Workflow Runs &amp; Peer-Link Pairing Restrictions</div>
+    Because a workflow run picks its own permission modes, only an MCP caller at the broadest mode allowed on the host (Full access or the administrator&rsquo;s <code>maxRuntimeMode</code> ceiling) may start/edit runs or read webhook paths. Only a full-access peer link may mint a one-time client pairing on a linked environment (human-triggered RPC/HTTP only, never an MCP tool).
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 3 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: HIGH-RISK EXECUTION GATES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Execution Gates</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Execution Gates: Layout Commands, Push Hooks &amp; Frontends</h2>
+  <p class="page-lead">
+    Repository files and agent-edited scripts can execute as the server&rsquo;s OS user. T3 Code places strict human-approval, digest verification, and cryptographic pinning gates around every high-risk path.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Worktree Layout Commands (<code>t3.json</code>)</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><code>create</code>/<code>remove</code> commands in <code>t3.json</code> run as the server&rsquo;s OS user only after a session holding <code>terminal:operate</code> approves their <strong>exact text</strong> for that project.</li>
+        <li><code>TaskFolders.ts</code> is the sole runner and re-checks approval, managed policy, and caller at every run (including queued commands before they start).</li>
+        <li>Lint rule <code>t3code/no-layout-command-approval-writes</code> restricts approval writes to client RPCs only (blocking MCP tools).</li>
+        <li>An agent below <strong>Full access</strong> (or above <code>maxRuntimeMode</code>) gets neither layout commands nor the project setup script, approved or not.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge rose">2</span> Repository Push Hooks (<code>pull_request_create</code>)</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>Agents below Full access run all Git commands with hooks disabled (<code>-c core.hooksPath=/dev/null</code> and <code>hook.&lt;name&gt;.enabled=false</code>).</li>
+        <li>Before pushing, <code>GitVcsDriver.RepositoryHooks</code> digests hook files (including Husky 9 / Vite+ <code>h</code> shims and <code>.husky/pre-push</code>) and Git 2.54+ <code>hook.&lt;name&gt;.command</code> configs.</li>
+        <li>Unreadable hooks fail the push. Approved hooks run via a private launcher dir under <code>push-hooks</code> in server state (outside checkouts and <code>/tmp</code>) after a <code>noexec</code> probe exits 0.</li>
+        <li>Claude/Codex adapters never auto-answer <code>McpClientInput</code> hook approvals (max 3 prompts); a real user reply in the app is required.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Desktop Frontend Pinning, Dev Credentials &amp; Asset Inode Safety</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:25%;">Mechanism</th>
+        <th style="width:27%;">Enforcement Module</th>
+        <th style="width:48%;">Security Guarantee</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Desktop frontend picker</strong></td>
+        <td><code>DesktopFrontendPicker.ts</code>, <code>FrontendServer.ts</code></td>
+        <td>Only the native OS menu can authorize a custom frontend build folder or Vite dev origin + worktree public key. Per-request proofs stop replay; renderer IPC, deep links, and agents cannot change it.</td>
+      </tr>
+      <tr>
+        <td><strong>Reusable dev credential</strong></td>
+        <td><code>T3CODE_DEV_AUTH_TOKEN</code></td>
+        <td>Grants admin access on web dev servers only (ignored by desktop and production servers). Hashed per environment; a rejected normal credential never falls back to it.</td>
+      </tr>
+      <tr>
+        <td><strong>Signed asset URLs</strong></td>
+        <td><code>AssetAccess.ts</code></td>
+        <td>Rechecks device/inode identity on serve. Workspace HTML URLs serve only non-hidden files inside their folder tree (never symlinks escaping out). Valid until expiry even after session revocation.</td>
+      </tr>
+      <tr>
+        <td><strong>Desktop preview isolation</strong></td>
+        <td><code>WebviewPreferences.ts</code></td>
+        <td>Preview pages, HTML renders, and agent outputs are untrusted content: isolated from app origin, Electron preload, IPC, and Node APIs.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout cyan" style="margin-top: 5px;">
+    <div class="callout-title">Scope of Push-Hook Digests</div>
+    The push-hook approval digest covers the named hook files, Husky/Vite+ shim chains, and configured Git hook commands&mdash;not downstream package scripts or sourced files they invoke. Other Git push config programs (<code>core.sshCommand</code>, credential helpers, remote helpers) run as configured by the host environment.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 4 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: MANAGED POLICY ROLLOUT ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; Managed Policy</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Managed Policy Architecture &amp; MDM / GPO Rollout</h2>
+  <p class="page-lead">
+    A managed policy lets IT administrators set defaults, lock controls, and cap capabilities for every user on a machine. The T3 Code server enforces the policy across desktop, web, and mobile clients.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Five-Step Rollout Workflow</div>
+      <ol style="font-size:7.9pt; margin:0;">
+        <li>Author <code>policy.json</code> with required <code>schemaVersion</code> (<code>1</code>) and <code>organization</code> (never include secrets&mdash;all local users can read the policy).</li>
+        <li>Validate syntax and keys with <code>t3 policy check policy.json</code>.</li>
+        <li>Deploy via MDM, GPO, or an admin-writable file to <strong>one</strong> supported location.</li>
+        <li>Restart T3 Code (desktop app or <code>t3 service restart</code>)&mdash;policies load at startup only.</li>
+        <li>Verify active policy and fingerprint with <code>t3 policy show</code>.</li>
+      </ol>
+    </div>
+    <div class="card-dark">
+      <div class="card-title">Starter Enterprise Policy (policy.json)</div>
+      <pre style="margin:0; border:none; padding:4px 0; background:transparent;"><code>{
+  "schemaVersion": 1,
+  "organization": "Example Corp",
+  "supportUrl": "https://it.example.com/t3",
+  "settings": {
+    "defaultRuntimeMode": { "value": "approval-required", "locked": false },
+    "enableAgentBrowserAccess": { "value": false, "locked": true }
+  },
+  "limits": {
+    "maxRuntimeMode": "auto-accept-edits",
+    "clients": ["desktop", "local-browser"],
+    "telemetry": false
+  }
+}</code></pre>
+    </div>
+  </div>
+
+  <h3>OS Deployment Targets (Use Exactly One Source Per Machine)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:13%;">OS</th>
+        <th style="width:45%;">Native MDM / GPO Policy Source</th>
+        <th style="width:42%;">Admin-Writable Policy File Path</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>macOS</strong></td>
+        <td>Device configuration profile for <code>com.t3tools.t3code</code> (generate <code>macos/t3code.mobileconfig</code>; profiles cannot represent <code>null</code>&mdash;use file if needed).</td>
+        <td><code>/Library/Application Support/T3Code/policy.json</code></td>
+      </tr>
+      <tr>
+        <td><strong>Windows</strong></td>
+        <td>GPO (<code>t3code.admx</code> + <code>en-US/t3code.adml</code> under Computer Config &rarr; Administrative Templates &rarr; T3 Code) or <code>Policy</code> (<code>REG_SZ</code>) under <code>HKLM\SOFTWARE\Policies\T3Tools\T3Code</code>.</td>
+        <td><code>C:\Program Files\T3Code\policy.json</code></td>
+      </tr>
+      <tr>
+        <td><strong>Linux</strong></td>
+        <td>None (use policy file managed via Ansible, Chef, Puppet, or container image).</td>
+        <td><code>/etc/t3code/policy.json</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Generate Templates, Validate &amp; Verify</h3>
+  <pre><code># Validate policy before deployment (catches unknown keys and schema errors)
+t3 policy check policy.json
+
+# Generate macOS .mobileconfig and Windows ADMX/ADML templates from policy.json
+t3 policy templates ./policy-templates --policy policy.json
+# Alternative macOS plist conversion: plutil -convert xml1 -o com.t3tools.t3code.plist policy.json
+
+# List every manageable settings.json path and its default value
+t3 policy settings
+
+# Verify what the running server loaded (run as the user running T3 Code)
+t3 policy show</code></pre>
+
+  <div class="callout rose" style="margin-top: 4px;">
+    <div class="callout-title">Fail-Closed Startup &amp; Single-Source Rule</div>
+    T3 Code <strong>refuses to start</strong> if a policy is unreadable, invalid, uses unknown keys from a newer version, or conflicts with another policy source (such as having both a native MDM/GPO policy and a <code>policy.json</code> file, or mixing GPO template values with the Windows <code>Policy</code> registry key). Always upgrade T3 Code before deploying newer keys, and run <code>gpupdate /target:computer /force</code> after Windows GPO updates. Removing a policy and restarting restores the user&rsquo;s own saved settings.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 5 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: POLICY SETTINGS, LIMITS & PROVIDER LOCKS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Policy Controls</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Policy Settings, Capability Limits &amp; Provider Locks</h2>
+  <p class="page-lead">
+    Combine <code>settings</code> defaults/locks with <code>limits</code> hard ceilings to enforce corporate AI gateways, restrict network surfaces, and govern update mirrors across every managed host.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 4px;">
+    <div class="card-dark" style="padding: 7px 10px;">
+      <div class="card-title">Full Enterprise Limits Reference</div>
+      <pre style="margin:0; border:none; padding:2px 0; background:transparent; font-size:6.8pt; line-height:1.30;"><code>{
+  "schemaVersion": 1,
+  "organization": "Example Corp",
+  "limits": {
+    "maxRuntimeMode": "auto-accept-edits",
+    "clients": ["desktop"],
+    "connect": false,
+    "webhookTasks": false,
+    "browserCookieImport": false,
+    "previewTunnel": false,
+    "worktreeLayoutCommands": false,
+    "telemetry": false,
+    "providers": {
+      "allowedDrivers": ["claudeAgent", "codex"],
+      "instances": {
+        "claudeAgent": {
+          "locked": true,
+          "environment": [
+            { "name": "CLAUDE_CODE_USE_BEDROCK", "value": "1" }
+          ]
+        }
+      }
+    },
+    "updates": {
+      "mode": "auto",
+      "feedUrl": "https://updates.example.com/t3code/",
+      "allowNightly": false
+    }
+  }
+}</code></pre>
+    </div>
+    <div class="card" style="padding: 7px 9px;">
+      <div class="card-title"><span class="num-badge">S</span> Settings Rules &amp; Key Constraints</div>
+      <ul style="font-size:7.6pt; margin:0 0 4px 0;">
+        <li><code>"locked": false</code> sets a default users may override; <code>"locked": true</code> enforces the value across Settings and project overrides (displaying <code>organization</code> and <code>supportUrl</code>).</li>
+        <li>Locking <code>linkedEnvironmentsEnabled</code> to <code>false</code> immediately disables existing peer links (stops reading, waiting, interrupting, and reachability checks; unlink/revoke still work).</li>
+        <li>Lock <code>worktreeCleanup</code> together with <code>storageCleanup</code> worktree rules.</li>
+        <li>Manage <code>idleCompaction</code> (not legacy <code>compactIdleThreads</code>).</li>
+        <li><code>observability</code> (OTLP endpoints) cannot be managed by policy.</li>
+        <li>Lock <code>providerInstances.&lt;id&gt;</code> as a whole, or pin per-driver fields under <code>limits.providers.instances</code>.</li>
+      </ul>
+      <div class="card-title" style="margin-top:3px;"><span class="num-badge amber">!</span> What Managed Policy Does NOT Cover</div>
+      <ul style="font-size:7.5pt; margin:0;">
+        <li><strong>Provider CLIs:</strong> Enforce Claude Code / Codex managed settings separately.</li>
+        <li><strong>WSL:</strong> Managed Windows desktop disables its WSL env; manual WSL servers read <code>/etc/t3code/policy.json</code> inside that distro.</li>
+        <li><strong>Local admins:</strong> Can alter binaries/policies or port-forward loopback sockets; pair with OS/MDM binary integrity and firewall controls.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin: 4px 0 3px 0;">Capability Limit Keys Reference</h3>
+  <table class="clean-table" style="font-size:7.7pt;">
+    <thead>
+      <tr>
+        <th style="width:27%;">Limit Key</th>
+        <th style="width:73%;">Enforced Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>maxRuntimeMode</code></td>
+        <td>Caps all threads (<code>approval-required</code>, <code>auto-accept-edits</code>, <code>auto</code>, <code>full-access</code>). Threads above the cap cannot run. Also locks provider launch settings (<code>binaryPath</code>, <code>launchArgs</code>, config home, env vars)&mdash;pin absolute <code>binaryPath</code>s in <code>providers.instances</code> to prevent <code>PATH</code> shadowing.</td>
+      </tr>
+      <tr>
+        <td><code>clients</code> &amp; <code>connect</code></td>
+        <td>Subset of <code>desktop</code>, <code>local-browser</code>, <code>remote</code>. Omitting <code>remote</code> restricts to loopback, revokes paired devices, disables LAN/Tailscale/Connect, and fails startup if Tailscale Serve or legacy LAN (<code>t3 up --no-lan</code>) is active. <code>"connect": false</code> disables T3 Connect while allowing LAN/Tailscale.</td>
+      </tr>
+      <tr>
+        <td><code>providers.allowedDrivers</code> &amp; <code>providers.instances</code></td>
+        <td>Whitelist of driver IDs (<code>codex</code>, <code>claudeAgent</code>, <code>cursor</code> [Grok Build], <code>opencode</code>, <code>antigravity</code>, <code>fx</code>, <code>kiro</code>, <code>pi</code>, <code>muse</code>, <code>acpRegistry</code>). Omit <code>acpRegistry</code> to block arbitrary ACP agents. Locking <code>codex</code> (or setting <code>maxRuntimeMode</code>) disables ChatGPT-managed Codex; locking <code>opencode</code> disables external <code>serverUrl</code>.</td>
+      </tr>
+      <tr>
+        <td><code>webhookTasks</code> / <code>browserCookieImport</code> / <code>previewTunnel</code> / <code>worktreeLayoutCommands</code></td>
+        <td>Set to <code>false</code> to disable task/workflow webhooks, browser cookie import, remote <code>localhost</code> tunneling (streams tabs instead), or <code>t3.json</code> <code>worktreeLayout</code> commands.</td>
+      </tr>
+      <tr>
+        <td><code>telemetry</code> &amp; <code>updates</code></td>
+        <td><code>telemetry: false</code> disables usage data and relay tracing for server/desktop/server-opened browsers (not <code>app.t3.codes</code> or mobile). <code>updates</code> controls <code>mode</code> (<code>auto</code>/<code>off</code>), <code>allowNightly: false</code>, and custom mirror <code>feedUrl</code> (<code>latest*.yml</code> at root; <code>t3-*</code> + <code>SHA256SUMS</code> under <code>v&lt;version&gt;/</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 6 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 7: SECRETS MANAGEMENT & SECRET CARDS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; Secrets Vaulting</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Secrets Management: 1Password CLI &amp; In-Thread Secret Cards</h2>
+  <p class="page-lead">
+    Keep API keys, source control tokens, and host credentials out of T3 Code config files and chat transcripts by resolving 1Password references on demand and capturing one-off secrets in private cards.
+  </p>
+
+  <h3>On-Demand Secret Resolution &amp; Chat-History Isolation Flow</h3>
+  <div class="figure-box" style="background:#041219; padding:10px 12px;">
+    <svg viewBox="0 0 700 155" width="100%" height="155" xmlns="http://www.w3.org/2000/svg">
+      <!-- Trigger -->
+      <rect x="10" y="20" width="156" height="114" rx="8" fill="#07222d" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="88" y="39" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">Credential Request</text>
+      <rect x="20" y="49" width="136" height="34" rx="5" fill="#041219" stroke="#0891b2"/>
+      <text x="88" y="63" text-anchor="middle" fill="#e0f2fe" font-size="7.4" font-weight="700">Settings Source Picker</text>
+      <text x="88" y="76" text-anchor="middle" fill="#94a3b8" font-size="6.8">op://vault/item/field</text>
+      <rect x="20" y="90" width="136" height="34" rx="5" fill="#041219" stroke="#10b981"/>
+      <text x="88" y="104" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="700">Agent request_secret</text>
+      <text x="88" y="117" text-anchor="middle" fill="#94a3b8" font-size="6.8">Private card (Web/Desk/Mob)</text>
+
+      <!-- Arrow 1 -->
+      <path d="M166 77 L208 77" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="208,72 216,77 208,82" fill="#22d3ee"/>
+      <text x="190" y="68" text-anchor="middle" fill="#67e8f9" font-size="6.8" font-weight="700">on demand</text>
+
+      <!-- Server + 1Password -->
+      <rect x="216" y="20" width="196" height="114" rx="8" fill="#062820" stroke="#10b981" stroke-width="1.6"/>
+      <text x="314" y="39" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">T3 Server + 1Password CLI</text>
+      <rect x="228" y="49" width="172" height="28" rx="5" fill="#041219" stroke="#059669"/>
+      <text x="314" y="66" text-anchor="middle" fill="#6ee7b7" font-size="7.5" font-weight="700">Requires providers:manage scope</text>
+      <rect x="228" y="84" width="172" height="38" rx="5" fill="#041219" stroke="#059669"/>
+      <text x="314" y="99" text-anchor="middle" fill="#a7f3d0" font-size="7.5" font-weight="700">op read --no-newline (45s cap)</text>
+      <text x="314" y="112" text-anchor="middle" fill="#94a3b8" font-size="6.8">Desktop / Service Acct / Connect</text>
+
+      <!-- Arrow 2 Split -->
+      <path d="M412 58 L466 48" stroke="#34d399" stroke-width="1.8"/>
+      <polygon points="466,43 474,47 467,53" fill="#34d399"/>
+      <path d="M412 96 L466 106" stroke="#f59e0b" stroke-width="1.8"/>
+      <polygon points="467,101 474,107 466,111" fill="#f59e0b"/>
+
+      <!-- Delivery Targets -->
+      <rect x="474" y="18" width="216" height="54" rx="7" fill="#0b1f33" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="582" y="37" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">T3 Tools &amp; Provider Startup</text>
+      <text x="582" y="51" text-anchor="middle" fill="#bae6fd" font-size="7.2">Passed directly; never exposed to agent</text>
+      <text x="582" y="63" text-anchor="middle" fill="#7dd3fc" font-size="6.9">or written to conversation history</text>
+
+      <rect x="474" y="82" width="216" height="54" rx="7" fill="#241809" stroke="#f59e0b" stroke-width="1.4"/>
+      <text x="582" y="101" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">Agent Shell Commands</text>
+      <text x="582" y="115" text-anchor="middle" fill="#fde68a" font-size="7.2">Written to private temp file (~24h TTL)</text>
+      <text x="582" y="127" text-anchor="middle" fill="#fcd34d" font-size="6.9">Card explicitly discloses shell readability</text>
+    </svg>
+    <div class="figure-caption">Figure 6.1 &mdash; Secret references resolve on demand on the server machine (never stored raw in T3 Code settings or chat transcripts).</div>
+  </div>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Connecting 1Password on Desktop Hosts</div>
+      <ol style="font-size:7.9pt; margin:0 0 6px 0;">
+        <li>Install and sign in to the 1Password CLI (<code>op</code>) on the <strong>T3 Code server machine</strong>.</li>
+        <li>Run <code>op account list</code> to obtain your account shorthand, sign-in address (without <code>https://</code>), or account ID.</li>
+        <li>Open <strong>Settings &rarr; Secrets &rarr; Add provider</strong> (configured per environment) and enter a display name plus that account identifier.</li>
+      </ol>
+      <p style="font-size:7.7pt; color:#475569; margin:0;">
+        <strong>Note:</strong> <strong>Settings &rarr; Secrets</strong> is in preview and may not appear in every build. In-thread secret request cards work everywhere.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Using Secret References in Settings</div>
+      <ul style="font-size:7.9pt; margin:0;">
+        <li>Credential fields (provider env vars, source control tokens, usage keys, device host tokens) expose a source picker: choose <strong>Value</strong> or your 1Password provider with <code>op://vault/item/field</code>.</li>
+        <li>Click the <strong>check</strong> button to verify a reference immediately.</li>
+        <li>If 1Password is locked when starting a provider, unlock it on the server and click <strong>Refresh</strong> in <strong>Settings &rarr; Providers</strong>.</li>
+        <li>Removing a secret provider clears fields referencing it in T3 Code without touching 1Password.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>When an Agent Calls <code>request_secret</code></h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">3</span> Private Thread Card UX</div>
+      <p style="font-size:7.9pt; margin:0;">
+        Instead of asking you to paste credentials into chat, T3 Code renders a private card across web, desktop, and mobile. Enter a literal value (or pick a 1Password reference if configured and permitted by <code>providers:manage</code>) and click <strong>Save securely</strong>, or click <strong>Decline</strong>.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge rose">4</span> Direct Injection vs. Temp File</div>
+      <p style="font-size:7.9pt; margin:0;">
+        Values never enter conversation history. For native T3 tools, the secret passes directly without exposing it to the agent. For shell commands, the card explicitly warns that the value is written to a private temporary file readable by the agent&rsquo;s commands for approximately 24 hours.
+      </p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 7 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 8: HEADLESS 1PASSWORD ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Headless Secrets</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Headless 1Password: Service Accounts &amp; Connect Server</h2>
+  <p class="page-lead">
+    On remote VMs, containers, and unattended background services, desktop approval prompts block <code>op</code>. Choose a 1Password Service Account for simplicity or self-hosted 1Password Connect for on-prem control.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:20%;">Dimension</th>
+        <th style="width:40%;">1Password Service Account (Recommended Default)</th>
+        <th style="width:40%;">1Password Connect (Self-Hosted)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Best for</strong></td>
+        <td>Headless servers, cloud VMs, and background services without existing Connect infrastructure.</td>
+        <td>Organizations already running self-hosted 1Password Connect API + sync containers.</td>
+      </tr>
+      <tr>
+        <td><strong>Vault access</strong></td>
+        <td>Create under <strong>Developer &rarr; Service Accounts</strong> scoped strictly to dedicated vaults (cannot access Personal/Private/Employee vaults).</td>
+        <td>Create Connect server + access token scoped strictly to vaults T3 Code needs.</td>
+      </tr>
+      <tr>
+        <td><strong>Env vars (<code>service.env</code>)</strong></td>
+        <td><code>OP_SERVICE_ACCOUNT_TOKEN=&lt;token&gt;</code><br/>Do NOT set <code>OP_CONNECT_HOST</code> / <code>OP_CONNECT_TOKEN</code>.</td>
+        <td><code>OP_CONNECT_HOST=https://...</code> (HTTPS unless local/private net) and <code>OP_CONNECT_TOKEN=&lt;token&gt;</code>. Do NOT set <code>OP_SERVICE_ACCOUNT_TOKEN</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>T3 Settings UI</strong></td>
+        <td>Add provider with any sign-in address (e.g., <code>my.1password.com</code>); <code>op</code> ignores it while token is set.</td>
+        <td>Add provider with any sign-in address (e.g., <code>my.1password.com</code>); <code>op</code> ignores it while Connect is configured.</td>
+      </tr>
+      <tr>
+        <td><strong>CLI nuances</strong></td>
+        <td>Full <code>op read</code> support; 45-second timeout enforced by T3 Code.</td>
+        <td>Supports <code>op read</code> (not <code>op vault list</code>); 45-second timeout enforced by T3 Code.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Configure <code>~/.t3/service.env</code> &amp; Verify in a Clean Environment</h3>
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div>
+      <pre><code># Option A: Service Account (~/.t3/service.env)
+OP_SERVICE_ACCOUNT_TOKEN="ops_..."
+
+# Lock down permissions &amp; reload service
+chmod 600 ~/.t3/service.env
+t3 service restart
+
+# Verify with clean env (no desktop session)
+env -i PATH="$PATH" HOME="$(mktemp -d)" \
+  OP_SERVICE_ACCOUNT_TOKEN="$OP_SERVICE_ACCOUNT_TOKEN" \
+  op read --no-newline \
+  "op://Automation/provider-token/credential" \
+  &gt;/dev/null &amp;&amp; echo "Secret read"</code></pre>
+    </div>
+    <div>
+      <pre><code># Option B: Self-Hosted Connect (~/.t3/service.env)
+OP_CONNECT_HOST="https://connect.internal.example.com"
+OP_CONNECT_TOKEN="eyJhbGci..."
+
+chmod 600 ~/.t3/service.env
+t3 service restart
+
+# Check Connect health, then verify clean env read
+curl -s "$OP_CONNECT_HOST/health"
+env -i PATH="$PATH" HOME="$(mktemp -d)" \
+  OP_CONNECT_HOST="$OP_CONNECT_HOST" \
+  OP_CONNECT_TOKEN="$OP_CONNECT_TOKEN" \
+  op read --no-newline \
+  "op://Automation/provider-token/credential" \
+  &gt;/dev/null &amp;&amp; echo "Secret read"</code></pre>
+    </div>
+  </div>
+
+  <div class="callout amber" style="margin-top: 4px;">
+    <div class="callout-title">Critical Agent Vault Scope Warning</div>
+    Agents inherit the T3 Code server&rsquo;s environment variables. Any agent with shell access can invoke <code>op</code> and read <strong>every vault</strong> accessible to <code>OP_SERVICE_ACCOUNT_TOKEN</code> or <code>OP_CONNECT_TOKEN</code>. Create a dedicated least-privilege vault (for example, <code>Automation</code>) and grant read access only to credentials you are comfortable exposing to agents running on that host.
+  </div>
+
+  <div class="callout cyan" style="margin-top: 5px;">
+    <div class="callout-title">Secret Reference Naming &amp; Timeout Guardrails</div>
+    If a 1Password item title contains characters outside letters, digits, spaces, <code>.</code>, <code>_</code>, and <code>-</code> (such as colons <code>:</code> or slashes), reference it by its <strong>item ID</strong> instead of its title (e.g., <code>op://Automation/&lt;item-id&gt;/credential</code>). T3 Code aborts secret reads after <strong>45 seconds</strong> to prevent hung provider startups.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 8 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 9: BACKGROUND SERVICES & OOM PROTECTION ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Background Services</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Background Services, OOM Protection &amp; DB Maintenance</h2>
+  <p class="page-lead">
+    Run T3 Code as a persistent user service on Linux, macOS, or Windows so hosts stay reachable without an open terminal, protected against OOM kills and SQLite bloat.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:36%;">Operational Task</th>
+        <th style="width:64%;">Host Command</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Set up remote access / check reachability</td><td><code>t3 up</code> &nbsp;|&nbsp; <code>t3 status</code> &nbsp;|&nbsp; <code>t3 pair</code> (pairing codes are never logged)</td></tr>
+      <tr><td>Install, inspect, or restart service</td><td><code>t3 service install</code> &nbsp;|&nbsp; <code>t3 service status</code> &nbsp;|&nbsp; <code>t3 service restart</code></td></tr>
+      <tr><td>Enable or disable LAN / Tailscale bind</td><td><code>t3 up --lan</code> (sets <code>T3CODE_LAN=true</code>) &nbsp;|&nbsp; <code>t3 up --no-lan</code> (default: loopback only)</td></tr>
+      <tr><td>Update, pin, or downgrade CLI release</td><td><code>t3 update [--yes]</code> &nbsp;|&nbsp; <code>t3 update 0.0.42</code> &nbsp;|&nbsp; <code>t3 update --channel nightly</code> &nbsp;|&nbsp; <code>--allow-downgrade</code></td></tr>
+      <tr><td>Remove service or uninstall binaries</td><td><code>t3 service uninstall</code> &nbsp;|&nbsp; <code>t3 uninstall</code> (preserves <code>~/.t3/userdata</code> and <code>service.env</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Service Environment (<code>~/.t3/service.env</code>)</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        Add literal <code>KEY=VALUE</code> pairs (quote spaces or <code>#</code>; no shell expansion). Survives installs and updates. <code>T3CODE_HOST</code> overrides <code>T3CODE_LAN</code>.
+      </p>
+      <pre style="margin:3px 0 4px 0;"><code>T3CODE_PORT=3773
+T3CODE_HOST=127.0.0.1</code></pre>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">
+        <strong>Locked keys (cannot override):</strong> <code>PATH</code>, <code>T3CODE_HOME</code>, <code>T3_BOOT_SERVICE_UNIT</code>, <code>T3_SERVICE_LAUNCHER_CONTEXT</code>. Run <code>t3 service restart</code> after edits.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Platform Requirements</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>Linux:</strong> systemd user services with lingering enabled (<code>sudo loginctl enable-linger "$(id -un)"</code>) so T3 starts at boot and survives logout. Never run as root.</li>
+        <li><strong>macOS:</strong> Runs via <code>~/Library/LaunchAgents/com.t3tools.t3code.service.plist</code> (stops at logout). Grant <strong>Full Disk Access</strong> to the <code>t3</code> path if agents cannot read Desktop/Documents/Downloads.</li>
+        <li><strong>Windows:</strong> Runs windowless via Task Scheduler (<code>t3code-&lt;domain&gt;-&lt;user&gt;</code>) while signed in; lock screen rather than signing out.</li>
+        <li>Signing out of T3 Connect does <em>not</em> stop or uninstall the service.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Linux OOM Protection, Host Health Notices &amp; SQLite Compaction</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">3</span> Protect Server Under Memory Pressure</div>
+      <pre style="margin:3px 0 5px 0;"><code>t3 service protect        # Previews changes, asks sudo
+t3 service restart        # Activates OOM protection
+t3 service protect --undo # Reverts system changes</code></pre>
+      <p style="font-size:7.7pt; margin:0;">
+        Optionally protects Tailscale and SSH too. When a host struggles, the sidebar (or mobile pill) alerts: <strong>Low on memory</strong>, <strong>Almost out of disk space</strong>, or <strong>Machine overloaded</strong>. On Linux, it names the heaviest agents so you can force-stop one directly.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge rose">4</span> Reclaim Database Space (<code>t3 doctor</code>)</div>
+      <pre style="margin:3px 0 5px 0;"><code>t3 doctor            # Interactive repair (auto-restarts service)
+t3 doctor --dry-run  # Preview space &amp; checks
+t3 doctor --fix      # Non-interactive recommended repairs</code></pre>
+      <p style="font-size:7.7pt; margin:0;">
+        <strong>Settings &rarr; Maintenance</strong> shows <strong>Reclaim</strong> when &ge;1 GiB is reclaimable. Requires ~2&times; active DB size free in <code>TMPDIR</code>/<code>/var/tmp</code> and beside the DB. <code>--fix</code> never auto-deletes legacy pre-0.1.0 <code>state.sqlite</code> backups.
+      </p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 9 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 10: TELEMETRY, AGENT FEEDBACK & OTLP ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Privacy &amp; Observability</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Telemetry Controls, Agent Feedback &amp; OTLP Export</h2>
+  <p class="page-lead">
+    T3 Code never includes prompts, responses, file contents, or credentials in telemetry. Enterprise teams can disable all first-party reporting and route operational spans to their own OpenTelemetry collector.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">Data Stream</th>
+        <th style="width:36%;">Destination &amp; Payload</th>
+        <th style="width:40%;">How to Disable or Control</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Product usage events</strong></td>
+        <td><code>ingest.t3.codes</code> &mdash; hashed install/account IDs, provider, catalog model name (others = custom), reasoning effort, permission mode, outcome, duration, channel, token counts.</td>
+        <td><code>T3CODE_TELEMETRY_ENABLED=false</code> or <code>DO_NOT_TRACK=1</code> (takes precedence); managed policy <code>"telemetry": false</code>. Auto-disabled in CI (<code>CI</code>, <code>GITHUB_ACTIONS</code>, <code>GITLAB_CI</code>, <code>JENKINS_URL</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Relay connection diagnostics</strong></td>
+        <td>Axiom &mdash; connection timings, request paths, env/thread IDs, error types (no addresses, logs, or stack frames).</td>
+        <td>Disabled by server telemetry opt-outs above, or by setting <code>T3CODE_OTEL_SDK_DISABLED</code> / <code>OTEL_SDK_DISABLED</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Mobile diagnostics</strong></td>
+        <td>Crash reports &amp; connection traces from iOS/Android apps.</td>
+        <td>Toggle <strong>Send crash reports</strong> and <strong>Send connection traces</strong> separately in <strong>Settings &rarr; About T3 Code &rarr; Diagnostics</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Mobile notifications</strong></td>
+        <td>T3 Connect relay &mdash; project/thread titles, model names, turn status for push &amp; live activities.</td>
+        <td>Independent of telemetry. Turn off <strong>Settings &rarr; Sharing &amp; access &rarr; Publish agent activity</strong> directly on the host.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Agent Feedback Modes (<code>Settings &rarr; Labs</code>)</div>
+      <ul style="font-size:7.8pt; margin:0 0 5px 0;">
+        <li><strong>Off (default):</strong> Feedback tools and <code>t3 feedback</code> CLI are disabled.</li>
+        <li><strong>When I ask:</strong> Agents file reports only on request via an interactive approval card showing exact payload (expected/actual/workaround, text-free turn outline, optional <strong>Include the conversation</strong> up to 16 KB).</li>
+        <li><strong>Automatic:</strong> Also sends minimal automated reports (problem kind + tool/command name only) on T3 tool failures and enables <code>t3 feedback</code> (up to 10/hour).</li>
+      </ul>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">
+        Paths, usernames, hostnames, git remotes, and secret-like strings are scrubbed before saving; reports use one-off random IDs. Inspect locally with <code>t3 feedback list --json</code>.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Export to Your Own OTLP Receiver</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        Configure per-environment OTLP HTTP endpoints in <strong>Settings &rarr; Maintenance &rarr; Diagnostics</strong> (e.g., <code>http://localhost:4318/v1/traces</code>), click <strong>Test</strong>, save, and restart.
+      </p>
+      <pre style="margin:3px 0 4px 0;"><code># Authenticated / protobuf collector via env vars
+T3CODE_OTLP_TRACES_URL="https://otel.corp/v1/traces"
+T3CODE_OTLP_HEADERS="Authorization=Bearer &lt;token&gt;"
+T3CODE_OTLP_PROTOCOL="http/protobuf"
+# Or standard OTEL_EXPORTER_OTLP_* equivalents</code></pre>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">
+        <strong>Header rule:</strong> UI-saved endpoints are sent <em>without</em> headers. For authenticated collectors, define both endpoint and headers via <code>T3CODE_OTLP_*</code> or <code>OTEL_EXPORTER_OTLP_*</code> env vars.
+      </p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 10 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 11: FLEET UPDATES & USAGE GOVERNANCE ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Updates &amp; Usage</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Fleet Updates, Usage Governance &amp; Quota Hubs</h2>
+  <p class="page-lead">
+    Keep clients, background servers, and provider CLIs protocol-compatible across teams while tracking API-equivalent spend, 92-day usage history, and pooled subscription limits.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Fleet Update Operations</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>One-step update:</strong> Sidebar <strong>Update</strong> button updates outdated providers, behind servers, and desktop app together (hover to preview; choose <strong>Later</strong> on restart countdown).</li>
+        <li><strong>Tracks:</strong> Switch Stable/Nightly in <strong>Settings &rarr; About &rarr; Update track</strong> (downgrading a background service needs <code>t3 update --channel stable --allow-downgrade</code>; blocked if DB schema is ahead).</li>
+        <li><strong>Restart continuity:</strong> <strong>Continue threads after restarts</strong> (on by default) resumes active threads and wakes subagent waiters&mdash;never resumes approval/secret/archived threads; stops after 3 consecutive crashes.</li>
+        <li><strong>Providers &amp; Mobile:</strong> Update CLIs in <strong>Settings &rarr; Providers</strong> (active chats keep current CLI until end). Mobile OTAs apply on next app switch and preserve drafts.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Usage Analytics &amp; Retention (<code>mod+u</code>)</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>Shortcuts:</strong> <code>C</code> (Cost), <code>T</code> (Tokens), <code>L</code> (Limits), <code>mod+Shift+1/2/3/4</code> (24h/7d/30d/90d), <code>Esc</code> (back).</li>
+        <li><strong>Opt-in access:</strong> Reads local history only for agents permitted in <strong>Settings &rarr; Providers &rarr; Usage access</strong>. Excludes Codex and Claude Code 2.0.63+ text-generation runs.</li>
+        <li><strong>Retention:</strong> Servers keep <strong>92 days</strong> by default (outlasting Claude&rsquo;s 30-day cleanup). Override <code>usageHistoryRetentionDays</code> (e.g., <code>365</code> or <code>"unlimited"</code>) in <code>settings.json</code>.</li>
+        <li><strong>Custom dirs &amp; containers:</strong> Honors <code>CODEX_HOME</code>, <code>CLAUDE_CONFIG_DIR</code>, <code>GROK_HOME</code>, <code>OPENCODE_DATA_DIR</code>, <code>ANTIGRAVITY_DATA_DIR</code>, <code>PI_CODING_AGENT_DIR</code>, <code>XDG_DATA_HOME</code>, and <code>T3CODE_HOST_ID</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Custom Pricing, Model Filtering &amp; External Quota Sources</h3>
+  <div class="grid-2">
+    <div>
+      <p style="font-size:7.9pt; margin:0 0 4px 0;">
+        Set USD per million tokens or <strong>Map to</strong> aliases under <strong>Usage &rarr; Model prices</strong>. Filter noisy models before mapping in <code>&lt;t3-home&gt;/userdata/settings.json</code>:
+      </p>
+      <pre><code>{
+  "usageModelFilter": {
+    "include": [{ "provider": "claude", "model": "orbit-1" }],
+    "exclude": [{ "model": "drift-9" }]
+  }
+}</code></pre>
+      <p style="font-size:7.7pt; margin:4px 0 0 0;">
+        <strong>CLIProxyAPI Hub:</strong> Add via <strong>Settings &rarr; Providers &rarr; Usage providers &rarr; Add hub</strong> (hub URL + management key) to pool Codex, Claude, and Grok quotas (including Codex <strong>Use reset</strong>). Check live limits in chat with <code>/usage-limits</code>.
+      </p>
+    </div>
+    <div>
+      <p style="font-size:7.9pt; margin:0 0 4px 0;">
+        <strong>HTTP Quota Source:</strong> Add a GET endpoint (+ optional bearer token) under <strong>Add HTTP source</strong> returning (<code>kind</code>: <code>session</code> | <code>weekly</code> | <code>monthly</code> | <code>other</code>):
+      </p>
+      <pre><code>{
+  "version": 1,
+  "accounts": [{
+    "id": "primary",
+    "label": "Team coding plan",
+    "providerInstanceId": "work-codex",
+    "windows": [{
+      "id": "monthly", "kind": "monthly",
+      "label": "Monthly budget", "usedPercent": 35,
+      "resetsAt": "2026-12-01T00:00:00Z"
+    }]
+  }]
+}</code></pre>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 11 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 12: DIAGNOSTICS & SECURITY AUDIT RUNBOOK ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; Diagnostics &amp; Audit</span>
+    <span>T3 Code Security, Secrets &amp; Team Admin</span>
+  </div>
+
+  <h2 class="page-title">Diagnostics, Local Traces &amp; Security Audit Runbook</h2>
+  <p class="page-lead">
+    Inspect live server health, summarize rotated local trace spans, resolve background service faults, and triage security reports against T3 Code&rsquo;s formal vulnerability boundaries.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Maintenance, Power &amp; Local Traces</div>
+      <p style="font-size:7.8pt; margin:0 0 4px 0;">
+        In <strong>Settings &rarr; Maintenance</strong>, select <strong>Balanced</strong>, <strong>Performance</strong>, or <strong>Battery saver</strong>, toggle <strong>Keep awake while agents work</strong>, and open <strong>Diagnostics</strong> for live logs, CPU/memory history, and child-process controls (mobile keeps 7 days of startup crashes).
+      </p>
+      <pre style="margin:3px 0 0 0;"><code># Summarize latency, rates, interrupts &amp; failures
+t3 trace summary                      # Top 25 spans
+t3 trace summary --since 30m
+t3 trace summary --since 2h --limit 50 --base-dir ~/.t3</code></pre>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">2</span> Background Service Fault Matrix</div>
+      <table class="clean-table" style="margin:2px 0 0 0; font-size:7.4pt;">
+        <thead>
+          <tr><th>Status</th><th>Remediation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>linger-disabled</code></td><td><code>sudo loginctl enable-linger "$(id -un)"</code>, retry as user.</td></tr>
+          <tr><td><code>linger-unavailable</code></td><td>Check <code>loginctl show-user "$(id -un)" --property=Linger</code>.</td></tr>
+          <tr><td><code>user-manager-unavailable</code></td><td>Verify <code>systemctl --user status</code> in login session.</td></tr>
+          <tr><td><code>service-stopped</code></td><td>Check log &amp; <code>systemctl --user status t3code.service</code>, run <code>t3 service install</code>.</td></tr>
+          <tr><td><code>restart-pending</code></td><td>Run <code>t3 service restart</code> to activate new version.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>Security Audit &amp; Vulnerability Triage Boundaries (<code>SECURITY.md</code>)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:28%;">Real Vulnerability Boundary</th>
+        <th style="width:40%;">What Crosses the Line</th>
+        <th style="width:32%;">Enforcement Source Files</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Auth &amp; Scope Escalation</strong></td>
+        <td>Access without valid credential, pairing link redeemed twice, RPC/MCP tool bypassing scope, <code>mcp-client</code> hitting non-<code>/mcp</code> routes.</td>
+        <td><code>auth/http.ts</code>, <code>EnvironmentAuth.ts</code>, <code>dpop.ts</code>, <code>RpcAuthorization.ts</code></td>
+      </tr>
+      <tr>
+        <td><strong>2. Mode, Policy &amp; Guest Escape</strong></td>
+        <td>Acting above <code>maxRuntimeMode</code>, <code>linkOrigin</code>, or locked policy; guest token reading another thread or surviving share close.</td>
+        <td><code>apps/server/src/policy</code>, <code>mcp/McpToolAccess.ts</code>, <code>GuestShareService.ts</code></td>
+      </tr>
+      <tr>
+        <td><strong>3. Revocation &amp; Secret Leaks</strong></td>
+        <td>Revoked session/key still working (exceptions: asset URL expiry; 30s relay Worker isolate cache); tokens/secrets in logs, traces, or URLs.</td>
+        <td><code>cloud/CloudLink.ts</code>, <code>EnvironmentConnector.ts</code></td>
+      </tr>
+      <tr>
+        <td><strong>4. Impersonation, SSRF &amp; XSS</strong></td>
+        <td>Relay/process impersonation, preview/webhook SSRF, untrusted content running script in app origin or touching Electron IPC/Node, writes escaping workspace.</td>
+        <td><code>WorkspaceFileSystem.ts</code>, <code>AssetAccess.ts</code>, <code>WebviewPreferences.ts</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top: 4px;">
+    <div class="callout-title">Responsible Disclosure &amp; Safe PoC Rules</div>
+    Report confirmed vulnerabilities to <strong>security@t3.codes</strong> and keep advisory details out of public PRs until fixed. Name the precondition and actor first, verify against <code>main</code>, and prove findings with a failing test at the lowest layer on seeded dev data&mdash;<strong>never</strong> run PoCs against <code>~/.t3/userdata</code> or live environments.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
+    <span class="page-num">Page 12 of 12</span>
+  </div>
+</section>
+
+</body>
+</html>

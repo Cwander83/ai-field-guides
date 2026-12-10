@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>T3 Code Contributor &amp; Extender Handbook: Architecture, Effect Services &amp; Internals</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand-pill">T3 Code Series &bull; Internals &amp; Extensibility Handbook</div>
+    <h1>T3 Code Contributor &amp; <span>Extender Handbook</span></h1>
+    <p class="cover-sub">
+      The 12-page engineering blueprint to T3 Code&rsquo;s event-sourced architecture, Effect service conventions, ACP &amp; provider adapters, shared connection runtime, React Compiler &amp; i18n, custom desktop frontends, performance budgets, and release operations.
+    </p>
+    <div class="cover-badges">
+      <span class="cover-badge">Event-Sourced Architecture</span>
+      <span class="cover-badge">Effect Services &amp; Tracing</span>
+      <span class="cover-badge">Provider Adapter V2 &amp; ACP</span>
+      <span class="cover-badge">Custom Desktop Frontends</span>
+      <span class="cover-badge">React Compiler &amp; i18n</span>
+      <span class="cover-badge">Perf Budgets &amp; Releases</span>
+    </div>
+  </div>
+
+  <div class="cover-hero-wrap">
+    <img src="assets/hero_cover.jpg" alt="T3 Code modular monorepo architecture blueprint showing Effect services, event-sourced orchestration, provider adapters, and frontend bridges" />
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stat">
+      <div class="cover-stat-title">Strict Architectural Boundaries</div>
+      <div class="cover-stat-desc">Pure command decisions, single-transaction SQLite projections and outbox effects, and capability-driven <code>packages/provider-*</code> adapters.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Effect-First Engineering</div>
+      <div class="cover-stat-desc">Every server feature, CLI script, and connection supervisor runs on typed Effect services, <code>Schema.TaggedError</code> channels, and named spans.</div>
+    </div>
+    <div class="cover-stat">
+      <div class="cover-stat-title">Verifiable Quality &amp; Forks</div>
+      <div class="cover-stat-desc">Hot-reload custom desktop frontends, enforce wire transfer and React Compiler gates, and ship compliant bugs or rebranded forks cleanly.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: ARCHITECTURE & OWNERSHIP BOUNDARIES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">01 &bull; Architecture</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Monorepo Architecture &amp; Ownership Boundaries</h2>
+  <p class="page-lead">
+    T3 Code keeps execution in the environment that owns the workspace. Web, desktop, and mobile clients control it over authenticated RPC and never substitute local filesystems or credentials.
+  </p>
+
+  <h3>Quick Navigation</h3>
+  <div class="toc-list">
+    <div class="toc-item"><span><strong>1. Monorepo Architecture &amp; Boundaries</strong></span><span class="toc-pg">p. 2</span></div>
+    <div class="toc-item"><span><strong>7. Custom Desktop Frontends &amp; Forks</strong></span><span class="toc-pg">p. 8</span></div>
+    <div class="toc-item"><span><strong>2. Event Sourcing, Checkpoints &amp; Updates</strong></span><span class="toc-pg">p. 3</span></div>
+    <div class="toc-item"><span><strong>8. Local Dev, Dev Containers &amp; Scripts</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>3. Effect Services, Tracing &amp; Errors</strong></span><span class="toc-pg">p. 4</span></div>
+    <div class="toc-item"><span><strong>9. Testing, Scenarios &amp; Perf Budgets</strong></span><span class="toc-pg">p. 10</span></div>
+    <div class="toc-item"><span><strong>4. Provider Adapters, ACP &amp; Manifests</strong></span><span class="toc-pg">p. 5</span></div>
+    <div class="toc-item"><span><strong>10. Desktop Builds, Releases &amp; Relay Ops</strong></span><span class="toc-pg">p. 11</span></div>
+    <div class="toc-item"><span><strong>5. Shared Client Connection Runtime</strong></span><span class="toc-pg">p. 6</span></div>
+    <div class="toc-item"><span><strong>11. Contributing Rules &amp; Trademark Policy</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>6. Web UI, React Compiler, Pop-Outs &amp; i18n</strong></span><span class="toc-pg">p. 7</span></div>
+  </div>
+
+  <div class="grid-3" style="margin: 2px 0 6px 0;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Package Boundaries</div>
+      <p style="font-size:7.7pt; margin:0;"><code>apps/server</code> owns processes, Git, PTYs, and SQLite. <code>packages/client-runtime</code> owns connection/domain state. <code>packages/contracts</code> is the typed wire boundary. <code>packages/provider-*</code> isolates agent quirks.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Settings Ownership</div>
+      <p style="font-size:7.7pt; margin:0;">Client prefs live in the client; env defaults &amp; project overrides live on their owning server. Unavailable targets never fall back. <strong>All environments</strong> is a one-shot bulk edit, not a sync promise.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">3</span> Desktop Isolation</div>
+      <p style="font-size:7.7pt; margin:0;">Native modules never load on Electron&rsquo;s main startup path. Crash-prone helpers (accessibility, window capture) run in isolated child processes or workers with deadlines.</p>
+    </div>
+  </div>
+
+  <h3>Event-Sourced Orchestration Loop: Pure Decisions &rarr; Atomic Commit &rarr; Outbox Worker</h3>
+  <div class="figure-box" style="background:#080c1d; padding:10px 12px;">
+    <svg viewBox="0 0 700 162" width="100%" height="162" xmlns="http://www.w3.org/2000/svg">
+      <!-- Transports -->
+      <rect x="8" y="16" width="136" height="128" rx="8" fill="#131a3a" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="76" y="35" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">Thin Transports</text>
+      <rect x="18" y="45" width="116" height="24" rx="5" fill="#080c1d" stroke="#0891b2"/>
+      <text x="76" y="60" text-anchor="middle" fill="#bae6fd" font-size="7.3" font-weight="700">ws.ts (WebSocket RPC)</text>
+      <rect x="18" y="75" width="116" height="24" rx="5" fill="#080c1d" stroke="#0891b2"/>
+      <text x="76" y="90" text-anchor="middle" fill="#bae6fd" font-size="7.3" font-weight="700">HTTP / MCP / Tasks</text>
+      <rect x="18" y="105" width="116" height="24" rx="5" fill="#080c1d" stroke="#0891b2"/>
+      <text x="76" y="120" text-anchor="middle" fill="#bae6fd" font-size="7.3" font-weight="700">t3 CLI Commands</text>
+
+      <!-- Arrow 1 -->
+      <path d="M144 80 L176 80" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="176,75 184,80 176,85" fill="#22d3ee"/>
+      <text x="162" y="71" text-anchor="middle" fill="#67e8f9" font-size="6.8" font-weight="700">cmd</text>
+
+      <!-- Orchestrator -->
+      <rect x="184" y="16" width="144" height="128" rx="8" fill="#1c153c" stroke="#a78bfa" stroke-width="1.6"/>
+      <text x="256" y="35" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">Orchestrator</text>
+      <text x="256" y="51" text-anchor="middle" fill="#ddd6fe" font-size="7.2">Serializes commands</text>
+      <rect x="196" y="61" width="120" height="32" rx="5" fill="#0c1026" stroke="#7c3aed"/>
+      <text x="256" y="75" text-anchor="middle" fill="#c4b5fd" font-size="7.5" font-weight="700">Pure State Decision</text>
+      <text x="256" y="87" text-anchor="middle" fill="#94a3b8" font-size="6.8">Zero external I/O</text>
+      <rect x="196" y="100" width="120" height="32" rx="5" fill="#0c1026" stroke="#7c3aed"/>
+      <text x="256" y="114" text-anchor="middle" fill="#e9d5ff" font-size="7.4" font-weight="700">Emits Events + Outbox</text>
+      <text x="256" y="126" text-anchor="middle" fill="#94a3b8" font-size="6.8">Idempotent receipts</text>
+
+      <!-- Arrow 2 -->
+      <path d="M328 80 L360 80" stroke="#a78bfa" stroke-width="2"/>
+      <polygon points="360,75 368,80 360,85" fill="#a78bfa"/>
+      <text x="346" y="71" text-anchor="middle" fill="#ddd6fe" font-size="6.8" font-weight="700">1 Tx</text>
+
+      <!-- EventSink -->
+      <rect x="368" y="16" width="148" height="128" rx="8" fill="#0b2520" stroke="#10b981" stroke-width="1.6"/>
+      <text x="442" y="35" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">EventSink (SQLite)</text>
+      <rect x="378" y="45" width="128" height="24" rx="5" fill="#051412" stroke="#059669"/>
+      <text x="442" y="60" text-anchor="middle" fill="#a7f3d0" font-size="7.3" font-weight="700">Events + Projections</text>
+      <rect x="378" y="75" width="128" height="24" rx="5" fill="#051412" stroke="#059669"/>
+      <text x="442" y="90" text-anchor="middle" fill="#a7f3d0" font-size="7.3" font-weight="700">Receipts + Outbox Rows</text>
+      <rect x="378" y="105" width="128" height="24" rx="5" fill="#051412" stroke="#059669"/>
+      <text x="442" y="120" text-anchor="middle" fill="#6ee7b7" font-size="7.3" font-weight="700">Notify Live Subscribers</text>
+
+      <!-- Arrow 3 -->
+      <path d="M516 80 L548 80" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="548,75 556,80 548,85" fill="#f59e0b"/>
+      <text x="534" y="71" text-anchor="middle" fill="#fde68a" font-size="6.8" font-weight="700">async</text>
+
+      <!-- EffectWorker -->
+      <rect x="556" y="16" width="136" height="128" rx="8" fill="#241809" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="624" y="35" text-anchor="middle" fill="#ffffff" font-size="9.0" font-weight="800">EffectWorker</text>
+      <rect x="566" y="47" width="116" height="28" rx="5" fill="#120c05" stroke="#d97706"/>
+      <text x="624" y="64" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">Provider Turn / Git</text>
+      <rect x="566" y="82" width="116" height="28" rx="5" fill="#120c05" stroke="#d97706"/>
+      <text x="624" y="99" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">Hidden Ref Checkpoint</text>
+      <text x="624" y="131" text-anchor="middle" fill="#fcd34d" font-size="6.9">Feeds results back as cmds</text>
+
+      <!-- Feedback arrow bottom -->
+      <path d="M624 144 L624 156 L256 156 L256 146" fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <polygon points="252,148 256,142 260,148" fill="#a78bfa"/>
+    </svg>
+    <div class="figure-caption">Figure 1.1 &mdash; Command acknowledgement means intent committed in SQLite, never that provider turns or checkpoints have finished.</div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 2 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: EVENT SOURCING, CHECKPOINTS & UPDATES ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">02 &bull; Core Domain</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Shared Glossary, Checkpoints &amp; Atomic Server Updates</h2>
+  <p class="page-lead">
+    T3 Code&rsquo;s domain invariants prevent data corruption across crashes, rollbacks, and remote updates by separating durable intent from asynchronous side effects.
+  </p>
+
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:23%;">Domain Term</th>
+        <th style="width:77%;">Canonical Meaning (<code>docs/internals/00_glossary.md</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Environment / T3 home</strong></td><td>One running server and the machine, credentials, workspaces, and <code>userdata</code> state it owns.</td></tr>
+      <tr><td><strong>Thread / Turn / Session</strong></td><td>Thread = durable conversation surviving provider exits; Turn = one user-to-agent cycle; Session = attached provider runtime (stoppable/resumable).</td></tr>
+      <tr><td><strong>Command / Receipt</strong></td><td>Command = request to change domain state (ack = intent committed, not side effects done). Receipt = durable result for idempotent retries.</td></tr>
+      <tr><td><strong>Event / Projection</strong></td><td>Event = persisted fact; Projection = persisted read model committed in the <em>same</em> SQLite transaction as its events.</td></tr>
+      <tr><td><strong>Outbox effect / Worker</strong></td><td>Side-effect intent committed with events (e.g., start turn, capture checkpoint); EffectWorker runs it post-commit and feeds results back as commands.</td></tr>
+      <tr><td><strong>Runtime vs Interaction</strong></td><td>Runtime mode = permission policy; Interaction mode = task approach (e.g., planning). Kept strictly orthogonal.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Turn Completion, Checkpoints &amp; Replay</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong>Separate milestones:</strong> A run becomes <code>completed</code> when its provider turn ends; late finalization (diffs, PR sync) must never extend recorded provider duration.</li>
+        <li><strong>Pending checkpoint lane:</strong> Turn-end checkpoints run as an outbox effect on the thread&rsquo;s lane. Until captured, command decisions still treat the run as <code>waiting</code> so steers, queued turns, and rollbacks queue cleanly behind it.</li>
+        <li><strong>Hidden Git refs:</strong> Checkpoints never add commits to the user&rsquo;s branch. Reject a revert <em>before</em> touching the filesystem if the provider cannot roll back its conversation.</li>
+        <li><strong>Bounded replay window:</strong> Projections cannot be rebuilt from scratch from the event log. Retained events must remain decodable across upgrades.</li>
+        <li><strong>Server-owned settlement:</strong> Clients render persisted settlement state rather than deriving it from local clocks or PR caches.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Atomic Server Self-Updates (<code>serviceLauncher.ts</code>)</div>
+      <ol style="font-size:7.8pt; margin:0;">
+        <li><strong>Launcher ownership:</strong> A stable launcher owns systemd/launchd/Task Scheduler state. Server children request updates over inherited IPC and never rewrite service definitions. Keep new servers backward-compatible with older launchers.</li>
+        <li><strong>Durable intent &amp; SQLite snapshot:</strong> Persist pending update (atomic rename + fsync), refuse if disk cannot hold a snapshot, stop old child, and snapshot SQLite (main, WAL, SHM) once per update (never overwrite on retry).</li>
+        <li><strong>Trial activation gate:</strong> Boot new runtime as a trial: run migrations, acquire deps, bind HTTP, and hold long-running roots at the activation gate before reporting <code>prepared</code>.</li>
+        <li><strong>Commit or rollback:</strong> Launcher commits new version and replies <code>committed</code> to release gates. Failed/timed-out trials restore the SQLite snapshot and reboot the old version.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="callout amber" style="margin-top: 5px;">
+    <div class="callout-title">Crash Recovery &amp; Lost Process Effects</div>
+    On startup, retire outbox effects tied to a lost provider process before admitting new work. Persist restart-continuation intent in the outbox and wait for launcher activation before running it. Cap consecutive crash recoveries per unfinished turn, and never auto-continue archived, settled, snoozed, user-stopped, or approval/secret-blocked turns.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 3 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: EFFECT SERVICES, TRACING & ERRORS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">03 &bull; Effect Services</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Effect Services, Tracing &amp; Typed Error Conventions</h2>
+  <p class="page-lead">
+    Every server capability is a method on a domain Effect service. Transports (WebSocket RPC, HTTP, MCP, tasks, CLI) stay razor-thin so every surface shares identical behavior and tests need no sockets.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card-dark">
+      <div class="card-title">Canonical Service Module Shape</div>
+      <pre style="margin:0; border:none; padding:4px 0; background:transparent;"><code>import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Schema from "effect/Schema";
+
+export class FooWriteError extends Schema.TaggedError&lt;FooWriteError&gt;()(
+  "FooWriteError",
+  { path: Schema.String, cause: Schema.Defect() },
+) {
+  override get message(): string {
+    return "Failed to write the foo file.";
+  }
+}
+
+export class Foo extends Context.Service&lt;
+  Foo,
+  { readonly write: (input: { readonly path: string })
+      =&gt; Effect.Effect&lt;void, FooWriteError&gt; }
+&gt;()("t3/area/Foo") {}
+
+const make = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const write = Effect.fn("Foo.write")(function* (input) { /* ... */ });
+  return Foo.of({ write });
+});
+
+export const layer = Layer.effect(Foo, make);</code></pre>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Service &amp; Import Rules</div>
+      <ul style="font-size:7.7pt; margin:0 0 5px 0;">
+        <li><strong>Thin handlers:</strong> Decode input, call one service method, map typed errors to transport errors. Authorization (<code>RpcAuthorization.ts</code>) and spans (<code>RpcInstrumentation.ts</code>) live in group middleware.</li>
+        <li><strong>Subpath namespace imports:</strong> <code>import * as Effect from "effect/Effect"</code> and <code>import * as Foo from "./Foo.ts"</code> &rarr; <code>yield* Foo.Foo</code>, <code>Foo.layer</code>. Never <code>import { layer as fooLayer }</code>.</li>
+        <li><strong>No <code>FooShape</code>:</strong> Reference the interface as <code>Foo["Service"]</code>.</li>
+        <li><strong>Dependencies from context:</strong> Always <code>yield*</code> services inside <code>make</code>; never pass services as params or hide them in globals.</li>
+        <li><strong>Private <code>make</code> &amp; Knip:</strong> Keep <code>make</code> unexported unless imported elsewhere (Knip fails CI on unused exports). No re-export shims when moving services.</li>
+      </ul>
+      <div class="card-title" style="margin-top:4px;"><span class="num-badge cyan">2</span> Runtime Boundaries</div>
+      <p style="font-size:7.6pt; margin:0;">
+        <code>ManagedRuntime.make</code>, <code>runPromise</code>, and <code>runPromiseExit</code> belong <em>only</em> at framework edges (React, native callbacks, CLI, HTTP adapters)&mdash;never inside domain services or repositories.
+      </p>
+    </div>
+  </div>
+
+  <h3>Tracing (<code>Effect.fn</code>) &amp; Typed Error Channel Hygiene</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">Rule Area</th>
+        <th style="width:76%;">Required Pattern (Enforced by Review &amp; Lint)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Tracing &amp; Spans</strong></td>
+        <td>Use <code>Effect.fn("Service.operation")</code> for reusable service ops and I/O (creates a named span). Reserve <code>Effect.gen</code> for inline programs/layers and <code>Effect.fnUntraced</code> (with an inline reason) for tight loops or per-chunk handlers. Annotate argument-derived attributes via <code>Effect.annotateCurrentSpan</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Structured Errors</strong></td>
+        <td>Use <code>Schema.TaggedError</code> with bounded attributes (stage, entity ID, category, length, host). Messages are fixed or built from attributes&mdash;never from <code>cause.message</code> or stringified defects. Keep exact error in <code>cause</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Safe Values</strong></td>
+        <td>Never place raw payloads, CLI args/output, signed URLs, or credentials in attributes/logs (sole exception: <code>DeviceBootError.diagnostics</code>, capped at 2,000 chars).</td>
+      </tr>
+      <tr>
+        <td><strong>Catching &amp; Predicates</strong></td>
+        <td>Export predicates directly: <code>export const isFoo = Schema.is(Foo)</code>. Catch known tags with <code>Effect.catchTags({ ... })</code> (even for a single tag), not <code>catchTag</code> or <code>catchIf</code> with a schema predicate.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 4 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: PROVIDER ADAPTERS, ACP & MODEL MANIFEST ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">04 &bull; Providers &amp; ACP</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Provider Adapters, ACP Compliance &amp; Model Manifests</h2>
+  <p class="page-lead">
+    Provider protocols, accounts, and permissions live strictly behind <code>ProviderAdapter.ts</code>. Orchestration and clients read declared capabilities, never provider names.
+  </p>
+
+  <h3>Provider Boundary &amp; Capability-Driven Integration</h3>
+  <div class="figure-box" style="background:#080c1d; padding:10px 12px;">
+    <svg viewBox="0 0 700 144" width="100%" height="144" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="16" width="166" height="112" rx="8" fill="#131a3a" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="93" y="36" text-anchor="middle" fill="#ffffff" font-size="8.9" font-weight="800">Orchestration &amp; UI</text>
+      <text x="93" y="53" text-anchor="middle" fill="#7dd3fc" font-size="7.3">Reads capabilities only</text>
+      <rect x="22" y="64" width="142" height="24" rx="4" fill="#080c1d" stroke="#0891b2"/>
+      <text x="93" y="79" text-anchor="middle" fill="#e0f2fe" font-size="7.2" font-weight="700">Routes by providerInstanceId</text>
+      <rect x="22" y="94" width="142" height="24" rx="4" fill="#080c1d" stroke="#0891b2"/>
+      <text x="93" y="109" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Strips ambient credentials</text>
+
+      <path d="M176 72 L214 72" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="214,67 222,72 214,77" fill="#22d3ee"/>
+
+      <rect x="222" y="16" width="224" height="112" rx="8" fill="#1c153c" stroke="#a78bfa" stroke-width="1.6"/>
+      <text x="334" y="36" text-anchor="middle" fill="#ffffff" font-size="8.9" font-weight="800">packages/provider-&lt;name&gt;</text>
+      <rect x="234" y="46" width="200" height="28" rx="5" fill="#0c1026" stroke="#7c3aed"/>
+      <text x="334" y="63" text-anchor="middle" fill="#ddd6fe" font-size="7.4" font-weight="700">Server: @t3tools/provider-core/server/*</text>
+      <rect x="234" y="80" width="200" height="20" rx="4" fill="#0c1026" stroke="#6d28d9"/>
+      <text x="334" y="93" text-anchor="middle" fill="#c4b5fd" font-size="7.1">Host access via ProviderHost (no apps/server)</text>
+      <rect x="234" y="104" width="200" height="18" rx="4" fill="#0c1026" stroke="#059669"/>
+      <text x="334" y="116" text-anchor="middle" fill="#6ee7b7" font-size="7.0">./client: Browser &amp; React Native safe</text>
+
+      <path d="M446 72 L484 72" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="484,67 492,72 484,77" fill="#f59e0b"/>
+
+      <rect x="492" y="16" width="198" height="112" rx="8" fill="#241809" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="591" y="36" text-anchor="middle" fill="#ffffff" font-size="8.9" font-weight="800">Integration Shapes</text>
+      <rect x="504" y="47" width="174" height="24" rx="4" fill="#120c05" stroke="#d97706"/>
+      <text x="591" y="62" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="700">Generic ACP (Strict spec only)</text>
+      <rect x="504" y="75" width="174" height="22" rx="4" fill="#120c05" stroke="#d97706"/>
+      <text x="591" y="89" text-anchor="middle" fill="#fcd34d" font-size="7.1">First-Party ACP Flavor</text>
+      <rect x="504" y="101" width="174" height="20" rx="4" fill="#120c05" stroke="#d97706"/>
+      <text x="591" y="114" text-anchor="middle" fill="#fbbf24" font-size="7.1">Native ProviderAdapterV2</text>
+    </svg>
+    <div class="figure-caption">Figure 4.1 &mdash; Reference package: <code>packages/provider-pi</code>. Generic ACP rejects vendor extensions; native adapters exist only for non-ACP protocols.</div>
+  </div>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Honest Capabilities &amp; Security Rules</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>App IDs are primary:</strong> Scope native provider IDs by provider/session/thread; never let child turns close a parent run.</li>
+        <li><strong>No fake permission modes:</strong> Expose only natively enforced modes; never auto-answer approvals in T3. Unoffered stored modes fall back to Supervised.</li>
+        <li><strong>Real <code>startupPhase</code> signals:</strong> Report only from protocol events/requests (never timers); clear immediately when work starts.</li>
+        <li><strong>Passive health checks:</strong> Background probes must never open sessions that launch MCP servers, hooks, or login flows.</li>
+        <li><strong>Updates &amp; attachments:</strong> Update only via provably owning installer (leave Nix/pinned manual). Keep uploads outside project trees. Inject thread MCP server gracefully.</li>
+        <li><strong>Model manifest:</strong> Edit <code>apps/server/src/provider/model-manifest.json</code> and <strong>always bump <code>updatedAt</code></strong> so bundled copies outrank cached remote manifests.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge rose">2</span> Cross-Provider Traps &amp; Replay Testing</div>
+      <p style="font-size:7.6pt; margin:0 0 4px 0;">
+        Prove adapter behavior with recorded replay fixtures through the real orchestrator and projections (use synthetic model names in tests). Avoid these seven recurring bugs:
+      </p>
+      <ol style="font-size:7.6pt; margin:0;">
+        <li><strong>Lazy config advertisement:</strong> Wait for session/model advertisement before applying stored options; skip unoffered ones.</li>
+        <li><strong><code>"Default"</code> sentinel:</strong> Never send <code>"Default"</code> as a model ID; reset/clear selection instead.</li>
+        <li><strong>Early Stop:</strong> Gate cancellation on the provider&rsquo;s turn-started signal so early stops don&rsquo;t strand sessions.</li>
+        <li><strong>Work outliving a turn:</strong> Route subagent updates by subagent and report pending background work to block idle kill.</li>
+        <li><strong>Terminal settlement:</strong> Settle open tool calls, subagents, and requests on every exit path.</li>
+        <li><strong>Usage limits:</strong> Classify quota/rate limits as <code>usage_limit</code> (with reset time).</li>
+        <li><strong>Symlinked workspaces:</strong> Always test macOS <code>/tmp</code>-style canonical cwd paths.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 5 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: SHARED CLIENT CONNECTION RUNTIME ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">05 &bull; Connection Runtime</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Shared Connection Runtime &amp; Multi-Environment Sync</h2>
+  <p class="page-lead">
+    Web, desktop, and mobile share a single connection owner per environment in <code>packages/client-runtime</code> so retry loops, offline caches, and partial shell deltas never diverge across platforms.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Sole Transport Retry Owner (<code>supervisor.ts</code>)</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li>Endpoint resolution and RPC session open are single attempts; <code>supervisor.ts</code> owns all retries using jittered, capped exponential backoff (resets only after connection stays up).</li>
+        <li>Offline and auth failures park until an explicit wakeup signal.</li>
+        <li>Foregrounding, network flips, and unanswered requests <strong>probe</strong> the live socket rather than blindly reconnecting (OS offline flags are often wrong for loopback).</li>
+        <li><strong>Mobile suspend race:</strong> Because dead suspended sockets emit no close event, mobile resume opens a replacement beside a slow probe&mdash;whichever answers first wins.</li>
+        <li><strong>Android background timers:</strong> JS timers pause in background; send background-critical traffic directly from the <code>AppState</code> event, never behind a timer.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Registry, Auth Lifetime &amp; Laptops</div>
+      <ul style="font-size:7.8pt; margin:0;">
+        <li><strong><code>registry.ts</code> &amp; <code>layer.ts</code>:</strong> Involuntary disconnects retain registrations and cached projections; explicit removal clears credentials, caches, and drafts (and records removal so T3 Connect won&rsquo;t auto-re-add it). Cloud sign-out never discards directly paired environments.</li>
+        <li><strong>HTTP vs. Socket auth:</strong> RPC sockets auth at upgrade; HTTP pulls from <code>authorization/service.ts</code>. Never kill a healthy socket because an HTTP refresh failed. Live sockets renew near-expiry tokens in place.</li>
+        <li><strong><code>alwaysOn: false</code> hosts:</strong> Laptops mark themselves <code>alwaysOn: false</code> on their descriptor. Multi-env waiters and error banners skip connecting/retrying laptops whenever another machine can connect.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Subscriptions, Partial Shell Snapshots &amp; Cache Safety</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:26%;">Runtime Invariant</th>
+        <th style="width:74%;">Implementation Requirement</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Transport vs. Data Freshness</strong></td>
+        <td>An open socket does not mean an environment is ready (it awaits initial server config, and shell/thread subscriptions track independent sync state). Never label a failed subscription &ldquo;reconnecting&rdquo; while transport is healthy.</td>
+      </tr>
+      <tr>
+        <td><strong>Intentionally Partial Shells</strong></td>
+        <td>Servers omit idle subagent children and older settled threads from initial shell snapshots (loaded via family/shelf/search queries). <strong>Never delete data or worktrees because a shell row is absent</strong>&mdash;verify with the server first. Resumed streams trust only the root and send authoritative snapshots if a chain is unverified.</td>
+      </tr>
+      <tr>
+        <td><strong>Thread Detail Cache &amp; Cursors</strong></td>
+        <td><code>state/threads.ts</code> separates subscription lifetime (shared live stream across mounted views) from short-lived cache lifetime. Commit cached state and replay cursor atomically <em>after</em> updates complete; cancellations must not advance cursors, and stale scopes cannot overwrite newer caches.</td>
+      </tr>
+      <tr>
+        <td><strong>No Auto-Replayed Mutations</strong></td>
+        <td>Durable subscriptions seamlessly follow replacement sessions, but reconnection <em>never</em> auto-replays mutations&mdash;retry and idempotency belong to each individual operation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 6 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 7: WEB UI, REACT COMPILER, POP-OUTS & I18N ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">06 &bull; UI, Compiler &amp; i18n</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Web UI Primitives, React Compiler, Pop-Outs &amp; i18n</h2>
+  <p class="page-lead">
+    Every file in <code>apps/web/src</code> must pass React Compiler optimization with zero bailouts, compose cleanly from <code>components/ui</code> primitives, and wrap all user-facing copy for offline GT catalogs.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Web UI, Closure Leaks &amp; Pop-Outs</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Primitives:</strong> Use <code>components/ui</code> via <code>variant</code>/<code>size</code>; never restyle with <code>className</code> (enforced by <code>shadcn/no-restyle</code>). Style with Tailwind; use <code>@variant dark</code>/<code>light</code> (not <code>.dark</code>). Follow <code>ComposerBanner.tsx</code> slot composition.</li>
+        <li><strong>Large components (<code>ChatView</code> / <code>ChatComposer</code>):</strong> V8 shares one closure scope per render, so memoized handlers pin old renders in RAM. Write plain functions and wrap with <code>useStableCallback</code> only where they leave the component (props, effect/memo deps).</li>
+        <li><strong>Thread pop-outs (<code>ThreadPopoutHost.tsx</code>):</strong> Desktop-only React portals into <code>about:blank</code> (main process disables background throttling). Use <code>isElementOfAnyWindow()</code>, <code>useOwnerWindow()</code>, and <code>usePortalContainer()</code>&mdash;never bare <code>window</code>, <code>document</code>, or <code>createPortal(..., document.body)</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> React Compiler &amp; Mobile HMR</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Zero bailouts in web:</strong> <code>t3code/no-manual-memo</code> bans <code>useMemo</code>, <code>useCallback</code>, and <code>"use memo"</code>; <code>t3code/no-hookless-use-function</code> bans hookless <code>use*</code> helpers.</li>
+        <li><strong>Coverage gate:</strong> <code>reactCompilerCoverage.test.ts</code> compiles every file and catches lint-missed bailouts (such as <code>try/finally</code> or <code>throw</code> inside <code>try</code>).</li>
+        <li><strong>Mobile compiler:</strong> Configured via <code>experiments.reactCompiler</code> in <code>app.config.ts</code>; <code>reactCompilerCoverage.test.ts</code> fails on new bailouts or stale <code>KNOWN_BAILOUTS</code>.</li>
+        <li><strong>Mobile HMR &amp; native modules:</strong> <code>hot-swappable-atom-runtime.ts</code> swaps layers without resetting the atom registry. Run <code>vp i</code> after editing TS under <code>apps/mobile/modules/</code> (<code>file:</code> pnpm copies).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Offline Internationalization (<code>gt-react</code> / <code>gt-react-native</code> / <code>gt-i18n</code>)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:28%;">Copy Location</th>
+        <th style="width:72%;">Required API &amp; Rules (No GT Cloud &mdash; Committed Hash Catalogs)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>JSX children</strong></td><td><code>&lt;T&gt;&hellip;&lt;/T&gt;</code> with <code>&lt;Var&gt;</code> and <code>&lt;Plural n={n} one={&hellip;}&gt;</code>. Never split a sentence into translated fragments.</td></tr>
+      <tr><td><strong>Component strings / props</strong></td><td><code>const gt = useGT()</code> then <code>gt`Discard draft`</code>. Use <code>${{ count }}</code> (not <code>${n}</code>), <code>select()</code>, and <code>gt({ context })</code> for ambiguous short words. Never put tagged templates in default params.</td></tr>
+      <tr><td><strong>Constant tables / outside React</strong></td><td>Mark with <code>msg("Diagnostics")</code>; resolve in render via <code>useMessages()</code>, or outside React via <code>m(msg(&hellip;))</code> (never call <code>m()</code> during render!). Shared packages use <code>gt-i18n</code> + <code>*Copy.ts</code> siblings.</td></tr>
+      <tr><td><strong>Direct imports &amp; regeneration</strong></td><td>Import GT helpers directly (re-exports hide strings from CLI). Run <code>vp run i18n:generate</code> in web/mobile/desktop and <code>vp run i18n:check</code>. Suppress intentional English (product/provider names, paths, commands) with <code>// oxlint-disable-next-line t3code/no-untranslated-copy -- &lt;why&gt;</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 7 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 8: CUSTOM DESKTOP FRONTENDS & FORKS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">07 &bull; Custom Frontends</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Custom Desktop Frontends &amp; Running Your Own Fork</h2>
+  <p class="page-lead">
+    Preview live agent UI edits or run a custom-built fork directly inside your everyday T3 Code desktop window while keeping your running servers, connections, and T3 Connect sign-in intact.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Watch Live Agent Edits in Desktop</div>
+      <ol style="font-size:7.8pt; margin:0 0 5px 0;">
+        <li>In the worktree being edited, start Vite only (no backend): <code>vp run dev:web</code>.</li>
+        <li>In the desktop app, open <strong>View &rarr; Use Custom Frontend&hellip;</strong> (tap <strong>Alt</strong> on Windows/Linux to reveal the menu).</li>
+        <li>Paste the <strong>Local</strong> URL and choose <strong>Trust and Use</strong>. React/CSS changes hot-reload in place; servers stay untouched.</li>
+      </ol>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">
+        Requires T3 Code&rsquo;s Vite plugin (<code>apps/web/vite/desktopFrontend.ts</code>). For other build tools, point to a built output folder instead.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Build &amp; Watch Your Own Fork</div>
+      <pre style="margin:2px 0 5px 0;"><code># Match your installed desktop version tag first
+vp i
+cd apps/web
+vp build --watch   # or one-off: vp build</code></pre>
+      <p style="font-size:7.7pt; margin:0;">
+        Point <strong>View &rarr; Use Custom Frontend&hellip;</strong> to <code>apps/web/dist</code>. Desktop watches the folder and reloads whenever <code>index.html</code> updates.
+      </p>
+    </div>
+  </div>
+
+  <h3>Fork Compatibility, Updating &amp; Remote Dev Servers</h3>
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">3</span> Invariants to Keep Intact in Forks</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li>Keep <code>index.html</code> at the build folder root with origin-relative asset URLs (e.g., <code>/assets/app.js</code>) for <code>t3code://app</code>.</li>
+        <li>Preserve desktop hash routing so reloading returns to the active thread.</li>
+        <li>Leave <code>VITE_HTTP_URL</code> and <code>VITE_WS_URL</code> unset so the desktop bridge supplies the backend address.</li>
+        <li>Leave T3 Connect <code>.env</code> unset to inherit the desktop app&rsquo;s public Clerk/relay config and keep your sign-in.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge emerald">4</span> Rebase Fork to Installed Release Tag</div>
+      <pre style="margin:2px 0 4px 0;"><code>git remote add upstream https://github.com/pingdotgg/t3code.git
+git fetch upstream --tags
+git rebase v0.1.16-nightly.20261208.5905
+vp i &amp;&amp; vp run typecheck
+cd apps/web &amp;&amp; vp build</code></pre>
+      <p style="font-size:7.6pt; color:#475569; margin:0;">
+        Check <strong>About T3 Code</strong> for your exact version (tag = <code>v&lt;version&gt;</code>). Never push to <code>upstream</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout cyan" style="margin-top: 2px;">
+    <div class="callout-title">Tailscale / LAN Dev Servers &amp; One-Click Recovery</div>
+    Run <code>vp run dev:web --share</code> (Tailscale HTTPS) or <code>vp dev --host &lt;LAN-IP&gt;</code> (trusted LAN only), paste the root URL (no path/query/pairing code), and verify the terminal&rsquo;s cryptographic fingerprint before approving. If a custom build crashes or goes blank, use <strong>View &rarr; Restore Bundled Frontend</strong> (owned by the desktop shell) or click <strong>Use bundled frontend</strong> on the error/crash screen. Restarting Vite keeps your override pinned to the same worktree key.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 8 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 9: LOCAL DEV, DEV CONTAINERS & SCRIPTS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">08 &bull; Dev &amp; Scripts</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Local Development, Dev Containers &amp; Effect Scripts</h2>
+  <p class="page-lead">
+    T3 Code uses Vite+ (<code>vp</code>) for pinned Node management, linked worktree DB seeding, <code>@effect/tsgo</code> for fast typechecking, and Effect-powered CLI scripts for all repository automation.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div>
+      <h3>First Checkout &amp; Daily Dev Commands</h3>
+      <pre><code># 1. Install Vite+ (provides pinned Node from package.json)
+curl -fsSL https://vite.plus | bash
+# Windows: git clone -c core.longpaths=true ...
+
+# 2. Install deps &amp; start server + web (open printed pairing URL)
+vp i
+vp run dev                   # Server + web (also dev:desktop, dev:web)
+vp run dev --share           # Expose over Tailscale (+ --built for no HMR)
+
+# 3. Fast CI checks for your branch
+vp run check:changed         # Format, lint, knip, i18n, typecheck, tests
+vp test run &lt;files&gt;          # Focused Vitest (real Chromium for *.browser.*)
+vp run --filter &lt;pkg&gt; typecheck  # Uses effect-tsgo tsrs --noEmit</code></pre>
+    </div>
+    <div>
+      <h3>Worktree State, Replay &amp; Dev Container</h3>
+      <ul style="font-size:7.7pt; margin:2px 0 0 0;">
+        <li><strong>Isolated state:</strong> Linked worktrees default to <code>&lt;worktree&gt;/.t3/userdata</code> (outranking <code>T3CODE_HOME</code>) and auto-seed from a read-only snapshot of <code>~/.t3/userdata/statev2.sqlite</code> (&le;500 MiB; skip via <code>--no-seed</code> / <code>T3CODE_DEV_SEED=0</code>). Main checkouts use <code>~/.t3/dev</code>. Never point dev at <code>~/.t3/userdata</code>.</li>
+        <li><strong>Replay (dev):</strong> <code>vp run dev</code> registers a free local ACP replay agent (<code>dev-replay-agent.ts</code>) streaming fixtures without paid models.</li>
+        <li><strong>Reusable dev auth:</strong> Put <code>T3CODE_DEV_AUTH_TOKEN=$(openssl rand -hex 32)</code> in gitignored <code>.env</code> for trusted-host dev servers.</li>
+        <li><strong>Forge mirror:</strong> Optional <code>source.tanstack.com/@pingdotgg/t3code</code> mirror uses <code>src</code> CLI (PRs still merge on GitHub).</li>
+        <li><strong>Dev container (<code>.devcontainer/</code>):</strong> Linux CI parity with <code>vp</code>, Rust, <code>gh</code>, and named pnpm/<code>node_modules</code> volumes. Set <code>T3CODE_DEV_ALLOWED_ORIGINS</code> in Codespaces; build prebuilds via <code>devcontainer build --workspace-folder . --push true</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Repository Scripts Standard (<code>docs/internals/17_scripts.md</code>)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">S</span> Effect &amp; <code>effect/cli</code> Rules</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li>Write scripts in TypeScript executed directly by pinned Node (<code>#!/usr/bin/env node</code>) using <code>Command.make</code>, <code>Flag</code>, <code>Argument</code>, and <code>Flag.withSchema</code>.</li>
+        <li>Use <code>@effect/platform-node/NodeServices</code> (<code>FileSystem</code>, <code>Path</code>, <code>ChildProcessSpawner</code>, <code>Config</code>, <code>HttpClient</code>)&mdash;never raw <code>node:fs</code>, <code>node:child_process</code>, or <code>process.env</code>.</li>
+        <li>Use <code>Effect.scoped</code> (e.g., <code>fs.makeTempDirectoryScoped</code>) for automatic cleanup. Exceptions: zero-dep bootstrap shims (<code>install.sh</code>, <code>t3.mjs</code>) and <code>scripts/scenarios/</code>.</li>
+      </ul>
+    </div>
+    <div class="card-dark">
+      <div class="card-title">Testable Script Entrypoint Pattern</div>
+      <pre style="margin:0; border:none; padding:4px 0; background:transparent;"><code>// Export core Effect functions for unit tests
+export const runTask = Effect.fn("Script.runTask")(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const tmp = yield* fs.makeTempDirectoryScoped();
+  // ...
+});
+
+// Guard CLI execution behind import.meta.main
+if (import.meta.main) {
+  Command.run(command, { version: "0.0.0" }).pipe(
+    Effect.provide(NodeServices.layer),
+    NodeRuntime.runMain,
+  );
+}</code></pre>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 9 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 10: TESTING, SCENARIOS & PERF BUDGETS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">09 &bull; Testing &amp; Performance</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Testing Strategy, E2E Scenarios &amp; Performance Budgets</h2>
+  <p class="page-lead">
+    Tests must earn their keep in CI: deterministic event-driven synchronization, high-signal regression coverage, real-app E2E proof scenarios, and strict wire/CPU/memory budgets.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Keep Bar &amp; Deterministic Waiting</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>Proof &ne; permanent test:</strong> Record repro/captures in PRs, but commit a permanent test only if it catches a realistic regression that types/schemas/lint miss AND hits normal users or high-consequence boundaries (security, data loss, stuck runs, protocol, migrations, git/worktrees, perf).</li>
+        <li><strong>Extend before adding:</strong> Prefer table rows in existing suites and pure <code>*.logic.test.ts</code> over expensive <code>*.browser.test.tsx</code>.</li>
+        <li><strong>Disposable browser render:</strong> Use <code>await using screen = await render(&lt;Cmp /&gt;)</code> (enforced by <code>t3code/require-disposable-render</code>).</li>
+        <li><strong>Zero sleeps or polling:</strong> Drain <code>OrchestrationEffectWorkerV2.drain</code>, await persisted events/<code>Deferred</code>, use <code>it.effect</code> (<code>TestClock</code>), and assert via <code>expect.element</code> / <code>vi.waitFor</code>. Five <code>t3code/no-*</code> lint rules ban timeouts, wall-clock deltas, frame waits, and polling loops.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Real-App E2E Scenarios (<code>scripts/scenarios</code>)</div>
+      <pre style="margin:2px 0 5px 0;"><code># Run all scenarios or prove a bug fix (fails on main, passes on head)
+vp run scenarios
+vp run scenarios:prove scripts/scenarios/&lt;name&gt;.e2e.ts \
+  --base main --upload-command "ghdrop upload"</code></pre>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li>Drives the real server + browser (or Simlock iOS simulator) using the free <code>Replay (dev)</code> agent. Seed via <code>t3.project</code>/<code>t3.thread</code> before <code>t3.open(...)</code>; take <code>app.screenshot("label")</code> for base/head visual diff.</li>
+        <li><code>scenarios:prove</code> exit codes: <code>0</code> = proved, <code>1</code> = did not prove, <code>2</code> = app boot failed, <code>3</code> = failed before assertion.</li>
+        <li>Pass extra env vars via <code>T3_SCENARIO_INHERIT_ENV</code>. Run one scenario per checkout at a time.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Performance Regression Suite &amp; Wire Invariants (<code>16_performance-regressions.md</code>)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:22%;">Surface</th>
+        <th style="width:24%;">Command</th>
+        <th style="width:54%;">What It Gates &amp; Key Flags</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Server process</strong></td><td><code>vp run report:server</code></td><td>CPU, wakeups, RSS, heap, first-request latency (<code>scaling</code>, <code>working</code>, <code>--soak</code>, <code>--quick</code>, <code>--stress</code>, <code>--no-agent-scope</code>).</td></tr>
+      <tr><td><strong>Web client</strong></td><td><code>vp run report:client</code></td><td>Headless Chromium loads, sidebar switches, DOM census, <code>--renders</code> (React commits), <code>--trace</code> (CPU profile), <code>--soak</code>, <code>noise</code> A/A floors.</td></tr>
+      <tr><td><strong>Mobile client</strong></td><td><code>vp run mobile:metrics</code></td><td>Simlock iOS / Android emulator taps, <code>scroll-home</code>/<code>fling-home</code>, UI dropped %, <code>--build release</code> (<code>hermesc -O</code>) for soak.</td></tr>
+      <tr><td><strong>Wire &amp; startup</strong></td><td><code>vp run report:wire</code><br/><code>vp run profile:startup</code></td><td>RX+TX HTTP/SSE/WS budgets (<code>TransferBudgetV2</code>, <code>wireEfficiency.test.ts</code>) + 20s startup CPU profiles. Always compare refs via alternating <code>ab &lt;A&gt; &lt;B&gt;</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout amber" style="margin-top: 3px;">
+    <div class="callout-title">Core Performance Invariants</div>
+    Stream live command output through <code>CommandOutputHub</code> (never through <code>turn_item.updated</code>). Omit raw tool/file-change bodies on thread snapshots; use bounded history windows and <code>detach</code> gaps (<code>threadHistoryMerge.ts</code>). On mobile, never use Reanimated <code>withRepeat</code> loops beside heavy content (starves commits under <code>DISABLE_COMMIT_PAUSING_MECHANISM</code>)&mdash;use RN <code>Animated</code> with <code>useNativeDriver: true</code>.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 10 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 11: DESKTOP BUILDS, RELEASES & RELAY OPS ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">10 &bull; Builds &amp; Releases</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Desktop Packaging, Release Runbook &amp; Relay Operations</h2>
+  <p class="page-lead">
+    <code>release.yml</code> orchestrates signed desktop installers, standalone Node SEA CLI archives, npm OIDC publishing, and hosted web aliases in a strict dependency order so self-updating servers never break.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> Local Unsigned Desktop Artifacts</div>
+      <pre style="margin:2px 0 5px 0;"><code>vp run dist:desktop:dmg     # macOS (Xcode CLT + Rust)
+vp run dist:desktop:linux   # AppImage (Rust + libsecret + gtk3/nss)
+vp run dist:desktop:win     # NSIS (Rust + Python 3 + VS C++ + --wsl-runtime)
+# ARM64 Linux:
+vp run dist:desktop:artifact --platform linux --target AppImage --arch arm64</code></pre>
+      <p style="font-size:7.6pt; margin:0;">
+        Windows bundles the server in <code>resources/server.asar</code> (+ unpacked native modules) and embeds the Linux CLI archive as <code>resources/wsl-runtime.tar.gz</code> + SHA-256 sidecar.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge cyan">2</span> Release Channels (<code>release.yml</code>)</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong><code>stable</code>:</strong> Manual dispatch promotes the <em>latest published nightly commit</em> (not <code>main</code> HEAD); pushing a <code>vX.Y.Z</code> tag ships that exact commit. Finalization bumps versions via <code>RELEASE_APP_ID</code>.</li>
+        <li><strong><code>nightly</code>:</strong> Scheduled every 30m (&ge;6h elapsed + new commits). Publishes prerelease, <code>nightly</code> updater/npm dist-tag, <code>nightly.app.t3.codes</code>. Pause via <code>gh variable set PAUSE_NIGHTLY -b true</code>.</li>
+        <li><strong><code>preview</code>:</strong> Default dispatch channel; builds signed draft release only. <strong>Never publish a preview draft or push a test tag.</strong></li>
+        <li><strong><code>preview:mac</code>:</strong> Two-workflow PR build gated by <code>.github/VOUCHED.td</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Critical Release Invariants, Relay &amp; Mobile Operations</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">Subsystem</th>
+        <th style="width:76%;">Operational Invariant &amp; Recovery Procedure</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Release Graph Order</strong></td>
+        <td>Strictly <code>release</code> (CLI archives + <code>SHA256SUMS</code> + desktop installers) &rarr; <code>publish_cli</code> (npm OIDC <code>npm publish --provenance</code> in <code>production</code> env) &rarr; <code>deploy_web</code> (Vercel <code>--skip-domain</code> + alias). Keep exact <code>engines.node</code> for Node SEA (no macOS x64 SEA).</td>
+      </tr>
+      <tr>
+        <td><strong>Update Feed &amp; Rollback</strong></td>
+        <td><strong>Never delete the <code>update-feed</code> release</strong> or regenerate <code>scripts/fixtures/desktop-launch</code>. To pull a bad nightly: delete its release &amp; tag, run <code>gh release delete-asset update-feed nightly.json</code>, and restore npm via <code>npm dist-tag add t3@&lt;last-good&gt; nightly</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>T3 Connect Relay</strong></td>
+        <td><code>deploy-relay.yml</code> deploys Alchemy <code>prod</code> on push to <code>main</code> (label PR <code>relay:preview</code> for <code>pr-&lt;num&gt;</code>). Control tunnel cleanup via <code>RELAY_TUNNEL_CLEANUP_MODE</code> (<code>off</code> | <code>dry-run</code> | <code>enabled</code>); monitor <code>relay.managed_endpoint_reaper.sweep</code> in Axiom.</td>
+      </tr>
+      <tr>
+        <td><strong>Mobile &amp; Signing</strong></td>
+        <td>iOS merges publish OTAs + TestFlight; App Store uses <strong>Mobile EAS Production</strong>. Android mirrors Play Alpha APKs hourly (<code>mobile-android-apk.yml</code>). Signing uses Apple <code>CSC_LINK</code>/<code>APPLE_API_KEY</code>/<code>MACOS_PROVISIONING_PROFILE</code> and Azure Trusted Signing.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 11 of 12</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 12: CONTRIBUTING RULES & TRADEMARK POLICY ==================== -->
+<section class="page">
+  <div class="page-header">
+    <span class="section-tag">11 &bull; Governance &amp; Legal</span>
+    <span>T3 Code Contributor &amp; Extender Handbook</span>
+  </div>
+
+  <h2 class="page-title">Contribution Policy, PR Rules &amp; Trademark Compliance</h2>
+  <p class="page-lead">
+    T3 Code is maintained by a small team bottlenecked on review capacity. Understand what PRs are accepted, how vouched status works, and how to rebrand forks legally under the MIT + Trademark split.
+  </p>
+
+  <div class="grid-2" style="margin-bottom: 6px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">1</span> What Gets Accepted vs. Auto-Closed</div>
+      <p style="font-size:7.7pt; margin:0 0 4px 0;">
+        <strong>Accepted:</strong> Concrete bug fixes (crashes, regressions, real perf issues) hit by daily users, plus triage help (linking duplicates, confirming fixed bugs with version, flagging dead PRs, and adding <code>+1</code>/test notes to existing PRs).
+      </p>
+      <p style="font-size:7.7pt; margin:0;">
+        <strong>Auto-closed (outside team):</strong> New features (except small focused PRs by <code>.github/VOUCHED.td</code> contributors, capped at 3 open), UI overhauls, new providers, architecture/extension overhauls, new SCM providers, different auth methods, and new platforms. Post feature requests in <strong>Ideas discussions</strong>.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge rose">2</span> Enforced PR &amp; Model Rules</div>
+      <ul style="font-size:7.7pt; margin:0;">
+        <li><strong>One problem per PR:</strong> Include contracts, server, clients, tests, and docs for one fix; keep refactors separate.</li>
+        <li><strong>Show it works:</strong> Concrete repro steps, verification, and uploaded screenshots/video (not committed). &ldquo;Tests pass&rdquo; is not evidence.</li>
+        <li><strong>Limits &amp; timers:</strong> Max <strong>3 open PRs</strong> per person (vouched exempt from total cap, still capped at 3 feature PRs). <code>needs-rebase</code> closes after <strong>7 days</strong>; rule-violation notices close after <strong>72 hours</strong> without reply/push.</li>
+        <li><strong>AI model policy:</strong> PRs stating a Gemini or Muse Wonder model wrote code are closed&mdash;<em>except</em> <strong>Gemini 4 Neon</strong> and <strong>Muse Wonder Full</strong>, which are accepted (reviewer-only attribution is fine).</li>
+        <li><strong>Bans:</strong> Automation spam, reviewer harassment, or alt accounts are denounced in <code>VOUCHED.td</code> and auto-closed.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Trademark &amp; Branding Policy for Forks (<code>TRADEMARK.md</code>)</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width:25%;">Policy Area</th>
+        <th style="width:75%;">Binding Requirement (MIT Covers Source Code Only)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Protected Marks</strong></td>
+        <td>T3 Tools, Inc. owns <strong>T3 Code</strong>, <strong>T3 Connect</strong>, <strong>T3 Tools</strong>, the <strong>T3</strong> wordmark, logos, app icons (<code>assets/</code>, <code>T3Wordmark</code>), trade dress, and official domains/listings.</td>
+      </tr>
+      <tr>
+        <td><strong>Fork &amp; Distribution Rules</strong></td>
+        <td>You may fork, modify, self-host, and redistribute MIT source code, but any published fork/build/site/package must: (1) <strong>replace all T3 branding</strong> with your own, (2) <strong>prominently state it is unofficial</strong> and unaffiliated with T3 Tools, Inc., and (3) limit references to truthful plain-text attribution (e.g., &ldquo;An unofficial fork based on the T3 Code source code&rdquo;).</td>
+      </tr>
+      <tr>
+        <td><strong>Official Channels</strong></td>
+        <td>Web: <code>t3.codes</code>, <code>app.t3.codes</code> &bull; Repo: <code>github.com/pingdotgg/t3code</code> &bull; CLI: <code>t3</code> on npm &bull; Mobile: iOS App Store &amp; Google Play. Impersonation is actively enforced (<code>legal@t3.tools</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top: 4px;">
+    <div class="callout-title">Pre-Push Contributor Checklist</div>
+    Before opening a PR: confirm every touched transport handler only decodes, calls one service, and maps errors; run <code>vp run check:changed</code> (format, lint, knip, i18n, typecheck, React Compiler coverage, nearby tests); verify every lint-disable directive includes a <code>-- &lt;reason&gt;</code>; and attach concrete verification proof.
+  </div>
+
+  <div class="page-footer">
+    <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
+    <span class="page-num">Page 12 of 12</span>
+  </div>
+</section>
+
+</body>
+</html>
