@@ -54,7 +54,7 @@
 
   <h2 class="page-title">Structural Maps vs. Semantic Metal Detectors</h2>
   <p class="page-lead" style="margin-bottom:9px;">
-    Tools like <code>ripgrep</code>, AST parsers, and knowledge graphs give your agent <strong>structural memory</strong>—they know how explicitly linked pieces connect. <strong>Semantic vector memory</strong> adds the missing half: instant recall by <em>meaning</em>, even when your query shares zero words with the note you wrote six months ago.
+    Keyword search and file links give your AI <strong>exact-match memory</strong>&mdash;great when you remember the exact filename or word. <strong>Vector memory</strong> adds the missing half: finding the right note by <em>meaning</em>, even if you phrase your question completely differently from what you wrote months ago.
   </p>
 
   <h3 style="margin:5px 0 3px 0;">Quick Navigation</h3>
@@ -301,7 +301,7 @@
 
   <h2 class="page-title">RAG Workbench &amp; MCP Retrieval Inspector: UI Tour</h2>
   <p class="page-lead">
-    Before wiring a vector store into your coding agent, always test it in the <strong>MCP Inspector</strong> (<code>mcp dev memory_server.py</code>). Seeing chunk boundaries, cosine similarity scores, and BM25 rank boosts side by side turns retrieval tuning from guesswork into a 5-minute visual check.
+    Before connecting a memory search tool to your AI assistant, test it first in the <strong>MCP Inspector</strong> (<code style="white-space:nowrap;">mcp dev memory_server.py</code>). Seeing matched passages and relevance scores side by side turns search tuning into a quick 5-minute visual check.
   </p>
 
   <!-- Annotated Dark-Mode MCP & RAG Inspector Mockup -->
@@ -397,7 +397,7 @@
   <div class="grid-2" style="gap:7px 14px; font-size:8.55pt;">
     <div><span class="callout-pin">1</span> <strong>Granular MCP Tool Surface:</strong> Keep read-only <code>search_vault</code> separate from write tools (<code>store_memory</code>, <code>reindex_vault</code>) so you can grant safe search-only permissions whenever desired.</div>
     <div><span class="callout-pin">2</span> <strong>Model &amp; Metric Lock Banner:</strong> Confirms the active embedder, vector dimension (<code>768d</code>), and <code>cosine</code> space so you immediately spot mismatched index configurations.</div>
-    <div><span class="callout-pin">3</span> <strong>Scoped Query + <code>where</code> Pre-Filter:</strong> Combine natural language, exact error codes, and metadata filters (<code>{"area": "infra"}</code>) to eliminate cross-project noise before ranking.</div>
+    <div><span class="callout-pin">3</span> <strong>Scoped Query + <code>where</code> Pre-Filter:</strong> Combine natural language, exact error codes, and metadata filters (<code style="white-space:nowrap;">{"area": "infra"}</code>) to eliminate cross-project noise before ranking.</div>
     <div><span class="callout-pin">4</span> <strong>Provenance Breadcrumb &amp; Hash:</strong> Shows file path, Markdown heading chain, token count (<code>318 tok</code>), and deterministic SHA-256 ID for click-through verification.</div>
     <div><span class="callout-pin">5</span> <strong>Dense Cosine Similarity (<code>1 - dist</code>):</strong> Captures semantic paraphrase closeness (<em>"2am row loss"</em> &rarr; <em>"02:14 UTC deploy... 40k customer rows"</em>) at <code>0.89</code>.</div>
     <div><span class="callout-pin">6</span> <strong>Lexical BM25 Boost + RRF Rank:</strong> Locks onto exact literal strings like <code>ERR_CONN_RESET_9</code> (which pure vectors blur with <code>_8</code>) and fuses both lists via Reciprocal Rank Fusion.</div>
