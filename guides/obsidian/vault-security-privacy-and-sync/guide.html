@@ -54,7 +54,7 @@
 
   <h2 class="page-title">Why Personal Vaults Need Stronger Boundaries Than Code</h2>
   <p class="page-lead">
-    A software repository expects every file to be read by compilers, coworkers, and cloud coding agents. A personal Obsidian vault is fundamentally different: it mixes intimate journals, medical and tax records, unvetted articles clipped from the open web, plugin API keys, and active work research inside one plain-text folder tree.
+    A work code folder is meant to be shared with teammates and AI tools. A personal Obsidian vault is very different: it often mixes private journals, medical or tax notes, saved web articles, and active work projects inside the exact same folder.
   </p>
 
   <h3>Quick Navigation</h3>
@@ -75,7 +75,7 @@
 
   <h3>Core Mental Model: Never Rely on Polite Prompts for Access Control</h3>
   <p style="font-size:8.85pt;">
-    Telling an AI agent in <code>CLAUDE.md</code> or <code>AGENTS.md</code> <em>&ldquo;please do not read my <code>Journal/</code> folder&rdquo;</em> is a workflow hint, not a security boundary. A broad <code>ripgrep</code> search, a recursive glob, or a malicious instruction hidden inside a clipped blog post will sweep right past polite prose rules. True vault safety comes from <strong>filesystem-enforced trust zones</strong> where each tool only sees the exact subfolders its job requires.
+    Writing <em>&ldquo;please do not read my <code>Journal/</code> folder&rdquo;</em> in a prompt is a polite request, not a real lock. A broad search or a hidden instruction inside a clipped web article can slip right past it. Real privacy comes from <strong>folder-level boundaries</strong> where each AI tool is physically allowed to see only the exact subfolders it needs.
   </p>
 
   <h3>Architecture: The 4 Concentric Vault Trust Zones</h3>
@@ -218,16 +218,16 @@
 
   <h2 class="page-title">Annotated Tour: Vault Security &amp; Sync Control Plane</h2>
   <p class="page-lead" style="margin-bottom:8px;">
-    A hardened Obsidian setup coordinates three control surfaces side by side: scoped directory arguments in Claude Desktop, workspace file-access and review policies in Antigravity, and sync/snapshot exclusions inside Obsidian Settings.
+    A safe Obsidian setup coordinates three simple controls side by side: which folders Claude Desktop is allowed to open, which workspace rules Antigravity follows, and which scratch files stay out of Obsidian Sync.
   </p>
 
   <div class="ui-window" style="margin-bottom:9px;">
-    <div class="ui-topbar">
-      <div class="ui-dots">
+    <div class="ui-topbar" style="padding:5.5px 9px; gap:6px;">
+      <div class="ui-dots" style="white-space:nowrap;">
         <span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span>
-        <strong style="margin-left:8px; color:#fda4af; font-size:7.9pt;">VAULT GOVERNANCE CONTROL PLANE &mdash; CLAUDE DESKTOP &bull; ANTIGRAVITY &bull; OBSIDIAN SYNC</strong>
+        <strong style="margin-left:6px; color:#fda4af; font-size:7.1pt;">VAULT CONTROL PLANE &mdash; CLAUDE &bull; ANTIGRAVITY &bull; SYNC</strong>
       </div>
-      <span style="color:#34d399; font-weight:700; font-size:7.4pt;">AES-256 E2EE + SCOPED ROOTS ACTIVE</span>
+      <span style="color:#34d399; font-weight:700; font-size:6.8pt; white-space:nowrap;">AES-256 E2EE + SCOPED ROOTS</span>
     </div>
 
     <div style="display:grid; grid-template-columns:1.08fr 1.05fr 0.95fr; gap:0; border-top:1px solid #3f1020;">
@@ -317,10 +317,10 @@
       <strong><span class="callout-pin" style="margin-right:4px;">1</span> Explicit Subfolder Allowlist:</strong> Pass only <code>02-Canon</code> and <code>03-Agent-Out</code> in <code>claude_desktop_config.json</code>&mdash;never pass the parent <code>~/Vault</code> directory.
     </div>
     <div class="card" style="padding:6.5px 9px;">
-      <strong><span class="callout-pin" style="margin-right:4px;">2</span> Unmounted Private &amp; Quarantine Zones:</strong> Because <code>00-Private/</code> is omitted from server <code>args</code>, the MCP filesystem server rejects every read or <code>../</code> traversal attempt.
+      <strong><span class="callout-pin" style="margin-right:4px;">2</span> Unmounted Private &amp; Quarantine Zones:</strong> Because <code style="white-space:nowrap;">00-Private/</code> is omitted from server <code>args</code>, the MCP filesystem server rejects every read or <code>../</code> traversal attempt.
     </div>
     <div class="card" style="padding:6.5px 9px;">
-      <strong><span class="callout-pin" style="margin-right:4px;">3</span> Subfolder-Scoped IDE Workspace:</strong> Open <code>~/Vault/02-Canon</code> (rather than the top-level vault) as your Antigravity workspace when running research or refactoring sessions.
+      <strong><span class="callout-pin" style="margin-right:4px;">3</span> Subfolder-Scoped IDE Workspace:</strong> Open <code style="white-space:nowrap;">~/Vault/02-Canon</code> (rather than the top-level vault) as your Antigravity workspace when running research or refactoring sessions.
     </div>
     <div class="card" style="padding:6.5px 9px;">
       <strong><span class="callout-pin" style="margin-right:4px;">4</span> Workspace-Only File Access &amp; Secret Deny:</strong> Restrict agent file reads strictly to the active workspace and deny <code>.obsidian/plugins/*/data.json</code> credential stores.
