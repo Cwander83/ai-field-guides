@@ -54,7 +54,7 @@
 
   <h2 class="page-title">The Stateful Edge Shift: One Durable Object Per Agent</h2>
   <p class="page-lead">
-    Traditional stateless serverless functions forget everything between HTTP calls, forcing teams to stitch together Redis, Postgres, queues, and WebSocket brokers. Cloudflare&rsquo;s <strong>Agents SDK</strong> (<code>agents</code>) flips the model: each agent instance is a single-threaded <strong>Durable Object</strong> with its own embedded SQLite database, hibernatable WebSockets, and alarm scheduler running close to the user.
+    Ordinary serverless functions have short-term memory loss&mdash;they forget everything the moment a request ends, forcing you to juggle separate databases, queues, and sockets. Cloudflare&rsquo;s <strong>Agents SDK</strong> (<code>agents</code>) gives each AI agent its own mini-computer on the edge (a <strong>Durable Object</strong>) with built-in SQLite memory, live WebSockets, and scheduled alarms.
   </p>
 
   <h3>Quick Navigation</h3>
@@ -271,7 +271,7 @@
 
   <h2 class="page-title">Annotated Workspace Tour: Wrangler Dev, DO SQLite &amp; AI Gateway</h2>
   <p class="page-lead">
-    Developing edge agents locally mirrors production: <code>wrangler dev</code> runs your Worker, Durable Object SQLite database, and hibernatable WebSockets in Miniflare while forwarding model calls through your live AI Gateway for real-time cost, cache, and guardrail telemetry.
+    Testing your edge agent on your laptop works just like production: running <code>wrangler dev</code> spins up your agent, its built-in SQLite memory, and live connections locally while routing AI calls through AI Gateway so you can watch costs and caching in real time.
   </p>
 
   <!-- 7-Control Mock HUD -->
@@ -373,7 +373,7 @@
           <div style="font-family:monospace; font-size:6.4pt; color:#cbd5e1; line-height:1.36;">
             <div>1. Primary: <code>anthropic/claude-sonnet-4-5</code> (BYOK)</div>
             <div>2. Fallback (429/5xx): <code>openai/gpt-5.2</code> (Unified)</div>
-            <div>3. Fast/Cheap: <code>workers-ai/@cf/meta/llama-3.3-70b</code></div>
+            <div>3. Fast/Cheap: <code style="white-space:nowrap;">@cf/meta/llama-3.3-70b</code></div>
           </div>
         </div>
 

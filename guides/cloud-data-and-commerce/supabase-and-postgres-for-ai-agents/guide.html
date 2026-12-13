@@ -54,7 +54,7 @@
 
   <h2 class="page-title">Why Postgres + Supabase Wins for Production AI Agents</h2>
   <p class="page-lead">
-    Early AI prototypes glued together a vector database, a Redis queue, a document store, and custom auth middleware&mdash;creating sync drift and multi-tenant data leaks. Modern agent backends consolidate memory, retrieval, permissions, and async execution onto a single <strong>PostgreSQL</strong> engine powered by Supabase.
+    Early AI apps stitched together a separate vector database, job queue, document store, and custom login layer&mdash;which meant constant sync bugs and accidental data leaks. With <strong>Supabase</strong>, you can run agent memory, hybrid search, strict per-user permissions, and background jobs inside one reliable <strong>PostgreSQL</strong> database.
   </p>
 
   <h3>Quick Navigation</h3>
@@ -244,7 +244,7 @@
 
   <h2 class="page-title">Command Center HUD: Supabase Studio, RLS Inspector &amp; MCP</h2>
   <p class="page-lead">
-    Before giving an AI agent access to your database, master these seven high-leverage controls spanning Supabase Studio&rsquo;s SQL/RLS workspace, Security Advisors, and live Supabase MCP audit logs.
+    Before handing an AI agent the keys to your database, get comfortable with these seven safety controls across Supabase Studio&rsquo;s SQL &amp; permissions inspector, Security Advisors, and live MCP audit logs.
   </p>
 
   <!-- MOCK UI WINDOW -->
@@ -286,11 +286,11 @@
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; font-size:6.5pt;">
             <div style="background:#072520; border:1px solid #10b981; border-radius:4px; padding:4px 6px;">
               <div style="color:#6ee7b7; font-weight:700;">SELECT &bull; TO authenticated</div>
-              <div style="color:#cbd5e1;"><code>org_id = (select private.current_org_id())</code></div>
+              <div style="color:#cbd5e1; font-family:'SF Mono',Menlo,monospace; font-size:5.9pt; margin-top:2px;">org_id = (select private.current_org_id())</div>
             </div>
             <div style="background:#0d2536; border:1px solid #0284c7; border-radius:4px; padding:4px 6px;">
               <div style="color:#7dd3fc; font-weight:700;">INSERT &bull; WITH CHECK</div>
-              <div style="color:#cbd5e1;"><code>owner_id = (select auth.uid())</code></div>
+              <div style="color:#cbd5e1; font-family:'SF Mono',Menlo,monospace; font-size:5.9pt; margin-top:2px;">owner_id = (select auth.uid())</div>
             </div>
           </div>
         </div>
@@ -306,7 +306,7 @@
           <div style="font-family:'SF Mono',Menlo,monospace; font-size:6.3pt; color:#cbd5e1; line-height:1.42;">
             <div><span style="color:#3ecf8e;">14:22:09</span> <code>get_advisors(security)</code> &rarr; 0 critical</div>
             <div><span style="color:#38bdf8;">14:22:18</span> <code>apply_migration</code> &rarr; <span style="color:#fca5a5;">BLOCKED (read_only)</span></div>
-            <div><span style="color:#3ecf8e;">14:23:04</span> <code>create_branch</code> &rarr; <code>feat/rls-hybrid-rag</code></div>
+            <div><span style="color:#3ecf8e;">14:23:04</span> <code>create_branch</code> &rarr; <code style="white-space:nowrap;">feat/rls-rag</code></div>
             <div><span style="color:#3ecf8e;">14:24:11</span> <code>generate_typescript_types</code> &rarr; 200 OK</div>
           </div>
         </div>
@@ -334,7 +334,7 @@
       <p style="margin-bottom:0;"><span class="callout-pin" style="margin-right:4px;">4</span><strong>Role Impersonation Runner:</strong> Tests SQL/RPC queries as a specific <code>authenticated</code> user JWT rather than Postgres superuser.</p>
     </div>
     <div class="card" style="padding:7px 10px;">
-      <p style="margin-bottom:4px;"><span class="callout-pin" style="margin-right:4px;">5</span><strong>RLS Policy Inspector:</strong> Audits every command (<code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>) to verify explicit <code>TO authenticated</code> clauses.</p>
+      <p style="margin-bottom:4px;"><span class="callout-pin" style="margin-right:4px;">5</span><strong>RLS Policy Inspector:</strong> Audits every command (<code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>) to verify explicit <code style="white-space:nowrap;">TO authenticated</code> clauses.</p>
       <p style="margin-bottom:4px;"><span class="callout-pin" style="margin-right:4px;">6</span><strong>MCP &amp; Edge Logs (<code>query_logs</code>):</strong> Lets you (or a debugging agent) run read-only SQL over 24 hours of Edge Function and Auth traces.</p>
       <p style="margin-bottom:0;"><span class="callout-pin" style="margin-right:4px;">7</span><strong>Supavisor &amp; Queue Telemetry:</strong> Monitors Transaction Pooler saturation (port <code>6543</code>) and <code>pgmq</code> embedding worker backlogs.</p>
     </div>
