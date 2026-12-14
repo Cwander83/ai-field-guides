@@ -54,7 +54,7 @@
 
   <h2 class="page-title">Solving Context Window Bloat Forever</h2>
   <p class="page-lead">
-    Pasting giant SOP manuals into every system prompt wastes thousands of tokens and dilutes Claude&rsquo;s attention. Anthropic&rsquo;s <strong>3-Tier Progressive Disclosure</strong> lets Claude keep 100+ specialized skills on standby at a ~50-token idle cost&mdash;opening full instructions and scripts only when needed.
+    Pasting giant instruction manuals into every chat slows Claude down and makes it forget important details. <strong>Claude Skills</strong> work like a tidy bookshelf: Claude keeps over 100 playbooks ready on standby at almost zero cost, pulling a guide off the shelf only when a task actually needs it.
   </p>
 
   <h3>Quick Navigation</h3>
@@ -239,7 +239,7 @@ ls -la .claude/skills/pr-audit/SKILL.md     # Inside Claude Code, run /skills or
 
   <h2 class="page-title">Annotated Tour: Claude Skills Studio &amp; Folder Tree</h2>
   <p class="page-lead" style="margin-bottom:8px;">
-    Whether a skill is uploaded as a <code>.zip</code> in Claude.ai or placed inside <code>.claude/skills/</code> in Claude Code, the exact same runtime handshake unfolds: toggle capabilities, match YAML frontmatter, read <code>SKILL.md</code>, and execute scripts.
+    Whether you upload a <code>.zip</code> skill in Claude.ai or drop a folder into <code>.claude/skills/</code>, Claude follows the same simple flow: spot the matching skill, open its instructions, and run any built-in checks.
   </p>
 
   <div class="ui-window" style="margin-bottom:8px;">
@@ -288,13 +288,13 @@ ls -la .claude/skills/pr-audit/SKILL.md     # Inside Claude Code, run /skills or
           <strong>User:</strong> &ldquo;Turn <code>Q3_pipeline.csv</code> into a 6-slide board review deck using our Acme brand system.&rdquo;
         </div>
         <div style="background:#1c0f2b; border-left:3px solid #fbbf24; padding:4px 7px; margin-bottom:4px; font-size:7.05pt;">
-          <span class="callout-pin">5</span> <strong style="color:#fde68a;">Level 1 &rarr; 2 Match:</strong> Loaded <code>brand-deck/SKILL.md</code> (168 lines) + built-in <code>pptx/SKILL.md</code>
+          <span class="callout-pin">5</span> <strong style="color:#fde68a;">Level 1 &rarr; 2:</strong> Loaded <code style="white-space:nowrap;">brand-deck/SKILL.md</code> (168 lines) + <code style="white-space:nowrap;">pptx/SKILL.md</code>
         </div>
         <div style="background:#1c0f2b; border-left:3px solid #c084fc; padding:4px 7px; margin-bottom:4px; font-size:7.05pt;">
-          <strong style="color:#e9d5ff;">Selective Read:</strong> Opened <code>references/chart-tokens.md</code> (skipped 3 unused reference guides)
+          <strong style="color:#e9d5ff;">Selective Read:</strong> Opened <code style="white-space:nowrap;">chart-tokens.md</code> (skipped 3 unused guides)
         </div>
         <div style="background:#0d2420; border-left:3px solid #34d399; padding:4px 7px; font-size:7.05pt;">
-          <span class="callout-pin">7</span> <strong style="color:#6ee7b7;">Sandbox Exec:</strong> <code>python3 scripts/validate_deck.py Q3_Board.pptx</code> &rarr; <strong>PASS (0 contrast/margin errors)</strong>
+          <span class="callout-pin">7</span> <strong style="color:#6ee7b7;">Sandbox Exec:</strong> <code style="white-space:nowrap;">validate_deck.py</code> on <code style="white-space:nowrap;">Q3_Board.pptx</code> &rarr; <strong>PASS (0 errors)</strong>
         </div>
       </div>
 
@@ -326,7 +326,7 @@ ls -la .claude/skills/pr-audit/SKILL.md     # Inside Claude Code, run /skills or
       <strong><span class="callout-pin">3</span> <code>skill-creator</code> Meta-Skill:</strong> Interactive builder skill that interviews you, drafts sharp YAML triggers, scaffolds helper scripts, runs benchmark prompts, and exports clean <code>.zip</code> bundles.
     </div>
     <div class="card" style="padding:6.5px 10px; font-size:8pt;">
-      <strong><span class="callout-pin">4</span> Upload a Skill (<code>.zip</code>) Control:</strong> Under <code>Customize &rarr; Skills</code> (<code>+</code> &rarr; <code>+ Create skill</code>), accepts zipped skill folders wrapping <code>SKILL.md</code> and validates YAML immediately.
+      <strong><span class="callout-pin">4</span> Upload a Skill (<code>.zip</code>) Control:</strong> Under <code style="white-space:nowrap;">Customize &rarr; Skills</code> (<code>+</code> &rarr; <code>+ Create skill</code>), accepts zipped skill folders wrapping <code>SKILL.md</code> and validates YAML immediately.
     </div>
     <div class="card" style="padding:6.5px 10px; font-size:8pt;">
       <strong><span class="callout-pin">5</span> Transparent Multi-Skill Trigger Trace:</strong> Shows exactly which skill descriptions matched your prompt and confirms when Claude transitions from Level 1 metadata to reading Level 2 <code>SKILL.md</code>.

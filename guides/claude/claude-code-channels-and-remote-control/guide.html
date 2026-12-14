@@ -54,7 +54,7 @@
 
   <h2 class="page-title">From Desk-Bound Terminals to Continuous Cross-Device Flow</h2>
   <p class="page-lead">
-    Traditional coding agents freeze the moment you walk away from your keyboard or wait for an engineer to notice a broken build manually. Anthropic&rsquo;s <strong>Channels</strong>, <strong>Remote Control</strong>, and cross-device <strong>Dispatch</strong> architecture eliminate that bottleneck by wiring live external signals and mobile viewports straight into your active workspace.
+    Most coding assistants freeze the second you step away from your desk. <strong>Channels</strong>, <strong>Remote Control</strong>, and <strong>Dispatch</strong> keep work moving wherever you are&mdash;sending live alerts straight into Claude and letting you review or approve fixes right from your phone.
   </p>
 
   <h3>Quick Navigation</h3>
@@ -239,7 +239,7 @@ claude remote-control --name "Checkout API Ops" --spawn worktree --capacity 8</c
 
   <h2 class="page-title">Annotated Tour: Inside a Channels &amp; Remote Control Bridge</h2>
   <p class="page-lead" style="margin-bottom:7px;">
-    When you combine an active Channel server with Remote Control, your local terminal handles repository reads, isolated Git worktrees, and test execution while syncing every prompt and approval cleanly to your phone.
+    When you pair a live Channel with Remote Control, your computer quietly runs the code and tests in a safe sandbox while your phone lets you check progress and tap Approve from anywhere.
   </p>
 
   <div class="ui-window" style="margin-bottom:8px;">
@@ -270,7 +270,7 @@ claude remote-control --name "Checkout API Ops" --spawn worktree --capacity 8</c
               <strong style="color:#fdba74;">Inbound Webhook Tag <span class="callout-pin">2</span></strong>
               <span style="color:#a8a29e; font-size:6.3pt;">14:12:04</span>
             </div>
-            <span style="color:#ffedd5;"><code>&lt;channel source="ci-webhook" pr="482" sev="high"&gt;</code><br/>GitHub Actions job <code>test_stripe_webhook</code> failed on <code>main</code>; Sentry alert #S-914 linked.</span>
+            <span style="color:#ffedd5;"><span style="font-family:monospace; color:#fdba74;">&lt;channel source="ci-webhook" pr="482" sev="high"&gt;</span><br/>GitHub Actions job <code>test_stripe_webhook</code> failed on <code>main</code>; Sentry alert #S-914 linked.</span>
           </div>
 
           <div class="ui-card" style="margin-bottom:5px; background:#1c1008; border-color:#ea580c;">
@@ -285,7 +285,7 @@ claude remote-control --name "Checkout API Ops" --spawn worktree --capacity 8</c
         </div>
 
         <div style="background:#23130a; border:1px solid #9a3412; border-radius:6px; padding:4.5px 7px; margin-top:5px; font-size:6.65pt; color:#fed7aa;">
-          CLI Active: <code>claude --channels plugin:telegram@claude-plugins-official --rc</code>
+          CLI Active: <code style="white-space:nowrap; font-size:6.2pt;">claude --channels plugin:telegram --rc</code>
         </div>
       </div>
 
@@ -312,7 +312,7 @@ claude remote-control --name "Checkout API Ops" --spawn worktree --capacity 8</c
             <span style="font-size:6.25pt; color:#fb923c; font-weight:700; white-space:nowrap;">claude/channel/permission</span>
           </div>
           <div style="background:#120a05; border:1px solid #7c2d12; border-radius:5px; padding:4.5px 6px; font-size:6.6pt; color:#ffedd5;">
-            <strong>Approval Prompt Relayed:</strong> Run <code>git push origin fix/ci-482</code> &amp; post PR comment?<br/>
+            <strong>Approval Prompt:</strong> Run <code style="white-space:nowrap;">git push origin fix/ci-482</code> &amp; post PR comment?<br/>
             <span style="color:#6ee7b7; font-weight:700;">[Allow Once]</span> &nbsp; <span style="color:#fda4af; font-weight:700;">[Deny]</span> &nbsp;&bull;&nbsp; Synced across Telegram &amp; iOS App
           </div>
           <div style="background:#120a05; border:1px solid #065f46; border-radius:5px; padding:4px 6px; font-size:6.55pt; color:#a7f3d0;">
@@ -341,7 +341,7 @@ claude remote-control --name "Checkout API Ops" --spawn worktree --capacity 8</c
       <span class="callout-pin">5</span> <strong>Synced Mobile &amp; Web Viewport:</strong> Open the <code>Code</code> tab on iOS/Android or <code>claude.ai/code</code> via QR scan to read diffs, steer tasks, or attach photos.
     </div>
     <div class="card" style="padding:6px 9px;">
-      <span class="callout-pin">6</span> <strong>Worktree &amp; OS Sandbox Isolation:</strong> Combines <code>--spawn worktree</code> with <code>sandbox.enabled: true</code> so remote edits stay bounded away from host secrets.
+      <span class="callout-pin">6</span> <strong>Worktree &amp; OS Sandbox Isolation:</strong> Combines <code style="white-space:nowrap;">--spawn worktree</code> with <code>sandbox.enabled: true</code> so remote edits stay bounded away from host secrets.
     </div>
   </div>
   <div class="card-warm" style="padding:6px 10px; margin-top:6px; font-size:7.9pt;">

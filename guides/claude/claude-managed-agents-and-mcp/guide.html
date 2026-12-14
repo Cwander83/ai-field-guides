@@ -54,7 +54,7 @@
 
   <h2 class="page-title">Decoupling the Agent Brain From the Hands</h2>
   <p class="page-lead">
-    Traditional agent scripts tangle LLM reasoning, state persistence, untrusted shell commands, and raw API keys inside one brittle process. <strong>Claude Managed Agents</strong> separate the stateful reasoning loop (&ldquo;brain&rdquo;) from disposable execution containers and authenticated remote <code>/mcp</code> connectors (&ldquo;hands&rdquo;).
+    Homegrown AI scripts often mash thinking, memory, computer commands, and secret passwords into one fragile program. <strong>Claude Managed Agents</strong> keep those jobs safely separated: a durable &ldquo;brain&rdquo; plans the work, while locked sandboxes and permission-checked <code>/mcp</code> connectors act as the &ldquo;hands.&rdquo;
   </p>
 
   <h3>Quick Navigation</h3>
@@ -245,13 +245,13 @@
 <!-- ==================== PAGE 4: ANNOTATED CONTROL PLANE & CONNECTOR UI ==================== -->
 <section class="page">
   <div class="page-header">
-    <span class="section-tag">03 &bull; Annotated Control Plane &amp; Connector Tour</span>
-    <span>Remote /mcp Registry, cma-server Health, OAuth Vault &amp; Scope Gates</span>
+    <span class="section-tag">03 &bull; Control Plane &amp; Connector Tour</span>
+    <span>Remote /mcp Registry, cma-server, Vault &amp; Scope Gates</span>
   </div>
 
   <h2 class="page-title">Annotated Tour: Connectors, Vaults &amp; Session Monitor</h2>
   <p class="page-lead" style="margin-bottom:8px;">
-    Whether you register connectors in Claude Settings or orchestrate headless sessions via <code>cma-server</code>, four unified panels govern every run: the Remote <code>/mcp</code> registry, live session loop telemetry, the OAuth Vault broker, and per-tool read/write gates.
+    Whether you turn on connectors in Claude Settings or run cloud sessions via <code>cma-server</code>, four simple panels keep every run safe: your app registry, live session health, a locked password vault, and approval gates.
   </p>
 
   <div class="ui-window" style="margin-bottom:8px;">
@@ -297,16 +297,16 @@
       <div style="padding:8px 10px; border-right:1px solid #0e3754; background:#04111c;">
         <div style="font-size:7pt; font-weight:800; color:#38bdf8; letter-spacing:0.05em; margin-bottom:5px;">cma-server SESSION HEALTH &bull; TRACE</div>
         <div style="background:#092438; border-radius:6px; padding:5px 7px; margin-bottom:5px; font-size:7.1pt; color:#f8fafc;">
-          <strong>Session <code>sess_88a4</code>:</strong> Provider <code>Vertex AI (Claude Sonnet)</code> <span class="callout-pin">4</span> &bull; Turn 4/20 &bull; <span style="color:#34d399;">212ms DB</span>
+          <strong>Session <code>sess_88a4</code>:</strong> <code style="white-space:nowrap;">Vertex AI (Sonnet)</code> <span class="callout-pin">4</span> &bull; Turn 4/20 &bull; <span style="color:#34d399;">212ms DB</span>
         </div>
         <div style="background:#071c2c; border-left:3px solid #38bdf8; padding:4px 7px; margin-bottom:4px; font-size:7pt;">
           <span class="callout-pin">5</span> <strong style="color:#7dd3fc;">Sandbox Container:</strong> <code>env_py312_locked</code> ran <code>pytest</code> &bull; Egress: <code>DENY_ALL</code>
         </div>
         <div style="background:#071c2c; border-left:3px solid #fbbf24; padding:4px 7px; margin-bottom:4px; font-size:7pt;">
-          <strong style="color:#fde68a;">Vault Proxy Call:</strong> <code>github-prod.get_pull_request</code> &rarr; <strong>200 OK</strong> (token injected)
+          <strong style="color:#fde68a;">Vault Proxy:</strong> <code style="white-space:nowrap;">github.get_pull_request</code> &rarr; <strong>200 OK</strong> (token injected)
         </div>
         <div style="background:#260c14; border-left:3px solid #e11d48; padding:4px 7px; font-size:7pt;">
-          <span class="callout-pin">6</span> <strong style="color:#fda4af;">Write Gate Pause:</strong> <code>github-prod.merge_pr</code> awaits human approval
+          <span class="callout-pin">6</span> <strong style="color:#fda4af;">Write Gate:</strong> <code style="white-space:nowrap;">github.merge_pr</code> awaits human approval
         </div>
       </div>
 
@@ -344,7 +344,7 @@
       <strong><span class="callout-pin">3</span> OAuth Vault Token Broker:</strong> Holds user OAuth refresh tokens and service keys outside the model context and injects headers server-side at egress.
     </div>
     <div class="card" style="padding:6px 10px; font-size:7.95pt;">
-      <strong><span class="callout-pin">4</span> Model Provider Router:</strong> Routes inference from <code>cma-server</code> to Anthropic API, Amazon Bedrock, Google Cloud Vertex, or Microsoft Foundry per policy.
+      <strong><span class="callout-pin">4</span> Model Provider Router:</strong> Routes inference from <code style="white-space:nowrap;">cma-server</code> to Anthropic API, Amazon Bedrock, Google Cloud Vertex, or Microsoft Foundry per policy.
     </div>
     <div class="card" style="padding:6px 10px; font-size:7.95pt;">
       <strong><span class="callout-pin">5</span> Sandbox Egress Policy:</strong> Confines <code>bash</code> and file tools to disposable containers with explicit <code>allowed_hosts</code>&mdash;blocking arbitrary data exfiltration.
