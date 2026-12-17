@@ -445,7 +445,7 @@
 
   <h2 class="page-title">How Remote MCP Servers Enforce OAuth 2.1</h2>
   <p class="page-lead">
-    The Model Context Protocol standardizes remote HTTP authentication on an <strong>OAuth 2.1 profile</strong>. The MCP server acts strictly as an <em>OAuth Resource Server</em>: it never handles passwords, never runs login UIs, and delegates token issuance to an external Authorization Server (AS).
+    Just like a nightclub bouncer checking an ID wristband without ever seeing your house keys, the Model Context Protocol puts a clear wall between passwords and tool access: the MCP server checks short-lived passes issued by a dedicated sign-in server.
   </p>
 
   <div class="figure-box">
@@ -495,13 +495,13 @@
 
   <div class="grid-2" style="margin-top:4px;">
     <div class="card-tint">
-      <div class="card-title">MCP 2026-07-28: CIMD Standard &amp; DCR Deprecation</div>
-      <p style="font-size:7.9pt; margin:0;">MCP <strong>2026-07-28</strong> formally deprecates <strong>DCR</strong> (earliest removal <code>2027-07-28</code>) in favor of <strong>CIMD</strong> (<code>draft-03</code>), where a client hosts static JSON at its HTTPS <code>client_id</code> URL. Guard CIMD fetches against SSRF, pin <code>redirect_uris</code>, and adopt stable <code>ext-auth</code> extensions (<strong>ID-JAG</strong> &amp; <strong>Client Credentials</strong>).</p>
+      <div class="card-title">MCP 2026-07-28: CIMD, RFC 9207 &amp; DCR Deprecation</div>
+      <p style="font-size:7.9pt; margin:0;">MCP <strong>2026-07-28</strong> formally deprecates <strong>DCR</strong> (earliest removal <code>2027-07-28</code>) in favor of <strong>CIMD</strong> (<code>draft-03</code>) URL metadata. Auth servers also return <code>iss</code> per <strong>RFC 9207</strong> (clients validate before code exchange), plus SSRF guards and stable <code>ext-auth</code> (<strong>ID-JAG</strong> &amp; <strong>Client Credentials</strong>).</p>
     </div>
     <div class="card-crimson">
       <div class="card-title">Mandatory Security Invariants</div>
       <ul style="font-size:7.9pt; margin:0; padding-left:15px;">
-        <li><strong>PKCE S256 only</strong>&mdash;reject <code>plain</code> and un-PKCE'd flows.</li>
+        <li><strong>PKCE S256 &amp; RFC 9207 <code>iss</code></strong>&mdash;reject <code>plain</code> or unverified redirects.</li>
         <li><strong>Strict <code>aud</code> match</strong>&mdash;reject tokens minted for other APIs.</li>
         <li><strong>Rotate public refresh tokens</strong> &amp; ban wildcard redirects.</li>
       </ul>
@@ -620,13 +620,13 @@
     <tbody>
       <tr>
         <td><strong>Auth0 for AI Agents</strong><br/>(Token Vault)</td>
-        <td>Encrypted 3rd-party OAuth storage (Google, Slack, GitHub), CIBA Async Auth, Agent as Principal.</td>
+        <td>Encrypted 3rd-party OAuth storage (Google, Slack, GitHub), CIBA Async Auth; XAA / ID-JAG in Early Access.</td>
         <td>GA Auth for MCP (OAuth 2.1 + CIMD + RFC 8693 OBO token exchange).</td>
         <td>B2C/B2B SaaS needing turnkey 3rd-party vaults &amp; async push approvals.</td>
       </tr>
       <tr>
         <td><strong>WorkOS</strong><br/>(AuthKit &amp; Agent Vault)</td>
-        <td>Enterprise SSO/SCIM, Step-Up Auth for agents, Fine-Grained Auth (FGA), &amp; Agent Vault.</td>
+        <td>Enterprise SSO/SCIM, Step-Up Auth, Fine-Grained Auth (FGA), &amp; Cross App Access (XAA / ID-JAG Early Access).</td>
         <td>Full OAuth 2.1 Authorization Server for remote MCP + signed-in browser sessions.</td>
         <td>B2B enterprise apps selling into Okta/Entra ID customers with strict IT controls.</td>
       </tr>

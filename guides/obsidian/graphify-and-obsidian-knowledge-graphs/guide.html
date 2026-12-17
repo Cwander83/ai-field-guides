@@ -10,10 +10,10 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AGENT ENGINEERING SERIES &bull; VERSION 1.1 &bull; NOVEMBER 2026</div>
+    <div class="brand-pill">AGENT ENGINEERING SERIES &bull; VERSION 1.4 &bull; DECEMBER 2026</div>
     <h1>AI Agents + Graphify <span>+ Obsidian</span></h1>
     <p class="cover-sub">
-      The complete visual handbook to building a persistent, confidence-tagged knowledge graph across code, docs, papers, and diagrams&mdash;queried in milliseconds by AI agents via MCP and explored visually in Obsidian.
+      Turn scattered repos, notes, PDFs, and sketches into one connected knowledge map&mdash;explored visually inside Obsidian and queried in milliseconds by AI agents via MCP instead of blind text searches.
     </p>
     <div class="cover-badges">
       <span class="cover-badge">AST + Multimodal Extraction</span>
@@ -161,17 +161,17 @@
 
   <h2 class="page-title">Installation, Extraction Modes &amp; Decision Matrix</h2>
   <p class="page-lead" style="margin-bottom:7px;">
-    Graphify runs locally on Python <code>3.10+</code> (<code>NetworkX</code> + <code>tree-sitter</code> + <code>graspologic</code>) without external servers or Docker containers, and installs as a native skill across Claude Code, Cursor, Codex, Antigravity, Gemini CLI, Copilot CLI, OpenCode, and Aider.
+    Graphify runs privately on your laptop using Python <code>3.10+</code>&mdash;no external databases or Docker setup required&mdash;and registers cleanly as a skill inside Claude Code, Cursor, Codex, Antigravity, Gemini CLI, Copilot CLI, OpenCode, and Aider.
   </p>
 
   <h3 style="margin:3px 0 3px 0; font-size:10.8pt;">1. Install <code>graphify</code> &amp; Register the Agent Skill (60 Seconds)</h3>
   <p style="font-size:8.35pt; margin-bottom:4px;">
-    <strong>PyPI &amp; Security Note (Dec 2026):</strong> Published as <code>graphifyy</code> (double <code>y</code>, Trusted Publisher <code>Graphify-Labs/graphify</code>). Pin <code>v0.9.127+</code> to include fixes for two high-severity advisories (untrusted-repo host file read in <code>0.9.70</code> &amp; Windows SMB auth leak in <code>0.9.115</code>):
+    <strong>PyPI &amp; Security Note (Dec 2026):</strong> Published as <code>graphifyy</code> (double <code>y</code>, <code>Graphify-Labs/graphify</code>). Pin <code>v0.9.130+</code> (Dec 13, 2026) for earlier security fixes plus PostgreSQL FK introspection, Markdown image tracking, <code>reverse_call</code> edges, and the <code>graphify-mcp</code> binary:
   </p>
-  <pre class="code-block" style="padding:6.5px 9px; font-size:7.2pt; line-height:1.36; margin:2px 0 6px 0;"><code># Recommended isolated CLI install (pipx or Astral uv, pinned &gt;=0.9.127) + skill registration:
-pipx install "graphifyy&gt;=0.9.127" &amp;&amp; graphify install   # or: uv tool install "graphifyy&gt;=0.9.127"
-graphify --help                                         # verify --update, --watch, --mcp, --wiki flags
-# Fallback manual skill install (if installing skill directly without global CLI):
+  <pre class="code-block" style="padding:6.5px 9px; font-size:7.2pt; line-height:1.36; margin:2px 0 6px 0;"><code># Isolated CLI + MCP binary (pinned &gt;=0.9.130) &amp; skill setup:
+uv tool install "graphifyy[mcp]&gt;=0.9.130" &amp;&amp; graphify install   # or: pipx install "graphifyy&gt;=0.9.130"
+graphify def &lt;sym&gt; | graphify callers &lt;sym&gt;                   # terse file:line lookups (zero grep noise)
+# Fallback skill-only install without global CLI:
 mkdir -p ~/.claude/skills/graphify &amp;&amp; curl -fsSL \
   https://raw.githubusercontent.com/safishamsi/graphify/v1/skills/graphify/skill.md -o ~/.claude/skills/graphify/SKILL.md</code></pre>
 
@@ -390,7 +390,7 @@ mkdir -p ~/.claude/skills/graphify &amp;&amp; curl -fsSL \
 
   <h2 class="page-title">Building Your First Graph &amp; Reading <code>GRAPH_REPORT.md</code></h2>
   <p class="page-lead">
-    Whether you point Graphify at a polyglot repository or Andrej Karpathy's <code>raw/</code> drop-folder of research papers, tweets, and screenshots, one command distills scattered files into six persistent artifacts inside <code>graphify-out/</code>.
+    Point Graphify at either a software project or a simple <code>raw/</code> drop-folder of notes, PDFs, and screenshots, and one command organizes everything into six reusable files inside <code>graphify-out/</code>.
   </p>
 
   <div class="figure-box" style="background:#10051c;">
@@ -546,7 +546,7 @@ SORT degree DESC LIMIT 15</code></pre>
 
   <h2 class="page-title">Three Levels of AI Agent Integration</h2>
   <p class="page-lead" style="margin-bottom:7px;">
-    A knowledge graph saves zero tokens if your coding agent forgets it exists and falls back to recursive <code>grep</code>. Wire your agent across three progressive levels&mdash;from interactive slash queries up to sub-50ms in-memory MCP traversal.
+    A project map helps only if your AI assistant uses it instead of guessing through raw files. Connect your agent across three easy levels&mdash;from on-demand commands up to sub-50ms live graph queries.
   </p>
 
   <div class="figure-box" style="background:#10051c; margin:3px 0 6px 0;">
@@ -569,7 +569,7 @@ SORT degree DESC LIMIT 15</code></pre>
     </div>
   </div>
 
-  <h3 style="margin:3px 0 3px 0; font-size:10.5pt;">Level 3 Comparison: Built-In <code>graphify.serve</code> vs. <code>graph-query-mcp</code></h3>
+  <h3 style="margin:3px 0 3px 0; font-size:10.5pt;">Level 3 Comparison: Built-In <code>graphify-mcp</code> vs. <code>graph-query-mcp</code></h3>
   <table class="clean-table" style="font-size:7.7pt; margin:2px 0 0 0;">
     <thead>
       <tr>
@@ -581,8 +581,8 @@ SORT degree DESC LIMIT 15</code></pre>
     <tbody>
       <tr>
         <td style="padding:4.5px 7px;"><strong>Built-In Graphify MCP</strong><br/><span style="color:#64748b;font-size:7.2pt;">Zero Extra Install</span></td>
-        <td style="padding:4.5px 7px;"><code>claude mcp add graphify -- python -m graphify.serve /abs/path/graphify-out/graph.json</code> (or <code>/graphify ./ --mcp</code>)</td>
-        <td style="padding:4.5px 7px;"><code>query_graph</code>, <code>get_node</code>, <code>get_neighbors</code>, <code>get_community</code>, <code>god_nodes</code>, <code>shortest_path</code>, <code>graph_stats</code>. Ships inside <code>graphifyy</code>.</td>
+        <td style="padding:4.5px 7px;"><code>claude mcp add graphify -- graphify-mcp /abs/path/graph.json</code> (or <code>python -m graphify.serve</code>)</td>
+        <td style="padding:4.5px 7px;"><code>query_graph</code>, <code>get_node</code>, <code>get_neighbors</code>, <code>get_community</code>, <code>god_nodes</code>, <code>shortest_path</code>; pairs with <code>graphify callers/chain</code>.</td>
       </tr>
       <tr>
         <td style="padding:4.5px 7px;"><strong><code>graph-query-mcp</code></strong><br/><span style="color:#9333ea;font-size:7.2pt;font-weight:700;">Vault Companion</span></td>

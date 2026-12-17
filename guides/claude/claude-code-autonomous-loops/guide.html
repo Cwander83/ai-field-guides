@@ -165,11 +165,11 @@
   <div class="grid-3" style="margin-bottom:7px;">
     <div class="card" style="border-top:2.5px solid #e11d48;">
       <div class="card-title"><span class="num-badge">1</span> CLI &amp; Desktop Sync</div>
-      <p style="font-size:7.8pt; margin:0;">Run <code>claude update</code> (<code>v2.1.337+</code> adds background skill runs, desktop/web scheduling &amp; self-hosted runner controls). Review overnight terminal loops visually in Desktop via <code>/resume</code>.</p>
+      <p style="font-size:7.8pt; margin:0;">Run <code>claude update</code> (<code>v2.1.351+</code> Dec 2026 raises subagent concurrency <strong>20&rarr;64</strong>, caps Code Artifacts at <strong>23 MiB</strong>, &amp; adds MCP event subscriptions). Review overnight loops visually in Desktop via <code>/resume</code>.</p>
     </div>
     <div class="card" style="border-top:2.5px solid #0891b2;">
       <div class="card-title"><span class="num-badge cyan">2</span> Worktrees &amp; Agents</div>
-      <p style="font-size:7.8pt; margin:0;">Launch isolated branches via <code>claude --worktree &lt;name&gt;</code>. Store reusable specialist personas (reviewer, test-runner, security-auditor) as Markdown files inside <code>.claude/agents/</code>.</p>
+      <p style="font-size:7.8pt; margin:0;">Launch isolated branches via <code>claude --worktree &lt;name&gt;</code>. Store specialist personas in <code>.claude/agents/</code>, strict rules in <code>CLAUDE.md</code>, and treat <code>MEMORY.md</code> auto-memory as advisory hints.</p>
     </div>
     <div class="card" style="border-top:2.5px solid #059669;">
       <div class="card-title"><span class="num-badge emerald">3</span> 1M Context &amp; Effort</div>
@@ -487,24 +487,24 @@ claude agents --cwd .           # Add --json --all to script status dashboards i
 
   <h2 class="page-title">Parallel Fleet Supervision &amp; Safe Session Navigation</h2>
   <p class="page-lead" style="margin-bottom:6px;">
-    Long autonomous runs shine when you parallelize cleanly and recover fearlessly. Combining specialist <code>.claude/agents/</code>, <code>/subtask</code>, <code>claude agents</code>, and atomic <code>/rewind</code> lets one engineer direct an entire squad of isolated workers.
+    Autonomous loops work best when you split noisy tasks across helpers and roll back mistakes cleanly. Combine specialist personas, <code>/subtask</code> workers, <code>claude agents</code>, and one-step <code>/rewind</code> recovery to direct an entire fleet safely.
   </p>
 
   <div class="grid-2" style="margin-bottom:7px;">
     <div class="card">
-      <div class="card-title"><span class="num-badge">A</span> Fleet Orchestration: <code>claude agents</code>, <code>/tasks</code> &amp; <code>/subtask</code></div>
+      <div class="card-title"><span class="num-badge">A</span> Fleet Controls: <code>claude agents</code> &amp; <code>/tasks</code></div>
       <ul style="font-size:7.8pt; margin:2px 0 0 0;">
         <li><strong>Project Personas (<code>.claude/agents/</code>):</strong> Define scoped subagents (e.g., <code>reviewer.md</code>, <code>migrator.md</code>) with explicit model tiers and allowed tools.</li>
-        <li><strong><code>/subtask</code> Delegation:</strong> Offload verbose log searches or test shards so raw 20k-token stack traces never pollute your primary <code>/goal</code> context.</li>
-        <li><strong><code>claude agents</code> &amp; <code>/tasks</code> (<code>v2.1.329+</code>):</strong> Monitor worktrees across the repo via <code>claude agents</code>, or run <code>/tasks</code> in-session to inspect scheduled tasks, <code>/loop</code> wakeups, active <code>/goal</code>, and conversation forks (press <code>x</code> to stop one after confirmation).</li>
+        <li><strong><code>/subtask</code> Delegation (64 Max):</strong> Offload log searches or test shards (up to 64 parallel workers in <code>v2.1.349+</code>) so noisy stack traces stay out of <code>/goal</code>.</li>
+        <li><strong><code>claude agents</code> &amp; <code>/tasks</code>:</strong> Monitor active worktrees across the repo, inspect scheduled tasks or <code>/loop</code> wakeups, and press <code>x</code> to stop one cleanly.</li>
       </ul>
     </div>
     <div class="card">
-      <div class="card-title"><span class="num-badge cyan">B</span> Safe Navigation: <code>/resume</code>, <code>/fork</code>, <code>/branch</code>, <code>/rewind</code></div>
+      <div class="card-title"><span class="num-badge cyan">B</span> Safe Moves: <code>/resume</code>, <code>/fork</code> &amp; <code>/rewind</code></div>
       <ul style="font-size:7.8pt; margin:2px 0 0 0;">
-        <li><strong>CLI-to-Desktop <code>/resume</code>:</strong> Kick off loops locally (or convert <code>/schedule</code> / <code>/loop</code> into a <strong>cloud scheduled task</strong>; <code>/routines</code> alias still works), then open <code>/resume</code> in Desktop.</li>
-        <li><strong><code>/fork</code> vs. <code>/branch</code>:</strong> Use <code>/fork</code> to spawn a background side-experiment while staying put; use <code>/branch &lt;name&gt;</code> when you want to switch into the new fork immediately.</li>
-        <li><strong>Atomic <code>/rewind</code> &amp; Worktree Confirm:</strong> <code>/rewind</code> (<code>Esc + Esc</code>) reverts chat + file edits together, while <code>v2.1.327+</code> prompts before discarding uncommitted worktree changes.</li>
+        <li><strong>CLI-to-Desktop <code>/resume</code>:</strong> Kick off loops locally (or convert <code>/schedule</code> / <code>/loop</code> into a <strong>cloud scheduled task</strong>), then inspect diffs inside Desktop.</li>
+        <li><strong><code>/fork</code> &amp; <code>/branch</code> Isolation:</strong> Forks keep independent goals since <code>v2.1.349</code>&mdash;side runs never overwrite the parent session&rsquo;s <code>/goal</code>.</li>
+        <li><strong>Atomic <code>/rewind</code> &amp; Guards:</strong> <code>/rewind</code> (<code>Esc + Esc</code>) reverts chat + file edits together, while worktree checks confirm before discarding changes.</li>
       </ul>
     </div>
   </div>
@@ -541,14 +541,14 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
 
   <h2 class="page-title">Claude Code Artifacts: Live Shareable Engineering Output</h2>
   <p class="page-lead" style="margin-bottom:6px;">
-    When an autonomous loop finishes 400 lines of changes across twelve files, dumping a wall of Markdown into Slack wastes your team&rsquo;s time. <strong>Claude Code Artifacts</strong> publish rich, interactive engineering pages directly from your session to private, live-updating <code>claude.ai</code> URLs.
+    After an autonomous run touches twelve files, pasting walls of text into Slack slows everyone down. <strong>Claude Code Artifacts</strong> publish visual, interactive summary pages straight from your terminal to private live links on <code>claude.ai</code>.
   </p>
 
   <div class="grid-2" style="margin-bottom:6px;">
     <div class="card">
       <div class="card-title"><span class="num-badge">1</span> What You Can Publish From Terminal</div>
       <ul style="font-size:7.8pt; margin:2px 0 0 0;">
-        <li><strong>PR Walkthroughs with Inline Diffs:</strong> Group changes by architectural layer, explain <em>why</em> each module changed, and attach live test pass tables.</li>
+        <li><strong>PR Walkthroughs with Inline Diffs:</strong> Group changes cleanly, add live test tables, and bundle up to <strong>23 MiB</strong> (<code>v2.1.348+</code>).</li>
         <li><strong>Debug &amp; Incident Timelines:</strong> Pair stack traces, log excerpts, and root-cause diagrams from an autonomous triage loop.</li>
         <li><strong>Architecture &amp; Flow Diagrams:</strong> Interactive HTML/SVG maps showing data flow across services updated by your branch.</li>
       </ul>
@@ -639,12 +639,12 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
 
   <h2 class="page-title">Guardrails for Long-Running Autonomous Loops</h2>
   <p class="page-lead" style="margin-bottom:6px;">
-    Giving an agent thirty turns of autonomy demands engineering discipline. Without hard spend limits, isolated worktrees, and anti-cheating rules, an eager model can burn budget, mutate shared branches, or quiet a failing test by relaxing assertions.
+    Letting an AI work unattended for thirty steps needs clear house rules. Without spending caps, isolated work folders, and test-integrity checks, an eager loop can waste budget, touch shared branches, or weaken tests instead of fixing bugs.
   </p>
 
   <div class="grid-2" style="margin-bottom:7px;">
     <div class="card-dark">
-      <div class="card-title">&#128737; Four Hard Boundaries Every Loop Needs</div>
+      <div class="card-title"><span class="num-badge cyan">1</span> Four Hard Boundaries Every Loop Needs</div>
       <ul style="font-size:7.8pt; color:#fecdd3; margin:2px 0 0 0;">
         <li><strong>Always Isolate Disk State:</strong> Launch unattended runs with <code>claude --worktree</code> so uncommitted edits never collide with your main checkout.</li>
         <li><strong>Cap Spend &amp; Turns:</strong> Pass <code>--max-budget-usd</code> (or turn limits) on every headless or overnight run so a stubborn bug cannot spin endlessly.</li>
@@ -653,7 +653,7 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
       </ul>
     </div>
     <div class="card">
-      <div class="card-title"><span class="num-badge">!</span> Catching Subtle Loop Failure Modes</div>
+      <div class="card-title"><span class="num-badge">2</span> Catching Subtle Loop Failure Modes</div>
       <ul style="font-size:7.8pt; margin:2px 0 0 0;">
         <li><strong>Silent Mock Relaxation:</strong> If a worker edits a test expectation just to make Jest pass, your evaluator prompt and PR diff check must reject the turn.</li>
         <li><strong>Context Poisoning:</strong> After 10+ failed compile logs, context quality degrades. Use <code>/subtask</code> for noisy runs and <code>/rewind</code> if the main thread gets stuck.</li>

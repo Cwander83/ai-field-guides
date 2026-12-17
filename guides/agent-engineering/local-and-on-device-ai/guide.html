@@ -10,10 +10,10 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AGENT ENGINEERING SERIES &bull; VERSION 1.2 &bull; DECEMBER 2026</div>
+    <div class="brand-pill">AGENT ENGINEERING SERIES &bull; VERSION 1.4 &bull; DECEMBER 2026</div>
     <h1>Local &amp; On-Device <span>AI Stack</span></h1>
     <p class="cover-sub">
-      The complete visual handbook to running open weights on your own silicon&mdash;mastering <code>GGUF</code> &amp; <code>MLX</code> runtimes, quantization math, Apple Silicon unified memory, zero-cost local embeddings, and hybrid cloud routing.
+      Run private AI models straight on your own laptop or workstation&mdash;covering simple setups with Ollama, <code>llama.cpp</code>, and Apple MLX, smart memory sizing, zero-cost file search, and hybrid cloud handoffs.
     </p>
     <div class="cover-badges">
       <span class="cover-badge"><code>Ollama</code> &bull; <code>llama.cpp</code> &bull; <code>MLX</code></span>
@@ -100,19 +100,19 @@
       <!-- Layer 3: OpenAI-Compatible Local Server -->
       <rect x="12" y="56" width="676" height="36" rx="7" fill="#291308" stroke="#fb923c" stroke-width="1.6"/>
       <text x="24" y="71" fill="#fed7aa" font-size="8.3" font-weight="800">LAYER 3 &bull; OPENAI-COMPATIBLE LOOPBACK SERVER (PROCESS &amp; REGISTRY MANAGER)</text>
-      <text x="24" y="85" fill="#ffffff" font-size="8.4">Ollama (localhost:11434/v1) &nbsp;&bull;&nbsp; llama-server (127.0.0.1:8080/v1) &nbsp;&bull;&nbsp; LM Studio (localhost:1234/v1)</text>
+      <text x="24" y="85" fill="#ffffff" font-size="8.4">Ollama (localhost:11434/v1) &nbsp;&bull;&nbsp; llama-server (127.0.0.1:9931/v1) &nbsp;&bull;&nbsp; LM Studio (localhost:1234/v1)</text>
 
       <!-- Arrow -->
       <path d="M220 92 L220 104 M480 92 L480 104" stroke="#34d399" stroke-width="1.8"/>
 
       <!-- Layer 2: Inference Runtimes -->
       <rect x="12" y="104" width="330" height="34" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.3"/>
-      <text x="24" y="118" fill="#6ee7b7" font-size="8.2" font-weight="800">LAYER 2A &bull; LLAMA.CPP ENGINE</text>
+      <text x="24" y="118" fill="#6ee7b7" font-size="8.2" font-weight="800">LAYER 2A &bull; LLAMA.CPP (v1.2+)</text>
       <text x="24" y="131" fill="#cbd5e1" font-size="8">Cross-platform C++: Metal, CUDA, Vulkan, ROCm &amp; CPU</text>
 
       <rect x="358" y="104" width="330" height="34" rx="7" fill="#0f172a" stroke="#a78bfa" stroke-width="1.3"/>
-      <text x="370" y="118" fill="#ddd6fe" font-size="8.2" font-weight="800">LAYER 2B &bull; APPLE MLX ENGINE (OLLAMA 0.40+ DEFAULT)</text>
-      <text x="370" y="131" fill="#cbd5e1" font-size="8">Native Apple Silicon unified-memory kernels + LoRA</text>
+      <text x="370" y="118" fill="#ddd6fe" font-size="8.2" font-weight="800">LAYER 2B &bull; APPLE MLX (OLLAMA 0.40.22+)</text>
+      <text x="370" y="131" fill="#cbd5e1" font-size="8">Native Apple Silicon kernels + disk KV paging + LoRA</text>
 
       <!-- Arrow -->
       <path d="M350 138 L350 148" stroke="#94a3b8" stroke-width="1.8"/>
@@ -159,7 +159,7 @@
     </div>
   </div>
 
-  <h3 style="margin:4px 0 3px 0; font-size:10.6pt;">Local Inference Runtime Decision Matrix (Late 2026)</h3>
+  <h3 style="margin:4px 0 3px 0; font-size:10.6pt;">Local Inference Runtime Decision Matrix (Dec 2026)</h3>
   <table class="clean-table" style="font-size:7.65pt; margin:2px 0 6px 0;">
     <thead>
       <tr>
@@ -171,22 +171,22 @@
     </thead>
     <tbody>
       <tr>
-        <td style="padding:4px 7px;"><strong>Ollama</strong><br/><span style="color:#64748b;font-size:7pt;">CLI + Daemon</span></td>
-        <td style="padding:4px 7px;"><code>MLX</code> (Mac default, v0.40+) &amp; <code>GGUF</code></td>
+        <td style="padding:4px 7px;"><strong>Ollama</strong><br/><span style="color:#64748b;font-size:7pt;">v0.40.22+ Daemon</span></td>
+        <td style="padding:4px 7px;"><code>MLX</code> (Mac default) &amp; <code>GGUF</code></td>
         <td style="padding:4px 7px;"><code>localhost:11434/v1</code></td>
-        <td style="padding:4px 7px;"><strong>Best everyday default.</strong> One-command pulls, <code>ollama launch</code> agent integrations, <code>Modelfile</code> customization, and automatic Mac MLX / cross-platform llama.cpp routing.</td>
+        <td style="padding:4px 7px;"><strong>Best everyday default.</strong> One-command pulls, <code>ollama launch</code> agent integrations, and disk-backed MLX conversation paging (<code>v0.40.22+</code>) across <code>DeepSeek v4.1</code>, <code>Qwen4</code> &amp; <code>Gemma 4</code>.</td>
       </tr>
       <tr>
-        <td style="padding:4px 7px;"><strong>llama.cpp</strong><br/><span style="color:#64748b;font-size:7pt;"><code>llama-server</code> / CLI</span></td>
+        <td style="padding:4px 7px;"><strong>llama.cpp</strong><br/><span style="color:#64748b;font-size:7pt;">v1.2+ <code>llama-server</code></span></td>
         <td style="padding:4px 7px;"><code>GGUF</code></td>
-        <td style="padding:4px 7px;"><code>127.0.0.1:8080/v1</code></td>
-        <td style="padding:4px 7px;"><strong>Maximum low-level control &amp; portability.</strong> Runs on Metal, CUDA, Vulkan, ROCm, and CPU; exposes granular KV, batch, grammar, and speculative flags.</td>
+        <td style="padding:4px 7px;"><code>127.0.0.1:9931/v1</code><br/><span style="font-size:6.7pt; color:#64748b;">(or <code>--port 8080</code>)</span></td>
+        <td style="padding:4px 7px;"><strong>Maximum low-level control &amp; portability.</strong> Runs on Metal, CUDA, Vulkan, ROCm, and CPU; <code>v1.2</code> adds <code>llama service</code> daemon mode and built-in MCP client support.</td>
       </tr>
       <tr>
         <td style="padding:4px 7px;"><strong>Apple MLX</strong><br/><span style="color:#64748b;font-size:7pt;"><code>mlx_lm.server</code></span></td>
         <td style="padding:4px 7px;"><code>Safetensors</code> (MLX)</td>
         <td style="padding:4px 7px;"><code>127.0.0.1:8080/v1</code></td>
-        <td style="padding:4px 7px;"><strong>Peak Mac throughput &amp; local LoRA.</strong> Fastest prefill/decode on M1&ndash;M4 silicon and native Python/Swift embedding; macOS Apple Silicon only.</td>
+        <td style="padding:4px 7px;"><strong>Peak Mac throughput &amp; local LoRA.</strong> Fastest prefill/decode on M1&ndash;M5 silicon and native Python/Swift embedding; macOS Apple Silicon only.</td>
       </tr>
       <tr>
         <td style="padding:4px 7px;"><strong>LM Studio</strong><br/><span style="color:#64748b;font-size:7pt;">GUI + <code>lms</code> CLI</span></td>
@@ -248,7 +248,7 @@
 
   <div class="callout emerald" style="margin:2px 0 0 0; padding:6px 10px; font-size:8.1pt;">
     <div class="callout-title" style="font-size:8.6pt;">Plan Around 60&ndash;75% of Nominal Unified Memory</div>
-    On macOS, kernel, WindowServer, IDE, and browser claim <code>4&ndash;8 GB</code> before weights load. Directional tok/s ranges reflect September 2026 M-series estimates&mdash;always verify on your own chip via Activity Monitor and <code>llama-bench</code>.
+    On macOS, kernel, WindowServer, IDE, and browser claim <code>4&ndash;8 GB</code> before weights load. Directional tok/s ranges reflect late-2026 M-series estimates&mdash;always verify on your own chip via Activity Monitor and <code>llama-bench</code>.
   </div>
 
   <div class="page-footer">
@@ -686,8 +686,8 @@ audit: CommitAudit = parsed.choices[0].message.parsed</code></pre>
     </div>
   </div>
 
-  <h3 style="margin:4px 0 3px 0; font-size:10.2pt;">Complete Air-Gapped Semantic Second Brain (<code>brain.py</code> &mdash; Zero Network Egress)</h3>
-  <pre class="code-block" style="font-size:6.9pt; line-height:1.36; margin:2px 0 0 0;"><code>import math, pathlib, sys
+  <h3 style="margin:3px 0 2px 0; font-size:10.2pt;">Complete Air-Gapped Semantic Second Brain (<code>brain.py</code> &mdash; Zero Network Egress)</h3>
+  <pre class="code-block" style="font-size:6.75pt; line-height:1.30; padding:6px 9px; margin:2px 0 0 0;"><code>import math, pathlib, sys
 from openai import OpenAI
 
 client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
@@ -781,7 +781,7 @@ print(ans.choices[0].message.content)</code></pre>
         <td style="padding:5.5px 8px;">
           <code>llama-server -hf ggml-org/Qwen2.5-Coder-14B-Instruct-Q4_K_M-GGUF</code><br/>
           <code>&nbsp;&nbsp;-ngl 999 -c 16384 -b 1024 --flash-attn on -ctk q8_0 -ctv q8_0 --jinja</code><br/>
-          <code>&nbsp;&nbsp;--host 127.0.0.1 --port 8080 # confirm flags on your build via llama-server --help</code>
+          <code>&nbsp;&nbsp;--host 127.0.0.1 --port 9931 # v0.7+ default port (pass --port 8080 if preferred)</code>
         </td>
       </tr>
     </tbody>

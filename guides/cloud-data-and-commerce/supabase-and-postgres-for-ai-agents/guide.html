@@ -530,14 +530,14 @@ $$;</code></pre>
 
   <h2 class="page-title">Supabase MCP Server &amp; Official <code>supabase/agent-skills</code></h2>
   <p class="page-lead">
-    Stop copy-pasting table schemas and slow query plans into chat. Pair Supabase&rsquo;s hosted <strong>Remote MCP Server</strong> (with OAuth and read-only guardrails) with the official <code>supabase/agent-skills</code> repository so coding agents write production-grade Postgres from the first prompt.
+    Instead of copying database tables and error logs into chat by hand, let your coding assistant query Supabase&rsquo;s <strong>Remote MCP Server</strong> safely (scoped to picked projects with read-only &amp; confirmation gates) alongside <code>supabase/agent-skills</code> Postgres rules.
   </p>
 
   <div class="grid-2" style="margin-bottom:7px;">
     <div class="card-dark">
-      <div class="card-title"><span class="num-badge">A</span> Hosted Remote MCP Config (Safe Dev)</div>
+      <div class="card-title"><span class="num-badge">A</span> Scoped Remote MCP Config (Dec 2026)</div>
       <p style="font-size:7.6pt; color:#cbd5e1; margin-bottom:5px;">
-        Pin <code>project_ref</code>, enable <code>read_only=true</code> for production debugging, and restrict <code>features</code> to only needed tool groups:
+        Scope OAuth access to up to <strong>10 specific projects</strong> (public alpha, Dec 2026), respect your org role, enable <code>read_only=true</code>, and lean on <strong>MCP elicitations</strong> to pause before risky writes:
       </p>
       <pre class="code-block" style="margin:0; border-color:#3ecf8e; font-size:6.85pt;"><code>{
   "mcpServers": {
@@ -552,13 +552,13 @@ $$;</code></pre>
     <div class="card-tint">
       <div class="card-title"><span class="num-badge cyan">B</span> Install Official <code>supabase/agent-skills</code></div>
       <p style="font-size:7.8pt; margin-bottom:5px;">
-        Equips Claude Code, Cursor, Codex, and Windsurf with Supabase&rsquo;s curated Postgres rules across 8 impact-ordered categories:
+        Equips Claude Code, Cursor, Codex, Antigravity, and Windsurf with curated Postgres rules across 8 impact-ordered categories:
       </p>
       <pre class="code-block" style="margin:0 0 5px 0; font-size:6.85pt;"><code>npx skills add supabase/agent-skills \
   --skill supabase-postgres-best-practices</code></pre>
       <ul style="font-size:7.55pt; margin:0; padding-left:15px;">
-        <li><strong>Covers:</strong> Query perf, Supavisor connections, RLS security, schema design, locking, data access, monitoring &amp; <code>pgvector</code>/<code>pgmq</code>.</li>
-        <li><strong>Format:</strong> Flawed vs. corrected SQL + <code>EXPLAIN</code> proofs.</li>
+        <li><strong>Covers:</strong> Query perf, Supavisor, RLS security, schema design, locking, <strong>Connected Logs</strong> (CLI v3), &amp; <code>pgvector</code>/<code>pgmq</code>.</li>
+        <li><strong>CLI v3 Note:</strong> Commands default to local Docker unless passed <code>--remote --yes</code>.</li>
       </ul>
     </div>
   </div>
@@ -577,14 +577,14 @@ $$;</code></pre>
       <tr>
         <td><strong>Production</strong><br/><code>main</code> project</td>
         <td><code>read_only=true</code> + <code>features=debugging,docs</code> (or no MCP)</td>
-        <td>Run <code>query_logs</code> (24h window), inspect <code>get_advisors</code>, analyze slow queries</td>
+        <td>Run <code>query_logs</code> / Connected Logs (24h window), inspect <code>get_advisors</code>, analyze slow queries</td>
         <td>Blocks destructive DDL, rogue writes, and data tampering</td>
       </tr>
       <tr>
         <td><strong>Preview Branch</strong><br/><code>feat/*</code> PR clone</td>
-        <td>Branch-scoped MCP (<code>project_ref=branch_ref</code>)</td>
+        <td>Scoped OAuth (up to 10 projects) / <code>branch_ref</code> + Elicitations</td>
         <td><code>apply_migration</code>, create RLS policies, deploy Edge Functions, regenerate TS types</td>
-        <td>Data-less clone prevents PII exfiltration while testing real SQL</td>
+        <td>Data-less clone prevents PII leaks + pauses for human sign-off</td>
       </tr>
       <tr>
         <td><strong>Runtime End-User Agent</strong></td>
@@ -601,11 +601,11 @@ $$;</code></pre>
       Read-only MCP runs SQL as a read-only Postgres user&mdash;closing write attacks&mdash;but the agent can still <em>read</em> sensitive tables and echo PII into chat or external tools. Never point Management MCP at a database containing regulated PII unless strictly necessary; use data-less branches or table-scoped roles.
     </div>
     <div class="callout" style="margin:0;">
-      <div class="callout-title">High-Leverage Prompt Pairings</div>
+      <div class="callout-title">High-Leverage Prompt Pairings (Dec 2026)</div>
       <ul style="font-size:7.75pt; margin:2px 0 0 0; padding-left:15px;">
         <li>&ldquo;Run security advisors and write a migration fixing every table missing RLS.&rdquo;</li>
-        <li>&ldquo;Check the last hour of Edge Function logs and trace why <code>embed-worker</code> timed out.&rdquo;</li>
-        <li>&ldquo;Apply migration to branch, then regenerate <code>database.types.ts</code>.&rdquo;</li>
+        <li>&ldquo;Trace request ID across Connected Logs to see why <code>embed-worker</code> timed out.&rdquo;</li>
+        <li>&ldquo;Apply migration to Preview Branch, then run <code>generate_typescript_types</code>.&rdquo;</li>
       </ul>
     </div>
   </div>
@@ -686,8 +686,8 @@ for (const job of jobs ?? []) {
   </div>
 
   <div class="callout cyan" style="margin-top:3px;">
-    <div class="callout-title">Why <code>pgmq</code> Beats External Queues for Agent Backends</div>
-    Because <code>pgmq</code> lives inside Postgres, you get the <strong>Transactional Outbox pattern for free</strong>: inserting a document and enqueuing its embedding job commit atomically. If a worker crashes mid-LLM call, the <code>vt: 60</code> visibility timeout automatically makes the message visible again for retry&mdash;zero lost jobs, zero Redis ops.
+    <div class="callout-title">Why <code>pgmq</code> + Realtime Replay (GA, Dec 2026) Beat External Queues</div>
+    Because <code>pgmq</code> lives inside Postgres, you get transactional outbox guarantees for free (document inserts + job enqueues commit atomically with <code>vt: 60</code> retries), while <strong>Realtime Replay (GA)</strong> + <strong>Storage Versioning</strong> (Launch Week 16, Dec 2026) let disconnected agent UIs catch up cleanly on missed events without Redis.
   </div>
 
   <div class="page-footer"><span>Supabase &amp; Postgres for AI Agents &bull; Complete How-To Guide</span><span class="page-num">Page 8 of 12</span></div>
@@ -957,7 +957,7 @@ export async function POST(req: Request) {
   const { messages } = await req.json();
 
   return streamText({
-    model: 'anthropic/claude-sonnet-4.5',
+    model: 'anthropic/claude-sonnet-5-5',
     messages,
     tools: {
       searchKnowledgeBase: tool({
@@ -979,9 +979,9 @@ export async function POST(req: Request) {
 
   <div class="grid-2">
     <div class="card-tint" style="padding:7.5px 10px;">
-      <div class="card-title" style="font-size:8.8pt;">Zero-Drift Type Safety</div>
+      <div class="card-title" style="font-size:8.8pt;">Zero-Drift Type Safety (CLI v3)</div>
       <p style="font-size:7.9pt; margin:0;">
-        After your agent applies a migration to the Preview Branch, run <code>supabase gen types typescript --linked &gt; lib/database.types.ts</code> (or invoke MCP&rsquo;s <code>generate_typescript_types</code>) so your AI SDK tool inputs and RPC return types stay 100% compiler-checked.
+        After applying migrations on your Preview Branch, run <code>supabase gen types typescript --linked &gt; lib/database.types.ts</code> (note: CLI v3 targets local Docker unless <code>--linked</code>/<code>--remote</code> is passed, plus <code>--yes</code> in CI).
       </p>
     </div>
     <div class="card" style="padding:7.5px 10px;">
