@@ -152,6 +152,13 @@
     Use a <strong>scheduled task</strong> for a single prompt on a timer or webhook; use a <strong>workflow</strong> whenever work spans multiple steps that must never be lost or repeated across restarts. Remember that workflow runs only advance while the T3 Code server that started them is online.
   </div>
 
+  <div class="card" style="margin-top: 7px;">
+    <div class="card-title"><span class="num-badge">?</span> Plain-English &amp; v0.1.16 Highlights: Multi-Thread Automation Made Easy</div>
+    <p style="font-size:7.85pt; margin:0; line-height:1.45;">
+      New in <strong>v0.1.16 (Dec 2026)</strong>: organize parallel AI tasks into <strong>Thread Groups &amp; Thread Windows (beta)</strong> across machines, spot paused automations via the <strong>Input</strong> status badge when background waits need you, drag threads onto project folders or paste GitHub PR/issue links to clone repos, and let <strong>background compaction (beta)</strong> summarize context near 85% full automatically.
+    </p>
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
     <span class="page-num">Page 2 of 12</span>
@@ -468,6 +475,13 @@ t3 workflow store set last-release '{"version":"2.4.0"}'</code></pre>
     Up to <strong>500</strong> skipped top-level runs are retained per workflow (tune via <strong>Settings &rarr; Labs &rarr; Skipped runs kept</strong> or <code>"workflowSkippedRunsKept"</code> in <code>settings.json</code>). Channel signals sent before a workflow reaches <code>wait()</code> are buffered for <strong>7 days</strong> by default.
   </div>
 
+  <div class="card" style="margin-top: 7px;">
+    <div class="card-title"><span class="num-badge">?</span> In Plain English: The &ldquo;Needs You&rdquo; Inbox &amp; Keyboard Triage</div>
+    <p style="font-size:7.8pt; margin:0; line-height:1.42;">
+      You don&rsquo;t need CLI commands to approve automated runs. Press <code>Cmd/Ctrl+K</code> to open <strong>Needs you</strong>&mdash;every paused workflow appears like an unread email where pressing <code>1</code> or <code>2</code> + Enter grants approval. Since <strong>v0.1.16</strong>, threads paused on background waits also show a clear <strong>Input</strong> badge.
+    </p>
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
     <span class="page-num">Page 5 of 12</span>
@@ -534,7 +548,7 @@ t3 workflow store set last-release '{"version":"2.4.0"}'</code></pre>
       <!-- Child 1 -->
       <rect x="256" y="10" width="234" height="36" rx="6" fill="#0d1b38" stroke="#38bdf8" stroke-width="1.4"/>
       <text x="373" y="25" text-anchor="middle" fill="#ffffff" font-size="8.0" font-weight="700">Child A: @opus:opencode (Alternate Model)</text>
-      <text x="373" y="38" text-anchor="middle" fill="#7dd3fc" font-size="6.9">Interactive composer &bull; Permission &le; parent</text>
+      <text x="373" y="38" text-anchor="middle" fill="#7dd3fc" font-size="6.9">Interactive composer • Permission ≤ parent</text>
 
       <!-- Child 2 -->
       <rect x="256" y="56" width="234" height="36" rx="6" fill="#082420" stroke="#10b981" stroke-width="1.4"/>
@@ -544,7 +558,7 @@ t3 workflow store set last-release '{"version":"2.4.0"}'</code></pre>
       <!-- Child 3 -->
       <rect x="256" y="102" width="234" height="36" rx="6" fill="#1f160c" stroke="#f59e0b" stroke-width="1.4"/>
       <text x="373" y="117" text-anchor="middle" fill="#ffffff" font-size="8.0" font-weight="700">Child C: Linked Remote Machine</text>
-      <text x="373" y="130" text-anchor="middle" fill="#fde68a" font-size="6.9">Regular host thread &bull; Watch live (read-only)</text>
+      <text x="373" y="130" text-anchor="middle" fill="#fde68a" font-size="6.9">Regular host thread • Watch live (read-only)</text>
 
       <!-- Return arrows -->
       <path d="M490 28 L536 62" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -578,6 +592,11 @@ t3 workflow store set last-release '{"version":"2.4.0"}'</code></pre>
         <li><strong>Linked machines:</strong> Runs a regular thread on the remote host and wakes the parent when done; watch live (read-only) without pairing directly.</li>
       </ul>
     </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 7px;">
+    <div class="callout-title">In Plain English &amp; v0.1.16: Thread Groups, Steering &amp; Safe Subagents</div>
+    New in <strong>v0.1.16</strong>: group related chats or delegated subagents into <strong>Thread Groups &amp; Thread Windows (beta)</strong> across projects and remote machines, and steer active threads cleanly while queued follow-ups wait in order without colliding.
   </div>
 
   <div class="page-footer">
@@ -748,10 +767,17 @@ t3 thread show "$id" &amp;&amp; t3 thread list</code></pre>
       <tr>
         <td><strong><code>t3 thread</code> CLI</strong></td>
         <td><code>--worktree &lt;base&gt;</code>, <code>--title</code> / <code>--generate-title</code>, <code>--provider</code>, <code>--model</code>, <code>--option id=value</code> (e.g. <code>effort=high</code>), <code>-</code> for stdin.</td>
-        <td><code>--wait</code> prints reply and exits <code>1</code> on failure/stop or <code>2</code> when waiting for user input. Add <code>--json</code> for structured output with thread ID.</td>
+        <td><code>--wait</code> prints reply and exits <code>1</code> on failure/stop or <code>2</code> when waiting for input (marked <strong>Input</strong> in UI). Add <code>--json</code> for structured output with thread ID.</td>
       </tr>
     </tbody>
   </table>
+
+  <div class="card" style="margin-top: 7px;">
+    <div class="card-title"><span class="num-badge sky">?</span> In Plain English: External Apps vs. Local Scripts</div>
+    <p style="font-size:7.85pt; margin:0; line-height:1.45;">
+      <strong>Use Outside MCP</strong> when you want another AI app (like ChatGPT or Claude Desktop) to check on your running tasks remotely. <strong>Use <code>t3 thread</code></strong> inside nightly scripts on the same server. Tip from <strong>v0.1.16</strong>: you can now also drag a loose thread straight onto a project folder or paste any GitHub PR/issue link to clone and open its repo in one step.
+    </p>
+  </div>
 
   <div class="page-footer">
     <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
@@ -851,6 +877,13 @@ t3 thread show "$id" &amp;&amp; t3 thread list</code></pre>
     When commenting on a Jira Service Management ticket from T3 Code, every comment defaults to an <strong>Internal note</strong> so draft investigations never leak to external customers. Explicitly toggle <strong>Reply to customer</strong> only when publishing a customer-facing response.
   </div>
 
+  <div class="card" style="margin-top: 6px;">
+    <div class="card-title"><span class="num-badge">?</span> In Plain English: How Trackers Pair With AI Fixes</div>
+    <p style="font-size:7.8pt; margin:0; line-height:1.42;">
+      Once you connect Linear or Jira, you don&rsquo;t need to copy ticket descriptions into chat anymore: just click any issue inside T3 Code (or paste its URL), and the AI reads requirements automatically, writes the PR on an isolated branch, and drops a ready-to-review link back into the ticket. Any comments posted back on Jira Service Management tickets stay private as internal notes until you explicitly switch to customer reply.
+    </p>
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Workflows, Subagents &amp; Automation &bull; Field Guide</span>
     <span class="page-num">Page 9 of 12</span>
@@ -866,14 +899,14 @@ t3 thread show "$id" &amp;&amp; t3 thread list</code></pre>
 
   <h2 class="page-title">Portable Context Handoffs &amp; One-Click Prompt Links</h2>
   <p class="page-lead">
-    Switch models mid-thread without losing momentum, recover automatically from context-window limits, and share prefilled repair prompts in PR comments via safe <code>app.t3.codes</code> links.
+    Switch models mid-thread without losing momentum, recover automatically from context-window limits (plus <strong>v0.1.16</strong> background compaction at ~85% context), and share prefilled repair prompts via safe <code>app.t3.codes</code> links.
   </p>
 
   <div class="grid-2" style="margin-bottom: 6px;">
     <div class="card">
       <div class="card-title"><span class="num-badge">1</span> What Transfers in a Portable Handoff</div>
       <ul style="font-size:7.8pt; margin:0; padding-left:15px;">
-        <li><strong>Triggered by:</strong> Switching providers mid-thread, continuing after a portable restart, forking an unresumable session, or overflowing context (auto-starts a fresh session—no manual <code>/compact</code> needed).</li>
+        <li><strong>Triggered by:</strong> Switching providers mid-thread, continuing after a portable restart, or hitting context limits (<strong>v0.1.16</strong> also offers beta background compaction around ~85% context before handoff).</li>
         <li><strong>Included:</strong> Short threads transfer intact. Long threads prioritize the original request, recent user/assistant turns (including interrupted partial work), and key command outcomes. Your new prompt is <em>never</em> shortened.</li>
         <li><strong>Excluded:</strong> Reasoning traces, raw tool-call state, and attachments are not copied. Omitted turns remain accessible on demand via T3's thread-reading tool.</li>
       </ul>
@@ -932,6 +965,13 @@ https://app.t3.codes/threads/&lt;environment&gt;/&lt;thread&gt;</code></pre>
   <div class="callout emerald">
     <div class="callout-title">Invisible-Character Sanitization &amp; Host Validation</div>
     T3 Code automatically strips invisible characters (zero-width spaces and hidden tag characters) from incoming prompt links and warns you if any were present. Unsupported source control hosts are refused, and <strong>Copy thread</strong> links only open for users connected to that thread's machine.
+  </div>
+
+  <div class="card" style="margin-top: 6px;">
+    <div class="card-title"><span class="num-badge">?</span> Plain-English Key: Safe Prompt Links &amp; Model Switching</div>
+    <p style="font-size:7.8pt; margin:0; line-height:1.42;">
+      <strong>Portable Handoffs</strong> act like handing notes to a fresh teammate: when you switch AI models mid-chat (or when context fills up), T3 packs the important summary automatically. And <strong>Prompt Links</strong> work safely because they only pre-fill your text box&mdash;nothing ever executes until you inspect and click Send.
+    </p>
   </div>
 
   <div class="page-footer">
@@ -1088,6 +1128,11 @@ t3 workflow list --status paused &amp;&amp; t3 workflow signal '{"choice":"Ship"
         <li><code>t3 workflow hooks</code> secret URLs stored only in webhook sender secrets, never committed to Git.</li>
       </ul>
     </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 7px;">
+    <div class="callout-title">In Plain English: Start Small in Three Non-Code Steps</div>
+    New to T3 automation? (1) Try <strong>@model delegation</strong> first by typing <code>@claude</code> or <code>@codex</code> in any chat; (2) group active runs into <strong>v0.1.16 Thread Groups</strong> and enable <strong>background compaction (beta)</strong> for long sessions; (3) ask T3&rsquo;s built-in <code>t3-workflows</code> skill to generate your first scheduled check when ready. Always test new triggers on a scratch branch first, and use the <strong>Needs you</strong> inbox to review decisions in seconds.
   </div>
 
   <div class="page-footer">

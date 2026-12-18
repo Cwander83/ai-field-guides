@@ -10,10 +10,10 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AI AGENT ENGINEERING &amp; ARCHITECTURE &bull; FIELD GUIDE</div>
+    <div class="brand-pill">AI AGENT ENGINEERING &bull; DEC 2026 EDITION (V1.3)</div>
     <h1>Browser Agents with <span>Chrome DevTools MCP &amp; Playwright</span></h1>
     <p class="cover-sub">
-      The practical engineering handbook for autonomous web debugging and regression testing&mdash;pairing live Chrome DevTools MCP telemetry (accessibility trees, LCP subparts, <code>HttpOnly</code> cookie headers, and heap diffs) with deterministic Playwright CI suites.
+      Stop letting AI coding agents guess from buggy screenshots. Connect live <strong>Chrome DevTools MCP</strong> (<code>v1.17</code>) so agents inspect real pages like a senior developer, then lock every fix into automatic <strong>Playwright</strong> (<code>v1.66</code>) tests that never regress.
     </p>
     <div class="cover-badges">
       <span class="cover-badge">chrome-devtools-mcp</span>
@@ -104,9 +104,9 @@
       <!-- Middle-Left: DevTools MCP -->
       <rect x="178" y="10" width="196" height="72" rx="8" fill="#071913" stroke="#f59e0b" stroke-width="1.4"/>
       <text x="276" y="29" text-anchor="middle" fill="#fcd34d" font-size="8.8" font-weight="800">2. CHROME DEVTOOLS MCP</text>
-      <text x="276" y="44" text-anchor="middle" fill="#e2e8f0" font-size="7.3">take_snapshot (uid) &bull; get_css_styles</text>
-      <text x="276" y="57" text-anchor="middle" fill="#cbd5e1" font-size="7.1">LCPBreakdown &bull; Cookie / Set-Cookie</text>
-      <text x="276" y="70" text-anchor="middle" fill="#6ee7b7" font-size="7.0">compare_heapsnapshots &bull; Lighthouse</text>
+      <text x="276" y="44" text-anchor="middle" fill="#e2e8f0" font-size="7.3">take_snapshot (uid) &#8226; get_css_styles</text>
+      <text x="276" y="57" text-anchor="middle" fill="#cbd5e1" font-size="7.1">LCPBreakdown &#8226; Cookie / Set-Cookie</text>
+      <text x="276" y="70" text-anchor="middle" fill="#6ee7b7" font-size="7.0">compare_heapsnapshots &#8226; Lighthouse</text>
 
       <path d="M374 46 L394 46" stroke="#f59e0b" stroke-width="1.8"/><polygon points="392,42 400,46 392,50" fill="#f59e0b"/>
 
@@ -132,7 +132,7 @@
 
       <rect x="178" y="108" width="354" height="54" rx="8" fill="#0b221a" stroke="#d97706" stroke-width="1.3"/>
       <text x="355" y="126" text-anchor="middle" fill="#fcd34d" font-size="8.6" font-weight="800">5. FAILURE TRACE &amp; LIVE REGRESSION FEEDBACK LOOP</text>
-      <text x="355" y="140" text-anchor="middle" fill="#e2e8f0" font-size="7.3">Playwright test-results/ trace fails in CI &rarr; agent reproduces with DevTools MCP</text>
+      <text x="355" y="140" text-anchor="middle" fill="#e2e8f0" font-size="7.3">Playwright test-results/ trace fails in CI &#8594; agent reproduces with DevTools MCP</text>
       <text x="355" y="153" text-anchor="middle" fill="#94a3b8" font-size="7.0">Zero blind guesses: every selector, timing waterfall, and cookie header stays inspectable</text>
 
       <path d="M178 134 L80 134 L80 88" fill="none" stroke="#34d399" stroke-width="1.7" stroke-dasharray="4 3"/>
@@ -171,7 +171,7 @@
     "chrome-devtools": {
       "command": "npx",
       "args": [
-        "chrome-devtools-mcp@latest",  // v1.14.0+ (Nov 2026)
+        "chrome-devtools-mcp@latest",  // v1.17.0 (Dec 2026)
         "--categoryExtensions",
         "--memoryDebugging",
         "--backgroundNewPages"
@@ -188,7 +188,7 @@
       <ul style="font-size:7.95pt; margin:3px 0 6px 0;">
         <li><strong>Persistent Profile (Default):</strong> Great for active dev logins, local servers, and 401/403 debugging via <code>list_pages</code>, <code>pageId</code>, and the built-in <code>inspect-in-devtools</code> skill.</li>
         <li><strong>Clean-Slate <code>isolatedContext</code>:</strong> Call <code>new_page</code> with <code>isolatedContext: "audit-1"</code> for GDPR checks, abort/allow-origin network mocks (<code>v1.14+</code>), and clean auth flows.</li>
-        <li><strong>Playwright <code>v1.65+</code> Setup:</strong> Install <code>npm i -D @playwright/test</code> (supports Node 20+ &amp; Bun) and run <code>npx playwright install chromium</code>.</li>
+        <li><strong>Playwright <code>v1.66</code> Setup:</strong> Install <code>npm i -D @playwright/test</code> (Chromium 160 / Node 20+ / Bun) with <code>npx playwright install</code>; supports <code>connectOverCDP('extension://chrome')</code>.</li>
       </ul>
       <pre class="code-block" style="font-size:7.0pt; line-height:1.33; margin:2px 0 0 0;"><code>npx playwright test -g "checkout flow" --trace on</code></pre>
     </div>
@@ -209,7 +209,7 @@
         <td><code>take_snapshot</code></td>
         <td>Accessibility tree with unique element <code>uid</code>s</td>
         <td>Navigating UI, clicking/filling controls, checking heading hierarchy, ARIA labels, and focus state.</td>
-        <td><strong>Lowest cost.</strong> Stale <code>uid</code>s expire after DOM mutations; take a fresh snapshot after transitions.</td>
+        <td><strong>Lowest cost.</strong> Supports element-scoped snapshots (<code>uid</code> in <code>v1.16+</code>; <code>selector</code> removed in <code>v1.17</code>).</td>
       </tr>
       <tr>
         <td><code>take_screenshot</code></td>
@@ -230,7 +230,7 @@
         <td>Pass <code>pageId</code> for tabs, OR <code>serviceWorkerId</code> (omitting <code>pageId</code>) for extensions. Fails on <code>HttpOnly</code> cookies.</td>
       </tr>
       <tr>
-        <td><strong>Playwright <code>1.65</code></strong><br/><span style="color:#64748b;font-size:7pt;"><code>npx playwright test</code></span></td>
+        <td><strong>Playwright <code>1.66</code></strong><br/><span style="color:#64748b;font-size:7pt;"><code>npx playwright test</code></span></td>
         <td>Deterministic assertions, WebMCP, diffs &amp; traces</td>
         <td>CI regression suites, <code>getByRole</code> + <code>locator.within()</code>, <code>toHaveScreenshot()</code>, WebMCP, and Next.js <code>instant()</code>.</td>
         <td>Runs on Node or Bun; supports <code>onlyFailures</code> reports and targeted <code>-g</code> filters during fast edit loops.</td>
@@ -366,9 +366,25 @@
     <span class="callout-pin">7</span> <strong>Playwright <code>--trace on</code> Runner:</strong> Turns verified discoveries into headless user-facing locator specs with downloadable time-travel traces.
   </div>
 
-  <div class="callout emerald" style="margin-top:7px;">
+  <div class="callout emerald" style="margin-top:7px; margin-bottom:9px;">
     <div class="callout-title">Why This Dual View Eliminates Guesswork</div>
     When a Playwright assertion times out on <code>getByRole("button", { name: "Close" })</code>, DevTools MCP's <code>take_snapshot</code> immediately proves why: the icon button rendered as <code>button ""</code> with no <code>aria-label</code>. Fix the label, re-snapshot, and watch Playwright turn green.
+  </div>
+
+  <h3>In Plain English: How Product &amp; QA Leads Read This Cockpit</h3>
+  <div class="grid-2" style="gap:10px;">
+    <div class="card" style="padding:8.5px 11px;">
+      <div class="card-title"><span class="num-badge">A</span> Think of DevTools MCP as an X-Ray</div>
+      <p style="font-size:7.9pt; margin:0;">
+        Instead of looking at a static photo, DevTools reads your website&rsquo;s live blueprint: which button lacks a screen-reader label, why an image painted 1.6 seconds late, and which login cookie got silently dropped.
+      </p>
+    </div>
+    <div class="card" style="padding:8.5px 11px;">
+      <div class="card-title"><span class="num-badge amber">B</span> Think of Playwright as an Automated Lock</div>
+      <p style="font-size:7.9pt; margin:0;">
+        Once your coding agent fixes that bug, Playwright runs the exact click-by-click recipe automatically before every future release&mdash;alerting the team if anyone accidentally breaks it weeks later.
+      </p>
+    </div>
   </div>
 
   <div class="page-footer">
@@ -423,9 +439,24 @@ Object.values(r.audits).filter(a=&gt;a.score!==null&amp;&amp;a.score&lt;1)
     </div>
   </div>
 
-  <div class="callout slate" style="margin:0;">
+  <div class="callout slate" style="margin:0 0 9px 0;">
     <div class="callout-title">Hiding Rules Matter: <code>opacity: 0</code> vs. <code>display: none</code> vs. <code>aria-hidden</code></div>
     Visually hiding a control with <code>opacity: 0</code> leaves it exposed to keyboard focus and screen readers, whereas <code>display: none</code> or <code>aria-hidden="true"</code> removes it from the accessibility tree. When pixels and assistive tech disagree, trust <code>take_snapshot</code>.
+  </div>
+
+  <div class="grid-2" style="gap:10px;">
+    <div class="card" style="padding:8.5px 11px;">
+      <div class="card-title"><span class="num-badge">A</span> Element-Scoped Snapshots &amp; DevTools Comments (<code>v1.16+</code>)</div>
+      <p style="font-size:7.9pt; margin:0;">
+        On massive pages, pass an element <code>uid</code> to scope <code>take_snapshot</code> just to a checkout modal or sidebar (replacing the deprecated <code>selector</code> flag removed in <code>v1.17</code>). Agents can also inspect native DevTools comments enabled by default.
+      </p>
+    </div>
+    <div class="card" style="padding:8.5px 11px;">
+      <div class="card-title"><span class="num-badge amber">B</span> Non-Technical Rule: Accessible Sites Win Everywhere</div>
+      <p style="font-size:7.9pt; margin:0;">
+        Every button named clearly for blind screen-reader users automatically becomes 10&times; easier for AI coding agents and Playwright tests to click reliably&mdash;improving SEO, compliance, and test stability in one step.
+      </p>
+    </div>
   </div>
 
   <div class="page-footer">
@@ -489,6 +520,21 @@ Object.values(r.audits).filter(a=&gt;a.score!==null&amp;&amp;a.score&lt;1)
         <span class="p-tag p-guard">Token/Safety Guard</span>
         <span class="p-tag p-verify">CI Verification</span>
       </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:10px; margin-top:4px;">
+    <div class="card" style="padding:8px 10.5px;">
+      <div class="card-title"><span class="num-badge">3</span> Custom Track &amp; Screencast Recording (<code>v1.17.0</code>)</div>
+      <p style="font-size:7.8pt; margin:0;">
+        Call <code>performance_analyze_custom_track</code> (added Dec 17 in <code>v1.17.0</code>) to diagnose app-specific React/Next.js framework marks inside traces, and capture smooth video walkthroughs with <code>screencast_start</code> (replaces deprecated <code>--experimentalScreencast</code>).
+      </p>
+    </div>
+    <div class="card" style="padding:8px 10.5px;">
+      <div class="card-title"><span class="num-badge teal">4</span> Plain-English Speed Translation</div>
+      <p style="font-size:7.8pt; margin:0;">
+        LCP simply measures how fast your main hero headline or photo finishes drawing for visitors. Under <strong>2.5 seconds</strong> feels instant; over 4 seconds drives visitors away before they ever click.
+      </p>
     </div>
   </div>
 
@@ -598,9 +644,9 @@ Object.values(r.audits).filter(a=&gt;a.score!==null&amp;&amp;a.score&lt;1)
     <div class="card">
       <div class="card-title"><span class="num-badge">1</span> Five Non-Negotiable Playwright Rules</div>
       <ol style="font-size:7.9pt; margin:2px 0 0 0;">
-        <li><strong>Headless by default:</strong> Run <code>npx playwright test</code> headless on Node 20+ or Bun (<code>v1.65+</code>); pass <code>--headed</code> only when explicitly requested.</li>
+        <li><strong>Headless by default:</strong> Run <code>npx playwright test</code> headless on Node 20+ or Bun (<code>v1.66+</code>); pass <code>--headed</code> only when explicitly requested.</li>
         <li><strong>Targeted runs:</strong> Iterate fast with a file path or <code>-g "user logs in"</code> instead of running the whole suite on small edits.</li>
-        <li><strong>Trace on failure:</strong> Run with <code>--trace on</code>, inspect <code>test-results/</code>, or enable failure-only reports (<code>onlyFailures</code> in <code>v1.65+</code>).</li>
+        <li><strong>Smart Retries &amp; Screencast (<code>1.66</code>):</strong> Use error-based conditional <code>retries</code>, <code>retryStrategy: "deferred" | "isolated"</code>, and built-in Chromium AV1 <code>.mp4</code> screencasts.</li>
         <li><strong>User-facing locators:</strong> Prefer <code>getByRole</code>, <code>getByLabel</code>, <code>locator.within()</code> (<code>v1.64+</code>), and <code>getByTestId</code> over brittle CSS or XPath.</li>
         <li><strong>Zero arbitrary sleeps:</strong> Use web-first auto-waiting assertions (and WebMCP assertions in <code>v1.64+</code>)&mdash;never <code>page.waitForTimeout()</code>.</li>
       </ol>
@@ -645,9 +691,25 @@ await expect(page.getByTestId("hero-card")).toHaveScreenshot();
     </div>
   </div>
 
-  <div class="callout emerald" style="margin:0;">
+  <div class="callout emerald" style="margin:0 0 9px 0;">
     <div class="callout-title">Service Worker vs. Page Context Rule</div>
     Never pass both <code>pageId</code> and <code>serviceWorkerId</code> in the same <code>evaluate_script</code> call. Pass <code>pageId</code> when inspecting a tab's DOM, and pass <code>serviceWorkerId</code> (omitting <code>pageId</code>) when inspecting extension background state.
+  </div>
+
+  <h3>Playwright <code>v1.66</code> (Dec 2026) Production Upgrades Worth Enabling Immediately</h3>
+  <div class="grid-3" style="gap:9px;">
+    <div class="card" style="padding:8px 10px;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge">1</span> Error-Filtered Retries</div>
+      <p style="font-size:7.75pt; margin:0;">Set conditional <code>retries</code> rules with <code>retryStrategy: 'deferred' | 'isolated'</code> so transient network blips retry cleanly while deterministic code errors fail immediately.</p>
+    </div>
+    <div class="card" style="padding:8px 10px;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge amber">2</span> Per-Project WebServers</div>
+      <p style="font-size:7.75pt; margin:0;">Spin up separate <code>webServer</code> blocks per test project alongside <code>locateOnlyVisible</code> defaults and <code>--rpc-timeout</code> stability controls in DevTools MCP.</p>
+    </div>
+    <div class="card" style="padding:8px 10px;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge teal">3</span> Built-In AV1 Videos &amp; WebMCP</div>
+      <p style="font-size:7.75pt; margin:0;">Record compact AV1 <code>.mp4</code> clips via <code>page.screencast.start()</code>, verify WebMCP aborts (<code>v1.17</code>), and attach Chrome extensions with <code style="overflow-wrap:anywhere;">connectOverCDP('extension://chrome')</code>.</p>
+    </div>
   </div>
 
   <div class="page-footer">
@@ -705,7 +767,7 @@ await expect(page.getByTestId("hero-card")).toHaveScreenshot();
     </tbody>
   </table>
 
-  <div class="grid-2" style="margin-top:4px;">
+  <div class="grid-2" style="margin-top:4px; margin-bottom:9px;">
     <div class="callout emerald" style="margin:0;">
       <div class="callout-title">Save Context with <code>filePath</code> &amp; <code>includeSnapshot: false</code></div>
       When chaining multiple clicks or form fills, pass <code>includeSnapshot: false</code> on intermediate inputs and capture a single <code>take_snapshot</code> after the final transition. Redirect large Lighthouse/heap dumps to <code>/tmp/</code> via <code>outputDirPath</code> or <code>filePath</code>.
@@ -713,6 +775,15 @@ await expect(page.getByTestId("hero-card")).toHaveScreenshot();
     <div class="callout amber" style="margin:0;">
       <div class="callout-title">Targeted CI Triage Before Full Suite Runs</div>
       During iterative bug fixing, run <code>npx playwright test tests/checkout.spec.ts -g "coupon" --trace on</code> to verify in seconds. Only execute the full repository matrix once the targeted spec passes cleanly.
+    </div>
+  </div>
+
+  <div class="card-dark" style="padding:9px 12px;">
+    <div class="card-title" style="color:#6ee7b7; font-size:9.3pt; margin-bottom:4px;">Plain-English Summary: Which Recipe Solves Which Real-World Headache?</div>
+    <div class="grid-3" style="gap:8px; font-size:7.65pt; color:#cbd5e1;">
+      <div><strong style="color:#fff;">Site feels sluggish?</strong><br/>Run Recipe #1 (LCP Trace) to see whether images, fonts, or slow servers are holding up page display.</div>
+      <div><strong style="color:#fff;">Users keep getting logged out?</strong><br/>Run Recipe #2 or #3 to inspect privacy banners and server login cookies safely.</div>
+      <div><strong style="color:#fff;">Memory tab slowing down?</strong><br/>Run Recipe #4 (Heap Diff) then lock happy paths permanently with Recipe #5.</div>
     </div>
   </div>
 
@@ -771,6 +842,7 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests",
   retries: process.env.CI ? 2 : 0,
+  retryStrategy: "isolated",      // Playwright 1.66+: clean worker isolation on retry
   use: {
     baseURL: process.env.BASE_URL || "http://127.0.0.1:3000",
     headless: true,              // Never require X11/display server in CI
@@ -779,9 +851,24 @@ export default defineConfig({
   },
 });</code></pre>
 
-  <div class="callout emerald" style="margin:4px 0 0 0;">
+  <div class="callout emerald" style="margin:4px 0 9px 0;">
     <div class="callout-title">Context Isolation Between Tests</div>
     Playwright creates a fresh incognito-like <code>BrowserContext</code> per test automatically, while DevTools MCP uses a shared persistent profile unless you pass <code>isolatedContext</code>. Keep CI headless, ephemeral, and isolated from developer workstation cookies.
+  </div>
+
+  <div class="grid-2" style="gap:10px;">
+    <div class="card" style="padding:8px 10.5px;">
+      <div class="card-title"><span class="num-badge">A</span> Non-Technical Rule: Never Let Bots Guess Logins</div>
+      <p style="font-size:7.8pt; margin:0;">
+        Keep payment checkouts, multi-factor verification codes, and CAPTCHAs paused for a real human tester. Good test automation always runs against fake test cards and sandbox accounts.
+      </p>
+    </div>
+    <div class="card" style="padding:8px 10.5px;">
+      <div class="card-title"><span class="num-badge amber">B</span> Respect Cancellation Signals on Live WebMCP</div>
+      <p style="font-size:7.8pt; margin:0;">
+        With <code>chrome-devtools-mcp v1.17.0</code>, canceling a runaway task cleanly aborts active WebMCP tool calls inside Chrome so long actions stop immediately when interrupted.
+      </p>
+    </div>
   </div>
 
   <div class="page-footer">
@@ -899,9 +986,25 @@ export default defineConfig({
     </tbody>
   </table>
 
-  <div class="callout emerald" style="margin-top:4px;">
+  <div class="callout emerald" style="margin-top:4px; margin-bottom:9px;">
     <div class="callout-title">Pair Playwright with Isolated Git Worktrees for Parallel Fixes</div>
     Assign each browser bug to its own <code>git worktree</code> with a dedicated port (e.g., <code>3001</code>, <code>3002</code>) and unique <code>isolatedContext</code> name so parallel coding agents never collide on cookies, ports, or test artifacts.
+  </div>
+
+  <h3>What Stakeholders Actually See When This Pipeline Runs</h3>
+  <div class="grid-3" style="gap:9px;">
+    <div class="card" style="padding:8px 10.5px;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge">1</span> Zero "Works on My Laptop"</div>
+      <p style="font-size:7.8pt; margin:0;">Bugs are diagnosed inside a real browser engine matching production fonts, cookies, and screen widths&mdash;before code even merges.</p>
+    </div>
+    <div class="card" style="padding:8px 10.5px;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge amber">2</span> Visual Proof Inside Pull Requests</div>
+      <p style="font-size:7.8pt; margin:0;">Playwright attaches <code>trace.zip</code> replays, Lighthouse <code>13.8</code> deltas, and crisp AV1 <code>.mp4</code> screencasts when regressions appear.</p>
+    </div>
+    <div class="card" style="padding:8px 10.5px;">
+      <div class="card-title" style="font-size:8.8pt;"><span class="num-badge teal">3</span> Faster Confidence for PMs &amp; QA</div>
+      <p style="font-size:7.8pt; margin:0;">Product managers stop clicking through 20 repetitive checkout tests manually before Friday launches&mdash;CI enforces them on every commit.</p>
+    </div>
   </div>
 
   <div class="page-footer">
@@ -962,7 +1065,7 @@ export default defineConfig({
     </tbody>
   </table>
 
-  <div class="card-dark" style="margin-top:4px;">
+  <div class="card-dark" style="margin-top:4px; margin-bottom:9px;">
     <div class="card-title" style="font-size:9.8pt; color:#34d399; margin-bottom:6px;">
       6-Point Pre-Flight Checklist: Before Declaring Any Web Fix Complete
     </div>
@@ -974,6 +1077,11 @@ export default defineConfig({
       <div>&#9744; <strong>3. LCP Subparts Checked:</strong> Confirmed hero LCP stays &le;2.5s via <code>LCPBreakdown</code>, no viewport <code>loading="lazy"</code>, and <code>fetchpriority="high"</code> applied.</div>
       <div>&#9744; <strong>6. Headless Playwright Locked:</strong> Added targeted <code>getByRole</code> + <code>expect()</code> regression test and verified green headless run with <code>--trace on</code>.</div>
     </div>
+  </div>
+
+  <div class="callout" style="margin:0; padding:8px 12px;">
+    <div class="callout-title">Final Takeaway: Measure With DevTools, Lock With Playwright</div>
+    Teams get flaky AI engineering when agents guess from pixels alone. Pair <strong>Chrome DevTools MCP</strong> (<code>v1.17</code>) to read live structure and performance timing, patch only the verified bottleneck, and commit a clean <strong>Playwright</strong> (<code>v1.66</code>) test so the bug never comes back.
   </div>
 
   <div class="page-footer">

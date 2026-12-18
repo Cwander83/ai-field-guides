@@ -64,7 +64,7 @@
     <div class="toc-item"><span><strong>2. Quickstart, Catalog &amp; Decision Matrix</strong></span><span class="toc-pg">p. 3</span></div>
     <div class="toc-item"><span><strong>8. HITL Workflow 5 Gates &amp; Sandbox PRs</strong></span><span class="toc-pg">p. 8</span></div>
     <div class="toc-item"><span><strong>3. Annotated Thread &amp; Card Inspector</strong></span><span class="toc-pg">p. 4</span></div>
-    <div class="toc-item"><span><strong>9. 5 Real-World Copy-Paste Recipes</strong></span><span class="toc-pg">p. 9</span></div>
+    <div class="toc-item"><span><strong>9. 7 Real-World Copy-Paste Recipes</strong></span><span class="toc-pg">p. 9</span></div>
     <div class="toc-item"><span><strong>4. Unified Event Model &amp; Adapters</strong></span><span class="toc-pg">p. 5</span></div>
     <div class="toc-item"><span><strong>10. Webhook Security, Fallbacks &amp; Replay</strong></span><span class="toc-pg">p. 10</span></div>
     <div class="toc-item"><span><strong>5. Redis Locks &amp; Handler Anatomy</strong></span><span class="toc-pg">p. 6</span></div>
@@ -192,7 +192,7 @@ npm i chat @chat-adapter/slack @chat-adapter/state-redis</code></pre>
     </div>
 
     <div class="card" style="border-top:3px solid #c2410c;">
-      <div class="card-title"><span class="num-badge dark">2</span> Adapter Catalog Discovery (<code>@chat-adapter/catalog</code>)</div>
+      <div class="card-title"><span class="num-badge dark">2</span> Adapter Catalog: <code>@chat-adapter/catalog</code></div>
       <p style="font-size:7.75pt; margin:2px 0 4px 0;">
         Replace deprecated <code>chat/adapters</code> imports with <code>@chat-adapter/catalog</code>&mdash;a zero-dependency static index of official, vendor-official, and community adapters:
       </p>
@@ -218,12 +218,12 @@ npm i chat @chat-adapter/slack @chat-adapter/state-redis</code></pre>
       <tr>
         <td><strong>Primary Sweet Spot</strong></td>
         <td>Multi-platform bots (<code>chat@4.45+</code>) in Next.js, Hono, Nitro, Nuxt, or plain standalone Node servers (no Vercel deploy required).</td>
-        <td>Single-platform edge cases needing esoteric socket-mode APIs outside standard messaging.</td>
+        <td>Single-platform edge cases needing custom real-time desktop socket APIs outside standard messaging.</td>
         <td>Greenfield, filesystem-first durable internal agents where Slack is one of several agent channels.</td>
       </tr>
       <tr>
         <td><strong>Channel Portability</strong></td>
-        <td><strong>High:</strong> Add Slack, Teams, Discord, Telegram, GChat, GitHub, Linear, or Liveblocks via adapters.</td>
+        <td><strong>High:</strong> Add Slack, Teams, Discord, Telegram, GChat, GitHub, GitLab, Linear, Liveblocks, or Web (<code>ag-ui</code>) via adapters.</td>
         <td><strong>Locked:</strong> Rewriting a Slack Bolt bot for Teams or Discord means duplicating every route and UI card.</td>
         <td><strong>Built-In:</strong> Convention-based <code>agent/channels/*.ts</code> files wired straight to durable agent sessions.</td>
       </tr>
@@ -347,6 +347,17 @@ npm i chat @chat-adapter/slack @chat-adapter/state-redis</code></pre>
     </div>
   </div>
 
+  <div class="grid-2" style="margin-top:8px; gap:9px; font-size:7.8pt;">
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #ea580c;">
+      <div class="card-title" style="font-size:8.6pt;">In Plain English: What Is a Redis Lock?</div>
+      Imagine two coworkers trying to edit the exact same spreadsheet cell at the same second. A <strong>Redis Lock</strong> acts like a brief talking stick so Message 1 finishes writing before Message 2 replies.
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #0284c7;">
+      <div class="card-title" style="font-size:8.6pt;">In Plain English: Why Pause With Workflow 5?</div>
+      Instead of keeping a server awake burning money while waiting 14 hours for your manager to click <em>Approve Deploy</em>, <strong>Workflow 5</strong> hibernates at zero cost and wakes up the instant they click.
+    </div>
+  </div>
+
   <div class="page-footer"><span>Multi-Platform Bots With Vercel Chat SDK &bull; Complete Field Guide</span><span class="page-num">Page 4 of 12</span></div>
 </section>
 
@@ -417,14 +428,20 @@ bot.onSlashCommand("/triage", async (event) =&gt; { /* modal or card */ });</cod
             <td>Embeds &amp; Inline Keys</td>
           </tr>
           <tr>
-            <td><strong>GitHub / Linear</strong></td>
+            <td><strong>GitHub / GitLab / Linear</strong></td>
             <td>Buf / Sessions</td>
             <td>Markdown Links</td>
-            <td>PRs &amp; Issue Threads</td>
+            <td>PRs, MRs &amp; Issues</td>
+          </tr>
+          <tr>
+            <td><strong>Web (<code>ag-ui</code>)</strong></td>
+            <td>Native Stream</td>
+            <td>Generative UI</td>
+            <td>Embedded React Widget</td>
           </tr>
         </tbody>
       </table>
-      <p style="font-size:7.55pt; margin:0; color:#334155;">
+      <p style="font-size:7.5pt; margin:0; color:#334155;">
         Call <code>getFeatureSupport(slug, &quot;modals&quot;)</code> or <code>getFeatureSupport(slug, &quot;streaming&quot;)</code> so your bot degrades cleanly without runtime errors.
       </p>
     </div>
@@ -432,7 +449,7 @@ bot.onSlashCommand("/triage", async (event) =&gt; { /* modal or card */ });</cod
 
   <div class="callout emerald" style="margin:2px 0 6px 0;">
     <div class="callout-title">Declarative Cards &amp; Streaming Generative UI via <code>@json-render/chat</code> (Nov 2026)</div>
-    Use Chat SDK&rsquo;s <code>Card</code>/<code>Modal</code> helpers—or stream validated generative UI specs (tables, charts, buttons) with <code>@json-render/chat</code> at a 500ms edit cadence. Specs compile natively to Slack Block Kit &amp; Teams Adaptive Cards, auto-degrade past platform limits, and raise structured <code>CardSpecError</code>s on invalid fields.
+    Use Chat SDK&rsquo;s <code>Card</code>/<code>Modal</code> helpers&mdash;or stream validated generative UI specs (tables, charts, buttons) with <code>@json-render/chat</code> at a 500ms edit cadence. Specs compile natively to Slack Block Kit &amp; Teams Adaptive Cards, auto-degrade past platform limits, and raise structured <code>CardSpecError</code> exceptions on invalid fields.
   </div>
 
   <div class="figure-box" style="margin:2px 0 0 0;">
@@ -583,9 +600,20 @@ export const docsAgent = new ToolLoopAgent({
   stopWhen: isStepCount(6),
 });</code></pre>
 
-  <div class="callout emerald" style="margin:2px 0 0 0;">
+  <div class="callout emerald" style="margin:2px 0 8px 0;">
     <div class="callout-title">Local Dev Tip: Refresh Ephemeral OIDC Tokens With <code>vercel env pull</code></div>
     On Vercel deployments, <code>VERCEL_OIDC_TOKEN</code> rotates automatically. Locally, link your directory with <code>vercel link</code> and run <code>vercel env pull</code> whenever your short-lived development OIDC token expires.
+  </div>
+
+  <div class="grid-2" style="gap:9px; font-size:7.8pt;">
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #ea580c;">
+      <div class="card-title" style="font-size:8.6pt;">In Plain English: Why Avoid Static Keys?</div>
+      A static secret in an <code>.env</code> file is like taping a master house key under the doormat. <strong>OIDC + Vercel Connect</strong> acts like a hotel keycard that expires automatically after minutes and only opens the specific room a teammate authorized.
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #059669;">
+      <div class="card-title" style="font-size:8.6pt;">In Plain English: Read Freely, Ask to Edit</div>
+      <code>createFileTools</code> follows a clean common-sense boundary: the bot can look up reports or summaries inside <code>team-docs/</code> anytime, but creating, overwriting, or deleting files always pauses for human sign-off.
+    </div>
   </div>
 
   <div class="page-footer"><span>Multi-Platform Bots With Vercel Chat SDK &bull; Complete Field Guide</span><span class="page-num">Page 7 of 12</span></div>
@@ -647,15 +675,15 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
 <section class="page">
   <div class="page-header">
     <span class="section-tag">08 &bull; Production Field Blueprints</span>
-    <span>5 Real-World Copy-Paste Chat SDK Recipes</span>
+    <span>7 Real-World Copy-Paste Chat SDK Recipes</span>
   </div>
 
-  <h2 class="page-title">5 Real-World Copy-Paste Recipes</h2>
-  <p class="page-lead" style="margin-bottom:7px;">
-    Start faster with these five production architectures drawn from <code>node_modules/chat/resources/guides/</code>. Each recipe pairs the exact adapters, AI SDK 7 primitives, and durability guards required for real traffic.
+  <h2 class="page-title">7 Real-World Copy-Paste Recipes</h2>
+  <p class="page-lead" style="margin-bottom:6px;">
+    Start faster with these seven production architectures drawn from <code>node_modules/chat/resources/guides/</code>. Each recipe pairs the right adapters, AI SDK 7 primitives, and durability guards for live traffic.
   </p>
 
-  <table class="clean-table" style="font-size:7.6pt; margin-bottom:7px;">
+  <table class="clean-table" style="font-size:7.35pt; margin-bottom:7px;">
     <thead>
       <tr>
         <th style="width:22%;">Recipe &amp; Channels</th>
@@ -685,16 +713,30 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
         <td>Share one <code>onSubscribedMessage</code> handler across Discord threads and Telegram topics. Check <code>getFeatureSupport(&quot;telegram&quot;, &quot;modals&quot;).status</code> so Discord opens native <code>Modal</code> forms while Telegram falls back cleanly to threaded prompt questions.</td>
       </tr>
       <tr>
-        <td><strong>5. Zero-Secret Connect Channel Automation</strong><br/><span style="color:#c2410c; font-weight:600;">Slack + GitHub + Linear</span></td>
+        <td><strong>5. Zero-Secret Connect Automation</strong><br/><span style="color:#c2410c; font-weight:600;">Slack + GitHub + Linear</span></td>
         <td><code>@vercel/connect/chat</code><br/><code>VERCEL_OIDC_TOKEN</code><br/>Connect Triggers</td>
         <td>Link connectors via <code>vercel connect attach</code>, spread <code>connectSlackAdapter()</code> / <code>connectGitHubAdapter()</code> to verify OIDC-forwarded triggers, and request short-lived per-<code>user</code> or <code>app</code> tokens via <code>getToken()</code> when needed.</td>
+      </tr>
+      <tr>
+        <td><strong>6. GitLab Merge-Request Helper</strong><br/><span style="color:#e11d48; font-weight:600;">GitLab MRs &amp; Issues</span></td>
+        <td><code>@chat-adapter/gitlab</code><br/><code>chat@4.43+</code> + Redis<br/><code>ToolLoopAgent</code></td>
+        <td>Listen to GitLab merge-request <code>@bot</code> notes using the same <code>onNewMention</code> thread contract, run diff checks or changelog drafts cleanly, and fall back to concise Markdown status summaries automatically.</td>
+      </tr>
+      <tr>
+        <td><strong>7. Web App Copilot Bridge</strong><br/><span style="color:#0284c7; font-weight:600;">Website Chat via <code>ag-ui</code></span></td>
+        <td><code>protocol: &quot;ag-ui&quot;</code><br/><code>@json-render/chat</code><br/>Next.js App Router</td>
+        <td>Expose the exact same <code>ToolLoopAgent</code> and streaming Generative UI <code>Card</code> tables to logged-in browser users via the AG-UI protocol, sharing thread history and approval workflows between web visitors and Slack ops teams.</td>
       </tr>
     </tbody>
   </table>
 
-  <div class="callout" style="margin:2px 0 0 0;">
-    <div class="callout-title">Scaling Pattern: Prototype on One Channel, Enable Seven More in Config</div>
-    Because every recipe above isolates business logic inside <code>ToolLoopAgent</code> and Workflow 5 steps, expanding Recipe 1 from Slack to Microsoft Teams and Google Chat takes adding two entries to <code>adapters: {}</code> and attaching their webhook routes.
+  <div class="callout" style="margin:2px 0 7px 0; padding:7px 10px;">
+    <div class="callout-title">Scaling Pattern: Prototype on One Channel, Enable Eight More in Config</div>
+    Because every recipe isolates business logic inside <code>ToolLoopAgent</code> and Workflow 5 steps, expanding Recipe 1 from Slack to MS Teams, Google Chat, or GitLab only requires adding entries to <code>adapters: {}</code> and wiring webhook routes.
+  </div>
+
+  <div class="card" style="padding:7.5px 10px; border-left:3.5px solid #ea580c; font-size:7.8pt;">
+    <strong>In Plain English &mdash; Which Starter Recipe Fits Your Team?</strong> Need an internal Q&amp;A helper? Start with <strong>Recipe 1</strong>. Need manager sign-off before refunds, deploys, or purchases go through? Use <strong>Recipe 3 (Human-in-the-Loop Card)</strong>. Want the same assistant embedded on your website and in Slack? Pair <strong>Recipe 1 + Recipe 7</strong>.
   </div>
 
   <div class="page-footer"><span>Multi-Platform Bots With Vercel Chat SDK &bull; Complete Field Guide</span><span class="page-num">Page 9 of 12</span></div>
@@ -760,9 +802,21 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
     </tbody>
   </table>
 
-  <div class="callout sky" style="margin:2px 0 0 0;">
+  <div class="callout sky" style="margin:2px 0 8px 0;">
     <div class="callout-title">Test Multi-Platform Formatting Without Pinging Live Channels</div>
     Replaying captured JSON events from <code>fixtures/replay/</code> through your local <code>bot.webhooks</code> handler lets you verify mention parsing, Redis lock contention, and Card fallbacks in milliseconds inside CI before deploying.
+  </div>
+
+  <h3>In Plain English: How These Safeguards Protect Real Conversations</h3>
+  <div class="grid-2" style="gap:9px; font-size:7.85pt;">
+    <div class="card" style="padding:8px 10px; border-left:3.5px solid #c2410c;">
+      <div class="card-title" style="font-size:8.65pt;">Signature Verification &amp; Idempotency</div>
+      <strong>Signatures</strong> work like wax seals proving a message truly came from Slack or Teams. <strong>Idempotency keys</strong> mean if Slack hiccups and sends the same alert twice, your bot remembers it already handled the first copy and ignores the duplicate.
+    </div>
+    <div class="card" style="padding:8px 10px; border-left:3.5px solid #0284c7;">
+      <div class="card-title" style="font-size:8.65pt;">Throttled Live Edits &amp; Clean Fallbacks</div>
+      Updating a message 50 times per second triggers platform rate limits (<code>429</code> errors). Batching edits every 400&ndash;600ms keeps answers smooth, while <code>getFeatureSupport()</code> swaps pop-up forms for simple threaded questions on chat apps without modals.
+    </div>
   </div>
 
   <div class="page-footer"><span>Multi-Platform Bots With Vercel Chat SDK &bull; Complete Field Guide</span><span class="page-num">Page 10 of 12</span></div>
@@ -860,9 +914,25 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
     </div>
   </div>
 
-  <div class="callout emerald" style="margin:2px 0 0 0;">
+  <div class="callout emerald" style="margin:2px 0 8px 0;">
     <div class="callout-title">Architecture Payoff: Swap Models, Secrets, or Channels Independently</div>
-    Need to switch from Anthropic to OpenAI, rotate a Slack installation, or expand from Discord into Linear? Each boundary updates in a single line of configuration without touching your core agent prompts or workflow logic.
+    Need to switch from Anthropic to OpenAI, rotate a Slack installation, or expand from Discord into GitLab? Each boundary updates in a single line of configuration without touching your core agent prompts or workflow logic.
+  </div>
+
+  <h3>In Plain English: Who Cares About Which Layer (For Mixed Teams)</h3>
+  <div class="grid-3" style="gap:9px; font-size:7.75pt;">
+    <div class="card" style="padding:7.5px 9.5px; border-top:3px solid #ea580c;">
+      <div class="card-title" style="font-size:8.6pt;">Product &amp; Ops Leads</div>
+      Think of <strong>Chat SDK</strong> as a universal translator: write one announcement or approval button and it looks native in Slack, Teams, or Email/Web without paying for separate bots.
+    </div>
+    <div class="card" style="padding:7.5px 9.5px; border-top:3px solid #0284c7;">
+      <div class="card-title" style="font-size:8.6pt;">Security &amp; IT Admins</div>
+      <strong>Vercel Connect</strong> replaces permanent API passwords with short-lived passes, while <strong>Workflow 5</strong> records every human button click for audit logs.
+    </div>
+    <div class="card" style="padding:7.5px 9.5px; border-top:3px solid #059669;">
+      <div class="card-title" style="font-size:8.6pt;">Late 2026 Ecosystem (v4.45+)</div>
+      Expanded with <code>@chat-adapter/gitlab</code>, WhatsApp &amp; X adapters, <code>ag-ui</code> web streaming, AI SDK 7 <code>ToolLoopAgent</code>, and <code>@json-render/chat</code> generative UI cards.
+    </div>
   </div>
 
   <div class="page-footer"><span>Multi-Platform Bots With Vercel Chat SDK &bull; Complete Field Guide</span><span class="page-num">Page 11 of 12</span></div>
