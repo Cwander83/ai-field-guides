@@ -156,6 +156,13 @@
     Phones, browsers, and remote-only desktops are controllers. Agents, Git checkouts, terminals, and browser tabs execute on the host machine. For unattended remote work, install the background service (<code>t3 up</code>) rather than relying on an open desktop window.
   </div>
 
+  <div class="card" style="margin-top: 7px;">
+    <div class="card-title"><span class="num-badge">?</span> Plain-English Picker: Which Connection Should You Choose?</div>
+    <p style="font-size:7.85pt; margin:0; line-height:1.45;">
+      <strong>Use T3 Connect</strong> if you want one-click mobile access from anywhere (now with <code>v0.1.16</code> public DNS checks before tunnel lookups). <strong>Use LAN</strong> for 2 GiB+ local transfers at home/office Wi-Fi. <strong>Use Tailscale</strong> for a private encrypted mesh VPN across computers. <strong>Use SSH</strong> when your work server only exposes standard developer logins.
+    </p>
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
     <span class="page-num">Page 2 of 12</span>
@@ -314,7 +321,7 @@ t3 connect unlink &amp;&amp; t3 connect logout</code></pre>
       <polygon points="502,115 510,120 502,125" fill="#34d399"/>
       <polygon points="170,115 162,120 170,125" fill="#34d399"/>
       <rect x="242" y="108" width="188" height="22" rx="4" fill="#021414" stroke="#10b981"/>
-      <text x="336" y="122" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">Direct Client &harr; Tunnel HTTP/WS</text>
+      <text x="336" y="122" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">Direct Client ↔ Tunnel HTTP/WS</text>
     </svg>
     <div class="figure-caption">The relay never sees environment session tokens, and a bootstrap credential is useless without the client's ES256 DPoP private key.</div>
   </div>
@@ -357,6 +364,13 @@ t3 connect unlink &amp;&amp; t3 connect logout</code></pre>
   <div class="callout purple" style="margin-top: 3px;">
     <div class="callout-title">The One Relay-Forwarded Exception: Automation Webhooks</div>
     <code>HookForwarder.ts</code> forwards external automation webhooks to give senders a stable URL while leaving signature/token verification to your host (stripping bodies/tokens from traces). Opt-in offline holding buffers raw requests in a per-link Durable Object (<code>HookInboxObject.ts</code>) for strict per-link ordering and retry timing.
+  </div>
+
+  <div class="card" style="margin-top: 6px;">
+    <div class="card-title"><span class="num-badge">?</span> In Plain English: Why DPoP &amp; Tunnels Keep Your Code Private</div>
+    <p style="font-size:7.8pt; margin:0; line-height:1.42;">
+      <strong>DPoP (Demonstrating Proof-of-Possession)</strong> acts like a cryptographic key welded onto your phone&mdash;even if someone copied a temporary pass, it fails without your device&rsquo;s hardware key. Meanwhile, the <strong>T3 Connect Relay</strong> only plays matchmaker; once paired, your prompts travel directly to your home or cloud host without T3 servers reading them.
+    </p>
   </div>
 
   <div class="page-footer">
@@ -642,6 +656,13 @@ t3 auth session revoke &lt;session-id&gt;</code></pre>
     Because Chromium cannot authenticate to SOCKS5 and a forwarded port is a plain local port, Linux and macOS listeners accept only connections owned by the current OS user (verified via <code>/proc/net/tcp</code> or <code>lsof</code>) and refuse unreadable owners. On Windows, listeners do not check the local owner.
   </div>
 
+  <div class="card" style="margin-top: 7px;">
+    <div class="card-title"><span class="num-badge sky">?</span> In Plain English: How Remote App Previews Work Safely</div>
+    <p style="font-size:7.85pt; margin:0; line-height:1.45;">
+      When an AI starts a website on your remote server (<code>localhost:3000</code>), your laptop normally can&rsquo;t open another computer&rsquo;s <code>localhost</code>. T3 Code creates a private <strong>Preview Tunnel</strong> so only your logged-in screen sees that test site—zero public URLs or exposed router ports.
+    </p>
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Remote Access, Mobile &amp; T3 Connect &bull; Field Guide</span>
     <span class="page-num">Page 7 of 12</span>
@@ -657,19 +678,19 @@ t3 auth session revoke &lt;session-id&gt;</code></pre>
 
   <h2 class="page-title">Mobile Notifications, Live Activities &amp; Guest Links</h2>
   <p class="page-lead">
-    Receive instant iOS and Android push alerts, Live Activities, and Home Screen widgets when remote agents finish or request approval—and invite teammates into a live thread without requiring an account.
+    Receive instant iOS and Android push alerts, Live Activities, and Home Screen widgets when remote agents finish or need input—and invite teammates into a live thread without requiring an account.
   </p>
 
   <div class="grid-2" style="margin-bottom: 6px;">
     <div class="card">
-      <div class="card-title"><span class="num-badge">1</span> Mobile Push Prerequisites</div>
+      <div class="card-title"><span class="num-badge">1</span> Mobile Push, Voice &amp; LAN Upgrades (v0.1.16)</div>
       <ol style="font-size:7.9pt; margin:0; padding-left:15px;">
-        <li>Sign in to <strong>T3 Connect</strong> on both your phone and host machine (direct LAN or Tailscale routes alone do <em>not</em> deliver background push notifications).</li>
+        <li>Sign in to <strong>T3 Connect</strong> on both phone and host (direct LAN or Tailscale alone cannot deliver background push alerts).</li>
         <li>Enable <strong>Publish agent activity</strong> in <strong>Settings &rarr; Sharing &amp; access</strong> on the host.</li>
-        <li>Enable <strong>Device Notifications</strong> in <strong>Settings &rarr; Notifications</strong> on mobile (Android requires Android 7.0+ and Google Play services).</li>
+        <li>Enable <strong>Device Notifications</strong> on mobile (skip finished turns to ping <em>only</em> when waiting for your input), copy thread links straight from the mobile menu, record <strong>&gt;5 min voice notes at ~50% data</strong>, or attach up to <strong>2 GiB</strong> over LAN/Tailscale.</li>
       </ol>
       <p style="font-size:7.7pt; color:#475569; margin:4px 0 0 0;">
-        Ordinary alerts mute while the mobile app is foregrounded, but viewing a thread on another device does not silence your phone. Force-stopping T3 Code in Android Settings pauses push until you reopen the app.
+        Ordinary alerts mute while mobile is foregrounded. Force-stopping T3 Code on Android pauses push until reopened.
       </p>
     </div>
     <div class="card">
@@ -723,6 +744,13 @@ t3 auth session revoke &lt;session-id&gt;</code></pre>
   <div class="callout amber" style="margin-top: 3px;">
     <div class="callout-title">Always Review Guest Prompts Before Clicking Send</div>
     Approving a guest message executes it inside the thread's active permission mode (including Full access if enabled). Review both the prompt text and attached files before choosing <strong>Send</strong>.
+  </div>
+
+  <div class="card" style="margin-top: 6px;">
+    <div class="card-title"><span class="num-badge">?</span> Plain-English Summary: Stay Notified Without Alert Fatigue</div>
+    <p style="font-size:7.8pt; margin:0; line-height:1.42;">
+      Turn on &ldquo;skip finished turns&rdquo; in mobile notifications if you only want a nudge when an AI pauses for approval or input. Need a coworker or designer to weigh in quickly? Send a 24-hour <strong>Guest Link</strong>&mdash;they can leave feedback in any browser without creating an account or accessing your code files.
+    </p>
   </div>
 
   <div class="page-footer">
@@ -1052,7 +1080,7 @@ T3CODE_RELAY_URL=https://relay.example.com
       </tr>
       <tr>
         <td><strong>DNS / Address Fails</strong></td>
-        <td>Stale DNS caches clear in ~30 min. If address points elsewhere, toggle T3 Connect off/on or run <code>t3 connect link</code> and restart the server.</td>
+        <td>In <strong>v0.1.16+</strong>, T3 Connect waits for public DNS propagation before resolving a new tunnel address; stale caches clear in ~30 min. Toggle T3 Connect off/on or run <code>t3 connect link</code> if needed.</td>
       </tr>
       <tr>
         <td><code>environment_link_limit_exceeded</code></td>
@@ -1078,6 +1106,11 @@ T3CODE_RELAY_URL=https://relay.example.com
     <p style="font-size:7.8pt; margin:0; color:#cbd5e1;">
       Include four artifacts: <strong>(1)</strong> <strong>Copy diagnostics</strong> from the environment's <strong>Details</strong> screen, <strong>(2)</strong> output of <code>t3 connect status</code> on the host, <strong>(3)</strong> any displayed <strong>Trace ID</strong>, and <strong>(4)</strong> <code>~/.t3/userdata/logs/relay-client.ndjson</code> (tunnel tokens are automatically stripped).
     </p>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 7px;">
+    <div class="callout-title">In Plain English: 60-Second Remote Connection Rescue</div>
+    <strong>90% of connection drops</strong> come down to three quick checks: (1) make sure your home/office host computer didn&rsquo;t go to sleep, (2) verify the clock on both devices is set automatically, and (3) if Wi-Fi blocks tunnels, toggle on cellular data or Tailscale and tap Retry. Still stuck? Open <strong>Settings &rarr; Environments &rarr; Details</strong> to copy diagnostics directly into a support issue.
   </div>
 
   <div class="page-footer">

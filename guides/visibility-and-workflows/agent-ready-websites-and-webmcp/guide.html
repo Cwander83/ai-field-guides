@@ -141,11 +141,16 @@
       <text x="642" y="38" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Audit &amp; API</text>
       <rect x="602" y="50" width="80" height="36" rx="5" fill="#120d05" stroke="#d97706"/>
       <text x="642" y="65" text-anchor="middle" fill="#fde68a" font-size="7.4" font-weight="700">is-agentic</text>
-      <text x="642" y="78" text-anchor="middle" fill="#cbd5e1" font-size="6.7">0&ndash;100 Score</text>
+      <text x="642" y="78" text-anchor="middle" fill="#cbd5e1" font-size="6.7">0–100 Score</text>
       <rect x="602" y="94" width="80" height="38" rx="5" fill="#120d05" stroke="#ef4444"/>
       <text x="642" y="110" text-anchor="middle" fill="#fecaca" font-size="7.3" font-weight="700">RFC 9457</text>
       <text x="642" y="122" text-anchor="middle" fill="#cbd5e1" font-size="6.6">problem+json</text>
     </svg>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 8px;">
+    <div class="callout-title">In Plain English: Think of This Like Wheelchair Ramps + Clear Signage for AI</div>
+    You don&rsquo;t need to rewrite your entire website to welcome AI assistants. Just as wheelchair ramps and high-contrast signage help human guests find doors quickly, three tiny additions turn any site into an AI-ready destination: (1) a <strong><code>/llms.txt</code> index</strong> acting like a hotel lobby directory, (2) <strong><code>Accept: text/markdown</code></strong> handing assistants clean text without pop-ups or cookie banners, and (3) <strong>WebMCP forms</strong> so your visitor&rsquo;s browser agent clicks &ldquo;Book&rdquo; reliably with explicit user approval.
   </div>
 
   <div class="page-footer">
@@ -174,7 +179,7 @@ npx is-agentic https://example.com --json
 curl -s "https://is-agentic.com/api/v1/report?url=https%3A%2F%2Fexample.com"
 npx skills add vercel-labs/is-agentic
 
-# 3. Enable WebMCP in Chrome 146+ for local tool testing:
+# 3. Enable WebMCP in Chrome 149+ (origin trial through Chrome 160) for local tool testing:
 # Open chrome://flags/#enable-webmcp-testing -> Enabled -> Relaunch</code></pre>
 
   <h3>How <code>is-agentic</code> Scores Every Website (0 to 100)</h3>
@@ -224,15 +229,15 @@ npx skills add vercel-labs/is-agentic
       </tr>
       <tr>
         <td><strong>Declarative WebMCP</strong></td>
-        <td>HTML <code>&lt;form toolname&gt;</code> (W3C Dec 4, 2026)</td>
+        <td>HTML <code>&lt;form toolname&gt;</code> (Chrome flags)</td>
         <td>Zero-JS schema synthesis</td>
-        <td>Booking forms, search filters, support tickets &amp; Shopify storefronts/Checkout.</td>
+        <td>Booking forms, search filters, support tickets &amp; storefronts.</td>
       </tr>
       <tr>
         <td><strong>Imperative WebMCP</strong></td>
-        <td><code>modelContext.registerTool</code> + <code>secure-tools</code></td>
-        <td>Dynamic SPA state &amp; async handlers</td>
-        <td>Complex configurators, live carts, dashboards (track Chrome API updates).</td>
+        <td><code>document.modelContext.registerTool()</code></td>
+        <td>Dynamic SPA state, <code>outputSchema</code> &amp; async</td>
+        <td>Complex configurators, live carts, dashboards (Chrome 152&ndash;160+).</td>
       </tr>
       <tr>
         <td><strong>RFC 9457 Errors</strong></td>
@@ -321,7 +326,7 @@ npx skills add vercel-labs/is-agentic
               <div><code>search_catalog</code> <span style="color:#2dd4bf;">[readOnlyHint: true]</span></div>
               <div><code>book_demo_slot</code> <span style="color:#a7f3d0;">[Declarative Form]</span></div>
               <div><code>place_order</code> <span style="color:#fbbf24;">[consequentialHint: true]</span></div>
-              <div style="color:#94a3b8; margin-top:2px;">Schema validated via navigator.modelContextTesting</div>
+              <div style="color:#94a3b8; margin-top:2px;">Schema validated via document.modelContext Inspector</div>
             </div>
           </div>
 
@@ -362,9 +367,14 @@ npx skills add vercel-labs/is-agentic
     </div>
   </div>
 
-  <div class="callout" style="margin-top: 8px;">
+  <div class="callout" style="margin-top: 7px;">
     <div class="callout-title">Two Complementary Perspectives: Crawl Health vs. Live Interaction</div>
     <code>is-agentic</code> evaluates what autonomous agents see before logging in—clean HTML, <code>/llms.txt</code> discovery, and Markdown headers—while Chrome&rsquo;s WebMCP inspector verifies what authenticated agents can safely invoke inside an open browser tab.
+  </div>
+
+  <div class="callout emerald" style="margin-top: 6px;">
+    <div class="callout-title">Plain-English Key: 4 Terms Every Site Owner Should Recognize</div>
+    <strong>SSR (Server-Rendered HTML):</strong> Sending readable page text immediately instead of a blank JavaScript spinner. &bull; <strong><code>Vary: Accept</code>:</strong> A caching tag so CDNs never mix up human web pages and agent Markdown. &bull; <strong>Token Budget:</strong> How much page text fits in an assistant&rsquo;s memory. &bull; <strong><code>requestUserInteraction()</code>:</strong> A built-in &ldquo;Ask user first&rdquo; confirmation modal before payments or writes run.
   </div>
 
   <div class="page-footer">
@@ -519,30 +529,30 @@ export function middleware(req: NextRequest) {
 
   <h2 class="page-title">Browser WebMCP: Turning Pages into Native Agent Tools</h2>
   <p class="page-lead">
-    Developed in the W3C Web Machine Learning Community Group (behind <code>chrome://flags/#enable-webmcp-testing</code> or <code>--enable-features=WebMCP</code> in Chrome 146&ndash;156+), WebMCP lets websites publish structured tools directly inside the user&rsquo;s browser session.
+    Developed in the W3C Web Machine Learning Community Group (behind <code>chrome://flags/#enable-webmcp-testing</code> or <code>--enable-features=WebMCP</code> in Chrome 149&ndash;160+), WebMCP lets websites expose clear buttons and structured tools inside the user&rsquo;s browser session.
   </p>
 
   <div class="grid-2" style="margin-bottom: 6px;">
     <div class="card">
-      <div class="card-title"><span class="num-badge">1</span> Declarative HTML Forms (Chrome 156 Notes)</div>
+      <div class="card-title"><span class="num-badge">1</span> Declarative HTML Forms (Zero JS)</div>
       <p style="font-size:8pt; margin:0;">
-        Chrome 156 supports <code>toolname</code>, <code>tooldescription</code>, <code>toolautosubmit</code>, and <code>toolparamdescription</code> on forms (setting <code>e.agentInvoked</code> on submit). Note: the W3C Draft CG Report removed Declarative forms in Oct 2026, and forms without <code>toolautosubmit</code> wait for a human click (always set a call timeout).
+        Chrome supports <code>toolname</code>, <code>tooldescription</code>, <code>toolautosubmit</code>, and <code>toolparamdescription</code> on HTML forms (note: <code>toolparamtitle</code> was removed in Chrome 148). Forms without <code>toolautosubmit</code> wait for a human click (always set a call timeout).
       </p>
     </div>
     <div class="card">
-      <div class="card-title"><span class="num-badge teal">2</span> Imperative <code>document.modelContext</code> &amp; Polyfill</div>
+      <div class="card-title"><span class="num-badge teal">2</span> Imperative <code>document.modelContext</code> (Chrome 152&ndash;160)</div>
       <p style="font-size:8pt; margin:0;">
-        Register dynamic tools via <code>document.modelContext.registerTool()</code> (legacy <code>navigator.modelContext</code> fails in Chrome 156+). Load the official Nov 2026 <strong>W3C WebMCP polyfill</strong> so registration code runs across all browsers and in-site assistants.
+        Register async tools with <code>await document.modelContext.registerTool(tool, { signal })</code> using <code>outputSchema</code> (Chrome 159) and <code>waitForToolsUntil()</code> (Chrome 160). Legacy <code>navigator.modelContext</code>, <code>clearContext()</code>, and <code>unregisterTool()</code> are removed.
       </p>
     </div>
   </div>
 
   <div class="callout" style="margin: 4px 0 6px 0;">
-    <div class="callout-title">WebMCP Tool Registration Contract Anatomy</div>
-    <span class="p-tag p-style">toolname / name</span> +
-    <span class="p-tag p-subj">tooldescription</span> +
-    <span class="p-tag p-cam">JSON inputSchema</span> +
-    <span class="p-tag p-act">execute(input, client)</span> +
+    <div class="callout-title">WebMCP Tool Registration Contract Anatomy (Current Chrome 160 API)</div>
+    <span class="p-tag p-style">name &amp; description</span> +
+    <span class="p-tag p-subj">inputSchema &amp; outputSchema</span> +
+    <span class="p-tag p-cam">execute(input, { signal })</span> +
+    <span class="p-tag p-act">{ signal: AbortSignal }</span> +
     <span class="p-tag p-light">readOnlyHint / consequentialHint</span>
   </div>
 
@@ -562,22 +572,19 @@ export function middleware(req: NextRequest) {
   });
 &lt;/script&gt;</code></pre>
 
-  <h3>Pattern B: Imperative Read-Only Lookup via <code>document.modelContext.registerTool</code></h3>
-  <pre><code>const mc = document.modelContext; // Chrome 156+ standard (or W3C WebMCP polyfill)
-if (mc) {
-  mc.registerTool({
+  <h3>Pattern B: Imperative Tool + AbortSignal Cleanup (Chrome 148&ndash;160+)</h3>
+  <pre><code>if (document.modelContext) {
+  const ac = new AbortController(); // Call ac.abort() on route unmount!
+  await document.modelContext.registerTool({
     name: 'search_docs',
     description: 'Search product documentation pages by keyword and return matching snippets.',
-    inputSchema: {
-      type: 'object',
-      properties: { query: { type: 'string', description: 'Search keyword or error code' } },
-      required: ['query']
-    },
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+    outputSchema: { type: 'object', properties: { hits: { type: 'array' } }, required: ['hits'] },
     annotations: { readOnlyHint: true },
-    execute: async ({ query }) =&gt; ({
-      content: [{ type: 'text', text: JSON.stringify(await runLocalDocSearch(query)) }]
+    execute: async ({ query }, { signal }) =&gt; ({
+      content: [{ type: 'text', text: JSON.stringify(await runLocalDocSearch(query, { signal })) }]
     })
-  });
+  }, { signal: ac.signal });
 }</code></pre>
 
   <div class="page-footer">
@@ -711,8 +718,8 @@ Retry-After: 30
       <tr>
         <td><strong>5. SPA Tool Lifecycle</strong><br/><span style="font-size:7.5pt; color:#64748b;">Sync tools with route views</span></td>
         <td>React / Vue + WebMCP</td>
-        <td>Call <code>registerTool</code> on mount and <code>unregisterTool(name)</code> on cleanup</td>
-        <td>Run <code>clearContext()</code> on sign-out</td>
+        <td>Pass <code>{ signal }</code> to <code>registerTool</code>; wrap async setup with <code>waitForToolsUntil()</code></td>
+        <td>Call <code>controller.abort()</code> on unmount / sign-out</td>
       </tr>
     </tbody>
   </table>
@@ -732,6 +739,11 @@ Retry-After: 30
   <h3>Copy-Paste CI/CD Readiness Gate (Shell + Node One-Liner)</h3>
   <pre><code>REPORT=$(npx is-agentic https://staging.acme.example --json)
 node -e "const r=JSON.parse(process.argv[1]); if (r.score !== null &amp;&amp; r.score &lt; 85) process.exit(1);" "$REPORT"</code></pre>
+
+  <div class="callout" style="margin-top: 7px;">
+    <div class="callout-title">For Non-Engineers: Start With Recipe #2 in 10 Minutes Without Touching App Code</div>
+    Creating a single plain-text <strong><code>/llms.txt</code> file</strong> at your website root immediately gives ChatGPT, Claude, and site crawlers a curated map of your best pages&mdash;boosting answer accuracy long before developers wire up Edge Markdown switches or interactive WebMCP forms.
+  </div>
 
   <div class="page-footer">
     <span>Agent-Ready Websites (is-agentic, llms.txt &amp; WebMCP) &bull; Field Guide</span>
@@ -965,9 +977,9 @@ node -e "const r=JSON.parse(process.argv[1]); if (r.score !== null &amp;&amp; r.
         <td>Enable SSR or static prerendering (SSG) for core content routes.</td>
       </tr>
       <tr>
-        <td><strong><code>modelContext</code> fails in Chrome 156</strong></td>
+        <td><strong><code>modelContext</code> fails in Chrome 152&ndash;160</strong></td>
         <td>Legacy <code>navigator.modelContext</code> or missing flag</td>
-        <td>Use <code>document.modelContext</code> (or the official W3C WebMCP polyfill) and enable <code>--enable-features=WebMCP</code>.</td>
+        <td>Use <code>document.modelContext</code> (or the official W3C WebMCP polyfill), pass <code>{ signal }</code>, and inspect tools in DevTools.</td>
       </tr>
       <tr>
         <td><strong><code>429 rate_limit_exceeded</code></strong></td>
@@ -986,9 +998,15 @@ node -e "const r=JSON.parse(process.argv[1]); if (r.score !== null &amp;&amp; r.
     </div>
     <div class="card">
       <p style="font-size:8.1pt; margin:0 0 4px 0;"><strong>&square; 4. RFC 9457 Error Contracts:</strong> Trigger 400, 404, and 429 paths with an agent header and confirm clean <code>application/problem+json</code> payloads.</p>
-      <p style="font-size:8.1pt; margin:0 0 4px 0;"><strong>&square; 5. WebMCP Lifecycle Clean:</strong> Verify declarative forms return <code>e.respondWith()</code> and SPA views call <code>unregisterTool()</code> on unmount.</p>
+      <p style="font-size:8.1pt; margin:0 0 4px 0;"><strong>&square; 5. WebMCP Lifecycle Clean:</strong> Verify declarative forms return <code>e.respondWith()</code> and SPA views call <code>controller.abort()</code> via <code>{ signal }</code>.</p>
       <p style="font-size:8.1pt; margin:0;"><strong>&square; 6. Human Checkout Gate Tested:</strong> Trigger consequential actions and verify <code>requestUserInteraction()</code> blocks execution until explicit user approval.</p>
     </div>
+  </div>
+
+  <div class="card" style="margin-top:8px;">
+    <h4 style="margin:0 0 4px 0;">Plain-English Summary: What Agent-Ready Actually Delivers</h4>
+    <p style="font-size:8.1pt; margin:0 0 4px 0;">Making your site agent-ready means AI assistants can read accurate information cleanly and complete tasks without scraping fragile buttons. Start with the three non-code basics first: publish a clear <code>/llms.txt</code> directory of your key pages, let bots read clean text without triggering login popups, and keep prices and booking rules consistent.</p>
+    <p style="font-size:8.1pt; margin:0;">Once your team adds interactive WebMCP forms, every important action&mdash;like spending money, canceling an order, or booking an appointment&mdash;still pauses for explicit human sign-off via <code>requestUserInteraction()</code>, keeping customers firmly in control.</p>
   </div>
 
   <div class="page-footer">

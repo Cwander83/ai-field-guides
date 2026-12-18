@@ -252,9 +252,9 @@
 
   <div class="grid-2" style="margin-top:8px;">
     <div class="card-dark">
-      <div class="card-title" style="color:#fde68a;">DuckDB 2.0 LTS + DuckDB Scales on AWS (Dec 2026)</div>
+      <div class="card-title" style="color:#fde68a;">DuckDB 2.0.1 LTS + MotherDuck Dec 2026</div>
       <p style="font-size:8pt; color:#cbd5e1; margin-bottom:0;">
-        <strong>DuckDB 2.0 LTS</strong> ships CLI Agent Mode, <code>VARIANT</code> JSON, 3&times; faster async S3 I/O, and <code>Quack</code> writes. On Dec 1, 2026, <strong>DuckDB Scales</strong> (100TB+ scale-out, OSS H1 2027) debuted in <strong>Amazon Athena powered by DuckDB</strong> (~2.5&times; faster than Trino), while MotherDuck adds <code>prompt_jev()</code> &amp; <code>session_context()</code> RLS.
+        <strong>DuckDB 2.0.1 LTS</strong> brings CLI Agent Mode, shredded <code>VARIANT</code> JSON, <code>CREATE TRIGGER</code>, and 3&times; faster async S3 I/O. MotherDuck&rsquo;s Dec 10 release adopts DuckDB 2.0 storage natively, while <strong>DuckDB Scales</strong> runs in Amazon Athena (~2.5&times; faster than Trino) with <code>session_context()</code> RLS.
       </p>
     </div>
     <div class="card">
@@ -300,7 +300,7 @@
       <div style="display:flex; align-items:center; gap:7px;">
         <span class="callout-pin">2</span>
         <span class="hud-chip" style="background:rgba(245,158,11,0.2); color:#fde68a; border:1px solid #f59e0b;">metrics.yaml v2.4</span>
-        <span class="hud-chip" style="background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid #0284c7;">DuckDB 1.5.4</span>
+        <span class="hud-chip" style="background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid #0284c7;">DuckDB 2.0.1 LTS</span>
       </div>
     </div>
 
@@ -405,6 +405,13 @@ GROUP BY ALL ORDER BY net_revenue DESC LIMIT 500;</pre>
   <div class="callout amber" style="margin-top:7px;">
     <div class="callout-title">Workflow Habit: Read Control 4 &amp; Control 7 First</div>
     When reviewing any AI-generated analysis, glance at the <strong>Semantic Bindings (4)</strong> to verify the right filters were applied, then check the <strong>Reconciliation Verifier (7)</strong> to confirm zero NULL join leaks. That 5-second audit catches 95% of analytics bugs.
+  </div>
+
+  <div class="card-tint" style="margin-top:8px; padding:7px 10px;">
+    <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;"><span class="num-badge">?</span> Plain-English Key: What These Safety Badges Actually Do</div>
+    <p style="font-size:7.8pt; margin:0; line-height:1.42;">
+      <strong>READ_ONLY &amp; AST Check</strong> means the AI is blocked at the database door from ever editing or deleting company records. <strong>Parquet Pruning</strong> lets DuckDB skip irrelevant date folders instead of scanning your whole archive. <strong>PII Masked Views</strong> automatically scramble customer emails or phone numbers before an AI model sees any rows.
+    </p>
   </div>
 
   <div class="page-footer">
@@ -739,6 +746,11 @@ FROM monthly ORDER BY mo;</code></pre>
       <div class="card-title" style="font-size:8.5pt;">MotherDuck Dives</div>
       <p style="font-size:7.6pt; margin-bottom:0;">Generate live, refreshable data apps via MCP that run directly against MotherDuck read replicas with <code>REFRESH DATABASE</code>.</p>
     </div>
+  </div>
+
+  <div class="callout" style="margin-top:8px;">
+    <div class="callout-title">In Plain English: How to Know an AI Chart Is Accurate</div>
+    Ask two non-technical questions before sharing any AI chart: (1) <em>&ldquo;Does the sum of all bars equal the Grand Total box?&rdquo;</em> (Grand Total Tie-Out) and (2) <em>&ldquo;Is the final month cut off mid-week?&rdquo;</em> (Period Completeness). Because DuckDB runs the math directly and feeds the raw table to the charting layer, the AI never rounds numbers by guessing.
   </div>
 
   <div class="page-footer">
@@ -1090,6 +1102,13 @@ SET lock_configuration = true;
   <div class="callout emerald" style="margin-top:7px;">
     <div class="callout-title">Compounding Advantage: The "Verified Query Bank"</div>
     Whenever an agent writes a complex, validated SQL query that answers a recurring business question, save it as a named view or dbt model and add one line to <code>metrics.yaml</code>. Over 30 days, your agent shifts from writing brittle 80-line queries to calling rock-solid 5-line governed views.
+  </div>
+
+  <div class="card" style="margin-top:7px; padding:7px 10px;">
+    <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;"><span class="num-badge">?</span> Plain-English Checklist for Non-Technical Teams</div>
+    <p style="font-size:7.8pt; margin:0; line-height:1.42;">
+      You don&rsquo;t need to write SQL yourself to benefit: (1) agree on a single <code>metrics.yaml</code> dictionary for terms like &ldquo;net revenue&rdquo; or &ldquo;churn,&rdquo; (2) keep AI connected in <strong>Read-Only</strong> mode so data can never be changed by mistake, and (3) ask the AI to include the exact SQL query and Grand Total tie-out with every chart.
+    </p>
   </div>
 
   <div class="page-footer">
