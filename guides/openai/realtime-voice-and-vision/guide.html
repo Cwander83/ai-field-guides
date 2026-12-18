@@ -13,7 +13,7 @@
     <div class="brand-pill">OPENAI CODEX, AGENTS &amp; REALTIME STUDIOS &bull; FIELD GUIDE</div>
     <h1>OpenAI <span>Realtime Voice</span> &amp; Vision</h1>
     <p class="cover-sub">
-      Build natural, sub-second speech-to-speech and live camera applications with <code>gpt-realtime-2.1</code>&mdash;mastering ephemeral WebRTC auth, SIP telephony bridges, <code>addImage()</code> visual context, instant VAD barge-in, and non-blocking async MCP tools.
+      Build natural, sub-second voice and live camera assistants with <code style="white-space:nowrap;">gpt-realtime-2.1</code>&mdash;mastering browser security tokens, phone bridges, live snapshots via <code>addImage()</code>, natural interruptions, and background MCP tools.
     </p>
     <div class="cover-badges">
       <span class="cover-badge"><code>gpt-realtime-2.1</code></span>
@@ -54,7 +54,7 @@
 
   <h2 class="page-title">Single-Model Speech-to-Speech &amp; Live Vision</h2>
   <p class="page-lead">
-    Older voice assistants stitch three separate tools together&mdash;transcribing speech to text, thinking, and reading an answer aloud&mdash;which causes awkward 2-second pauses and flat delivery. OpenAI&rsquo;s <code>gpt-realtime-2.1</code> hears your voice, sees your camera, and speaks back directly in one fast, natural stream.
+    Older voice assistants stitch three separate tools together&mdash;transcribing speech to text, thinking, and reading an answer aloud&mdash;which causes awkward 2-second pauses and flat delivery. OpenAI&rsquo;s <code style="white-space:nowrap;">gpt-realtime-2.1</code> hears your voice, sees your camera, and speaks back directly in one fast, natural stream.
   </p>
 
   <h3>Quick Navigation</h3>
@@ -83,7 +83,7 @@
     <div class="card-rose" style="border-top:3px solid #db2777;">
       <div class="card-title"><span class="num-badge">&#10003;</span> Native Realtime Stream (~250ms)</div>
       <p style="font-size:8pt; margin:0;">
-        Audio + <code>addImage()</code> frames flow directly into <strong><code>gpt-realtime-2.1</code></strong> over WebRTC, WebSocket, or SIP. The model hears tone, tracks turn boundaries natively, and streams spoken audio back while running background MCP tools.
+        Audio + <code>addImage()</code> frames flow directly into <strong><code style="white-space:nowrap;">gpt-realtime-2.1</code></strong> over WebRTC, WebSocket, or SIP. The model hears tone, tracks turn boundaries natively, and streams spoken audio back while running background MCP tools.
       </p>
     </div>
   </div>
@@ -175,7 +175,7 @@
 
   <h2 class="page-title">Model Tiers &amp; Transport Selection Matrix</h2>
   <p class="page-lead">
-    Every Realtime build begins with two architectural choices: which native speech-to-speech model fits your reasoning and budget profile, and which network transport carries your audio frames cleanly from the user&rsquo;s device to OpenAI.
+    Every voice project starts with two practical choices: which speech model matches your speed and budget, and how live audio travels between a customer&rsquo;s device and OpenAI without awkward delay.
   </p>
 
   <div class="grid-2" style="margin-bottom:8px;">
@@ -184,7 +184,7 @@
       <ul style="font-size:7.95pt; margin:2px 0 0 0;">
         <li><strong>Best For:</strong> Complex troubleshooting, live camera inspection, multi-tool MCP orchestration, and empathetic customer care.</li>
         <li><strong>Strengths:</strong> Deepest instruction adherence, nuanced vocal prosody, reliable structured tool schemas, and sharp visual detail on dense UIs or hardware.</li>
-        <li><strong>Tradeoff:</strong> Higher per-minute audio and image token rate; reserve for high-value interactive sessions.</li>
+        <li><strong>Pricing &amp; Lifecycle:</strong> $32/$64 per 1M audio in/out tokens ($0.40 cached input); replaces legacy <code>gpt-realtime</code> / <code>gpt-4o-realtime</code> retiring <strong>Jan 20, 2027</strong>.</li>
       </ul>
     </div>
     <div class="card" style="border-top:3px solid #0284c7;">
@@ -242,8 +242,8 @@
   </table>
 
   <div class="callout sky" style="margin:4px 0 0 0;">
-    <div class="callout-title">Late-2026 Model Choice: <code>gpt-realtime-2.1</code> vs. <code>gpt-live-1.1</code> (Nov 2026)</div>
-    Use <strong><code>gpt-realtime-2.1</code></strong> (or <code>-mini</code>) when one reasoning model should own audio, <code>addImage()</code> vision, and tool calls directly over WebRTC (never proxy browser mic chunks through your own WebSocket!). Use <strong><code>gpt-live-1.1</code></strong> (Nov 2026, billed per audio minute with a lower WebRTC standby rate) for multilingual full-duplex voice that listens while speaking and delegates reasoning/tools to your existing text backend in plain language.
+    <div class="callout-title">Dec 2026 Model Choice: <code>gpt-realtime-2.1</code> vs. <code>gpt-live-1.1</code> &amp; STT Sunsets</div>
+    Use <strong><code>gpt-realtime-2.1</code></strong> (or <code>-mini</code>) when one model owns voice, <code>addImage()</code> vision, and tool calls together over WebRTC. Use <strong><code>gpt-live-1.1</code></strong> (Nov 19, 2026; <strong>$0.05/min</strong> active, <strong>$0.02/min</strong> standby, WebRTC recommended) for full-duplex speech that delegates deep reasoning to backends like <code>gpt-5.6-terra</code> or <code>gpt-6-astra</code>. Note: standalone <code>whisper-1</code> &amp; <code>gpt-4o-transcribe</code> retire <strong>Feb 26, 2027</strong> for <code>gpt-live-transcribe</code> / <code>gpt-transcribe</code>.
   </div>
 
   <div class="page-footer"><span>OpenAI Realtime Voice &amp; Vision &bull; Complete How-To Guide</span><span class="page-num">Page 3 of 12</span></div>
@@ -392,7 +392,7 @@
 
   <h2 class="page-title">WebRTC Ephemeral Secrets, WebSockets &amp; SIP</h2>
   <p class="page-lead" style="margin-bottom:6px;">
-    <strong>Golden Rule:</strong> Never embed your permanent <code>OPENAI_API_KEY</code> in browser JavaScript or mobile bundles. Instead, mint a single-use ephemeral key on your backend via <code>POST /v1/realtime/client_secrets</code> and hand only that short-lived token to the client.
+    <strong>Golden Rule:</strong> Never put your permanent <code>OPENAI_API_KEY</code> inside web browser or mobile app code. Instead, have your server request a temporary single-use pass from <code>POST /v1/realtime/client_secrets</code> and hand only that expiring token to the user&rsquo;s device.
   </p>
 
   <div class="grid-2" style="margin-bottom:5px; gap:9px;">
@@ -711,7 +711,7 @@ session.on('mcp_tool_call_approval_request', (req) =&gt; {
 
   <h2 class="page-title">Latency Budgeting, Telemetry &amp; Recovery</h2>
   <p class="page-lead">
-    Sub-second voice feels effortless only when every hop in the audio path stays inside budget. Instrument these four timing checkpoints and build clean reconnect logic before exposing mobile users to spotty cellular handoffs.
+    Sub-second voice feels natural only when every leg stays inside its speed budget. Track these timing checkpoints and set up smooth reconnects so mobile callers on flaky cellular links never lose their place.
   </p>
 
   <h3>End-to-End 800ms Perceived Turn-Around Budget</h3>
@@ -732,7 +732,7 @@ session.on('mcp_tool_call_approval_request', (req) =&gt; {
 
   <div class="grid-2" style="margin-bottom:8px;">
     <div class="card-dark">
-      <div class="card-title">&#128225; WebRTC ICE / TURN Firewall Diagnostics</div>
+      <div class="card-title"><span class="num-badge sky">1</span> WebRTC ICE / TURN Firewall Diagnostics</div>
       <p style="font-size:7.9pt; color:#f3e8f0; margin:0 0 5px 0;">
         Corporate VPNs and strict hospital/school Wi-Fi networks frequently block outbound UDP ports, silently breaking plain STUN peer connections:
       </p>
@@ -742,7 +742,7 @@ session.on('mcp_tool_call_approval_request', (req) =&gt; {
       </ul>
     </div>
     <div class="card">
-      <div class="card-title"><span class="num-badge deep">!</span> Reconnect &amp; Transcript Audit Trails</div>
+      <div class="card-title"><span class="num-badge deep">2</span> Reconnect &amp; Transcript Audit Trails</div>
       <p style="font-size:7.9pt; margin:0 0 5px 0;">
         Mobile callers switch from Wi-Fi to 5G mid-call. Recover smoothly without forcing the user to repeat their story:
       </p>
