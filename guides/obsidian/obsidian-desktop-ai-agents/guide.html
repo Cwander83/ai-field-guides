@@ -150,37 +150,37 @@
   </div>
 
   <h2 class="page-title">Setup, 4 Vault Connection Modes &amp; Decision Matrix</h2>
-  <p class="page-lead" style="margin-bottom:8px;">
-    There are four distinct bridges between desktop AI agents and an Obsidian vault. Setting up all four takes under five minutes and lets you match every task to the fastest, safest transport.
+  <p class="page-lead" style="margin-bottom:5px;">
+    There are four ways to connect desktop AI agents to your Obsidian vault. Setting them up takes under five minutes and lets you match each task to the fastest, safest connection.
   </p>
 
-  <div class="grid-2" style="margin-bottom:7px; gap:10px;">
-    <div class="card" style="padding:8px 11px; border-top:3px solid #4f46e5;">
-      <div class="card-title" style="font-size:9.1pt;"><span class="num-badge">1</span> Prerequisites &amp; Account Tiers</div>
-      <ul style="font-size:8pt; margin:3px 0 0 0; padding-left:16px;">
+  <div class="grid-2" style="margin-bottom:5px; gap:8px;">
+    <div class="card" style="padding:7px 10px; border-top:3px solid #4f46e5;">
+      <div class="card-title" style="font-size:9pt;"><span class="num-badge">1</span> Prerequisites &amp; Account Tiers</div>
+      <ul style="font-size:7.85pt; margin:2px 0 0 0; padding-left:15px;">
         <li><strong>Obsidian Desktop <code>1.15+</code>:</strong> Free for personal &amp; commercial vaults; includes native Properties, Bases, Pele diagrams, and official CLI (<code>1.12+</code>; <code>1.15</code> adds <code>heading=</code> appends).</li>
-        <li><strong>Claude Desktop:</strong> Free/Pro supports local MCP servers; <strong>Pro, Max, or Team</strong> unlocks Cowork folder sessions.</li>
+        <li><strong>Claude Desktop:</strong> Free/Pro supports local MCP tools; <strong>Pro, Max, or Team</strong> unlocks Cowork folder sessions.</li>
         <li><strong>Google Antigravity Desktop:</strong> Supports local Vault Projects, <code>AGENTS.md</code>/<code>GEMINI.md</code>, Scheduled Tasks, and Google Workspace plugins.</li>
-        <li><strong>Local Runtimes:</strong> Node.js <code>22+</code> (<code>npx</code>) and Astral <code>uv</code> (<code>uvx</code>) for zero-install MCP execution.</li>
+        <li><strong>Local Runtimes:</strong> Node.js <code>22+</code> (<code>npx</code>) and Astral <code>uv</code> (<code>uvx</code>) so plugins run automatically without manual installs.</li>
       </ul>
     </div>
-    <div class="card" style="padding:8px 11px; border-top:3px solid #d97706;">
-      <div class="card-title" style="font-size:9.1pt;"><span class="num-badge amber">2</span> 3-Minute Obsidian Bridge Activation</div>
-      <ol style="font-size:8pt; margin:3px 0 0 0; padding-left:16px;">
-        <li><strong>Enable Local REST API:</strong> In Obsidian open <code>Settings &rarr; Community plugins &rarr; Browse</code>, install <strong>Local REST API</strong> (by Adam Coddington), enable it, and copy the API key (default HTTPS port <code>27124</code> on <code>127.0.0.1</code>).</li>
+    <div class="card" style="padding:7px 10px; border-top:3px solid #d97706;">
+      <div class="card-title" style="font-size:9pt;"><span class="num-badge amber">2</span> 3-Minute Obsidian Bridge Activation</div>
+      <ol style="font-size:7.85pt; margin:2px 0 0 0; padding-left:15px;">
+        <li><strong>Enable Local REST API:</strong> In Obsidian open <code>Settings &rarr; Community plugins &rarr; Browse</code>, install <strong>Local REST API</strong> (by Adam Coddington), turn it on, and copy the API key (runs locally on port <code>27124</code>).</li>
         <li><strong>Register Official CLI:</strong> Go to <code>Settings &rarr; General &rarr; Command line interface</code>, toggle it <strong>On</strong>, and click <strong>Register CLI</strong> to link <code>/usr/local/bin/obsidian</code>.</li>
         <li><strong>Mount Workspace:</strong> Open <code>~/Vault</code> as a Project in Antigravity Desktop and grant folder access in Claude Cowork.</li>
       </ol>
     </div>
   </div>
 
-  <pre class="code-block" style="padding:6.5px 9px; font-size:7.2pt; line-height:1.36; margin:2px 0 7px 0;"><code># Verify local runtimes, official Obsidian CLI registration, and Local REST API listener:
-obsidian version                                   # Confirms /usr/local/bin/obsidian talks to running app
+  <pre class="code-block" style="padding:5px 9px; font-size:7.1pt; line-height:1.3; margin:2px 0 5px 0;"><code># Optional check: confirm official Obsidian CLI, Local REST API listener, and runtimes:
+obsidian version                                   # Confirms terminal command talks to Obsidian
 curl -k -s -H "Authorization: Bearer $OBSIDIAN_API_KEY" https://127.0.0.1:27124/ | head -c 120
-which npx uvx                                      # Required by Claude Desktop &amp; Antigravity MCP servers</code></pre>
+which npx uvx                                      # Helper runners used by MCP bridges</code></pre>
 
-  <h3 style="margin:4px 0 4px 0; font-size:10.6pt;">Vault Connection Decision Matrix: Comparing All 4 Bridges</h3>
-  <table class="clean-table" style="font-size:7.85pt; margin:3px 0 7px 0;">
+  <h3 style="margin:2px 0 3px 0; font-size:10.3pt;">Vault Connection Decision Matrix: Comparing All 4 Bridges</h3>
+  <table class="clean-table" style="font-size:7.65pt; margin:2px 0 5px 0;">
     <thead>
       <tr>
         <th style="width:22%;">Connection Bridge</th>
@@ -194,31 +194,31 @@ which npx uvx                                      # Required by Claude Desktop 
         <td><strong>1. Claude Cowork Direct Folder</strong><br/>( + Antigravity Vault Project )</td>
         <td><strong>No</strong> &mdash; reads/writes disk directly</td>
         <td>Zero config; sweeping <code>00-Inbox/</code> triage, multi-file synthesis, PDF/image ingestion, and full-note creation.</td>
-        <td>Rewriting huge notes uses output tokens; enforce <code>AGENTS.md</code> to protect <code>.obsidian/</code>.</td>
+        <td>Rewriting long notes uses extra tokens; keep <code>AGENTS.md</code> protecting <code>.obsidian/</code>.</td>
       </tr>
       <tr>
         <td><strong>2. Filesystem MCP</strong><br/><code>@modelcontextprotocol/server-filesystem</code></td>
-        <td><strong>No</strong> &mdash; scoped OS path sandbox</td>
-        <td>Gives standard Claude Desktop chats fast directory trees, regex searches, and multi-file edits inside allowed roots.</td>
-        <td>Knows plain text, not Obsidian link indices or heading-level AST patches.</td>
+        <td><strong>No</strong> &mdash; folder-locked sandbox</td>
+        <td>Gives standard Claude Desktop chats fast folder browsing, text searches, and multi-file edits inside allowed roots.</td>
+        <td>Treats files as plain text rather than heading-aware note sections.</td>
       </tr>
       <tr>
         <td><strong>3. Local REST API + <code>mcp-obsidian</code></strong><br/><code>127.0.0.1:27124</code></td>
         <td><strong>Yes</strong> &mdash; talks to live plugin</td>
-        <td><strong>Surgical <code>patch_content</code> / <code>vault_patch</code>:</strong> inserts bullets under <code>## Action Items</code> or updates YAML keys with minimal tokens.</td>
-        <td>Self-signed localhost TLS cert; fails if Obsidian is quit in background.</td>
+        <td><strong>Surgical <code>patch_content</code> / <code>vault_patch</code>:</strong> inserts bullets under <code>## Action Items</code> or updates metadata with minimal tokens.</td>
+        <td>Uses a local HTTPS security cert; fails if Obsidian is quit in background.</td>
       </tr>
       <tr>
         <td><strong>4. Native Obsidian CLI</strong><br/><code>/usr/local/bin/obsidian</code></td>
         <td><strong>Yes</strong> &mdash; remote-controls GUI</td>
         <td>Triggers real Obsidian actions: <code>obsidian daily:append heading=Log</code> (1.15+), <code>property:set</code>, <code>search</code>, and opening notes.</td>
-        <td>Requires shell command grant; designed for live desktop/scheduled scripts.</td>
+        <td>Needs terminal command permission; built for scripts and daily schedules.</td>
       </tr>
     </tbody>
   </table>
 
-  <div class="callout emerald" style="margin:2px 0 0 0; padding:7.5px 11px; font-size:8.35pt;">
-    <div class="callout-title">Pro Pairing Rule: Combine Disk Speed for Creation with REST/CLI for Mutation</div>
+  <div class="callout emerald" style="margin:2px 0 0 0; padding:6px 10px; font-size:8.05pt;">
+    <div class="callout-title">Pro Pairing Rule: Create New Notes on Disk, Edit Long Notes With REST/CLI</div>
     Let agents create <em>brand-new</em> notes directly on disk inside <code>00-Inbox/</code> (Modes 1 &amp; 2), where nothing existing can break. Whenever an agent updates a <em>long, living note</em> like a 2,500-word project hub or today&rsquo;s daily log, prefer <code>mcp-obsidian</code> surgical patching or <code>obsidian daily:append heading=...</code> (Modes 3 &amp; 4) so existing prose stays untouched.
   </div>
 
@@ -353,7 +353,12 @@ which npx uvx                                      # Required by Claude Desktop 
   </div>
 
   <div class="card" style="margin-top:8px; padding:7px 10px; font-size:8.1pt; border-left:3.5px solid #4f46e5;">
-    <strong><span class="callout-pin">7</span> Live Obsidian Properties &amp; Backlinks Inspector:</strong> Displays typed YAML frontmatter fields and incoming <code>[[Wikilinks]]</code> in real time&mdash;serving as your instant visual audit whenever an agent patches metadata or weaves new cross-references.
+    <strong><span class="callout-pin">7</span> Live Obsidian Properties &amp; Backlinks Inspector:</strong> Displays typed tags/properties at the top of a note and incoming <code>[[Wikilinks]]</code> in real time&mdash;serving as your instant visual check whenever an agent adds metadata or connects related notes.
+  </div>
+
+  <div class="callout" style="margin:8px 0 0 0; padding:7.5px 11px; font-size:8.1pt;">
+    <div class="callout-title">New to Desktop Agents? What&rsquo;s Happening Under the Hood (No Code Needed)</div>
+    Think of <strong>Obsidian</strong> (right) as your organized filing cabinet and <strong>Antigravity / Claude</strong> (left) as two helpers looking at the exact same folder. New drafts land safely in <code>00-Inbox/</code> until you approve them, while <code>AGENTS.md</code> acts like a sticky note on top of the cabinet telling every helper your naming rules.
   </div>
 
   <div class="page-footer"><span>Obsidian + Desktop AI Agents • Complete How-To Guide</span><span>Page 4 of 12</span></div>
@@ -890,9 +895,20 @@ git checkout -- 02-Projects/     # Instant rollback if a batch edit over-reached
     </div>
   </div>
 
-  <div class="callout" style="margin:0; padding:7.5px 11px; font-size:8.25pt;">
-    <div class="callout-title">The Human-in-the-Loop Sovereignty Principle</div>
-    AI agents should handle 90% of clerical formatting, calendar gathering, action-item extraction, and link discovery&mdash;while <em>you</em> remain the editor-in-chief who promotes notes out of <code>00-Inbox/</code>. That boundary keeps your Second Brain trustworthy instead of turning into an unread AI text dump.
+  <div class="callout" style="margin:0 0 8px 0; padding:7.5px 11px; font-size:8.15pt;">
+    <div class="callout-title">The Human-in-the-Loop Rule: Keep Yourself as Editor-in-Chief</div>
+    Let AI agents handle 90% of clerical formatting, calendar gathering, action-item extraction, and link discovery&mdash;while <em>you</em> review and move keeper notes out of <code>00-Inbox/</code>. That simple boundary keeps your Second Brain trustworthy instead of turning into an unread AI text dump.
+  </div>
+
+  <div class="grid-2" style="gap:9px; font-size:7.9pt;">
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #6366f1;">
+      <div class="card-title" style="font-size:8.7pt;">In Plain English: Core Vault Terms</div>
+      <strong>Markdown (<code>.md</code>):</strong> Plain text files readable forever. &bull; <strong>YAML Properties:</strong> Structured tags (<code>status</code>, <code>date</code>) at the top of a note. &bull; <strong>MCP Bridge:</strong> A safe connector letting AI tools edit headings cleanly without breaking the rest of the file.
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #10b981;">
+      <div class="card-title" style="font-size:8.7pt;">Single-Window Option: Agent Client (Dec 2026)</div>
+      Prefer working inside one app? Obsidian&rsquo;s <strong>Agent Client</strong> community plugin uses the open Agent Client Protocol (ACP) to dock Claude Code, Codex, or Gemini CLI directly inside an Obsidian sidebar alongside your notes.
+    </div>
   </div>
 
   <div class="page-footer"><span>Obsidian + Desktop AI Agents • Complete How-To Guide</span><span>Page 11 of 12</span></div>
@@ -921,7 +937,7 @@ git checkout -- 02-Projects/     # Instant rollback if a batch edit over-reached
     <tbody>
       <tr>
         <td><strong>1. Local REST API TLS error or port <code>27124</code> refused</strong></td>
-        <td>Obsidian is closed, plugin disabled, or custom client rejects localhost self-signed cert.</td>
+        <td>Obsidian is closed, plugin disabled, or custom client rejects localhost HTTPS cert.</td>
         <td>Keep Obsidian running, verify <strong>Local REST API</strong> is enabled on <code>127.0.0.1:27124</code>, use <code>mcp-obsidian</code> (handles local cert), or test with <code>curl -k</code>.</td>
       </tr>
       <tr>
@@ -931,7 +947,7 @@ git checkout -- 02-Projects/     # Instant rollback if a batch edit over-reached
       </tr>
       <tr>
         <td><strong>3. YAML frontmatter colons break Properties UI</strong></td>
-        <td>Unquoted colons in <code>summary: Q4 Review: Phase 1</code> break Obsidian&rsquo;s strict YAML parser.</td>
+        <td>Unquoted colons in <code>summary: Q4 Review: Phase 1</code> break Obsidian&rsquo;s strict property parser.</td>
         <td>Enforce double quotes around all string values in <code>AGENTS.md</code> (<code>summary: "Q4 Review: Phase 1"</code>) and run Recipe #3 on broken files.</td>
       </tr>
       <tr>
@@ -940,13 +956,13 @@ git checkout -- 02-Projects/     # Instant rollback if a batch edit over-reached
         <td>Add <code>.obsidian/workspace*.json</code> and <code>.obsidian/cache</code> to <code>.gitignore</code> and forbid <code>.obsidian/</code> edits in <code>AGENTS.md</code>.</td>
       </tr>
       <tr>
-        <td><strong>5. macOS TCC blocks <code>Documents</code> / <code>Desktop</code> vault</strong></td>
-        <td>macOS privacy sandbox denies background <code>node</code>/<code>uvx</code> access to TCC-protected folders.</td>
-        <td>Move vault to <code>~/Vault/</code> (home folder avoids TCC prompts) or grant Full Disk / Files &amp; Folders access to Claude &amp; Antigravity in System Settings.</td>
+        <td><strong>5. macOS privacy blocks <code>Documents</code> / <code>Desktop</code> vault</strong></td>
+        <td>macOS folder privacy permissions (TCC) block background <code>node</code>/<code>uvx</code> helper tools.</td>
+        <td>Move vault to <code>~/Vault/</code> (home folder avoids permission prompts) or grant Full Disk / Files &amp; Folders access to Claude &amp; Antigravity in System Settings.</td>
       </tr>
       <tr>
         <td><strong>6. Stale MCP Node / <code>uvx</code> processes after edits</strong></td>
-        <td>Changing <code>OBSIDIAN_API_KEY</code> or paths in JSON does not hot-reload spawned stdio children.</td>
+        <td>Changing <code>OBSIDIAN_API_KEY</code> or paths in JSON does not hot-reload already-running bridge helpers.</td>
         <td>Fully quit Claude Desktop (<code>Cmd+Q</code>), run <code>pkill -f mcp-obsidian</code> if orphaned, and relaunch to spawn fresh MCP workers.</td>
       </tr>
       <tr>
@@ -957,15 +973,16 @@ git checkout -- 02-Projects/     # Instant rollback if a batch edit over-reached
     </tbody>
   </table>
 
+  <h3 style="margin:2px 0 4px 0; font-size:9.8pt;">6-Point Pre-Flight Checklist Before Launching Your Dual-Agent Vault</h3>
   <div class="card-dark" style="padding:10px 13px; margin-top:2px;">
     <div class="card-title" style="font-size:9.8pt; margin-bottom:6px; color:#a5b4fc;">
-      6-Point Pre-Flight Checklist Before Launching Your Dual-Agent Vault
+      Pre-Flight Readiness Check (Verified Dec 2026)
     </div>
     <div class="grid-2" style="gap:6px 14px; font-size:7.95pt; color:#e2e8f0;">
       <div>&#9745; <strong>1. Vault Outside OS Traps:</strong> Stored at a clean local path (such as <code>~/Vault/</code>) with <em>Keep Downloaded</em> enabled if synced.</div>
-      <div>&#9745; <strong>2. Numbered Taxonomy Ready:</strong> <code>00-Inbox/</code> through <code>99-Archive/</code> created so every agent draft has a deterministic home.</div>
+      <div>&#9745; <strong>2. Numbered Taxonomy Ready:</strong> <code>00-Inbox/</code> through <code>99-Archive/</code> created so every agent draft lands in the right folder.</div>
       <div>&#9745; <strong>3. <code>AGENTS.md</code> at Root:</strong> Defines double-quoted YAML keys, <code>[[Wikilink]]</code> title resolution, and <code>.obsidian/</code> off-limits law.</div>
-      <div>&#9745; <strong>4. Both Live Bridges Verified:</strong> Local REST API active on <code>127.0.0.1:27124</code> and <code>obsidian version</code> returning <code>1.12.4+</code>.</div>
+      <div>&#9745; <strong>4. Both Live Bridges Verified:</strong> Local REST API active on <code>127.0.0.1:27124</code> and <code>obsidian version</code> returning <code>1.15+</code> (CLI <code>1.12.4+</code>).</div>
       <div>&#9745; <strong>5. Double Safety Net Armed:</strong> Obsidian File Recovery set to 5-minute snapshots + <code>.gitignore</code> initialized for pre-sweep commits.</div>
       <div>&#9745; <strong>6. First Scheduled Ritual Tested:</strong> Weekday <code>0 7 * * 1-5</code> briefing dry-run approved once interactively in Antigravity Desktop.</div>
     </div>
