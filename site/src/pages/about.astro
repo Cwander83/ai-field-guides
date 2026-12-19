@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import catalogData from '../generated/catalog-enriched.json';
+import { TOOL_COMPARISONS } from '../lib/comparisons';
+import {
+  buildOrganizationSchema,
+  formatIsoDate,
+  ORGANIZATION_ID,
+  SITE_ORIGIN,
+  WEBSITE_ID,
+} from '../lib/schema';
+import type { EnrichedGuide } from '../types/guide';
+import '../styles/legal.css';
+
+const { totalGuides, totalPages, totalEcosystems } = catalogData.stats;
+const guides = catalogData.guides as EnrichedGuide[];
+const latestIsoDate = guides.reduce((latest, g) => {
+  const mod = g.updatedDate || formatIsoDate(g.updated);
+  return mod > latest ? mod : latest;
+}, '2026-11-01');
+
+const title = 'About Twelve Pages — Visual 12-Page AI & Software Handbooks';
+const description =
+  'Learn about Twelve Pages, an independent library of 113 free visual 12-page handbooks, AI architecture comparisons, developer tools, and MCP endpoints.';
+const aboutUrl = `${SITE_ORIGIN}/about`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    {
+      '@type': 'AboutPage',
+      name: 'About Twelve Pages — Visual 12-Page AI & Software Handbooks',
+      url: aboutUrl,
+      description,
+      inLanguage: 'en-US',
+      isPartOf: { '@id': WEBSITE_ID },
+      about: { '@id': ORGANIZATION_ID },
+      mainEntity: { '@id': ORGANIZATION_ID },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'About Twelve Pages',
+          item: aboutUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  pageType="legal"
+  jsonLd={jsonLd}
+>
+  <SiteHeader totalGuides={totalGuides} />
+
+  <main id="main-content" class="legal-main">
+    <nav class="legal-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">All Handbooks</a>
+      <span aria-hidden="true">/</span>
+      <span>About Twelve Pages</span>
+    </nav>
+
+    <header class="legal-header">
+      <h1 class="legal-title">About Twelve Pages</h1>
+      <p class="legal-lead">
+        Twelve Pages is an independent editorial library publishing concise, illustrated 12-page handbooks, head-to-head tool comparisons, and browser-based utilities for modern AI workflows and software engineering.
+      </p>
+      <p class="legal-meta tabular">
+        {totalGuides} Handbooks &middot; {totalPages} Illustrated Pages &middot; {totalEcosystems} Topics &middot; Updated {latestIsoDate}
+      </p>
+    </header>
+
+    <aside class="legal-summary-box" aria-labelledby="about-summary-heading">
+      <h2 id="about-summary-heading" class="legal-summary-title">Twelve Pages at a Glance</h2>
+      <ul>
+        <li>
+          <strong>Bounded 12-page editions:</strong> Every handbook is designed to give practitioners a complete mental model, architecture diagram, and copy-paste workflow in roughly 15 minutes.
+        </li>
+        <li>
+          <strong>Free &amp; independent:</strong> Zero paywalls, zero sign-up forms, zero display ads, and zero vendor sponsorships or affiliate links across all {totalGuides} handbooks.
+        </li>
+        <li>
+          <strong>Built for humans &amp; agents alike:</strong> Read in our Quiet Reading Room web view, save print-verified magazine PDFs, fetch clean Markdown twins, or query the live <a href="/mcp">Model Context Protocol (MCP) server</a>.
+        </li>
+      </ul>
+    </aside>
+
+    <div class="legal-sections">
+      <section class="legal-card" aria-labelledby="sec-mission">
+        <h2 id="sec-mission">1. Mission &amp; Why Twelve Pages</h2>
+        <p>
+          Modern AI studios, coding agents, and developer platforms ship major capabilities weekly, leaving teams caught between shallow social threads and sprawling thousand-page reference manuals. Twelve Pages exists to bridge that gap with focused, self-contained field guides.
+        </p>
+        <p>
+          By constraining every edition to exactly twelve illustrated pages&mdash;a cover, ten structured technical chapters, and a practical quick-reference closer&mdash;each handbook respects your attention while covering architecture, real commands, security boundaries, and common failure modes. Explore all <a href="/topics">{totalEcosystems} topic collections</a> spanning AI coding harnesses, creative studios, local inference, knowledge systems, and production backends.
+        </p>
+      </section>
+
+      <section class="legal-card" aria-labelledby="sec-reading-room">
+        <h2 id="sec-reading-room">2. The Quiet Reading Room Format</h2>
+        <p>
+          Twelve Pages is engineered around a calm, high-contrast typographic environment we call the Quiet Reading Room. Readers can switch between Warm, Crisp White, and Sepia paper tones, navigate chapters effortlessly on phones or wide monitors, or download any print-verified 12-page PDF in a single click without creating an account.
+        </p>
+        <p>
+          Beyond the core handbooks, the library distills cross-tool decisions into <a href="/compare">{TOOL_COMPARISONS.length} side-by-side architecture comparisons</a>, curates verified snippets in the <a href="/prompts">Prompt &amp; Config Library</a>, and provides client-side developer configurators under <a href="/tools">Free Interactive AI Tools</a>.
+        </p>
+      </section>
+
+      <section class="legal-card" aria-labelledby="sec-independence">
+        <h2 id="sec-independence">3. Editorial Independence &amp; Human-Directed AI Production</h2>
+        <p>
+          Twelve Pages is an independent publication with no commercial affiliation, sponsorship, or affiliate relationship with Anthropic, Google, OpenAI, Vercel, Obsidian, Cursor, or any software vendor covered in the catalog.
+        </p>
+        <p>
+          As detailed in <a href="/editorial">How Twelve Pages Is Made</a>, our handbooks, diagrams, and illustrations are generated with AI models under human editorial direction, deterministic structural checks, and page-by-page Chromium print verification. When tools evolve or commands change, editions are versioned and re-verified openly.
+        </p>
+      </section>
+
+      <section class="legal-card" aria-labelledby="sec-open-agent-web">
+        <h2 id="sec-open-agent-web">4. Open Markdown Twins, Feeds &amp; Live MCP Endpoint</h2>
+        <p>
+          Knowledge libraries should work seamlessly inside modern research notebooks, feed readers, and agentic coding environments. Every handbook and directory hub on Twelve Pages publishes clean machine-readable companions:
+        </p>
+        <ul>
+          <li>
+            <strong>Live HTTP &amp; Local MCP Server (<a href="/mcp"><code>/mcp</code></a>):</strong> Connect Claude Code, Cursor, Windsurf, Codex, or custom MCP clients to <code>https://twelve-pages.com/api/mcp</code> (or <code>npx -y twelve-pages-mcp</code>) to search handbooks and retrieve chapter Markdown directly inside your workspace.
+          </li>
+          <li>
+            <strong>Markdown Content Negotiation &amp; Twins:</strong> Append <code>.md</code> to any handbook, comparison, or topic route&mdash;or send <code>Accept: text/markdown</code>&mdash;to receive clean plain-text Markdown with zero navigation chrome.
+          </li>
+          <li>
+            <strong>Catalog Indexes &amp; Syndication:</strong> Discover the full corpus via <a href="/llms.txt"><code>/llms.txt</code></a>, <a href="/llms-full.txt"><code>/llms-full.txt</code></a>, <a href="/.well-known/mcp.json"><code>/.well-known/mcp.json</code></a>, <a href="/rss.xml"><code>/rss.xml</code></a>, and <a href="/feed.json"><code>/feed.json</code></a>.
+          </li>
+        </ul>
+      </section>
+
+      <section class="legal-card" aria-labelledby="sec-get-in-touch">
+        <h2 id="sec-get-in-touch">5. Corrections, Open Source &amp; Contact</h2>
+        <p>
+          The Twelve Pages site, build compliance suite, and MCP server live openly on <a href="https://github.com/Cwander83/ai-field-guides" target="_blank" rel="noopener noreferrer">GitHub (<code>Cwander83/ai-field-guides</code>)</a>. If you spot a stale CLI flag, broken link, or technical inaccuracy, visit our <a href="/contact">Contact &amp; Corrections</a> page or email <a href="mailto:editorial@twelve-pages.com"><code>editorial@twelve-pages.com</code></a>.
+        </p>
+      </section>
+    </div>
+
+    <nav class="legal-nav-strip" aria-label="Related library and policy pages">
+      <a href="/editorial">How Twelve Pages Is Made</a>
+      <a href="/contact">Contact &amp; Corrections</a>
+      <a href="/mcp">MCP Server &amp; API</a>
+      <a href="/topics">Browse All Topics</a>
+      <a href="/compare">Tool Comparisons</a>
+      <a href="/tools">Free AI Tools</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </main>
+
+  <SiteFooter totalGuides={totalGuides} totalEcosystems={totalEcosystems} />
+</BaseLayout>

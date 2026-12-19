@@ -107,7 +107,7 @@ PARAMETER temperature 0.2`;
   ogImage="/og-default.png"
   ogImageWidth={1200}
   ogImageHeight={630}
-  pageType="topic"
+  pageType="tool"
   jsonLd={pageJsonLd}
 >
   <SiteHeader totalGuides={totalGuides} />
@@ -661,5 +661,96 @@ PARAMETER temperature 0.2`;
     }
 
     calculate();
+
+    try {
+      navigator.modelContext?.registerTool?.({
+        name: 'calculate_local_llm_vram',
+        description:
+          'Calculate GPU VRAM or Apple Silicon Unified Memory requirements, maximum safe num_ctx context window, and an Ollama Modelfile for a local GGUF LLM.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            hardware: {
+              type: 'string',
+              enum: [
+                'mac-16',
+                'mac-24',
+                'mac-32',
+                'mac-36',
+                'mac-48',
+                'mac-64',
+                'mac-128',
+                'gpu-8',
+                'gpu-12',
+                'gpu-16',
+                'gpu-24',
+                'gpu-48',
+                'gpu-80'
+              ],
+              description: 'Target Apple Silicon Mac or NVIDIA GPU memory tier.'
+            },
+            modelParams: {
+              type: 'string',
+              enum: ['3', '8', '14', '32', '70', '120'],
+              description: 'Model parameter size in billions.'
+            },
+            quantization: {
+              type: 'string',
+              enum: ['Q4_K_M', 'Q5_K_M', 'Q6_K', 'Q8_0', 'FP16'],
+              description: 'GGUF quantization tier.'
+            },
+            contextTokens: {
+              type: 'string',
+              enum: ['4096', '8192', '16384', '32768', '65536', '131072'],
+              description: 'Target context window in tokens (num_ctx).'
+            },
+            quantizeKvCacheQ8: {
+              type: 'boolean',
+              description: 'Enable 8-bit KV-cache quantization (OLLAMA_KV_CACHE_TYPE=q8_0).'
+            }
+          }
+        },
+        annotations: { readOnlyHint: true },
+        execute: async function (rawInput) {
+          var input = rawInput && typeof rawInput === 'object' ? rawInput : {};
+          if (typeof input.hardware === 'string' && HARDWARE[input.hardware]) {
+            hwSelect.value = input.hardware;
+          }
+          if (typeof input.modelParams === 'string' && MODELS[input.modelParams]) {
+            paramSelect.value = input.modelParams;
+          }
+          if (typeof input.quantization === 'string' && QUANTS[input.quantization]) {
+            quantSelect.value = input.quantization;
+          }
+          if (typeof input.contextTokens === 'string') {
+            ctxSelect.value = input.contextTokens;
+          }
+          if (typeof input.quantizeKvCacheQ8 === 'boolean' && kvQ8Check) {
+            kvQ8Check.checked = input.quantizeKvCacheQ8;
+          }
+          calculate();
+          return {
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify(
+                  {
+                    verdict: verdictBadge ? verdictBadge.textContent : '',
+                    summary: verdictSummary ? verdictSummary.textContent : '',
+                    weights: statWeights ? statWeights.textContent : '',
+                    kvAndOverhead: statKv ? statKv.textContent : '',
+                    totalRequired: statTotal ? statTotal.textContent : '',
+                    maxSafeContextTokens: statMaxCtx ? statMaxCtx.textContent : '',
+                    modelfile: modelfileCode.textContent || ''
+                  },
+                  null,
+                  2
+                )
+              }
+            ]
+          };
+        }
+      });
+    } catch (_err) {}
   })();
 </script>

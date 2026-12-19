@@ -41,7 +41,7 @@ const toolsList = [
     summary:
       'Separate live AI answer and citation crawlers (ChatGPT Search, Perplexity, Claude) from bulk foundation-model training scrapers.',
     bullets: [
-      'Granular controls across 14 search engine, live AI citation, and corpus-training user agents',
+      'Granular controls across 19 search engine, live AI citation, and corpus-training user agents',
       'One-click policy presets for citation-friendly GEO publishing or strict search-only indexing',
       'Generates both a production robots.txt and a structured /llms.txt discovery manifest',
     ],
@@ -114,7 +114,8 @@ const toolsHubJsonLd = {
   ],
 };
 
-const mcpCommand = 'claude mcp add twelve-pages -- npx -y twelve-pages-mcp';
+const mcpCommand =
+  'claude mcp add --transport http twelve-pages https://twelve-pages.com/api/mcp';
 ---
 
 <BaseLayout
@@ -123,7 +124,7 @@ const mcpCommand = 'claude mcp add twelve-pages -- npx -y twelve-pages-mcp';
   ogImage="/og-default.png"
   ogImageWidth={1200}
   ogImageHeight={630}
-  pageType="topic"
+  pageType="collection"
   jsonLd={toolsHubJsonLd}
 >
   <SiteHeader totalGuides={totalGuides} />
@@ -281,12 +282,13 @@ const mcpCommand = 'claude mcp add twelve-pages -- npx -y twelve-pages-mcp';
               <span class="tool-kicker-note">Works in Claude Code, Cursor, Windsurf &amp; OpenCode</span>
             </div>
             <h2 id="mcp-server-heading" class="mcp-panel-title">
-              Query All <span class="tabular">{totalGuides}</span> Handbooks via <code>twelve-pages-mcp</code>
+              Query All <span class="tabular">{totalGuides}</span> Handbooks via Live HTTP MCP
             </h2>
             <p class="mcp-panel-text">
-              Connect the official Twelve Pages MCP server so your coding agent can search chapters, pull plain-text Markdown editions, and verify patterns directly inside your terminal or IDE. You can also browse our curated <a href="/prompts">Prompt &amp; Config Library</a>, inspect side-by-side <a href="/compare">AI Tool Comparisons</a>, or explore all <a href="/topics">{totalEcosystems} Topic Collections</a>.
+              Connect the official Twelve Pages MCP server (<a href="/mcp">MCP Server &amp; API Docs</a>) so your coding agent can search chapters, pull plain-text Markdown editions, and verify patterns directly inside your terminal or IDE with zero install. You can also browse our curated <a href="/prompts">Prompt &amp; Config Library</a>, inspect side-by-side <a href="/compare">AI Tool Comparisons</a>, or explore all <a href="/topics">{totalEcosystems} Topic Collections</a>.
             </p>
             <div class="mcp-links-row">
+              <a href="/mcp" class="btn-secondary">MCP Server &amp; API Docs</a>
               <a href="/prompts" class="btn-secondary">Browse Prompt Library</a>
               <a href="/compare" class="btn-secondary">Compare AI Tools</a>
               <a href="/topics" class="btn-secondary">Explore {totalEcosystems} Topics</a>

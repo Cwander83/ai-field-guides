@@ -127,6 +127,15 @@ Allow: /
 User-agent: Perplexity-User
 Allow: /
 
+User-agent: Google-NotebookLM
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
 # 3. Model Training & Bulk Corpus Scrapers
 User-agent: GPTBot
 Disallow: /
@@ -135,6 +144,12 @@ User-agent: ClaudeBot
 Disallow: /
 
 User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Meta-ExternalAgent
 Disallow: /
 
 User-agent: CCBot
@@ -154,7 +169,7 @@ Sitemap: https://example.com/sitemap.xml`;
   ogImage="/og-default.png"
   ogImageWidth={1200}
   ogImageHeight={630}
-  pageType="topic"
+  pageType="tool"
   jsonLd={pageJsonLd}
 >
   <SiteHeader totalGuides={totalGuides} />
@@ -172,14 +187,14 @@ Sitemap: https://example.com/sitemap.xml`;
 
         <div class="tool-kicker-row">
           <span class="tool-pill-badge">GEO &amp; Crawler Governance</span>
-          <span class="tool-kicker-note">OpenAI &middot; Anthropic &middot; Perplexity &middot; Google &middot; Apple &middot; Common Crawl</span>
+          <span class="tool-kicker-note">OpenAI &middot; Anthropic &middot; Perplexity &middot; Google &middot; Apple &middot; Meta &middot; Mistral</span>
         </div>
 
         <h1 id="robots-tool-heading" class="tool-title">
           AI Search &amp; Bot <code>robots.txt</code> + <code>llms.txt</code> Generator
         </h1>
         <p class="tool-lead">
-          Welcome live AI search and citation crawlers (<code>OAI-SearchBot</code>, <code>Claude-SearchBot</code>, <code>PerplexityBot</code>) that drive attributed referral clicks while blocking uncompensated bulk training scrapers.
+          Welcome live AI search and citation crawlers (<code>OAI-SearchBot</code>, <code>Claude-SearchBot</code>, <code>PerplexityBot</code>, <code>Google-NotebookLM</code>) that drive attributed referral clicks while blocking uncompensated bulk training scrapers.
         </p>
 
         <nav class="tool-nav-pills" aria-label="Interactive tools navigation">
@@ -339,6 +354,27 @@ Sitemap: https://example.com/sitemap.xml`;
                       <span class="tool-check-sub">Interactive URL lookups</span>
                     </span>
                   </label>
+                  <label class="tool-check-item" for="bot-Google-NotebookLM">
+                    <input type="checkbox" id="bot-Google-NotebookLM" data-bot="Google-NotebookLM" data-group="citation" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Google-NotebookLM</span>
+                      <span class="tool-check-sub">NotebookLM source imports</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Meta-ExternalFetcher">
+                    <input type="checkbox" id="bot-Meta-ExternalFetcher" data-bot="Meta-ExternalFetcher" data-group="citation" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Meta-ExternalFetcher</span>
+                      <span class="tool-check-sub">Meta AI user-shared links</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-MistralAI-User">
+                    <input type="checkbox" id="bot-MistralAI-User" data-bot="MistralAI-User" data-group="citation" checked />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">MistralAI-User</span>
+                      <span class="tool-check-sub">Le Chat live URL citations</span>
+                    </span>
+                  </label>
                 </div>
               </fieldset>
 
@@ -367,6 +403,20 @@ Sitemap: https://example.com/sitemap.xml`;
                     <span class="tool-check-text">
                       <span class="tool-check-title--mono">Google-Extended</span>
                       <span class="tool-check-sub">Gemini training opt-in/out</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Applebot-Extended">
+                    <input type="checkbox" id="bot-Applebot-Extended" data-bot="Applebot-Extended" data-group="training" />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Applebot-Extended</span>
+                      <span class="tool-check-sub">Apple Intelligence training</span>
+                    </span>
+                  </label>
+                  <label class="tool-check-item" for="bot-Meta-ExternalAgent">
+                    <input type="checkbox" id="bot-Meta-ExternalAgent" data-bot="Meta-ExternalAgent" data-group="training" />
+                    <span class="tool-check-text">
+                      <span class="tool-check-title--mono">Meta-ExternalAgent</span>
+                      <span class="tool-check-sub">Meta AI training &amp; indexing</span>
                     </span>
                   </label>
                   <label class="tool-check-item" for="bot-CCBot">
@@ -437,7 +487,7 @@ Sitemap: https://example.com/sitemap.xml`;
 
             <div class="tool-output-meta">
               <span>Deploy at: <span class="tool-output-path" id="robots-deploy-url">https://example.com/robots.txt</span></span>
-              <span class="tabular" id="robots-summary-stat">9 allowed / 5 blocked</span>
+              <span class="tabular" id="robots-summary-stat">12 allowed / 7 blocked</span>
             </div>
 
             <pre class="tool-pre" id="robots-output-pre" role="tabpanel" aria-labelledby="tab-robots"><code id="robots-output-code">{initialRobotsPreview}</code></pre>
@@ -769,5 +819,74 @@ Sitemap: https://example.com/sitemap.xml`;
     }
 
     render();
+
+    try {
+      navigator.modelContext?.registerTool?.({
+        name: 'generate_ai_robots_txt',
+        description:
+          'Generate an AI-ready robots.txt or /llms.txt manifest across 19 classic search engines, live AI citation bots, and model-training crawlers.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            domainUrl: {
+              type: 'string',
+              description: 'Canonical domain origin (for example: "https://example.com").'
+            },
+            sitemapPath: {
+              type: 'string',
+              description: 'Sitemap URL path (for example: "/sitemap.xml").'
+            },
+            preset: {
+              type: 'string',
+              enum: ['recommended', 'open', 'search-only'],
+              description: 'Crawler governance preset.'
+            },
+            outputFormat: {
+              type: 'string',
+              enum: ['robots', 'llms'],
+              description: 'Select "robots" for robots.txt or "llms" for /llms.txt.'
+            }
+          }
+        },
+        annotations: { readOnlyHint: true },
+        execute: async function (rawInput) {
+          var input = rawInput && typeof rawInput === 'object' ? rawInput : {};
+          if (typeof input.domainUrl === 'string' && input.domainUrl.trim()) {
+            domainInput.value = input.domainUrl.trim();
+          }
+          if (typeof input.sitemapPath === 'string' && input.sitemapPath.trim()) {
+            sitemapInput.value = input.sitemapPath.trim();
+          }
+          if (input.outputFormat === 'robots' || input.outputFormat === 'llms') {
+            activeOut = input.outputFormat;
+            outTabs.forEach(function (b) {
+              b.setAttribute('aria-selected', b.getAttribute('data-out') === activeOut ? 'true' : 'false');
+            });
+          }
+          if (input.preset === 'recommended' || input.preset === 'open' || input.preset === 'search-only') {
+            applyPreset(input.preset);
+          } else {
+            render();
+          }
+          return {
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify(
+                  {
+                    deployUrl: deployUrlEl ? deployUrlEl.textContent : '',
+                    policy: currentPolicyLabel,
+                    summary: statEl ? statEl.textContent : '',
+                    content: outputCode.textContent || ''
+                  },
+                  null,
+                  2
+                )
+              }
+            ]
+          };
+        }
+      });
+    } catch (_err) {}
   })();
 </script>

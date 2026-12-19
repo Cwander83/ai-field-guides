@@ -1,8 +1,9 @@
 # `twelve-pages-mcp` — Official Twelve Pages MCP Server
 
 [![Website](https://img.shields.io/badge/Library-twelve--pages.com-B45309)](https://twelve-pages.com)
+[![MCP Docs](https://img.shields.io/badge/MCP_Docs-twelve--pages.com%2Fmcp-1D4ED8)](https://twelve-pages.com/mcp)
 [![License: MIT](https://img.shields.io/badge/Code_License-MIT-065F46)](../LICENSE)
-[![MCP](https://img.shields.io/badge/Protocol-MCP_Stdio-181714)](https://modelcontextprotocol.io)
+[![MCP](https://img.shields.io/badge/Protocol-Streamable_HTTP_%2B_Stdio-181714)](https://modelcontextprotocol.io)
 
 Official Model Context Protocol (MCP) server for **[Twelve Pages](https://twelve-pages.com)** — search, browse, and read **113+ visual 12-page AI, developer, and creative studio handbooks** directly inside Claude Code, Claude Desktop, Cursor, Windsurf, OpenCode, and Google Antigravity.
 
@@ -11,6 +12,9 @@ Every tool response returns clean, structured Markdown engineered for LLM contex
 ## Explore Twelve Pages Online
 
 - **Full Visual Bookshelf (113+ Handbooks):** [https://twelve-pages.com](https://twelve-pages.com)
+- **Live Remote Streamable HTTP MCP Endpoint:** [`https://twelve-pages.com/api/mcp`](https://twelve-pages.com/api/mcp)
+- **MCP & Markdown API Documentation:** [`https://twelve-pages.com/mcp`](https://twelve-pages.com/mcp)
+- **MCP Discovery Manifests:** [`/.well-known/mcp.json`](https://twelve-pages.com/.well-known/mcp.json) · [`/.well-known/mcp/server-card.json`](https://twelve-pages.com/.well-known/mcp/server-card.json)
 - **14 Ecosystem Topic Hubs:** [https://twelve-pages.com/topics](https://twelve-pages.com/topics)
 - **Head-to-Head AI Tool Comparisons:** [https://twelve-pages.com/compare](https://twelve-pages.com/compare)
 - **Copy-Paste Prompt & Agent Config Library:** [https://twelve-pages.com/prompts](https://twelve-pages.com/prompts)
@@ -19,34 +23,17 @@ Every tool response returns clean, structured Markdown engineered for LLM contex
 
 ---
 
-## Quick Installation
+## Option 1: Remote Streamable HTTP MCP Server (Recommended, Zero-Install)
 
-Requires **Node.js 18+**. No API keys or authentication required.
+Connect immediately to the hosted Streamable HTTP endpoint at **`https://twelve-pages.com/api/mcp`** — zero local Node packages, zero API keys, and zero authentication required.
 
 ### 1. Claude Code (CLI)
 
-Run one command in your terminal:
-
 ```bash
-claude mcp add twelve-pages -- npx -y twelve-pages-mcp
+claude mcp add --transport http twelve-pages https://twelve-pages.com/api/mcp
 ```
 
-### 2. Claude Desktop (`claude_desktop_config.json`)
-
-Add `twelve-pages` to your `claude_desktop_config.json` (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS or `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
-
-```json
-{
-  "mcpServers": {
-    "twelve-pages": {
-      "command": "npx",
-      "args": ["-y", "twelve-pages-mcp"]
-    }
-  }
-}
-```
-
-### 3. Cursor (`.cursor/mcp.json`)
+### 2. Cursor (`.cursor/mcp.json`)
 
 Create `.cursor/mcp.json` in your project root (or `~/.cursor/mcp.json` globally):
 
@@ -54,14 +41,13 @@ Create `.cursor/mcp.json` in your project root (or `~/.cursor/mcp.json` globally
 {
   "mcpServers": {
     "twelve-pages": {
-      "command": "npx",
-      "args": ["-y", "twelve-pages-mcp"]
+      "url": "https://twelve-pages.com/api/mcp"
     }
   }
 }
 ```
 
-### 4. Windsurf (`mcp_config.json`)
+### 3. Windsurf (`mcp_config.json`)
 
 Add to `~/.codeium/windsurf/mcp_config.json`:
 
@@ -69,14 +55,13 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 {
   "mcpServers": {
     "twelve-pages": {
-      "command": "npx",
-      "args": ["-y", "twelve-pages-mcp"]
+      "serverUrl": "https://twelve-pages.com/api/mcp"
     }
   }
 }
 ```
 
-### 5. OpenCode (`opencode.json`)
+### 4. OpenCode (`opencode.json`)
 
 Add to your project `opencode.json` (or `~/.config/opencode/opencode.json`):
 
@@ -85,15 +70,15 @@ Add to your project `opencode.json` (or `~/.config/opencode/opencode.json`):
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "twelve-pages": {
-      "type": "local",
-      "command": ["npx", "-y", "twelve-pages-mcp"],
+      "type": "remote",
+      "url": "https://twelve-pages.com/api/mcp",
       "enabled": true
     }
   }
 }
 ```
 
-### 6. Google Antigravity
+### 5. Google Antigravity
 
 Open **Customizations -> MCP Servers** in Google Antigravity (or edit `~/.gemini/antigravity/mcp_config.json`) and register:
 
@@ -101,14 +86,41 @@ Open **Customizations -> MCP Servers** in Google Antigravity (or edit `~/.gemini
 {
   "mcpServers": {
     "twelve-pages": {
-      "command": "npx",
-      "args": ["-y", "twelve-pages-mcp"]
+      "serverUrl": "https://twelve-pages.com/api/mcp"
     }
   }
 }
 ```
 
 You can also pair this server with the portable agent skill in [`../skills/twelve-pages/SKILL.md`](../skills/twelve-pages/SKILL.md).
+
+---
+
+## Option 2: Local Stdio MCP Server (From Source or `npx`)
+
+Requires **Node.js 18+**. Build and run the local stdio server directly from a clone of `ai-field-guides` (ideal for air-gapped or offline local repository access):
+
+```bash
+git clone https://github.com/Cwander83/ai-field-guides.git
+cd ai-field-guides/mcp
+npm install
+npm run build
+```
+
+Then register the built binary in Claude Desktop (`claude_desktop_config.json`), Claude Code, Cursor, Windsurf, or Antigravity:
+
+```json
+{
+  "mcpServers": {
+    "twelve-pages": {
+      "command": "node",
+      "args": ["/absolute/path/to/ai-field-guides/mcp/dist/index.js"]
+    }
+  }
+}
+```
+
+*(Once published to npm as `twelve-pages-mcp`, you can also invoke via `npx -y twelve-pages-mcp` or `claude mcp add twelve-pages -- npx -y twelve-pages-mcp`.)*
 
 ---
 
@@ -169,6 +181,7 @@ cd mcp
 npm install
 npm run build
 npm test
+npm audit
 ```
 
 ## License

@@ -126,7 +126,7 @@ Run these exact commands from the repository root to verify changes:
   ogImage="/og-default.png"
   ogImageWidth={1200}
   ogImageHeight={630}
-  pageType="topic"
+  pageType="tool"
   jsonLd={pageJsonLd}
 >
   <SiteHeader totalGuides={totalGuides} />
@@ -842,5 +842,99 @@ Run these exact commands from the repository root to verify changes:
     }
 
     render();
+
+    try {
+      navigator.modelContext?.registerTool?.({
+        name: 'generate_agents_md_config',
+        description:
+          'Generate synchronized AGENTS.md, CLAUDE.md, or .cursor/rules/project.mdc repository instruction files for coding agents from a stack preset and verification commands.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            projectName: {
+              type: 'string',
+              description: 'Repository or project name (for example: "acme-web").'
+            },
+            stackPreset: {
+              type: 'string',
+              enum: ['nextjs', 'astro', 'fastapi', 'supabase', 'gorust'],
+              description: 'Technology stack preset.'
+            },
+            pkgManager: {
+              type: 'string',
+              enum: ['pnpm', 'npm', 'bun', 'uv', 'cargo'],
+              description: 'Package manager or runner.'
+            },
+            format: {
+              type: 'string',
+              enum: ['agents', 'claude', 'cursor'],
+              description: 'Output file format: AGENTS.md ("agents"), CLAUDE.md ("claude"), or .cursor/rules/project.mdc ("cursor").'
+            },
+            buildCommand: { type: 'string', description: 'Optional custom build command.' },
+            testCommand: { type: 'string', description: 'Optional custom test command.' },
+            lintCommand: { type: 'string', description: 'Optional custom lint and typecheck command.' }
+          }
+        },
+        annotations: { readOnlyHint: true },
+        execute: async function (rawInput) {
+          var input = rawInput && typeof rawInput === 'object' ? rawInput : {};
+          if (typeof input.projectName === 'string' && input.projectName.trim()) {
+            nameInput.value = input.projectName.trim();
+          }
+          if (typeof input.stackPreset === 'string' && STACK_PRESETS[input.stackPreset]) {
+            stackSelect.value = input.stackPreset;
+            var preset = STACK_PRESETS[input.stackPreset];
+            if (preset && preset.defaultPkg) {
+              pkgSelect.value = preset.defaultPkg;
+            }
+            var presetCmds = buildDefaultCommands(stackSelect.value, pkgSelect.value);
+            buildInput.value = presetCmds.build;
+            testInput.value = presetCmds.test;
+            lintInput.value = presetCmds.lint;
+          }
+          if (typeof input.pkgManager === 'string') {
+            pkgSelect.value = input.pkgManager;
+            var pkgCmds = buildDefaultCommands(stackSelect.value, pkgSelect.value);
+            buildInput.value = pkgCmds.build;
+            testInput.value = pkgCmds.test;
+            lintInput.value = pkgCmds.lint;
+          }
+          if (typeof input.buildCommand === 'string' && input.buildCommand.trim()) {
+            buildInput.value = input.buildCommand.trim();
+          }
+          if (typeof input.testCommand === 'string' && input.testCommand.trim()) {
+            testInput.value = input.testCommand.trim();
+          }
+          if (typeof input.lintCommand === 'string' && input.lintCommand.trim()) {
+            lintInput.value = input.lintCommand.trim();
+          }
+          if (input.format === 'agents' || input.format === 'claude' || input.format === 'cursor') {
+            activeTab = input.format;
+            tabs.forEach(function (b) {
+              b.setAttribute('aria-selected', b.getAttribute('data-tab') === activeTab ? 'true' : 'false');
+            });
+          }
+          render();
+          var meta = getMetaForTab();
+          var content = outputCode.textContent || '';
+          return {
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify(
+                  {
+                    savePath: meta.savePath,
+                    lines: content.split('\n').length,
+                    content: content
+                  },
+                  null,
+                  2
+                )
+              }
+            ]
+          };
+        }
+      });
+    } catch (_err) {}
   })();
 </script>

@@ -127,11 +127,33 @@ function assertInternalHrefResolves(sourceRel, rawHref) {
   );
   const directTarget = rel === '' ? path.join(DIST_DIR, 'index.html') : resolvedBase;
   const indexTarget = rel === '' ? path.join(DIST_DIR, 'index.html') : path.join(resolvedBase, 'index.html');
+  const apiDir = path.join(SITE_DIR, 'api');
+  const apiTarget = rel.startsWith('api/') ? path.resolve(SITE_DIR, `${rel}.js`) : null;
+  const apiResolves =
+    apiTarget !== null &&
+    apiTarget.startsWith(`${apiDir}${path.sep}`) &&
+    fs.existsSync(apiTarget) &&
+    fs.statSync(apiTarget).isFile();
   const resolves =
     (fs.existsSync(directTarget) && fs.statSync(directTarget).isFile()) ||
-    (fs.existsSync(indexTarget) && fs.statSync(indexTarget).isFile());
+    (fs.existsSync(indexTarget) && fs.statSync(indexTarget).isFile()) ||
+    apiResolves;
   assert.ok(resolves, `Broken internal link href="${rawHref}" on ${sourceRel}`);
   return true;
+}
+
+function assertCleanMarkdownTwin(relPath) {
+  const mdText = assertDistFile(relPath);
+  assert.ok(mdText.trim().length > 0, `Empty Markdown twin: ${relPath}`);
+  assert.ok(
+    !mdText.includes('<span class="nowrap">') && !/<\/span>/i.test(mdText),
+    `HTML <span> leak detected in Markdown twin: ${relPath}`,
+  );
+  assert.ok(
+    !/<\/code>/i.test(mdText) && !/```\s*<code>/i.test(mdText) && !/<code\s[^>]*>/i.test(mdText),
+    `HTML <code> leak detected in Markdown twin: ${relPath}`,
+  );
+  return mdText;
 }
 
 function main() {
@@ -144,17 +166,48 @@ function main() {
   const comparisonSlugs = readComparisonSlugs();
   const comparisonsCount = comparisonSlugs.length;
 
-  // 1. Core static pages, growth hubs, interactive tools, and IndexNow key
+  // 1. Core static pages, growth hubs, interactive tools, Markdown twins, and IndexNow key
   const indexHtml = assertDistFile('index.html');
   assertDistFile('404.html');
+  assertCleanMarkdownTwin('404.md');
   assertDistFile('editorial/index.html');
   assertDistFile('privacy/index.html');
   assertDistFile('terms/index.html');
+  assertDistFile('mcp/index.html');
+  assertDistFile('about/index.html');
+  assertDistFile('contact/index.html');
   assertDistFile('topics/index.html');
+  assertCleanMarkdownTwin('topics.md');
   assertDistFile('prompts/index.html');
+  assertCleanMarkdownTwin('prompts.md');
   assertDistFile('compare/index.html');
+  assertCleanMarkdownTwin('compare.md');
+
+  const ldScriptRegex = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   for (const slug of comparisonSlugs) {
-    assertDistFile(`compare/${slug}/index.html`);
+    const compRel = `compare/${slug}/index.html`;
+    const compHtml = assertDistFile(compRel);
+    assertCleanMarkdownTwin(`compare/${slug}.md`);
+    assertPngDimensions(`compare/${slug}/og.png`, 1200, 630);
+
+    const compGraphNodes = [];
+    for (const m of compHtml.matchAll(ldScriptRegex)) {
+      const parsedLd = JSON.parse(m[1]);
+      if (Array.isArray(parsedLd['@graph'])) {
+        compGraphNodes.push(...parsedLd['@graph']);
+      } else {
+        compGraphNodes.push(parsedLd);
+      }
+    }
+    const compTechArticle = compGraphNodes.find((n) => n['@type'] === 'TechArticle');
+    assert.ok(compTechArticle, `Missing TechArticle JSON-LD on ${compRel}`);
+    const hasCompImage =
+      (typeof compTechArticle.image === 'string' && compTechArticle.image.trim().length > 0) ||
+      (Array.isArray(compTechArticle.image) &&
+        compTechArticle.image.length > 0 &&
+        typeof compTechArticle.image[0] === 'string' &&
+        compTechArticle.image[0].trim().length > 0);
+    assert.ok(hasCompImage, `Missing non-empty TechArticle.image on ${compRel}`);
   }
   assertDistFile('tools/index.html');
   assertDistFile('tools/agents-md-generator/index.html');
@@ -182,18 +235,18 @@ function main() {
   assert.ok(!fs.existsSync(path.join(DIST_DIR, 'newsletter')), 'Deferred /newsletter should not exist');
   assert.ok(!fs.existsSync(path.join(DIST_DIR, 'support')), 'Deferred /support should not exist');
 
-  // 2. Topic hubs
+  // 2. Topic hubs & Markdown twins
   for (const cat of categories) {
     assertDistFile(`topics/${cat.id}/index.html`);
+    assertCleanMarkdownTwin(`topics/${cat.id}.md`);
   }
 
   // 3. Per-guide HTML, Markdown twins, 1200x630 OG images, 1600px diagrams, SEO metadata, and TechArticle schema
-  const ldScriptRegex = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   for (const guide of guides) {
     const readerRel = `guides/${guide.ecosystem}/${guide.slug}/index.html`;
     const readerHtml = assertDistFile(readerRel);
 
-    const mdText = assertDistFile(`guides/${guide.ecosystem}/${guide.slug}.md`);
+    const mdText = assertCleanMarkdownTwin(`guides/${guide.ecosystem}/${guide.slug}.md`);
     assert.ok(mdText.startsWith(`# ${guide.title}`), `Markdown header mismatch for ${guide.id}`);
     assert.ok(
       mdText.includes('## Edition Note & Attribution') &&
@@ -216,8 +269,8 @@ function main() {
       `Missing search-intent keyword in <title> ("${titleText}") on ${readerRel}`,
     );
     assert.ok(
-      titleText.length > 0 && titleText.length <= 70,
-      `Expected <title> length <= 70 on ${readerRel}, got ${titleText.length} ("${titleText}")`,
+      titleText.length > 0 && titleText.length <= 66,
+      `Expected <title> length <= 66 on ${readerRel}, got ${titleText.length} ("${titleText}")`,
     );
 
     const rawDesc = readerDoc.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
@@ -265,9 +318,29 @@ function main() {
     );
   }
 
-  // 4. Discovery & syndication feeds, robots.txt, and RFC 9116 security.txt
+  // 4. Discovery & syndication feeds, MCP manifests, robots.txt, and RFC 9116 security.txt
   const llmsTxt = assertDistFile('llms.txt');
-  assert.ok(llmsTxt.includes('/llms-full.txt') && llmsTxt.includes('.md'));
+  const llmsByteSize = Buffer.byteLength(llmsTxt, 'utf8');
+  assert.ok(llmsByteSize < 50000, `Expected llms.txt < 50000 bytes (50 KB), got ${llmsByteSize}`);
+  for (const requiredLlmsToken of ['/llms-full.txt', '.md', 'When to Use', '/mcp', '/api/mcp', '/compare/']) {
+    assert.ok(
+      llmsTxt.includes(requiredLlmsToken),
+      `Missing required token "${requiredLlmsToken}" in llms.txt`,
+    );
+  }
+
+  for (const mcpManifestRel of ['.well-known/mcp.json', '.well-known/mcp/server-card.json']) {
+    const rawMcpManifest = assertDistFile(mcpManifestRel);
+    const parsedMcpManifest = JSON.parse(rawMcpManifest);
+    assert.ok(
+      parsedMcpManifest && typeof parsedMcpManifest === 'object',
+      `Invalid JSON object in ${mcpManifestRel}`,
+    );
+    assert.ok(
+      JSON.stringify(parsedMcpManifest).includes('https://twelve-pages.com/api/mcp'),
+      `${mcpManifestRel} must advertise https://twelve-pages.com/api/mcp`,
+    );
+  }
 
   const llmsFull = assertDistFile('llms-full.txt');
   assert.ok(llmsFull.includes('## ') && llmsFull.includes('- Chapters:'));
@@ -299,6 +372,9 @@ function main() {
     '/tools/agents-md-generator',
     '/tools/ai-robots-txt-generator',
     '/tools/local-llm-vram-calculator',
+    '/mcp',
+    '/about',
+    '/contact',
     '/editorial',
     '/privacy',
     '/terms',
@@ -336,6 +412,7 @@ function main() {
     'Googlebot',
     'Bingbot',
     'Applebot',
+    'Applebot-Extended',
     'OAI-SearchBot',
     'ChatGPT-User',
     'GPTBot',
@@ -345,6 +422,9 @@ function main() {
     'PerplexityBot',
     'Perplexity-User',
     'Google-Extended',
+    'Google-NotebookLM',
+    'Meta-ExternalFetcher',
+    'MistralAI-User',
   ];
   for (const bot of expectedAllowBots) {
     assert.ok(
@@ -393,7 +473,7 @@ function main() {
     );
   }
 
-  // 5. Security headers, CORP, X-Robots-Tag, & CSP hash sync in vercel.json
+  // 5. Security headers, CORP, Vary: Accept, X-Robots-Tag, & CSP hash sync in vercel.json
   const vercelConfig = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'vercel.json'), 'utf8'));
   const globalRule = vercelConfig.headers.find((h) => h.source === '/(.*)');
   assert.ok(globalRule, 'Missing global header rule in vercel.json');
@@ -455,8 +535,29 @@ function main() {
     );
   }
 
+  const expectedVaryAcceptRoutes = [
+    '/llms.txt',
+    '/guides/(.*)\\.md',
+    '/compare\\.md',
+    '/compare/(.*)\\.md',
+    '/topics\\.md',
+    '/topics/(.*)\\.md',
+    '/prompts\\.md',
+  ];
+  for (const varyRoute of expectedVaryAcceptRoutes) {
+    const rule = vercelConfig.headers.find((h) => h.source === varyRoute);
+    assert.ok(rule, `Missing vercel.json header rule for ${varyRoute}`);
+    const varyValue = getHeaderValue(rule, 'Vary') ?? '';
+    assert.ok(
+      varyValue.split(',').map((t) => t.trim().toLowerCase()).includes('accept'),
+      `Expected Vary: Accept on ${varyRoute}, got: "${varyValue}"`,
+    );
+  }
+
   const expectedCrossOriginRoutes = [
     '/.well-known/security.txt',
+    '/.well-known/mcp.json',
+    '/.well-known/mcp/server-card.json',
     '/robots.txt',
     '/sitemap.xml',
     '/og-default.png',
@@ -472,6 +573,12 @@ function main() {
     '/guides/(.*)\\.webp',
     '/guides/(.*)\\.pdf',
     '/guides/(.*)\\.md',
+    '/compare/(.*)/og\\.png',
+    '/compare\\.md',
+    '/compare/(.*)\\.md',
+    '/topics\\.md',
+    '/topics/(.*)\\.md',
+    '/prompts\\.md',
     '/llms.txt',
     '/llms-full.txt',
     '/rss.xml',
@@ -496,9 +603,9 @@ function main() {
   );
   assert.ok(mdRewriteHome && mdRewriteGuide, 'Missing Accept: text/markdown rewrites in vercel.json');
 
-  // 6. Inspect every built HTML page for JSON-LD, Consent Mode v2, Cookie Banner, CSP hashes, and internal links
+  // 6. Inspect every built HTML page for JSON-LD, SEO meta tags, Consent Mode v2, Cookie Banner, CSP hashes, and internal links
   const htmlFiles = walkFiles(DIST_DIR, (n) => n.endsWith('.html'));
-  const expectedHtmlCount = 6 + categories.length + guides.length + 1 + 1 + comparisonsCount + 4;
+  const expectedHtmlCount = 6 + 3 + categories.length + guides.length + 1 + 1 + comparisonsCount + 4;
   assert.equal(
     htmlFiles.length,
     expectedHtmlCount,
@@ -507,8 +614,16 @@ function main() {
 
   const ldRegex = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   const scriptRegex = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-  const legalGraphPages = new Set(['editorial/index.html', 'privacy/index.html', 'terms/index.html']);
+  const legalGraphPages = new Set([
+    'editorial/index.html',
+    'privacy/index.html',
+    'terms/index.html',
+    'mcp/index.html',
+    'about/index.html',
+    'contact/index.html',
+  ]);
   let internalLinksChecked = 0;
+  let orgSchemaVerifiedCount = 0;
 
   for (const file of htmlFiles) {
     const rel = path.relative(DIST_DIR, file);
@@ -534,6 +649,14 @@ function main() {
         graphNodes.push(...parsedJson['@graph']);
       } else {
         graphNodes.push(parsedJson);
+      }
+    }
+
+    for (const node of graphNodes) {
+      if (node['@type'] === 'Organization' && node['@id'] === 'https://twelve-pages.com/#organization') {
+        assert.ok(node.contactPoint, `Missing Organization.contactPoint in JSON-LD on ${rel}`);
+        assert.ok(node.address, `Missing Organization.address in JSON-LD on ${rel}`);
+        orgSchemaVerifiedCount += 1;
       }
     }
 
@@ -565,6 +688,28 @@ function main() {
     }
 
     const doc = parseHtml(html);
+
+    if (rel !== '404.html') {
+      const ogImageAlt = (doc.querySelector('meta[property="og:image:alt"]')?.getAttribute('content') ?? '').trim();
+      assert.ok(ogImageAlt.length > 0, `Missing or empty meta[property="og:image:alt"] on ${rel}`);
+
+      const twitterImageAlt = (doc.querySelector('meta[name="twitter:image:alt"]')?.getAttribute('content') ?? '').trim();
+      assert.ok(twitterImageAlt.length > 0, `Missing or empty meta[name="twitter:image:alt"] on ${rel}`);
+
+      const pageTitle = decodeHtmlEntities(doc.querySelector('title')?.text ?? '').trim();
+      assert.ok(
+        pageTitle.length > 0 && pageTitle.length <= 66,
+        `Expected <title> length 1..66 on ${rel}, got ${pageTitle.length} ("${pageTitle}")`,
+      );
+
+      const rawPageDesc = doc.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
+      const pageDesc = decodeHtmlEntities(rawPageDesc).trim();
+      assert.ok(
+        pageDesc.length >= 110 && pageDesc.length <= 162,
+        `Expected meta[name="description"] length 110..162 on ${rel}, got ${pageDesc.length} ("${pageDesc}")`,
+      );
+    }
+
     for (const el of doc.querySelectorAll('[href]')) {
       const rawHref = el.getAttribute('href');
       if (rawHref && assertInternalHrefResolves(rel, rawHref)) {
@@ -589,6 +734,8 @@ function main() {
       );
     }
   }
+
+  assert.ok(orgSchemaVerifiedCount > 0, 'Expected at least one publisher Organization JSON-LD node across built HTML');
 
   // 7. DESIGN.md §5 craft-floor guard across src/ and compiled dist/_astro/*.css
   const bannedFonts = [
@@ -624,11 +771,13 @@ function main() {
     }
   }
 
+  const totalMdTwins = guides.length + comparisonsCount + categories.length + 4;
   console.log(
-    `PASS: Verified ${htmlFiles.length} HTML pages (${internalLinksChecked} internal links), ${guides.length} Markdown twins, ` +
-      `${guides.length} 1200x630 OG cards, ${guides.length} 1600px diagrams, ${categories.length} topic hubs, ` +
-      `${comparisonsCount} comparisons, /prompts, 3 interactive tools, image sitemap (${sitemapImages.length} images), ` +
-      `IndexNow key, feeds, robots/security.txt, Consent Mode v2 (ads_data_redaction), CORP/CSP/X-Robots-Tag headers, and DESIGN.md §5 guards.`,
+    `PASS: Verified ${htmlFiles.length} HTML pages (${internalLinksChecked} internal links), ${totalMdTwins} clean Markdown twins, ` +
+      `${guides.length + comparisonsCount} 1200x630 OG cards, ${guides.length} 1600px diagrams, ${categories.length} topic hubs, ` +
+      `${comparisonsCount} comparisons, /prompts, /mcp, /about, /contact, 3 interactive tools, MCP manifests, ` +
+      `llms.txt (${llmsByteSize} B), image sitemap (${sitemapImages.length} images), IndexNow key, feeds, ` +
+      `robots/security.txt, Organization schema (${orgSchemaVerifiedCount} pages), Consent Mode v2, Vary/CORP/CSP/X-Robots-Tag headers, and DESIGN.md §5 guards.`,
   );
 }
 

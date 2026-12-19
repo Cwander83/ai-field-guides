@@ -8,7 +8,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 
 const SERVER_NAME = 'twelve-pages-mcp';
-const SERVER_VERSION = '1.0.0';
+const SERVER_VERSION = '1.1.0';
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 const FETCH_TIMEOUT_MS = 12_000;
 
@@ -123,10 +123,12 @@ function getCached<T>(entry: CacheEntry<T> | null | undefined): T | null {
   return entry.value;
 }
 
+const INLINE_HTML_TAG_RE =
+  /<\/?(?:code|span|strong|b|em|i|u|mark|small|kbd|samp|sub|sup|a|font|wbr)(?:\s[^>]*)?>/gi;
+
 function decodeHtmlEntities(input: string): string {
   return input
     .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
@@ -149,7 +151,8 @@ function decodeHtmlEntities(input: string): string {
     .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) => {
       const code = Number.parseInt(hex, 16);
       return Number.isFinite(code) ? String.fromCodePoint(code) : '';
-    });
+    })
+    .replace(/&amp;/gi, '&');
 }
 
 function stripTags(html: string): string {
@@ -171,7 +174,13 @@ function inlineHtmlToMarkdown(html: string): string {
     .replace(/<button[\s\S]*?<\/button>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_m, inner: string) => {
-      const text = stripTags(inner);
+      const text = decodeHtmlEntities(
+        inner
+          .replace(/<br\s*\/?>/gi, ' ')
+          .replace(INLINE_HTML_TAG_RE, ''),
+      )
+        .replace(/\s+/g, ' ')
+        .trim();
       if (!text) return '';
       return text.includes('`') ? `\`\` ${text} \`\`` : `\`${text}\``;
     })
@@ -305,8 +314,15 @@ function chapterBodyHtmlToMarkdown(bodyHtml: string): string {
     }
 
     if (tag === 'pre') {
-      const code = decodeHtmlEntities(inner.replace(/<[^>]+>/g, ''))
-        .replace(/\r\n/g, '\n')
+      const rawInner = inner
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(INLINE_HTML_TAG_RE, '');
+      const code = decodeHtmlEntities(rawInner)
+        .replace(/\r\n?/g, '\n')
+        .split('\n')
+        .map((line) => line.replace(/[ \t]+$/g, ''))
+        .join('\n')
+        .replace(/\n{3,}/g, '\n\n')
         .trim();
       if (code) {
         const fence = code.includes('```') ? '````' : '```';

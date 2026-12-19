@@ -7,6 +7,7 @@ export const GET: APIRoute = () => {
     'Googlebot',
     'Bingbot',
     'Applebot',
+    'Applebot-Extended',
     'OAI-SearchBot',
     'ChatGPT-User',
     'GPTBot',
@@ -16,6 +17,11 @@ export const GET: APIRoute = () => {
     'PerplexityBot',
     'Perplexity-User',
     'Google-Extended',
+    'Google-NotebookLM',
+    'Meta-ExternalAgent',
+    'Meta-ExternalFetcher',
+    'MistralAI-User',
+    'YouBot',
     'DuckAssistBot',
     'Amazonbot',
   ];
@@ -26,16 +32,18 @@ export const GET: APIRoute = () => {
     ...allowedAgents.map((ua) => `User-agent: ${ua}\nAllow: /`),
     ...disallowedAgents.map((ua) => `User-agent: ${ua}\nDisallow: /`),
   ];
-  const body = [
-    ...blocks,
-    '',
+
+  const footer = [
     `Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
     `# LLMs: ${SITE_ORIGIN}/llms.txt`,
     `# LLMs Full: ${SITE_ORIGIN}/llms-full.txt`,
     `# RSS: ${SITE_ORIGIN}/rss.xml`,
     `# JSON Feed: ${SITE_ORIGIN}/feed.json`,
-    '',
-  ].join('\n\n');
+    `# MCP Docs: ${SITE_ORIGIN}/mcp`,
+    `# MCP Manifest: ${SITE_ORIGIN}/.well-known/mcp.json`,
+  ].join('\n');
+
+  const body = `${blocks.join('\n\n')}\n\n${footer}\n`;
 
   return new Response(body, {
     headers: {

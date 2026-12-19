@@ -1,0 +1,66 @@
+name: SEO Compliance, MCP Build & IndexNow
+
+on:
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'guides/**'
+      - 'catalog.json'
+      - 'mcp/**'
+      - '.github/workflows/seo-and-indexnow.yml'
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-and-indexnow-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-verify-and-indexnow:
+    name: Build Site & MCP, Verify SEO Compliance & Ping IndexNow
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            site/package-lock.json
+            mcp/package-lock.json
+
+      - name: Install & build site (includes parser + SEO & CSP compliance gates)
+        run: |
+          npm --prefix site ci
+          npm --prefix site run build
+
+      - name: Install, build & test MCP server
+        run: |
+          npm --prefix mcp ci
+          npm --prefix mcp run build
+          npm --prefix mcp test
+
+      - name: Wait for Vercel production alias & notify IndexNow
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "Waiting 45s for Vercel production alias propagation..."
+          sleep 45
+          for attempt in 1 2 3 4 5 6; do
+            status=$(curl -s -o /dev/null -w "%{http_code}" https://twelve-pages.com/sitemap.xml || echo "000")
+            if [ "$status" = "200" ]; then
+              echo "Confirmed https://twelve-pages.com/sitemap.xml returned HTTP 200 (attempt $attempt)."
+              break
+            fi
+            echo "Attempt $attempt: sitemap.xml returned HTTP $status; retrying in 10s..."
+            sleep 10
+          done
+          npm --prefix site run indexnow

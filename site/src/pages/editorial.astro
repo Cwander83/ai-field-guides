@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import catalogData from '../generated/catalog-enriched.json';
 import {
   buildOrganizationSchema,
+  formatIsoDate,
   ORGANIZATION_ID,
   SITE_ORIGIN,
   WEBSITE_ID,
@@ -15,9 +16,23 @@ const { totalGuides, totalPages, totalEcosystems } = catalogData.stats;
 const sampleGuide =
   catalogData.guides.find((g) => g.id === 'claude/claude-meetings') ?? catalogData.guides[0];
 
-const title = 'How Twelve Pages Is Made — AI & Editorial Disclosure | Twelve Pages';
+const latestIsoDate = catalogData.guides.reduce((latest, g) => {
+  const mod = g.updatedDate || formatIsoDate(g.updated);
+  return mod > latest ? mod : latest;
+}, '2026-11-01');
+const [latestYear, latestMonth, latestDay] = latestIsoDate.split('-').map(Number);
+const latestHumanDate = new Date(
+  Date.UTC(latestYear, (latestMonth || 1) - 1, latestDay || 1),
+).toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const title = 'How Twelve Pages Is Made — Editorial Disclosure | Twelve Pages';
 const description =
-  'Transparency into how Twelve Pages generates articles, topic overviews, visual diagrams, and 12-page handbooks with AI under human editorial direction and print QA.';
+  'How Twelve Pages authors visual 12-page AI & software handbooks, diagrams, and Markdown feeds using AI under human editorial direction and print QA.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -74,7 +89,7 @@ const jsonLd = {
         Full transparency into how our handbooks, topic guides, illustrations, and website pages are generated using artificial intelligence under human direction and print-layout verification.
       </p>
       <p class="legal-meta tabular">
-        Library Scope: {totalGuides} Handbooks &middot; {totalPages} Illustrated Pages &middot; {totalEcosystems} Topics &middot; Last updated: December 9, 2026
+        Library Scope: {totalGuides} Handbooks &middot; {totalPages} Illustrated Pages &middot; {totalEcosystems} Topics &middot; Last updated: {latestHumanDate}
       </p>
     </header>
 
@@ -88,7 +103,7 @@ const jsonLd = {
           <strong>Human direction &amp; print QA:</strong> A human publisher chooses topics, enforces the 12-page structure and Quiet Reading Room design system, and verifies every rendered PDF page before release.
         </li>
         <li>
-          <strong>Zero paid placements:</strong> Handbooks are free to read and download with no vendor sponsorships or affiliate steering.
+          <strong>Zero paid placements:</strong> Handbooks are free to read and download with no vendor sponsorships or affiliate steering. Learn more <a href="/about">about Twelve Pages</a>.
         </li>
       </ul>
     </aside>
@@ -138,10 +153,10 @@ const jsonLd = {
       <section class="legal-card" aria-labelledby="sec-corrections">
         <h2 id="sec-corrections">4. Editorial Independence, Versioning &amp; Corrections</h2>
         <p>
-          Twelve Pages has no commercial affiliation with Google, Anthropic, OpenAI, Vercel, Obsidian, or any software provider covered in the library. Each handbook displays an explicit version tag (such as <code>v1.0</code>) and update month (such as <code>2026-11</code>).
+          Twelve Pages has no commercial affiliation with Google, Anthropic, OpenAI, Vercel, Obsidian, or any software provider covered in the library. Each handbook displays an explicit version tag (such as <code>v1.0</code>) and update month (such as <code>2026-12</code>).
         </p>
         <p>
-          If you spot an inaccurate command, broken step, or outdated product limit, please report it in the public <a href="https://github.com/Cwander83/ai-field-guides/issues" rel="noopener noreferrer" target="_blank">Twelve Pages GitHub issue tracker</a> so the edition can be regenerated and updated.
+          If you spot an inaccurate command, broken step, or outdated product limit, please report it in the public <a href="https://github.com/Cwander83/ai-field-guides/issues" rel="noopener noreferrer" target="_blank">Twelve Pages GitHub issue tracker</a> or reach our editorial desk via <a href="/contact">Contact &amp; Corrections</a> so the edition can be regenerated and updated.
         </p>
       </section>
 
@@ -152,7 +167,7 @@ const jsonLd = {
         </p>
         <ul>
           <li>
-            <strong>Official MCP Server &amp; Portable Skill (<code>twelve-pages-mcp</code>):</strong> Connect Claude Code, Cursor, Windsurf, Codex CLI, or OpenCode directly to the handbook corpus via <code>npx -y twelve-pages-mcp</code>, or install the portable <a href="https://github.com/Cwander83/ai-field-guides/tree/main/mcp" target="_blank" rel="noopener noreferrer"><code>SKILL.md</code> &amp; MCP configuration guide</a>.
+            <strong>Official MCP Server &amp; Discovery Manifest (<a href="/mcp"><code>/mcp</code></a>):</strong> Connect Claude Code, Cursor, Windsurf, Codex CLI, or OpenCode with zero install to the live Streamable HTTP endpoint <a href="https://twelve-pages.com/api/mcp"><code>https://twelve-pages.com/api/mcp</code></a>, inspect the discovery manifest at <a href="/.well-known/mcp.json"><code>/.well-known/mcp.json</code></a>, or run locally via <code>npx -y twelve-pages-mcp</code> (<a href="https://github.com/Cwander83/ai-field-guides/tree/main/mcp" target="_blank" rel="noopener noreferrer"><code>SKILL.md</code> &amp; source</a>).
           </li>
           <li>
             <strong>Structured Comparisons, Prompts &amp; Free Tools:</strong> Browse side-by-side architecture matrices at <a href="/compare"><code>/compare</code></a>, copy verified prompt and config snippets at <a href="/prompts"><code>/prompts</code></a>, or run client-side generators (<code>AGENTS.md</code>, AI <code>robots.txt</code>, and Local LLM VRAM sizing) at <a href="/tools"><code>/tools</code></a>.
@@ -164,7 +179,7 @@ const jsonLd = {
             <strong>Full Corpus Outline (<a href="/llms-full.txt"><code>/llms-full.txt</code></a>):</strong> An expanded single-file directory containing core takeaways, topic tags, and all 11 chapter titles for every handbook.
           </li>
           <li>
-            <strong>Per-Guide Markdown Twins (<code>.md</code>):</strong> Every handbook has a clean plain-text Markdown edition ready to save in research notes or paste into AI assistants&mdash;append <code>.md</code> to any handbook URL (for example, <a href={sampleGuide.markdownUrl}><code>{sampleGuide.markdownUrl}</code></a>) or send an <code>Accept: text/markdown</code> header.
+            <strong>Per-Guide &amp; Directory Markdown Twins (<code>.md</code>):</strong> Every handbook, comparison, and topic hub has a clean plain-text Markdown edition ready to save in research notes or paste into AI assistants&mdash;append <code>.md</code> to any handbook URL (for example, <a href={sampleGuide.markdownUrl}><code>{sampleGuide.markdownUrl}</code></a>) or send an <code>Accept: text/markdown</code> header.
           </li>
           <li>
             <strong>RSS 2.0 Feed (<a href="/rss.xml"><code>/rss.xml</code></a>):</strong> Subscribe in any standard feed reader to follow handbook updates with direct PDF enclosures.
@@ -177,6 +192,9 @@ const jsonLd = {
     </div>
 
     <nav class="legal-nav-strip" aria-label="Related policy pages">
+      <a href="/about">About Twelve Pages</a>
+      <a href="/contact">Contact &amp; Corrections</a>
+      <a href="/mcp">MCP Server &amp; API</a>
       <a href="/terms">Terms &amp; Licensing</a>
       <a href="/privacy">Privacy &amp; Cookie Notice</a>
       <a href="/topics">Browse All Topics</a>

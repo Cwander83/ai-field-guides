@@ -98,31 +98,66 @@ function buildVercelConfig(scriptHashes) {
     'upgrade-insecure-requests',
   ].join('; ');
 
+  const markdownAcceptCondition = [
+    {
+      type: 'header',
+      key: 'accept',
+      value: '.*text/markdown.*',
+    },
+  ];
+
+  const markdownHeaders = [
+    { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
+    { key: 'Cache-Control', value: 'public, max-age=3600' },
+    { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+    { key: 'X-Robots-Tag', value: 'noindex, follow' },
+    { key: 'Vary', value: 'Accept' },
+  ];
+
   return {
     cleanUrls: true,
     trailingSlash: false,
     rewrites: [
       {
         source: '/',
-        has: [
-          {
-            type: 'header',
-            key: 'accept',
-            value: '.*text/markdown.*',
-          },
-        ],
+        has: markdownAcceptCondition,
         destination: '/llms.txt',
       },
       {
         source: '/guides/:ecosystem/:slug',
-        has: [
-          {
-            type: 'header',
-            key: 'accept',
-            value: '.*text/markdown.*',
-          },
-        ],
+        has: markdownAcceptCondition,
         destination: '/guides/:ecosystem/:slug.md',
+      },
+      {
+        source: '/compare',
+        has: markdownAcceptCondition,
+        destination: '/compare.md',
+      },
+      {
+        source: '/compare/:slug',
+        has: markdownAcceptCondition,
+        destination: '/compare/:slug.md',
+      },
+      {
+        source: '/topics',
+        has: markdownAcceptCondition,
+        destination: '/topics.md',
+      },
+      {
+        source: '/topics/:ecosystem',
+        has: markdownAcceptCondition,
+        destination: '/topics/:ecosystem.md',
+      },
+      {
+        source: '/prompts',
+        has: markdownAcceptCondition,
+        destination: '/prompts.md',
+      },
+      {
+        source:
+          '/((?!$|guides/|compare$|compare/|topics$|topics/|prompts$|tools$|tools/|mcp$|about$|contact$|editorial$|privacy$|terms$|404$|api/|\\.well-known/|_astro/|d4e8f2a9c1b743069e5a12c8f0b3d7e1\\.txt$|.*\\.(?:md|txt|xml|json|png|webp|svg|ico|pdf|webmanifest|css|js)$).*)',
+        has: markdownAcceptCondition,
+        destination: '/api/markdown-404',
       },
     ],
     headers: [
@@ -165,6 +200,24 @@ function buildVercelConfig(scriptHashes) {
         ],
       },
       {
+        source: '/.well-known/mcp.json',
+        headers: [
+          { key: 'Content-Type', value: 'application/json; charset=utf-8' },
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+        ],
+      },
+      {
+        source: '/.well-known/mcp/server-card.json',
+        headers: [
+          { key: 'Content-Type', value: 'application/json; charset=utf-8' },
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+        ],
+      },
+      {
         source: '/robots.txt',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=3600' },
@@ -187,6 +240,26 @@ function buildVercelConfig(scriptHashes) {
         headers: [{ key: 'Vary', value: 'Accept' }],
       },
       {
+        source: '/compare',
+        headers: [{ key: 'Vary', value: 'Accept' }],
+      },
+      {
+        source: '/compare/([^./]+)',
+        headers: [{ key: 'Vary', value: 'Accept' }],
+      },
+      {
+        source: '/topics',
+        headers: [{ key: 'Vary', value: 'Accept' }],
+      },
+      {
+        source: '/topics/([^./]+)',
+        headers: [{ key: 'Vary', value: 'Accept' }],
+      },
+      {
+        source: '/prompts',
+        headers: [{ key: 'Vary', value: 'Accept' }],
+      },
+      {
         source: '/d4e8f2a9c1b743069e5a12c8f0b3d7e1.txt',
         headers: [
           { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
@@ -196,30 +269,39 @@ function buildVercelConfig(scriptHashes) {
       },
       {
         source: '/guides/(.*)\\.md',
-        headers: [
-          { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
-          { key: 'Cache-Control', value: 'public, max-age=3600' },
-          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
-          { key: 'X-Robots-Tag', value: 'noindex, follow' },
-        ],
+        headers: markdownHeaders,
+      },
+      {
+        source: '/compare\\.md',
+        headers: markdownHeaders,
+      },
+      {
+        source: '/compare/(.*)\\.md',
+        headers: markdownHeaders,
+      },
+      {
+        source: '/topics\\.md',
+        headers: markdownHeaders,
+      },
+      {
+        source: '/topics/(.*)\\.md',
+        headers: markdownHeaders,
+      },
+      {
+        source: '/prompts\\.md',
+        headers: markdownHeaders,
+      },
+      {
+        source: '/404\\.md',
+        headers: markdownHeaders,
       },
       {
         source: '/llms.txt',
-        headers: [
-          { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
-          { key: 'Cache-Control', value: 'public, max-age=3600' },
-          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
-          { key: 'X-Robots-Tag', value: 'noindex, follow' },
-        ],
+        headers: markdownHeaders,
       },
       {
         source: '/llms-full.txt',
-        headers: [
-          { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
-          { key: 'Cache-Control', value: 'public, max-age=3600' },
-          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
-          { key: 'X-Robots-Tag', value: 'noindex, follow' },
-        ],
+        headers: markdownHeaders,
       },
       {
         source: '/rss.xml',
@@ -255,6 +337,13 @@ function buildVercelConfig(scriptHashes) {
       },
       {
         source: '/guides/(.*)/og\\.png',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+        ],
+      },
+      {
+        source: '/compare/(.*)/og\\.png',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=86400' },
           { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
