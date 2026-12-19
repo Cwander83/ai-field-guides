@@ -5,6 +5,8 @@ import { parseGuide } from '../lib/parseGuide';
 import { SITE_ORIGIN } from '../lib/schema';
 import type { EcosystemCategory, EnrichedGuide } from '../types/guide';
 
+const COLOR_EMOJI_STRIP_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
+
 export const GET: APIRoute = () => {
   const categories = catalogData.categories as EcosystemCategory[];
   const guides = catalogData.guides as EnrichedGuide[];
@@ -27,6 +29,14 @@ export const GET: APIRoute = () => {
     'All handbooks, topics, diagrams, and illustrations are AI-authored under human editorial direction and print QA. Always verify critical commands, security policies, and vendor pricing against official documentation.',
     '',
     `- Concise Directory: ${SITE_ORIGIN}/llms.txt`,
+    `- MCP Setup & Documentation: ${SITE_ORIGIN}/mcp`,
+    `- Remote Streamable HTTP MCP Endpoint: ${SITE_ORIGIN}/api/mcp`,
+    `- MCP Discovery Manifest: ${SITE_ORIGIN}/.well-known/mcp.json`,
+    `- Head-to-Head AI Tool Comparisons: ${SITE_ORIGIN}/compare (${SITE_ORIGIN}/compare.md)`,
+    `- Copy-Paste Prompt & Config Library: ${SITE_ORIGIN}/prompts (${SITE_ORIGIN}/prompts.md)`,
+    `- Free Interactive AI Developer Tools: ${SITE_ORIGIN}/tools`,
+    `- About Twelve Pages: ${SITE_ORIGIN}/about`,
+    `- Contact & Corrections: ${SITE_ORIGIN}/contact`,
     `- AI & Editorial Disclosure: ${SITE_ORIGIN}/editorial`,
     `- Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
     `- RSS Feed: ${SITE_ORIGIN}/rss.xml`,
@@ -40,7 +50,7 @@ export const GET: APIRoute = () => {
 
     lines.push(`## ${cat.title} (${catGuides.length} Handbooks)`);
     lines.push('');
-    lines.push(`Topic Hub: ${SITE_ORIGIN}/topics/${cat.id}`);
+    lines.push(`Topic Hub: ${SITE_ORIGIN}/topics/${cat.id} (${SITE_ORIGIN}/topics/${cat.id}.md)`);
     if (cat.description) {
       lines.push('');
       lines.push(cat.description);
@@ -77,9 +87,11 @@ export const GET: APIRoute = () => {
     }
   }
 
-  return new Response(`${lines.join('\n').trim()}\n`, {
+  const body = `${lines.join('\n').replace(COLOR_EMOJI_STRIP_RE, '').trim()}\n`;
+
+  return new Response(body, {
     headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
+      'Content-Type': 'text/markdown; charset=utf-8',
     },
   });
 };

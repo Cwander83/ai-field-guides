@@ -3,10 +3,18 @@ import { parseGuide } from './parseGuide';
 import { SITE_ORIGIN } from './schema';
 import type { EnrichedGuide, ParsedGuide } from '../types/guide';
 
+const INLINE_HTML_TAG_RE =
+  /<\/?(?:code|span|strong|b|em|i|u|mark|small|kbd|samp|sub|sup|a|font|wbr)(?:\s[^>]*)?>/gi;
+
+const COLOR_EMOJI_STRIP_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
+
+function stripEmojis(value: string): string {
+  return value.replace(COLOR_EMOJI_STRIP_RE, '');
+}
+
 function decodeHtmlEntities(input: string): string {
   return input
     .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
@@ -19,6 +27,12 @@ function decodeHtmlEntities(input: string): string {
     .replace(/&middot;/gi, '·')
     .replace(/&rarr;/gi, '->')
     .replace(/&larr;/gi, '<-')
+    .replace(/&times;/gi, '×')
+    .replace(/&ge;/gi, '>=')
+    .replace(/&le;/gi, '<=')
+    .replace(/&ne;/gi, '!=')
+    .replace(/&approx;/gi, '~')
+    .replace(/&plusmn;/gi, '+/-')
     .replace(/&trade;/gi, '™')
     .replace(/&reg;/gi, '®')
     .replace(/&copy;/gi, '©')
@@ -29,11 +43,12 @@ function decodeHtmlEntities(input: string): string {
     .replace(/&#x([0-9a-f]+);/gi, (_m, hex) => {
       const code = Number.parseInt(hex, 16);
       return Number.isFinite(code) ? String.fromCodePoint(code) : '';
-    });
+    })
+    .replace(/&amp;/gi, '&');
 }
 
 function cleanText(raw: string): string {
-  return decodeHtmlEntities(raw).replace(/\s+/g, ' ').trim();
+  return stripEmojis(decodeHtmlEntities(raw)).replace(/\s+/g, ' ').trim();
 }
 
 function hasClass(el: HTMLElement, className: string): boolean {
@@ -63,9 +78,17 @@ function shouldSkipElement(el: HTMLElement): boolean {
   return false;
 }
 
+function wrapInlineCode(code: string): string {
+  const runs = code.match(/`+/g);
+  if (!runs) return `\`${code}\``;
+  const maxRun = Math.max(...runs.map((r) => r.length));
+  const fence = '`'.repeat(maxRun + 1);
+  return `${fence} ${code} ${fence}`;
+}
+
 function inlineChildrenToMarkdown(node: Node): string {
   if (node.nodeType === 3) {
-    return decodeHtmlEntities(node.rawText).replace(/\s+/g, ' ');
+    return stripEmojis(decodeHtmlEntities(node.rawText)).replace(/\s+/g, ' ');
   }
   if (node.nodeType !== 1) return '';
 
@@ -75,10 +98,13 @@ function inlineChildrenToMarkdown(node: Node): string {
   const tag = el.tagName.toUpperCase();
   if (tag === 'BR') return '\n';
 
-  if (tag === 'CODE') {
-    const code = decodeHtmlEntities(el.text).replace(/\s+/g, ' ').trim();
+  if (tag === 'PRE' || tag === 'CODE') {
+    const rawInner = el.innerHTML
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(INLINE_HTML_TAG_RE, '');
+    const code = stripEmojis(decodeHtmlEntities(rawInner)).replace(/\s+/g, ' ').trim();
     if (!code) return '';
-    return code.includes('`') ? `\`\` ${code} \`\`` : `\`${code}\``;
+    return wrapInlineCode(code);
   }
 
   if (tag === 'IMG') {
@@ -222,7 +248,16 @@ function blockNodesToMarkdown(container: HTMLElement): string[] {
     const tag = el.tagName.toUpperCase();
 
     if (tag === 'PRE') {
-      const code = decodeHtmlEntities(el.text).replace(/\r\n/g, '\n').trim();
+      const rawInner = el.innerHTML
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(INLINE_HTML_TAG_RE, '');
+      const code = stripEmojis(decodeHtmlEntities(rawInner))
+        .replace(/\r\n?/g, '\n')
+        .split('\n')
+        .map((line) => line.replace(/[ \t]+$/g, ''))
+        .join('\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
       if (code) {
         const fence = code.includes('```') ? '````' : '```';
         blocks.push(`${fence}\n${code}\n${fence}`);

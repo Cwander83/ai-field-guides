@@ -52,7 +52,7 @@ const startHereItems = START_HERE_PATHS.map((entry) => ({
 );
 
 const homeDescription =
-  'Twelve Pages publishes clear, visual 12-page handbooks for modern software, AI studios, coding workflows, and creative tools — free to read online or download as a printable PDF.';
+  `Twelve Pages publishes ${stats.totalGuides} free visual 12-page handbooks for AI agents, software studios, coding, and creative workflows — read online or download PDFs.`;
 
 const homeJsonLd = {
   '@context': 'https://schema.org',
@@ -61,7 +61,7 @@ const homeJsonLd = {
     buildWebSiteSchema(homeDescription),
     {
       '@type': 'CollectionPage',
-      name: `Twelve Pages — ${stats.totalGuides} Visual 12-Page Handbooks`,
+      name: `Twelve Pages — ${stats.totalGuides} Visual 12-Page AI & Software Handbooks`,
       url: SITE_ORIGIN,
       description: homeDescription,
       inLanguage: 'en-US',
@@ -74,13 +74,14 @@ const homeJsonLd = {
 ---
 
 <BaseLayout
-  title={`Twelve Pages — ${stats.totalGuides} Visual 12-Page Handbooks You Can Read in Minutes`}
+  title={`Twelve Pages — ${stats.totalGuides} Visual 12-Page AI & Software Handbooks`}
   description={homeDescription}
   ogImage="/og-default.png"
   ogImageAlt="Twelve Pages — Visual 12-page handbooks you can read online or save as a printable PDF"
   ogImageWidth={1200}
   ogImageHeight={630}
   pageType="home"
+  markdownUrl="/llms.txt"
   jsonLd={homeJsonLd}
 >
   <SiteHeader totalGuides={stats.totalGuides} />
@@ -864,4 +865,82 @@ const homeJsonLd = {
 
   readQueryParams();
   applyFilters(false);
+
+  type WebMcpNavigator = Navigator & {
+    modelContext?: {
+      registerTool?: (tool: Record<string, unknown>) => void;
+    };
+  };
+
+  try {
+    (navigator as WebMcpNavigator).modelContext?.registerTool?.({
+      name: 'search_twelve_pages_handbooks',
+      description:
+        'Search and filter Twelve Pages 12-page visual handbooks by keyword query, goal category, or topic ecosystem, updating the live bookshelf and returning matching handbook titles and canonical URLs.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: {
+            type: 'string',
+            description:
+              'Keyword query to filter handbooks (for example: "mcp", "meetings", "obsidian", "cursor").',
+          },
+          goal: {
+            type: 'string',
+            enum: ['all', 'meetings-work', 'design-video', 'notes-knowledge', 'apps-coding'],
+            description: 'Optional goal filter category.',
+          },
+          topic: {
+            type: 'string',
+            description:
+              'Optional topic ecosystem slug (for example: "claude", "google", "openai", "agent-engineering", "ai-ides", or "all").',
+          },
+        },
+      },
+      annotations: { readOnlyHint: true },
+      execute: async (rawInput?: Record<string, unknown>) => {
+        const input = rawInput && typeof rawInput === 'object' ? rawInput : {};
+        if (typeof input.query === 'string') {
+          state.q = input.query.trim();
+          if (searchInput) searchInput.value = state.q;
+        }
+        if (typeof input.goal === 'string' && validGoals.has(input.goal)) {
+          state.goal = input.goal;
+        }
+        if (typeof input.topic === 'string' && validEcos.has(input.topic)) {
+          state.eco = input.topic;
+          if (topicSelect) topicSelect.value = state.eco;
+        }
+        applyFilters(true);
+
+        const matches = cards
+          .filter((card) => !card.hidden)
+          .slice(0, 25)
+          .map((card) => {
+            const linkEl = card.querySelector<HTMLAnchorElement>('.guide-card-title a');
+            const subtitleEl = card.querySelector<HTMLElement>('.guide-card-subtitle');
+            const relPath = linkEl?.getAttribute('href') || '';
+            const canonicalUrl = relPath ? `https://twelve-pages.com${relPath}` : '';
+            return {
+              title: linkEl?.textContent?.trim() || '',
+              subtitle: subtitleEl?.textContent?.trim() || '',
+              topic: card.dataset.eco || '',
+              url: canonicalUrl,
+              markdownUrl: canonicalUrl ? `${canonicalUrl}.md` : '',
+            };
+          });
+
+        const payload = {
+          totalVisible: cards.filter((card) => !card.hidden).length,
+          filters: { query: state.q, goal: state.goal, topic: state.eco },
+          results: matches,
+        };
+        return {
+          content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }],
+        };
+      },
+    });
+  } catch (_err) {
+    // Progressive WebMCP enhancement only
+  }
 </script>

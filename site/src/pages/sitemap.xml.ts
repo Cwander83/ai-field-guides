@@ -73,12 +73,13 @@ export const GET: APIRoute = () => {
   const urls = [
     urlNode(`${SITE_ORIGIN}/`, latestMod, 'weekly', '1.0'),
     urlNode(`${SITE_ORIGIN}/topics`, latestMod, 'weekly', '0.9'),
-    urlNode(`${SITE_ORIGIN}/compare`, '2026-12-09', 'weekly', '0.9'),
+    urlNode(`${SITE_ORIGIN}/compare`, latestMod, 'weekly', '0.9'),
     urlNode(`${SITE_ORIGIN}/prompts`, latestMod, 'weekly', '0.9'),
-    urlNode(`${SITE_ORIGIN}/tools`, '2026-12-09', 'weekly', '0.9'),
-    urlNode(`${SITE_ORIGIN}/tools/agents-md-generator`, '2026-12-09', 'monthly', '0.85'),
-    urlNode(`${SITE_ORIGIN}/tools/ai-robots-txt-generator`, '2026-12-09', 'monthly', '0.85'),
-    urlNode(`${SITE_ORIGIN}/tools/local-llm-vram-calculator`, '2026-12-09', 'monthly', '0.85'),
+    urlNode(`${SITE_ORIGIN}/tools`, latestMod, 'weekly', '0.9'),
+    urlNode(`${SITE_ORIGIN}/mcp`, latestMod, 'monthly', '0.85'),
+    urlNode(`${SITE_ORIGIN}/tools/agents-md-generator`, latestMod, 'monthly', '0.85'),
+    urlNode(`${SITE_ORIGIN}/tools/ai-robots-txt-generator`, latestMod, 'monthly', '0.85'),
+    urlNode(`${SITE_ORIGIN}/tools/local-llm-vram-calculator`, latestMod, 'monthly', '0.85'),
     ...categories.map((cat) =>
       urlNode(
         `${SITE_ORIGIN}/topics/${cat.id}`,
@@ -93,6 +94,12 @@ export const GET: APIRoute = () => {
         comp.updatedDate,
         'monthly',
         '0.85',
+        [
+          {
+            loc: `${SITE_ORIGIN}/compare/${comp.slug}/og.png`,
+            title: `${comp.title} — Technical Architecture Comparison`,
+          },
+        ],
       ),
     ),
     ...guides.map((guide) => {
@@ -128,6 +135,8 @@ export const GET: APIRoute = () => {
         images,
       );
     }),
+    urlNode(`${SITE_ORIGIN}/about`, latestMod, 'monthly', '0.6'),
+    urlNode(`${SITE_ORIGIN}/contact`, latestMod, 'monthly', '0.5'),
     urlNode(`${SITE_ORIGIN}/editorial`, latestMod, 'monthly', '0.5'),
     urlNode(`${SITE_ORIGIN}/privacy`, latestMod, 'monthly', '0.4'),
     urlNode(`${SITE_ORIGIN}/terms`, latestMod, 'monthly', '0.4'),

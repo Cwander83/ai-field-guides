@@ -61,6 +61,27 @@ async function loadGoalsModule() {
   return import(dataUrl);
 }
 
+/**
+ * Load TypeScript module exports from src/lib/comparisons.ts without duplicating data.
+ */
+async function loadComparisonsModule() {
+  const comparisonsTsPath = path.join(SITE_DIR, 'src', 'lib', 'comparisons.ts');
+  const comparisonsMtimeMs = fs.statSync(comparisonsTsPath).mtimeMs;
+  const source = fs.readFileSync(comparisonsTsPath, 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ES2022,
+    },
+  });
+  const dataUrl = `data:text/javascript;base64,${Buffer.from(outputText, 'utf8').toString('base64')}`;
+  const mod = await import(dataUrl);
+  return {
+    comparisons: mod.TOOL_COMPARISONS ?? [],
+    comparisonsMtimeMs,
+  };
+}
+
 function formatBytesLabel(bytes) {
   if (bytes >= 1024 * 1024) {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -447,60 +468,239 @@ async function ensureGuideOgPng({
   return true;
 }
 
+async function ensureComparisonOgPng({
+  comp,
+  matchedCoverPaths,
+  destOgPngPath,
+  comparisonsMtimeMs,
+}) {
+  const latestSrcMtime = Math.max(
+    SCRIPT_MTIME_MS,
+    comparisonsMtimeMs,
+    ...matchedCoverPaths.map((p) => fs.statSync(p).mtimeMs),
+  );
+  if (fs.existsSync(destOgPngPath)) {
+    const destStat = fs.statSync(destOgPngPath);
+    if (destStat.size > 0 && destStat.mtimeMs >= latestSrcMtime) {
+      return false;
+    }
+  }
+
+  fs.mkdirSync(path.dirname(destOgPngPath), { recursive: true });
+
+  const coverOverlays = [];
+  let backFrameSvg = '';
+
+  if (matchedCoverPaths.length >= 2) {
+    const slot0 = { left: 790, top: 96, width: 196, height: 254 };
+    const slot1 = { left: 896, top: 254, width: 208, height: 270 };
+
+    const resized0 = await sharp(matchedCoverPaths[0])
+      .resize(slot0.width, slot0.height, { fit: 'cover' })
+      .png()
+      .toBuffer();
+    const resized1 = await sharp(matchedCoverPaths[1])
+      .resize(slot1.width, slot1.height, { fit: 'cover' })
+      .png()
+      .toBuffer();
+
+    backFrameSvg = `<rect x="${slot0.left + 5}" y="${slot0.top + 8}" width="${slot0.width}" height="${slot0.height}" rx="6" fill="#181714" fill-opacity="0.11" />
+  <rect x="${slot0.left - 2}" y="${slot0.top - 2}" width="${slot0.width + 4}" height="${slot0.height + 4}" rx="5" fill="#FFFFFF" stroke="#E4DED2" stroke-width="2" />`;
+
+    coverOverlays.push({
+      input: resized0,
+      left: slot0.left,
+      top: slot0.top,
+    });
+
+    const frontFrameSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${slot1.width + 16}" height="${slot1.height + 18}" viewBox="0 0 ${slot1.width + 16} ${slot1.height + 18}">
+      <rect x="8" y="10" width="${slot1.width}" height="${slot1.height}" rx="6" fill="#181714" fill-opacity="0.17" />
+      <rect x="2" y="2" width="${slot1.width + 4}" height="${slot1.height + 4}" rx="5" fill="#FFFFFF" stroke="#E4DED2" stroke-width="2" />
+    </svg>`;
+    coverOverlays.push({
+      input: Buffer.from(frontFrameSvg, 'utf8'),
+      left: slot1.left - 4,
+      top: slot1.top - 4,
+    });
+    coverOverlays.push({
+      input: resized1,
+      left: slot1.left,
+      top: slot1.top,
+    });
+  } else if (matchedCoverPaths.length === 1) {
+    const slot = { left: 808, top: 134, width: 280, height: 362 };
+    const resized = await sharp(matchedCoverPaths[0])
+      .resize(slot.width, slot.height, { fit: 'cover' })
+      .png()
+      .toBuffer();
+    backFrameSvg = `<rect x="${slot.left + 6}" y="${slot.top + 10}" width="${slot.width}" height="${slot.height}" rx="6" fill="#181714" fill-opacity="0.14" />
+  <rect x="${slot.left - 2}" y="${slot.top - 2}" width="${slot.width + 4}" height="${slot.height + 4}" rx="5" fill="#FFFFFF" stroke="#E4DED2" stroke-width="2" />`;
+    coverOverlays.push({
+      input: resized,
+      left: slot.left,
+      top: slot.top,
+    });
+  }
+
+  const titleLines = wrapTextLines(comp.title, 28, 3);
+  const titleLineHeight = 44;
+  const titleStartY = 200;
+  const titleTspans = titleLines
+    .map((line, i) => `<tspan x="84" dy="${i === 0 ? 0 : titleLineHeight}">${escapeXml(line)}</tspan>`)
+    .join('\n    ');
+
+  const pillH = 34;
+  const pillGapX = 12;
+  const pillGapY = 12;
+  let curX = 84;
+  let curY = titleStartY + (titleLines.length - 1) * titleLineHeight + 30;
+  const pillNodes = [];
+
+  for (const rawContender of (comp.contenders ?? []).slice(0, 4)) {
+    const label = String(rawContender || '').trim();
+    if (!label) continue;
+    const displayLabel = label.length > 30 ? `${label.slice(0, 29).trimEnd()}...` : label;
+    const pillW = Math.min(310, Math.max(90, Math.round(displayLabel.length * 8.8 + 36)));
+    if (curX > 84 && curX + pillW > 724) {
+      curX = 84;
+      curY += pillH + pillGapY;
+    }
+    pillNodes.push(
+      `<rect x="${curX}" y="${curY}" width="${pillW}" height="${pillH}" rx="17" fill="#FAF8F4" stroke="#D6CFC2" stroke-width="1.5" />` +
+        `<circle cx="${curX + 16}" cy="${curY + 17}" r="3.5" fill="#B45309" />` +
+        `<text x="${curX + 27}" y="${curY + 22}" font-family="'Liberation Sans', 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#181714">${escapeXml(displayLabel)}</text>`,
+    );
+    curX += pillW + pillGapX;
+  }
+
+  const subY = Math.min(462, curY + pillH + 38);
+
+  const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAF8F4" />
+  <rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFFFFF" stroke="#E4DED2" stroke-width="2" />
+  <rect x="764" y="64" width="368" height="502" rx="14" fill="#FAF8F4" stroke="#E4DED2" stroke-width="1.5" />
+  ${backFrameSvg}
+
+  <g transform="translate(84, 68) scale(1.15)">
+    <rect x="6.5" y="3.5" width="21.5" height="25.5" rx="4.5" fill="#B45309" />
+    <rect x="3" y="3" width="21.5" height="25.5" rx="4.5" fill="#FAF8F4" stroke="#181714" stroke-width="1.5" />
+    <rect x="6.5" y="6.5" width="14.5" height="2" rx="1" fill="#B45309" />
+    <path d="M7.6 14.4 L9.6 12.8 V23.4 M7.6 23.4 H11.6" stroke="#181714" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <path d="M14.1 15.2 C14.1 13.4 15.5 12.6 17.3 12.6 C19.1 12.6 20.4 13.7 20.4 15.3 C20.4 16.9 19.1 18.1 17.1 19.8 L14.0 22.5 V23.4 H20.6" stroke="#181714" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  </g>
+  <text x="132" y="95" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="700" fill="#181714">Twelve Pages</text>
+  <rect x="84" y="120" width="52" height="4" rx="2" fill="#B45309" />
+
+  <text x="84" y="156" font-family="'Liberation Sans', 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#B45309">Head-to-Head Comparison  &#8226;  ${escapeXml(comp.categoryLabel || 'AI Engineering')}</text>
+
+  <text x="84" y="${titleStartY}" font-family="Georgia, 'Times New Roman', serif" font-size="36" font-weight="700" fill="#181714">
+    ${titleTspans}
+  </text>
+
+  ${pillNodes.join('\n  ')}
+
+  <text x="84" y="${subY}" font-family="'Liberation Sans', 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#575248">Side-by-side architecture matrix, decision rules &amp; 12-page handbooks.</text>
+
+  <rect x="84" y="492" width="640" height="1" fill="#E4DED2" />
+  <text x="84" y="532" font-family="'Liberation Sans', 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="600" fill="#92400E">twelve-pages.com  &#8226;  2026 Engineering Matrix  &#8226;  Free Web &amp; Markdown</text>
+</svg>
+`;
+
+  const ogBuffer = await sharp(Buffer.from(ogSvg, 'utf8'))
+    .composite(coverOverlays)
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+
+  fs.writeFileSync(destOgPngPath, ogBuffer);
+  return true;
+}
+
 const INTENT_KEYWORD_RE = /\b(guide|handbook|playbook|tutorial|how-to)\b/i;
 
 function trimToWordBoundary(text, maxLen) {
   if (text.length <= maxLen) return text;
   let cut = text.slice(0, maxLen);
-  const lastSpace = cut.lastIndexOf(' ');
-  if (lastSpace > Math.floor(maxLen * 0.6)) {
-    cut = cut.slice(0, lastSpace);
+  if (!/[\s,:;—–\-]/.test(text[maxLen])) {
+    const lastSpace = cut.lastIndexOf(' ');
+    if (lastSpace > Math.floor(maxLen * 0.6)) {
+      cut = cut.slice(0, lastSpace);
+    }
   }
-  return cut.replace(/[,:;—–\-\s]+$/, '');
+  return cut.replace(/(?:\s+(?:and|or|vs\.?|with|for|in|to|of)|[,:;—–\-&+/(\s])+$/gi, '');
 }
 
 function buildSeoTitle(rawTitle) {
   const title = String(rawTitle || '').trim();
 
   if (INTENT_KEYWORD_RE.test(title)) {
-    const withPdf = `${title} (Free PDF) | Twelve Pages`;
-    if (withPdf.length >= 45 && withPdf.length <= 65) return withPdf;
-
-    const withBrand = `${title} | Twelve Pages`;
-    if (withBrand.length >= 45 && withBrand.length <= 68) return withBrand;
-
-    if (withPdf.length >= 45 && withPdf.length <= 68) return withPdf;
-
-    if (title.length >= 45 && title.length <= 68) return title;
+    const target62 = [
+      `${title} (Free PDF) | Twelve Pages`,
+      `${title} | Twelve Pages`,
+      `${title} — Free 12-Page PDF`,
+      `${title} — Free PDF`,
+      title,
+    ];
+    for (const candidate of target62) {
+      if (candidate.length >= 45 && candidate.length <= 62) {
+        return candidate;
+      }
+    }
 
     if (title.length < 45) {
-      const padded = `${title} — Free 12-Page Visual PDF | Twelve Pages`;
-      return padded.length <= 68 ? padded : trimToWordBoundary(padded, 68);
+      const padCandidates = [
+        `${title} — Free 12-Page PDF | Twelve Pages`,
+        `${title} — 12-Page PDF | Twelve Pages`,
+        `${title} — Free PDF | Twelve Pages`,
+        `${title} — 12-Page Visual PDF`,
+      ];
+      for (const padded of padCandidates) {
+        if (padded.length >= 45 && padded.length <= 62) return padded;
+      }
+      for (const padded of padCandidates) {
+        if (padded.length >= 45 && padded.length <= 65) return padded;
+      }
+      const fallbackPad = `${title} — Free 12-Page Visual PDF`;
+      return fallbackPad.length <= 65 ? fallbackPad : trimToWordBoundary(fallbackPad, 65);
     }
 
-    const trimmed = trimToWordBoundary(title, 68);
+    if (title.length <= 65) return title;
+
+    const trimmed = trimToWordBoundary(title, 62);
     if (INTENT_KEYWORD_RE.test(trimmed)) return trimmed;
-    return `${trimToWordBoundary(title, 68 - ' — Guide'.length)} — Guide`;
+    return `${trimToWordBoundary(title, 62 - ' — Guide'.length)} — Guide`;
   }
 
-  const candidates = [
-    { text: `${title} Guide: Workflows, Prompts & Free PDF | Twelve Pages`, max: 65 },
-    { text: `${title} Guide: Workflows & Free PDF | Twelve Pages`, max: 65 },
-    { text: `${title} — How-To Guide & Free PDF | Twelve Pages`, max: 65 },
-    { text: `${title} Guide & PDF | Twelve Pages`, max: 66 },
-    { text: `${title} Guide | Twelve Pages`, max: 68 },
+  const target62Candidates = [
+    `${title} Guide: Workflows, Prompts & Free PDF | Twelve Pages`,
+    `${title} Guide: Workflows & Free PDF | Twelve Pages`,
+    `${title} — How-To Guide & Free PDF | Twelve Pages`,
+    `${title} Guide & Free PDF | Twelve Pages`,
+    `${title} Guide & PDF | Twelve Pages`,
+    `${title} Guide | Twelve Pages`,
+    `${title} — 12-Page Visual Guide`,
+    `${title} — Visual Guide & PDF`,
+    `${title} — Guide & Free PDF`,
+    `${title} — Visual Guide`,
+    `${title} — Guide`,
   ];
 
-  for (const candidate of candidates) {
-    if (candidate.text.length >= 45 && candidate.text.length <= candidate.max) {
-      return candidate.text;
+  for (const candidate of target62Candidates) {
+    if (candidate.length >= 45 && candidate.length <= 62) {
+      return candidate;
     }
   }
 
-  const fallback = `${title} — Guide`;
-  if (fallback.length <= 68) return fallback;
+  const ceiling65Candidates = [
+    `${title} Guide | Twelve Pages`,
+    `${title} — Guide`,
+  ];
+  for (const candidate of ceiling65Candidates) {
+    if (candidate.length >= 45 && candidate.length <= 65) {
+      return candidate;
+    }
+  }
 
-  const trimmedBase = trimToWordBoundary(title, 68 - ' — Guide'.length);
+  const trimmedBase = trimToWordBoundary(title, 62 - ' — Guide'.length);
   return `${trimmedBase} — Guide`;
 }
 
@@ -768,7 +968,8 @@ async function ensureGuideDiagramPng({ srcGuideHtmlPath, destDiagramPngPath, gui
 }
 
 async function main() {
-  const { ECOSYSTEM_SHORT_NAMES, classifyGoals } = await loadGoalsModule();
+  const [{ ECOSYSTEM_SHORT_NAMES, classifyGoals }, { comparisons, comparisonsMtimeMs }] =
+    await Promise.all([loadGoalsModule(), loadComparisonsModule()]);
 
   const catalogPath = path.join(REPO_ROOT, 'catalog.json');
   const rawCatalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
@@ -793,6 +994,8 @@ async function main() {
   let cachedOgs = 0;
   let generatedDiagrams = 0;
   let cachedDiagrams = 0;
+  let generatedComparisonOgs = 0;
+  let cachedComparisonOgs = 0;
 
   const enrichedGuides = [];
 
@@ -926,6 +1129,36 @@ async function main() {
     enrichedGuides.push(enriched);
   }
 
+  const guideById = new Map(enrichedGuides.map((g) => [g.id, g]));
+  for (const comp of comparisons) {
+    const matchedCoverPaths = (comp.guideIds ?? [])
+      .map((id) => guideById.get(id))
+      .filter(Boolean)
+      .map((g) => path.join(SITE_DIR, 'public', g.coverPngUrl))
+      .filter((p) => fs.existsSync(p))
+      .slice(0, 2);
+
+    if (matchedCoverPaths.length === 0) {
+      for (const fallbackGuide of enrichedGuides) {
+        const fallbackCover = path.join(SITE_DIR, 'public', fallbackGuide.coverPngUrl);
+        if (fs.existsSync(fallbackCover)) {
+          matchedCoverPaths.push(fallbackCover);
+          if (matchedCoverPaths.length >= 2) break;
+        }
+      }
+    }
+
+    const destCompOgPath = path.join(SITE_DIR, 'public', 'compare', comp.slug, 'og.png');
+    const compOgRegenerated = await ensureComparisonOgPng({
+      comp,
+      matchedCoverPaths,
+      destOgPngPath: destCompOgPath,
+      comparisonsMtimeMs,
+    });
+    if (compOgRegenerated) generatedComparisonOgs++;
+    else cachedComparisonOgs++;
+  }
+
   const stats = {
     totalGuides: enrichedGuides.length,
     totalPages: enrichedGuides.reduce((acc, g) => acc + g.pages, 0),
@@ -947,9 +1180,10 @@ async function main() {
   });
 
   console.log(
-    `Prepared ${stats.totalGuides} guides (${stats.totalPages} pages, ${stats.totalEcosystems} ecosystems). ` +
+    `Prepared ${stats.totalGuides} guides (${stats.totalPages} pages, ${stats.totalEcosystems} ecosystems) and ${comparisons.length} comparisons. ` +
       `Files copied: ${copiedFiles}, skipped: ${skippedFiles}; WebP generated: ${generatedWebps}, cached: ${cachedWebps}; ` +
-      `OG PNG generated: ${generatedOgs}, cached: ${cachedOgs}; Diagram PNG generated: ${generatedDiagrams}, cached: ${cachedDiagrams}.`,
+      `OG PNG generated: ${generatedOgs}, cached: ${cachedOgs}; Comparison OG PNG generated: ${generatedComparisonOgs}, cached: ${cachedComparisonOgs}; ` +
+      `Diagram PNG generated: ${generatedDiagrams}, cached: ${cachedDiagrams}.`,
   );
 }
 

@@ -51,10 +51,44 @@ const ecoPages = ecoGuides.reduce((sum, g) => sum + g.pages, 0);
 const topicUrl = `${SITE_ORIGIN}/topics/${category.id}`;
 const ogImage = ecoGuides[0]?.ogImageUrl ?? '/og-default.png';
 
-const title = `${displayTitle} — ${ecoGuides.length} Visual 12-Page Handbooks | Twelve Pages`;
+function trimTopicSummary(rawSummary: string, maxLen: number): string {
+  const clean = rawSummary.trim();
+  if (clean.length <= maxLen) {
+    return clean.endsWith('.') ? clean : `${clean}.`;
+  }
+  const windowStr = clean.slice(0, maxLen);
+  const lastComma = Math.max(windowStr.lastIndexOf(','), windowStr.lastIndexOf('\u2014'));
+  let base =
+    lastComma >= 78
+      ? windowStr.slice(0, lastComma)
+      : windowStr.lastIndexOf(' ') > 50
+        ? windowStr.slice(0, windowStr.lastIndexOf(' '))
+        : windowStr;
+  base = base.replace(/[,;:\s\u2014\u2013/-]+$/u, '');
+  while (
+    /\s+(?:and|or|plus|alongside|using|tools|with|for|to|in|on|of|the|a|an|like|including|covering|capture|bot-free|everyday|desktop|Vercel|Roo)$/i.test(
+      base,
+    )
+  ) {
+    base = base.replace(/\s+\S+$/u, '').replace(/[,;:\s\u2014\u2013/-]+$/u, '');
+  }
+  return base.endsWith('.') ? base : `${base}.`;
+}
+
+const fullTitleCandidate = `${displayTitle} — ${ecoGuides.length} Visual 12-Page Handbooks | Twelve Pages`;
+const shortTitleCandidate = `${shortName} — ${ecoGuides.length} Visual 12-Page Handbooks | Twelve Pages`;
+const compactTitleCandidate = `${shortName} — ${ecoGuides.length} Visual Handbooks | Twelve Pages`;
+const title =
+  fullTitleCandidate.length <= 62
+    ? fullTitleCandidate
+    : shortTitleCandidate.length <= 62
+      ? shortTitleCandidate
+      : compactTitleCandidate;
+
+const descSuffix = ` Browse ${ecoGuides.length} free 12-page guides & PDFs.`;
 const description = plainSummary
-  ? `${plainSummary} Explore ${ecoGuides.length} free visual 12-page handbooks (${ecoPages} illustrated pages).`
-  : `Explore ${ecoGuides.length} illustrated 12-page handbooks in ${shortName} on Twelve Pages.`;
+  ? `${trimTopicSummary(plainSummary, 155 - descSuffix.length)}${descSuffix}`
+  : `Explore ${ecoGuides.length} free visual 12-page handbooks (${ecoPages} illustrated pages) in ${shortName} on Twelve Pages.`;
 
 const topicJsonLd = {
   '@context': 'https://schema.org',
@@ -114,6 +148,7 @@ const topicJsonLd = {
   ogImageWidth={1200}
   ogImageHeight={630}
   pageType="topic"
+  markdownUrl={`/topics/${category.id}.md`}
   jsonLd={topicJsonLd}
 >
   <SiteHeader totalGuides={totalGuides} />

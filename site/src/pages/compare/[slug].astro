@@ -59,7 +59,7 @@ interface Props {
 const { comp, matchedGuides, otherComparisons, stats } = Astro.props;
 const isoDate = formatIsoDate(comp.updatedDate);
 const canonicalComparisonUrl = `${SITE_ORIGIN}/compare/${comp.slug}`;
-const ogImage = matchedGuides[0]?.ogImageUrl ?? '/og-default.png';
+const ogImage = `/compare/${comp.slug}/og.png`;
 const shortVsLabel = comp.contenders.join(' vs. ');
 
 const comparisonJsonLd = {
@@ -74,6 +74,10 @@ const comparisonJsonLd = {
       description: comp.seoDescription,
       url: canonicalComparisonUrl,
       mainEntityOfPage: canonicalComparisonUrl,
+      image: [
+        `${SITE_ORIGIN}${ogImage}`,
+        ...(matchedGuides[0] ? [`${SITE_ORIGIN}${matchedGuides[0].ogImageUrl}`] : []),
+      ],
       inLanguage: 'en-US',
       datePublished: isoDate,
       dateModified: isoDate,
@@ -121,7 +125,10 @@ const comparisonJsonLd = {
   ogImageAlt={`${shortVsLabel} technical architecture comparison on Twelve Pages`}
   ogImageWidth={1200}
   ogImageHeight={630}
-  pageType="topic"
+  pageType="reader"
+  publishedTime={isoDate}
+  modifiedTime={isoDate}
+  markdownUrl={`/compare/${comp.slug}.md`}
   jsonLd={comparisonJsonLd}
 >
   <SiteHeader totalGuides={stats.totalGuides} />

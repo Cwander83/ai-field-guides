@@ -40,7 +40,7 @@ for (const r of recipes) {
 
 const title = 'AI Prompt Formulas, AGENTS.md & CLI Recipes | Twelve Pages';
 const description =
-  `Copy-paste verified AI prompt formulas, AGENTS.md & MCP configs, and CLI automation recipes extracted from ${stats.totalGuides} visual 12-page handbooks on Twelve Pages.`;
+  `Copy-paste verified AI prompt formulas, AGENTS.md & MCP configs, and CLI recipes extracted from ${stats.totalGuides} visual 12-page handbooks on Twelve Pages.`;
 
 const promptsJsonLd = {
   '@context': 'https://schema.org',
@@ -94,12 +94,55 @@ const promptsJsonLd = {
   ogImage="/og-default.png"
   ogImageWidth={1200}
   ogImageHeight={630}
-  pageType="topic"
+  pageType="collection"
+  markdownUrl="/prompts.md"
   jsonLd={promptsJsonLd}
 >
   <SiteHeader totalGuides={stats.totalGuides} />
 
   <main id="main-content">
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style="position:absolute;width:0;height:0;overflow:hidden"
+    >
+      <symbol id="tp-copy" viewBox="0 0 24 24">
+        <g
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </g>
+      </symbol>
+      <symbol id="tp-check" viewBox="0 0 24 24">
+        <polyline
+          points="20 6 9 17 4 12"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></polyline>
+      </symbol>
+      <symbol id="tp-arrow" viewBox="0 0 24 24">
+        <g
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </g>
+      </symbol>
+    </svg>
+
     <section class="growth-hero" aria-labelledby="prompts-heading">
       <div class="shell">
         <nav class="growth-breadcrumb" aria-label="Breadcrumb">
@@ -289,34 +332,11 @@ const promptsJsonLd = {
                         data-copy-target={r.id}
                         aria-label={`Copy ${r.title}`}
                       >
-                        <svg
-                          class="icon-copy"
-                          aria-hidden="true"
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        <svg class="icon-copy" aria-hidden="true" width="14" height="14">
+                          <use href="#tp-copy"></use>
                         </svg>
-                        <svg
-                          class="icon-copied"
-                          aria-hidden="true"
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2.25"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <polyline points="20 6 9 17 4 12"></polyline>
+                        <svg class="icon-copied" aria-hidden="true" width="14" height="14">
+                          <use href="#tp-check"></use>
                         </svg>
                         <span class="recipe-copy-label">Copy</span>
                       </button>
@@ -328,19 +348,8 @@ const promptsJsonLd = {
                 <div class="recipe-card-footer">
                   <a href={r.chapterUrl} class="recipe-chapter-link">
                     <span>Open Chapter in Handbook</span>
-                    <svg
-                      aria-hidden="true"
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <path d="M5 12h14"></path>
-                      <path d="m12 5 7 7-7 7"></path>
+                    <svg aria-hidden="true" width="15" height="15">
+                      <use href="#tp-arrow"></use>
                     </svg>
                   </a>
                   <a href={r.guideUrl} class="recipe-guide-link">
@@ -686,5 +695,85 @@ const promptsJsonLd = {
   readQueryParams();
   if (state.kind !== 'all' || state.eco !== 'all' || state.q.length > 0) {
     applyFilters(false);
+  }
+
+  type WebMcpNavigator = Navigator & {
+    modelContext?: {
+      registerTool?: (tool: Record<string, unknown>) => void;
+    };
+  };
+
+  try {
+    (navigator as WebMcpNavigator).modelContext?.registerTool?.({
+      name: 'search_prompt_recipes',
+      description:
+        'Search and filter Twelve Pages copy-paste AI prompt formulas, AGENTS.md configurations, and CLI recipes by keyword, recipe kind, or topic ecosystem.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: {
+            type: 'string',
+            description:
+              'Keyword query to search prompt and config recipes (for example: "AGENTS.md", "MCP", "Veo", "SQL").',
+          },
+          kind: {
+            type: 'string',
+            enum: ['all', 'Prompt Formula', 'Agent Config', 'CLI & Automation'],
+            description: 'Optional recipe kind filter.',
+          },
+          topic: {
+            type: 'string',
+            description:
+              'Optional topic ecosystem slug (for example: "claude", "google", "openai", "agent-engineering", "ai-ides", or "all").',
+          },
+        },
+      },
+      annotations: { readOnlyHint: true },
+      execute: async (rawInput?: Record<string, unknown>) => {
+        const input = rawInput && typeof rawInput === 'object' ? rawInput : {};
+        if (typeof input.query === 'string') {
+          state.q = input.query.trim();
+          if (searchInput) searchInput.value = state.q;
+        }
+        if (typeof input.kind === 'string' && validKinds.has(input.kind)) {
+          state.kind = input.kind;
+        }
+        if (typeof input.topic === 'string' && validEcos.has(input.topic)) {
+          state.eco = input.topic;
+          if (topicSelect) topicSelect.value = state.eco;
+        }
+        applyFilters(true);
+
+        const matches = cards
+          .filter((card) => !card.hidden)
+          .slice(0, 15)
+          .map((card) => {
+            const titleEl = card.querySelector<HTMLElement>('.recipe-title');
+            const summaryEl = card.querySelector<HTMLElement>('.recipe-summary');
+            const codeEl = card.querySelector<HTMLElement>('pre code');
+            const chapterLinkEl = card.querySelector<HTMLAnchorElement>('.recipe-chapter-link');
+            const relChapter = chapterLinkEl?.getAttribute('href') || '';
+            return {
+              title: titleEl?.textContent?.trim() || '',
+              kind: card.dataset.kind || '',
+              topic: card.dataset.eco || '',
+              summary: summaryEl?.textContent?.trim() || '',
+              code: codeEl?.textContent || '',
+              chapterUrl: relChapter ? `https://twelve-pages.com${relChapter}` : '',
+            };
+          });
+
+        const payload = {
+          totalVisible: cards.filter((card) => !card.hidden).length,
+          filters: { query: state.q, kind: state.kind, topic: state.eco },
+          results: matches,
+        };
+        return {
+          content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }],
+        };
+      },
+    });
+  } catch (_err) {
+    // Progressive WebMCP enhancement only
   }
 </script>

@@ -1,0 +1,354 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import catalogData from '../generated/catalog-enriched.json';
+import {
+  buildEditorialAuthorSchema,
+  buildOrganizationSchema,
+  EDITORIAL_AUTHOR_ID,
+  ORGANIZATION_ID,
+  SITE_ORIGIN,
+  WEBSITE_ID,
+} from '../lib/schema';
+import '../styles/legal.css';
+
+const { totalGuides, totalPages, totalEcosystems } = catalogData.stats;
+const sampleGuide =
+  catalogData.guides.find((g) => g.id === 'claude/claude-meetings') ?? catalogData.guides[0];
+
+const title = 'Twelve Pages MCP Server & Markdown API Docs | Twelve Pages';
+const description =
+  'Connect Claude Code, Cursor, Windsurf, ChatGPT, and AI agents to 113 Twelve Pages handbooks via Streamable HTTP (/api/mcp), Markdown (.md), or llms.txt.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    buildEditorialAuthorSchema(),
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${SITE_ORIGIN}/mcp#mcp-server`,
+      name: 'Twelve Pages Handbooks MCP Server (twelve-pages-mcp)',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'All',
+      softwareVersion: '1.1.0',
+      url: `${SITE_ORIGIN}/mcp`,
+      downloadUrl: 'https://github.com/Cwander83/ai-field-guides/tree/main/mcp',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      description,
+      publisher: { '@id': ORGANIZATION_ID },
+      isPartOf: { '@id': WEBSITE_ID },
+    },
+    {
+      '@type': 'WebAPI',
+      '@id': `${SITE_ORIGIN}/api/mcp#webapi`,
+      name: 'Twelve Pages Streamable HTTP MCP & Markdown API',
+      description:
+        'Zero-auth Model Context Protocol (MCP) Streamable HTTP endpoint and clean Markdown content-negotiation API for all Twelve Pages handbooks and comparisons.',
+      url: `${SITE_ORIGIN}/api/mcp`,
+      documentation: `${SITE_ORIGIN}/mcp`,
+      termsOfService: `${SITE_ORIGIN}/terms`,
+      provider: { '@id': ORGANIZATION_ID },
+      isPartOf: { '@id': WEBSITE_ID },
+    },
+    {
+      '@type': 'TechArticle',
+      '@id': `${SITE_ORIGIN}/mcp#article`,
+      headline: title,
+      name: 'Twelve Pages MCP Server & Markdown API Documentation',
+      description,
+      url: `${SITE_ORIGIN}/mcp`,
+      image: [`${SITE_ORIGIN}/og-default.png`],
+      datePublished: '2026-12-18',
+      dateModified: '2026-12-18',
+      inLanguage: 'en-US',
+      author: { '@id': EDITORIAL_AUTHOR_ID },
+      publisher: { '@id': ORGANIZATION_ID },
+      isPartOf: { '@id': WEBSITE_ID },
+      mainEntityOfPage: `${SITE_ORIGIN}/mcp`,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'MCP Server & Markdown API',
+          item: `${SITE_ORIGIN}/mcp`,
+        },
+      ],
+    },
+  ],
+};
+
+const cursorConfigSnippet = `{
+  "mcpServers": {
+    "twelve-pages": {
+      "url": "https://twelve-pages.com/api/mcp"
+    }
+  }
+}`;
+
+const windsurfAntigravitySnippet = `{
+  "mcpServers": {
+    "twelve-pages": {
+      "serverUrl": "https://twelve-pages.com/api/mcp"
+    }
+  }
+}`;
+
+const openCodeSnippet = `{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "twelve-pages": {
+      "type": "remote",
+      "url": "https://twelve-pages.com/api/mcp",
+      "enabled": true
+    }
+  }
+}`;
+
+const jsonRpcCurlSnippet = `curl -fsSL -X POST https://twelve-pages.com/api/mcp \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_handbooks","arguments":{"query":"MCP","limit":3}}}'`;
+
+const markdownCurlSnippet = `# Fetch clean Markdown via .md URL suffix
+curl -fsSL https://twelve-pages.com/guides/claude/claude-meetings.md
+curl -fsSL https://twelve-pages.com/compare/cursor-vs-windsurf-vs-cline.md
+curl -fsSL https://twelve-pages.com/topics/agent-engineering.md
+curl -fsSL https://twelve-pages.com/prompts.md
+
+# Or negotiate clean Markdown on canonical URLs via Accept header
+curl -fsSL -H "Accept: text/markdown" https://twelve-pages.com/guides/claude/claude-meetings`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage="/og-default.png"
+  ogImageAlt="Twelve Pages MCP Server and Markdown API Documentation"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="legal"
+  markdownUrl="/llms.txt"
+  jsonLd={jsonLd}
+>
+  <SiteHeader totalGuides={totalGuides} />
+
+  <main id="main-content" class="legal-main">
+    <nav class="legal-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">All Handbooks</a>
+      <span aria-hidden="true">/</span>
+      <span>MCP Server &amp; Markdown API</span>
+    </nav>
+
+    <header class="legal-header">
+      <h1 class="legal-title">Twelve Pages MCP Server &amp; Markdown API</h1>
+      <p class="legal-lead">
+        Connect Claude Code, Cursor, Windsurf, OpenCode, Google Antigravity, ChatGPT, and custom AI agents directly to all {totalGuides} visual 12-page handbooks across {totalEcosystems} ecosystems&mdash;zero API keys, zero OAuth barriers, and zero navigation chrome.
+      </p>
+      <p class="legal-meta tabular">
+        Protocol: MCP Streamable HTTP (<code>2025-06-18</code> / <code>2025-03-26</code>) &middot; {totalGuides} Handbooks &middot; {totalPages} Pages &middot; Auth: None (Public CC-BY-4.0)
+      </p>
+    </header>
+
+    <aside class="legal-summary-box" aria-labelledby="mcp-quickstart-heading">
+      <h2 id="mcp-quickstart-heading" class="legal-summary-title">Three Ways Agents Read Twelve Pages</h2>
+      <ul>
+        <li>
+          <strong>Remote Streamable HTTP MCP (Recommended):</strong> Point any MCP client at <code>https://twelve-pages.com/api/mcp</code> for instant <code>search_handbooks</code>, <code>list_handbooks</code>, and chapter-level <code>read_handbook</code> tool calls without installing local packages.
+        </li>
+        <li>
+          <strong>Clean Markdown Twins &amp; Content Negotiation:</strong> Append <code>.md</code> to any handbook, comparison, topic hub, or prompt library URL&mdash;or send <code>Accept: text/markdown</code>&mdash;for structured Markdown prose, tables, and code recipes.
+        </li>
+        <li>
+          <strong>Machine-Readable Indexes &amp; Manifests:</strong> Discover the full library via <a href="/llms.txt"><code>/llms.txt</code></a>, <a href="/llms-full.txt"><code>/llms-full.txt</code></a>, <a href="/feed.json"><code>/feed.json</code></a>, and <a href="/.well-known/mcp.json"><code>/.well-known/mcp.json</code></a>.
+        </li>
+      </ul>
+    </aside>
+
+    <div class="legal-sections">
+      <section class="legal-card" aria-labelledby="sec-remote-mcp">
+        <h2 id="sec-remote-mcp">1. Quick Setup &mdash; Remote Streamable HTTP MCP (Zero-Install)</h2>
+        <p>
+          The hosted Twelve Pages MCP endpoint implements stateless Model Context Protocol Streamable HTTP over JSON-RPC 2.0 at <code>https://twelve-pages.com/api/mcp</code> with permissive CORS and zero authentication.
+        </p>
+
+        <h3 class="mcp-subheading">Claude Code (CLI)</h3>
+        <pre class="mcp-pre"><code>claude mcp add --transport http twelve-pages https://twelve-pages.com/api/mcp</code></pre>
+
+        <h3 class="mcp-subheading">Cursor (<code>.cursor/mcp.json</code>)</h3>
+        <pre class="mcp-pre"><code>{cursorConfigSnippet}</code></pre>
+
+        <h3 class="mcp-subheading">Windsurf &amp; Google Antigravity (<code>mcp_config.json</code>)</h3>
+        <pre class="mcp-pre"><code>{windsurfAntigravitySnippet}</code></pre>
+
+        <h3 class="mcp-subheading">OpenCode (<code>opencode.json</code>)</h3>
+        <pre class="mcp-pre"><code>{openCodeSnippet}</code></pre>
+
+        <h3 class="mcp-subheading">Direct JSON-RPC 2.0 Verification (<code>curl</code>)</h3>
+        <pre class="mcp-pre"><code>{jsonRpcCurlSnippet}</code></pre>
+      </section>
+
+      <section class="legal-card" aria-labelledby="sec-mcp-tools">
+        <h2 id="sec-mcp-tools">2. MCP Tools &amp; Resources Reference</h2>
+        <p>
+          Every tool carries read-only, idempotent MCP tool annotations (<code>readOnlyHint: true</code>, <code>destructiveHint: false</code>) and returns clean Markdown with canonical citations to the illustrated Web Edition, <a href="/compare">Tool Comparisons</a>, and printable 12-page PDF.
+        </p>
+        <div class="legal-table-wrap" tabindex="0" role="region" aria-label="Twelve Pages MCP tools and parameters">
+          <table class="legal-table">
+            <thead>
+              <tr>
+                <th scope="col">Tool / Resource</th>
+                <th scope="col">Parameters / URI</th>
+                <th scope="col">Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>search_handbooks</code></td>
+                <td><code>query</code> (required), <code>topic?</code>, <code>limit?</code> (1&ndash;50)</td>
+                <td>Ranked search across handbook titles, subtitles, tags, core takeaways, and 11-chapter outlines.</td>
+              </tr>
+              <tr>
+                <td><code>list_handbooks</code></td>
+                <td><code>topic?</code>, <code>limit?</code> (1&ndash;150)</td>
+                <td>Browse all {totalGuides} handbooks or filter to one of the {totalEcosystems} ecosystem topic hubs.</td>
+              </tr>
+              <tr>
+                <td><code>read_handbook</code></td>
+                <td><code>id</code> (required), <code>chapter?</code> (1&ndash;11)</td>
+                <td>Read an entire handbook in clean Markdown or extract a single chapter (<code>## 1.</code> through <code>## 11.</code>) to keep agent context lean.</td>
+              </tr>
+              <tr>
+                <td><code>llms-txt-index</code></td>
+                <td><code>twelve-pages://index/llms.txt</code></td>
+                <td>MCP resource returning the concise <a href="/llms.txt"><code>/llms.txt</code></a> directory of handbooks, comparisons, and tools.</td>
+              </tr>
+              <tr>
+                <td><code>topics-directory</code></td>
+                <td><code>twelve-pages://topics/list</code></td>
+                <td>MCP resource summarizing all {totalEcosystems} <a href="/topics">ecosystem topic hubs</a> with handbook counts and featured guides.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="legal-card" aria-labelledby="sec-markdown-api">
+        <h2 id="sec-markdown-api">3. Clean Markdown API (<code>.md</code> Twins &amp; <code>Accept: text/markdown</code>)</h2>
+        <p>
+          For research agents, HTTP fetch tools, and RAG pipelines that do not speak MCP, Twelve Pages serves first-class Markdown editions across handbooks, comparisons, topics, and prompts with <code>Content-Type: text/markdown; charset=utf-8</code> and <code>Vary: Accept</code>:
+        </p>
+        <ul>
+          <li>
+            <strong>Per-Handbook Markdown:</strong> Append <code>.md</code> to any guide URL (for example, <a href={sampleGuide.markdownUrl}><code>{sampleGuide.markdownUrl}</code></a> for <a href={sampleGuide.url}>{sampleGuide.title}</a>) or send <code>Accept: text/markdown</code>.
+          </li>
+          <li>
+            <strong>Head-to-Head Comparisons in Markdown:</strong> Fetch the full comparisons directory or individual decision matrices by appending <code>.md</code> to any <a href="/compare"><code>/compare</code></a> route.
+          </li>
+          <li>
+            <strong>Ecosystem Topic Hubs &amp; Prompt Recipes:</strong> Retrieve clean Markdown catalogs for <a href="/topics"><code>/topics</code></a> and <a href="/prompts"><code>/prompts</code></a> via <code>.md</code> URLs or <code>Accept: text/markdown</code> content negotiation.
+          </li>
+        </ul>
+        <pre class="mcp-pre"><code>{markdownCurlSnippet}</code></pre>
+      </section>
+
+      <section class="legal-card" aria-labelledby="sec-discovery-local">
+        <h2 id="sec-discovery-local">4. Discovery Manifests, Portable Skill &amp; Local Stdio Server</h2>
+        <p>
+          Automated MCP registries, crawlers, and air-gapped developer workstations can inspect or self-host Twelve Pages through standard discovery files and our open-source repository:
+        </p>
+        <ul>
+          <li>
+            <strong>MCP Discovery Manifests:</strong> <a href="/.well-known/mcp.json"><code>/.well-known/mcp.json</code></a> and <a href="/.well-known/mcp/server-card.json"><code>/.well-known/mcp/server-card.json</code></a> advertise server metadata, JSON Schema tool signatures, and Streamable HTTP transport details.
+          </li>
+          <li>
+            <strong>LLM Indexes &amp; Syndication Feeds:</strong> Concise directory at <a href="/llms.txt"><code>/llms.txt</code></a>, full 11-chapter corpus index at <a href="/llms-full.txt"><code>/llms-full.txt</code></a>, JSON Feed 1.1 at <a href="/feed.json"><code>/feed.json</code></a>, and RSS 2.0 with PDF enclosures at <a href="/rss.xml"><code>/rss.xml</code></a>.
+          </li>
+          <li>
+            <strong>Local Stdio MCP Server &amp; Portable <code>SKILL.md</code>:</strong> Clone and build the stdio package from <a href="https://github.com/Cwander83/ai-field-guides/tree/main/mcp" target="_blank" rel="noopener noreferrer"><code>Cwander83/ai-field-guides/mcp</code> on GitHub</a> for offline repository execution, or drop <a href="https://github.com/Cwander83/ai-field-guides/blob/main/skills/twelve-pages/SKILL.md" target="_blank" rel="noopener noreferrer"><code>skills/twelve-pages/SKILL.md</code></a> into Claude Code, Codex, Cursor, or Google Antigravity.
+          </li>
+          <li>
+            <strong>Interactive Agent Config Builders:</strong> Generate custom repository instructions and crawler rules in your browser with our free <a href="/tools">AI Developer Tools</a>.
+          </li>
+        </ul>
+      </section>
+
+      <section class="legal-card" aria-labelledby="sec-attribution">
+        <h2 id="sec-attribution">5. Licensing, Citation Standard &amp; Corrections</h2>
+        <p>
+          Handbook prose, architecture tables, and PDFs are licensed under <strong>Creative Commons Attribution 4.0 (CC-BY-4.0)</strong>, and the MCP server code is MIT-licensed. When an AI assistant or publication incorporates Twelve Pages material, cite the canonical web edition URL (<code>https://twelve-pages.com/guides/&lt;ecosystem&gt;/&lt;slug&gt;</code>) on <a href="/">Twelve Pages</a>.
+        </p>
+        <p>
+          Read <a href="/editorial">How Twelve Pages Is Made</a> for our AI authorship and 12-page print QA methodology, <a href="/about">About Twelve Pages</a> for library background, or <a href="/contact">Contact &amp; Corrections</a> to report outdated CLI flags or request new handbooks. Full terms appear in <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy &amp; Cookie Notice</a>.
+        </p>
+      </section>
+    </div>
+
+    <nav class="legal-nav-strip" aria-label="Related library pages">
+      <a href="/">All Handbooks</a>
+      <a href="/topics">Browse All Topics</a>
+      <a href="/compare">Tool Comparisons</a>
+      <a href="/prompts">Prompt Library</a>
+      <a href="/tools">Free AI Tools</a>
+      <a href="/about">About</a>
+      <a href="/editorial">How It&apos;s Made</a>
+      <a href="/contact">Contact</a>
+      <a href="/terms">Terms &amp; Licensing</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+  </main>
+
+  <SiteFooter totalGuides={totalGuides} totalEcosystems={totalEcosystems} />
+</BaseLayout>
+
+<style>
+  .mcp-subheading {
+    margin: 1rem 0 0.375rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink-main);
+  }
+
+  .mcp-pre {
+    margin: 0.5rem 0 0.875rem;
+    padding: 0.875rem 1rem;
+    max-width: 100%;
+    overflow-x: auto;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hair);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.84375rem;
+    line-height: 1.55;
+    color: var(--ink-main);
+  }
+
+  .mcp-pre:last-child {
+    margin-bottom: 0;
+  }
+
+  .mcp-pre code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+    overflow-wrap: normal;
+  }
+</style>
