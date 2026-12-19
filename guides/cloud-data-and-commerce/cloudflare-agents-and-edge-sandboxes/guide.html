@@ -89,7 +89,7 @@
       <text x="83" y="87" text-anchor="middle" fill="#94a3b8" font-size="6.8">OAuth 2.1, WAF, Access</text>
       <rect x="16" y="110" width="134" height="46" rx="5" fill="#1e293b" stroke="#f97316" stroke-width="0.9"/>
       <text x="83" y="126" text-anchor="middle" fill="#ffedd5" font-size="7.3" font-weight="700">routeAgentRequest()</text>
-      <text x="83" y="139" text-anchor="middle" fill="#94a3b8" font-size="6.8">Maps ID &rarr; DO instance</text>
+      <text x="83" y="139" text-anchor="middle" fill="#94a3b8" font-size="6.8">Maps ID &#8594; DO instance</text>
 
       <!-- Arrow 1 -> 2 -->
       <path d="M160 91 L178 91" stroke="#fb923c" stroke-width="2"/>
@@ -155,7 +155,7 @@
 
   <div class="callout" style="margin-top:6px;">
     <div class="callout-title">Why This Matters in Late 2026</div>
-    Durable Objects gained a Free tier (2025), Containers &amp; Sandbox SDK 1.0 rebuilt around native <code>ctx.container</code> (Sep 2026), <strong>Artifacts</strong> opened DO-backed Git remotes for agents + <code>@cloudflare/workers-oauth-provider</code> v1.x shipped OAuth 2.1 MCP (Oct 2026), and <strong>Search for Agents</strong> added one-toggle <code>/.well-known/search</code> + HTTP <code>QUERY</code> endpoints (Nov 25, 2026).
+    By December 2026, <strong>Agents SDK v0.35.1</strong> adds <code>ai.decision()</code> for Clef typed decisions (Dec 9), Pi 1.8 &amp; OpenCode 2.4 harnesses (Dec 8), <code>createAI()</code> unifying Workers AI/Gateway (Oct 21), and Workspace <code>SKILL.md</code> files (Oct 29). Rebuilt <code>ctx.container</code> Sandboxes (<code>0.12.14+</code>), Artifacts Git remotes, <code>/mcp</code>-only Cloudflare servers (<code>/sse</code> retired Oct 22), and Search for Agents (Nov 25) complete the stack.
   </div>
 
   <div class="page-footer">
@@ -254,6 +254,11 @@
   <div class="callout amber" style="margin-top:5px; padding:6.5px 10px; font-size:8.1pt;">
     <div class="callout-title" style="font-size:8.4pt;">Migration Advisory (Dec 31, 2026 Cutoff)</div>
     Rebuilt Containers (Sep 30, 2026) deliver 6x faster starts, runtime image selection, and beta filesystem snapshots natively on <code>this.ctx.container</code> + Sandbox SDK 1.0 utilities. Legacy <code>Container</code> / <code>Sandbox</code> classes receive updates only through <strong>Dec 31, 2026</strong>.
+  </div>
+
+  <div class="card-tint" style="margin-top:8px; padding:7.5px 10px;">
+    <div class="card-title" style="font-size:8.4pt;">Quick Plain-English Picker (Start Simple, Add Only What You Need)</div>
+    <p style="font-size:7.8pt; margin:0; line-height:1.4;">Need a <strong>chat assistant that remembers each customer</strong>? Start with one <strong>Agent DO</strong>. Need a <strong>multi-day approval flow</strong> that costs $0 while waiting? Add a <strong>Workflow</strong>. Need to <strong>route/classify tickets cheaply</strong>? Call <strong>Workers AI + <code>ai.decision()</code></strong> (Clef returns yes/no probability, choice, or score). Only attach a <strong>Container Sandbox</strong> if the agent actually runs Linux commands, Python, or Git.</p>
   </div>
 
   <div class="page-footer">
@@ -371,8 +376,8 @@
             <span class="callout-pin">6</span>
           </div>
           <div style="font-family:monospace; font-size:6.4pt; color:#cbd5e1; line-height:1.36;">
-            <div>1. Primary: <code>anthropic/claude-sonnet-4-5</code> (BYOK)</div>
-            <div>2. Fallback (429/5xx): <code>openai/gpt-5.2</code> (Unified)</div>
+            <div>1. Primary: <code>anthropic/claude-opus-5.5</code> (BYOK)</div>
+            <div>2. Fallback (429/5xx): <code>openai/gpt-6.1-sol</code> (Unified)</div>
             <div>3. Fast/Cheap: <code style="white-space:nowrap;">@cf/meta/llama-3.3-70b</code></div>
           </div>
         </div>
@@ -407,6 +412,26 @@
     </div>
   </div>
 
+  <div class="callout indigo" style="margin-top:9px; padding:7.5px 10px;">
+    <div class="callout-title" style="font-size:8.5pt;">Dec 2026 CLI &amp; Local Dev Updates (Plain-English Summary)</div>
+    Update to <strong>Wrangler <code>4.158.0+</code></strong> for Workflow automatic retries (<code>retryable()</code>), and <strong><code>cf 1.0.0-rc.5+</code></strong> to activate Workers Paid ($5/mo), R2, or Zero Trust subscriptions directly from your terminal or an MCP client using elicitation prompts&mdash;no dashboard tab-switching required. Agent traces and <code>ai.decision()</code> logs now surface cleanly inside Workers Logs alongside AI Gateway metrics.
+  </div>
+
+  <div class="grid-3" style="margin-top:7px;">
+    <div class="card" style="padding:6.5px 9px;">
+      <div class="card-title" style="font-size:7.9pt;">No Local Docker Needed</div>
+      <p style="font-size:7.4pt; margin:0;">SQLite DOs, Workers AI, and queues simulate locally via <code>wrangler dev</code> in seconds.</p>
+    </div>
+    <div class="card-tint" style="padding:6.5px 9px;">
+      <div class="card-title" style="font-size:7.9pt;">Preview Safely First</div>
+      <p style="font-size:7.4pt; margin:0;">Pi 1.8 &amp; OpenCode 2.4 migrate DO SQLite forward-only&mdash;test upgrades in a Worker Preview first.</p>
+    </div>
+    <div class="card" style="padding:6.5px 9px;">
+      <div class="card-title" style="font-size:7.9pt;">Real-Time Spend Cap</div>
+      <p style="font-size:7.4pt; margin:0;">Watch cache-hit % and 24h spend in AI Gateway before pushing an agent to production traffic.</p>
+    </div>
+  </div>
+
   <div class="page-footer">
     <span>Cloudflare Agents, Workers AI &amp; Sandboxes &bull; Field Guide</span>
     <span class="page-num">Page 4 of 12</span>
@@ -426,7 +451,7 @@
   </p>
 
   <div class="figure-box">
-    <img class="showcase-img" style="height:202px;" src="assets/showcase_1.jpg" alt="Cutaway architectural illustration of a stateful edge agent container with glowing amber SQLite plates, golden WebSocket streams, and a chronometer ring" />
+    <img class="showcase-img" style="height:184px;" src="assets/showcase_1.jpg" alt="Cutaway architectural illustration of a stateful edge agent container with glowing amber SQLite plates, golden WebSocket streams, and a chronometer ring" />
     <div class="figure-caption">
       <strong>Anatomy of a Durable Agent:</strong> Embedded SQLite plates (<code>this.sql</code> &amp; <code>this.setState</code>) sit directly inside the isolate, surrounded by hibernatable WebSocket channels and a SQLite-backed cron/alarm scheduler.
     </div>
@@ -555,7 +580,7 @@ export default { fetch: (req: Request, env: Env) =&gt; routeAgentRequest(req, en
 
   <div class="callout emerald" style="margin-top:4px;">
     <div class="callout-title">Version Pinning Rule for <code>agents/mcp</code></div>
-    Pin <code>@modelcontextprotocol/sdk</code> and <code>@modelcontextprotocol/server</code> to the exact versions expected by your installed <code>agents</code> release (verify with <code>npm ls @modelcontextprotocol/sdk</code>) so TypeScript never sees two conflicting <code>McpServer</code> types.
+    Pin <code>@modelcontextprotocol/sdk</code> and <code>@modelcontextprotocol/server</code> to the exact versions expected by your installed <code>agents</code> release (<code>npm ls @modelcontextprotocol/sdk</code>). <strong>Important (Oct 22, 2026):</strong> Cloudflare MCP servers retired <code>/sse</code> (now returning <code>410 Gone</code>)&mdash;always point clients at <strong><code>/mcp</code></strong> (Streamable HTTP, MCP <code>2026-07-28</code> spec).
   </div>
 
   <div class="page-footer">
@@ -590,7 +615,7 @@ export default { fetch: (req: Request, env: Env) =&gt; routeAgentRequest(req, en
       <ul style="font-size:8pt; margin:0;">
         <li><strong>Dynamic Workers:</strong> For AI-generated JS/TS transforms and &ldquo;Code Mode&rdquo; tool calls, spawn ephemeral V8 isolates ~100x faster than Linux containers.</li>
         <li><strong>Sandbox SDK 1.0:</strong> Utility helpers (command <code>exec</code>, file read/write, streaming stdout, preview ports) that work alongside <code>ctx.container</code>.</li>
-        <li><strong><code>@cloudflare/computer</code>:</strong> Higher-level workspace combining Dynamic Workers + Containers with a synchronized filesystem.</li>
+        <li><strong><code>@cloudflare/computer</code>:</strong> Replaces deprecated <code>@cloudflare/shell</code> (Oct 20, 2026); adds crash replay (<code>onInterrupt: "replay"</code>) and <code>/workspace/.agents/skills/</code> support.</li>
       </ul>
     </div>
   </div>
@@ -685,7 +710,7 @@ export class CodeRunnerAgent extends Agent&lt;Env&gt; {
     </div>
     <div class="card-indigo">
       <div class="card-title"><span class="num-badge indigo">2</span> Dynamic Routes &amp; SDK</div>
-      <p style="font-size:7.9pt; margin:0;">Use <code>createAI()</code> from <code>agents/models/ai-sdk</code> or call <code>dynamic/&lt;route&gt;</code> via the OpenAI/Anthropic-compatible endpoint. Fail over from Claude &rarr; GPT &rarr; Workers AI on 429/5xx automatically.</p>
+      <p style="font-size:7.9pt; margin:0;">Use <code>createAI()</code> from <code>agents/models/ai-sdk</code> (replaces frozen <code>workers-ai-provider</code> &amp; <code>ai-gateway-provider</code>) plus <code>ai.decision()</code> (Clef, v0.35.1) for typed routing. Fail over from Claude &rarr; GPT &rarr; Workers AI on 429/5xx automatically.</p>
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge amber">3</span> BYOK vs. Unified Billing</div>
@@ -696,7 +721,7 @@ export class CodeRunnerAgent extends Agent&lt;Env&gt; {
   <pre class="code-block"><code>// Calling a Dynamic Route via AI Gateway with exact-match cache TTL &amp; tenant metadata
 const res = await env.AI.gateway("prod-agents").run({
   provider: "dynamic",
-  endpoint: "agent-primary", // Configured in dashboard: Claude Sonnet -&gt; GPT-5.2 -&gt; Workers AI
+  endpoint: "agent-primary", // Configured in dashboard: Claude -&gt; GPT -&gt; Workers AI
   headers: {
     "cf-aig-cache-ttl": "3600",                // Free exact-match edge cache for 1 hour
     "cf-aig-metadata": JSON.stringify({ tenantId: this.name, workflow: "triage" }),
@@ -711,7 +736,7 @@ const res = await env.AI.gateway("prod-agents").run({
     </div>
     <div class="callout indigo" style="margin:0;">
       <div class="callout-title">Guardrails, DLP &amp; Workers Logs</div>
-      AI Gateway DLP scanning is free (expanded with Zero Trust DLP); Guardrails runs Llama Guard on Workers AI (billed per Neuron). Gateways created on/after Sep 24, 2026 store traces in <strong>Workers Logs</strong>.
+      AI Gateway DLP scanning is free (expanded with Zero Trust DLP); Guardrails runs Llama Guard on Workers AI (billed per Neuron). Gateways created on/after Sep 24, 2026 store traces in <strong>Workers Logs</strong>, and Dec 15, 2026 adds REST API access via AI Gateway custom domains.
     </div>
   </div>
 
@@ -923,6 +948,26 @@ export function OpsConsole({ id }: { id: string }) {
     </div>
   </div>
 
+  <div class="card-tint" style="margin-top:9px; padding:8px 11px;">
+    <div class="card-title" style="font-size:8.4pt;">In Plain English: How Cloudflare Keeps Your AI Bill Predictable</div>
+    <p style="font-size:7.8pt; margin:0; line-height:1.4;">Imagine a smart building that turns off the lights the second everyone steps out. <strong>Hibernatable WebSockets</strong> and <strong>Workflow waits</strong> pause billing while waiting for a reply (even overnight). <strong>Tool Parking</strong> (Pi 1.6+, <code>harness.signal()</code>) lets an agent ask a human &ldquo;Approve this refund?&rdquo; and go completely to sleep until clicked. And <strong>Sandbox SDK 0.12.14+</strong> enforces updated TLS trust checks on container HTTPS calls.</p>
+  </div>
+
+  <div class="grid-3" style="margin-top:7px;">
+    <div class="card" style="padding:6.5px 9px;">
+      <div class="card-title" style="font-size:7.9pt;">Tier 1: Triage (Cheapest)</div>
+      <p style="font-size:7.4pt; margin:0;">Use <code>@cf/cloudflare/clef-flash</code> or Workers AI (10k free Neurons/day) for yes/no &amp; routing.</p>
+    </div>
+    <div class="card" style="padding:6.5px 9px;">
+      <div class="card-title" style="font-size:7.9pt;">Tier 2: Standard Work</div>
+      <p style="font-size:7.4pt; margin:0;">Cache FAQ/extraction answers in AI Gateway for 1 hour (free) before hitting paid tokens.</p>
+    </div>
+    <div class="card" style="padding:6.5px 9px;">
+      <div class="card-title" style="font-size:7.9pt;">Tier 3: Heavy Reasoning</div>
+      <p style="font-size:7.4pt; margin:0;">Reserve frontier Claude/GPT models strictly for complex code, plans, and escalations.</p>
+    </div>
+  </div>
+
   <div class="page-footer">
     <span>Cloudflare Agents, Workers AI &amp; Sandboxes &bull; Field Guide</span>
     <span class="page-num">Page 10 of 12</span>
@@ -989,7 +1034,7 @@ export function OpsConsole({ id }: { id: string }) {
       <text x="439" y="30" text-anchor="middle" fill="#c7d2fe" font-size="7.2" font-weight="700">INFERENCE PLANE</text>
       <text x="439" y="45" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">AI Gateway</text>
       <rect x="369" y="54" width="140" height="46" rx="5" fill="#1e1b4b" stroke="#6366f1" stroke-width="0.9"/>
-      <text x="439" y="69" text-anchor="middle" fill="#e0e7ff" font-size="7" font-weight="700">Cache &bull; DLP &bull; Guard</text>
+      <text x="439" y="69" text-anchor="middle" fill="#e0e7ff" font-size="7" font-weight="700">Cache &#8226; DLP &#8226; Guard</text>
       <text x="439" y="81" text-anchor="middle" fill="#cbd5e1" font-size="6.4">Dynamic Route Fallback</text>
       <text x="439" y="92" text-anchor="middle" fill="#a5b4fc" font-size="6.3">Workers Logs + Billing</text>
 
@@ -1026,7 +1071,7 @@ export function OpsConsole({ id }: { id: string }) {
       <rect x="559" y="160" width="125" height="44" rx="5" fill="#1e293b" stroke="#ea580c" stroke-width="0.9"/>
       <text x="621" y="175" text-anchor="middle" fill="#ffedd5" font-size="7" font-weight="700">ctx.container + SDK 1.0</text>
       <text x="621" y="188" text-anchor="middle" fill="#cbd5e1" font-size="6.4">Node, Python, Git, Shell</text>
-      <text x="621" y="198" text-anchor="middle" fill="#fdba74" font-size="6.3">FS Snapshots &rarr; R2 outputs</text>
+      <text x="621" y="198" text-anchor="middle" fill="#fdba74" font-size="6.3">FS Snapshots &#8594; R2 outputs</text>
     </svg>
   </div>
 
@@ -1055,6 +1100,17 @@ export function OpsConsole({ id }: { id: string }) {
     Once the turn completes, the Agent checkpoints its ledger in SQLite, schedules any follow-up check via <code>this.schedule()</code>, lets the Container Sandbox sleep after 3 minutes, and hibernates its own WebSocket&mdash;dropping steady-state cost to near zero until the next event arrives.
   </div>
 
+  <div class="grid-2" style="gap:9px; margin-top:7px;">
+    <div class="card-tint" style="padding:7px 10px;">
+      <div class="card-title" style="font-size:8.2pt;">Private Browser Previews (Oct 28, 2026)</div>
+      <p style="font-size:7.65pt; margin:0;">Using <strong>internal hostnames</strong> (e.g., <code>preview.internal</code>), your agent&rsquo;s persistent Browser Run tab can inspect a dev server running inside its private sandbox container without exposing any public URL to the internet.</p>
+    </div>
+    <div class="card-indigo" style="padding:7px 10px;">
+      <div class="card-title" style="font-size:8.2pt;">Pluggable Agent Harnesses (Nov&ndash;Dec 2026)</div>
+      <p style="font-size:7.65pt; margin:0;">Run <strong>Pi 1.8</strong>, <strong>OpenCode 2.4</strong>, <strong>Codex</strong> (Wasm), <strong>Exo</strong>, or <strong>Nanocode</strong> directly inside Durable Objects with persistent SQLite transcripts and automatic crash recovery. Remember: Pi 1.8 / OpenCode 2.4 storage upgrades are forward-only.</p>
+    </div>
+  </div>
+
   <div class="page-footer">
     <span>Cloudflare Agents, Workers AI &amp; Sandboxes &bull; Field Guide</span>
     <span class="page-num">Page 11 of 12</span>
@@ -1074,7 +1130,7 @@ export function OpsConsole({ id }: { id: string }) {
   </p>
 
   <h3>Top 7 Production &amp; Deploy Fixes</h3>
-  <table class="clean-table" style="margin-bottom:8px;">
+  <table class="clean-table" style="margin-bottom:6px; font-size:7.7pt;">
     <thead>
       <tr>
         <th style="width:28%;">Symptom / Error</th>
