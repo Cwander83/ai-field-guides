@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AI Agent Engineering &amp; FinOps &bull; Field Guide</div>
+    <div class="brand-pill">AI Agent Engineering &amp; FinOps &bull; Version 1.4 &bull; Dec 2026</div>
     <h1>Agentic Observability &amp; <span>Prompt Caching</span></h1>
     <p class="cover-sub">
       The complete 12-page visual handbook to OpenTelemetry GenAI trace trees, static-first prefix caching, historical tool compaction, dynamic model routing, and production token economics.
@@ -19,7 +19,7 @@
       <span class="cover-badge">OTel gen_ai.* Spans</span>
       <span class="cover-badge">Cache Breakpoints &amp; TTLs</span>
       <span class="cover-badge">Tool-Output Compaction</span>
-      <span class="cover-badge">Subagent Trace Trees</span>
+      <span class="cover-badge">Langfuse v4 &amp; Arize AX</span>
       <span class="cover-badge">Cheap-to-Frontier Routing</span>
       <span class="cover-badge">Eval-Linked FinOps</span>
     </div>
@@ -31,8 +31,8 @@
 
   <div class="cover-bottom">
     <div class="cover-stat">
-      <div class="cover-stat-title">Up to 90% Cache Savings</div>
-      <div class="cover-stat-desc">Reuse stable system instructions, tool schemas, and frozen turns at 0.1x read pricing instead of paying full input rates every step.</div>
+      <div class="cover-stat-title">Up to 97.5% Cache Savings</div>
+      <div class="cover-stat-desc">Reuse stable system rules, tool schemas, and frozen turns at 0.025x&ndash;0.1x read rates (Dec 2026 Anthropic tiers) instead of full input pricing.</div>
     </div>
     <div class="cover-stat">
       <div class="cover-stat-title">Unified Multi-Agent Traces</div>
@@ -40,7 +40,7 @@
     </div>
     <div class="cover-stat">
       <div class="cover-stat-title">Eval-Linked Cost Control</div>
-      <div class="cover-stat-desc">Track time to first token, reasoning tokens, and cost per task side by side with Langfuse or Arize AX evaluation scores.</div>
+      <div class="cover-stat-desc">Track time to first token, reasoning tokens, and cost per task side by side with Langfuse v4 or Arize AX evaluation scores.</div>
     </div>
   </div>
 </section>
@@ -155,7 +155,7 @@
     Every major model provider handles prefix reuse differently. Knowing minimum token floors, write multipliers, and TTL timers lets you avoid silent cache misses and map exact usage fields into OpenTelemetry.
   </p>
 
-  <table class="clean-table" style="font-size:8.2pt;">
+  <table class="clean-table" style="font-size:7.9pt; margin-bottom:6px;">
     <thead>
       <tr>
         <th style="width: 18%;">Provider Mode</th>
@@ -167,28 +167,28 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Anthropic Cache</strong><br/><span style="font-size:7.4pt; color:#64748b;">Explicit &amp; Auto</span></td>
-        <td>Up to 4 <code>cache_control</code> breakpoints (<code>ephemeral</code>) or top-level auto flag (&ge;1,024&ndash;2,048 tok)</td>
-        <td>5m write: <code>1.25x</code><br/>1h write: <code>2.0x</code><br/>Read: <code>0.1x</code> (90% off)</td>
+        <td><strong>Anthropic Cache</strong><br/><span style="font-size:7.2pt; color:#64748b;">Explicit &amp; Auto</span></td>
+        <td>Up to 4 <code>cache_control</code> breakpoints (<code>ephemeral</code>) or auto flag (min <strong>512 tok</strong> on 5.5/Fable 5; 1,024&ndash;4,096 older)</td>
+        <td>5m: <code>1.25x</code> &bull; 1h: <code>2.0x</code><br/>Read: <code>0.025x</code> (Fable 5.2), <code>0.05x</code> (5.5), <code>0.1x</code> (5.0/Haiku)</td>
         <td>5 min default or <code>ttl: "1h"</code>; resets on every hit</td>
         <td><code>cache_creation_input_tokens</code><br/><code>cache_read_input_tokens</code></td>
       </tr>
       <tr>
-        <td><strong>OpenAI Prefix</strong><br/><span style="font-size:7.4pt; color:#64748b;">Auto + Options</span></td>
+        <td><strong>OpenAI Prefix</strong><br/><span style="font-size:7.2pt; color:#64748b;">Auto + Options</span></td>
         <td>Automatic &ge; 1,024 tokens; newer models support <code>prompt_cache_options</code></td>
         <td>Zero auto write fee; 90%&ndash;95% read cut; 12h tier write fee</td>
         <td>30 min default; up to 12h extended retention</td>
         <td><code>prompt_tokens_details.cached_tokens</code></td>
       </tr>
       <tr>
-        <td><strong>Gemini Implicit</strong><br/><span style="font-size:7.4pt; color:#64748b;">Gemini 3 / 4</span></td>
+        <td><strong>Gemini Implicit</strong><br/><span style="font-size:7.2pt; color:#64748b;">Gemini 3 / 4</span></td>
         <td>Always on by default (min 4,096 tok on Gemini 3.x / 4.x; 2,048 on 2.5)</td>
         <td>Zero storage fee; ~90% hit discount (best-effort)</td>
         <td>Auto-managed (up to ~24h Cloud window)</td>
         <td><code>usage_metadata.cached_content_token_count</code></td>
       </tr>
       <tr>
-        <td><strong>Gemini Explicit</strong><br/><span style="font-size:7.4pt; color:#64748b;">CachedContent API</span></td>
+        <td><strong>Gemini Explicit</strong><br/><span style="font-size:7.2pt; color:#64748b;">CachedContent API</span></td>
         <td>Manual <code>CachedContent</code> resource created ahead of agent sessions</td>
         <td>Standard write + hourly rent (~$1/1M tok/hr) + ~90% cut</td>
         <td>Developer-set TTL (guaranteed hold)</td>
@@ -197,29 +197,29 @@
     </tbody>
   </table>
 
-  <h3>OpenTelemetry Normalization &amp; The Break-Even Rule</h3>
+  <h3 style="margin:6px 0 4px 0;">OpenTelemetry Normalization &amp; The Break-Even Rule</h3>
   <div class="grid-2">
-    <div class="card">
-      <div class="card-title"><span class="num-badge">1</span> Migrating Legacy <code>gen_ai.system</code></div>
-      <p style="font-size:8.2pt; margin:0 0 4px 0;">
-        In June 2026 (<code>v1.42.0</code>), OTel moved all <code>gen_ai.*</code> and MCP specs to <code>semantic-conventions-genai</code>, replacing <code>gen_ai.system</code> with <code>gen_ai.provider.name</code> (<code>anthropic</code>, <code>openai</code>, <code>gcp.vertex_ai</code>).
+    <div class="card" style="padding:7px 9px;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge">1</span> OTel GenAI &amp; Langfuse v4 (Dec 2026)</div>
+      <p style="font-size:7.85pt; margin:0 0 3px 0;">
+        OTel&rsquo;s <code>semantic-conventions-genai</code> repo shipped its first release Nov 21, 2026 (<code>gen_ai.provider.name</code>). <strong>Langfuse Cloud went v4-only Nov 16, 2026</strong> (v3 evaluators retired).
       </p>
-      <p style="font-size:7.9pt; color:#475569; margin:0;">
-        Set <code>OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental</code> and normalize attributes inside your Collector.
+      <p style="font-size:7.5pt; color:#475569; margin:0;">
+        Set <code>OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental</code> in your Collector.
       </p>
     </div>
-    <div class="card">
-      <div class="card-title"><span class="num-badge amber">2</span> Cache Write Break-Even Math</div>
-      <p style="font-size:8.2pt; margin:0 0 4px 0;">
-        A 5-minute write (<code>1.25x</code>) breaks even on <strong>1 hit</strong> (<code>1.35x</code> vs <code>2.0x</code> raw). Never write a cache read zero times (+25% waste).
+    <div class="card" style="padding:7px 9px;">
+      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge amber">2</span> Cache Write Break-Even Math</div>
+      <p style="font-size:7.85pt; margin:0 0 3px 0;">
+        A 5-minute write (<code>1.25x</code>) breaks even on <strong>1 hit</strong> (<code>1.30x&ndash;1.35x</code> vs <code>2.0x</code> raw). Never write a cache read zero times (+25% waste).
       </p>
-      <p style="font-size:7.9pt; color:#475569; margin:0;">
-        A 1-hour write (<code>2.0x</code>) breaks even on <strong>2 hits</strong> (<code>2.2x</code> vs <code>3.0x</code>)&mdash;ideal whenever pauses exceed 5 minutes.
+      <p style="font-size:7.5pt; color:#475569; margin:0;">
+        A 1-hour write (<code>2.0x</code>) breaks even on <strong>2 hits</strong>&mdash;measured from request <em>start</em>, not response end.
       </p>
     </div>
   </div>
 
-  <div class="callout" style="margin-top: 8px;">
+  <div class="callout" style="margin-top: 6px; padding: 6.5px 10px; font-size: 7.9pt;">
     <div class="callout-title">Always Track Total Input vs. Cache Read Separately</div>
     In OTel GenAI spans, <code>gen_ai.usage.input_tokens</code> includes cached tokens, while <code>gen_ai.usage.cache_read.input_tokens</code> and <code>gen_ai.usage.cache_creation.input_tokens</code> break out discounted and write-premium counts for true FinOps billing.
   </div>
@@ -346,6 +346,26 @@
     </div>
   </div>
 
+  <div class="callout emerald" style="margin-top: 10px;">
+    <div class="callout-title">Plain-English Decoder (For Non-Technical Readers)</div>
+    Think of a <strong>trace waterfall</strong> like a restaurant receipt with timestamps: a <strong>span</strong> is one kitchen step, <strong>TTFT</strong> is how fast the waiter brings your first bite, a <strong>cache hit</strong> means the chef already prepped the base ingredients (saving up to 97.5%!), and <strong>finish reason</strong> confirms whether the order finished cleanly (<code>stop</code>) or ran out of room mid-sentence (<code>length</code>).
+  </div>
+
+  <div class="grid-3" style="margin-top: 8px;">
+    <div class="card" style="padding:7px 9px;">
+      <div class="card-title" style="font-size:8.3pt;"><span class="num-badge">A</span> What Costs Most?</div>
+      <p style="font-size:7.6pt; margin:0;">Fresh output &amp; reasoning words cost 3&ndash;8&times; more than regular input, and up to 50&times; more than a warm cache hit.</p>
+    </div>
+    <div class="card" style="padding:7px 9px;">
+      <div class="card-title" style="font-size:8.3pt;"><span class="num-badge amber">B</span> Healthy Cache Signal</div>
+      <p style="font-size:7.6pt; margin:0;">Amber <em>WRITE</em> bar only on Turn 1, then bright green <em>HIT</em> bars on Turns 2+ keeping repeat reads dirt-cheap.</p>
+    </div>
+    <div class="card" style="padding:7px 9px;">
+      <div class="card-title" style="font-size:8.3pt;"><span class="num-badge teal">C</span> Privacy First</div>
+      <p style="font-size:7.6pt; margin:0;">By default you see timing, models, and dollar cost&mdash;never private customer messages&mdash;unless you opt in with scrubbing.</p>
+    </div>
+  </div>
+
   <div class="page-footer">
     <span>Agentic Observability &amp; Prompt Caching &bull; Complete Field Guide</span>
     <span class="page-num">Page 4 of 12</span>
@@ -469,11 +489,11 @@ observability_client.score_trace(**eval_payload)</code></pre>
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge amber">2</span> Choosing 5-Minute vs. 1-Hour TTL</div>
-      <p style="font-size:8.1pt; margin:0 0 4px 0;">
-        <strong>Default 5-Minute TTL (<code>1.25x</code> write):</strong> Optimal for tight autonomous loops where tool executions finish in seconds and turns fire continuously.
+      <p style="font-size:8.0pt; margin:0 0 4px 0;">
+        <strong>Default 5-Min (<code>1.25x</code> write):</strong> Best for tight autonomous loops firing every few seconds. Claude Code gives API keys/cloud <strong>5m</strong> and subscriptions <strong>1h</strong> (<code>promptCacheTtl</code> overrides).
       </p>
-      <p style="font-size:8.1pt; margin:0;">
-        <strong>Extended 1-Hour TTL (<code>2.0x</code> write):</strong> Essential for human-in-the-loop coding assistants, code review approvals, or slow CI waits that often pause for 6 to 45 minutes between turns.
+      <p style="font-size:7.9pt; margin:0;">
+        <strong>Extended 1-Hr (<code>2.0x</code> write):</strong> Saves coding breaks&mdash;Requesty (Dec 1, 2026) found <strong>23.1%</strong> of API-key Claude bills hit expired 5m caches, yet forcing 1h on short bursts cost more on <strong>87&ndash;89%</strong> of sessions.
       </p>
     </div>
   </div>
@@ -555,7 +575,7 @@ observability_client.score_trace(**eval_payload)</code></pre>
 
   <h3>1. Anthropic Breakpoints (<code>1h</code> TTL) &amp; Server-Side Context Editing</h3>
   <pre><code>{
-  "model": "claude-sonnet-4-6",
+  "model": "claude-opus-5-5",
   "tools": [ /* Frozen sorted schemas; breakpoint placed on final tool */ ],
   "system": [{
     "type": "text",
@@ -583,10 +603,11 @@ const cache = await ai.caches.create({
 });</code></pre>
 
   <h3>3. Ledger-Accurate Effective Input Price &amp; Doom-Loop Guard</h3>
-  <pre><code>def compute_turn_cost_and_guard(usage, base_in_per_m, base_out_per_m, ttl="5m"):
+  <pre><code>def compute_turn_cost_and_guard(usage, base_in_per_m, base_out_per_m, ttl="5m", read_mult=0.05):
+    # read_mult: 0.025 (Fable 5.2), 0.05 (Opus/Sonnet 5.5), 0.10 (Opus/Sonnet 5, Haiku 5.5)
     write_mult = 2.0 if ttl == "1h" else 1.25
     uncached = max(usage.input_tokens - usage.cache_read - usage.cache_creation, 0)
-    in_cost = (uncached + write_mult * usage.cache_creation + 0.10 * usage.cache_read) * (base_in_per_m / 1e6)
+    in_cost = (uncached + write_mult * usage.cache_creation + read_mult * usage.cache_read) * (base_in_per_m / 1e6)
     out_cost = (usage.output_tokens + usage.reasoning_tokens) * (base_out_per_m / 1e6)
     effective_in_rate = (in_cost / max(usage.input_tokens, 1)) * 1e6
     return {"total_usd": round(in_cost + out_cost, 6), "effective_in_per_m": round(effective_in_rate, 3)}</code></pre>
@@ -956,6 +977,13 @@ exporters:
       <p style="font-size:8.1pt; margin:0 0 4px 0;"><strong>&square; 5. Compaction Threshold Tuned:</strong> Ensure stale tool outputs are pruned in batches rather than busting cache every turn.</p>
       <p style="font-size:8.1pt; margin:0;"><strong>&square; 6. FinOps Caps &amp; Evals Armed:</strong> Enable turn/spend circuit breakers and trace-linked Langfuse or Arize AX regression alerts.</p>
     </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 10px;">
+    <div class="callout-title">Plain-English Executive Check: 3 Questions Before Launch</div>
+    <strong>1. Are we paying full price to re-read static instructions?</strong> Look for green cache-hit ratios &ge; 75% (0.025x&ndash;0.1x read rates).
+    <strong>2. Where did a task stall or loop?</strong> Trace waterfalls reveal slow tools and runaway turns in seconds.
+    <strong>3. Is customer text staying private?</strong> Keep prompt bodies off in production logs and verify OTel Collector redaction first.
   </div>
 
   <div class="page-footer">
