@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">T3 Code Series &bull; Internals &amp; Extensibility Handbook</div>
+    <div class="brand-pill">T3 Code Series &bull; Version 1.1 &bull; Dec 2026</div>
     <h1>T3 Code Contributor &amp; <span>Extender Handbook</span></h1>
     <p class="cover-sub">
       The 12-page engineering blueprint to T3 Code&rsquo;s event-sourced architecture, Effect service conventions, ACP &amp; provider adapters, shared connection runtime, React Compiler &amp; i18n, custom desktop frontends, performance budgets, and release operations.
@@ -150,6 +150,17 @@
       <polygon points="252,148 256,142 260,148" fill="#a78bfa"/>
     </svg>
     <div class="figure-caption">Figure 1.1 &mdash; Command acknowledgement means intent committed in SQLite, never that provider turns or checkpoints have finished.</div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 8px; padding: 7px 10px; font-size: 7.9pt;">
+    <div class="callout-title">Plain-English Quick Translation (New to T3 Code?)</div>
+    Think of <strong>T3 Code</strong> (<code>pingdotgg/t3code</code>, MIT-licensed, 20,000+ stars) as an <em>air-traffic control tower</em>, not an AI model itself. It runs the coding agents you already pay for (Claude Code, Codex, OpenCode, Cursor, Antigravity, Pi) on your machine&mdash;while your phone or browser connects via encrypted RPC. <strong>Dec 2026 latest:</strong> <code>v0.1.17</code> (Dec 19, 2026).
+  </div>
+
+  <div class="grid-3" style="margin-top: 7px; gap: 8px;">
+    <div class="card" style="padding: 7px 9px; font-size: 7.55pt;"><strong>Free &amp; MIT</strong><br/>Desktop (Win/Mac/Linux), CLI &amp; web cost $0; you pay only your own model providers.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.55pt;"><strong>T3 Connect Limits</strong><br/>Free relay: up to <strong>3 hosts</strong> (T3 Chat Pro: 10, Premier: 100). Self-host anytime via <code>t3 up</code>.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.55pt;"><strong>Extensions Ecosystem</strong><br/>Community add-ons (<code>t3code-extension</code> topic, Dec 2026) plug in without modifying core T3 Code.</div>
   </div>
 
   <div class="page-footer">
@@ -393,6 +404,17 @@ export const layer = Layer.effect(Foo, make);</code></pre>
     </div>
   </div>
 
+  <div class="callout" style="margin-top: 8px; padding: 7px 10px; font-size: 7.9pt;">
+    <div class="callout-title">Plain-English Adapter Rule: Don&rsquo;t Fake What an Agent Can&rsquo;t Do</div>
+    If a provider CLI does not natively enforce &ldquo;Supervised&rdquo; approvals or cannot rewind its chat memory, <strong>say so in capabilities</strong> instead of simulating it with fragile prompt hacks. Honest capability flags let T3 Code switch cleanly between Claude Code, Codex, Grok Build, OpenCode, Antigravity, Pi, and Muse Code.
+  </div>
+
+  <div class="grid-3" style="margin-top: 7px; gap: 8px;">
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Step 1 &bull; Prefer ACP</strong><br/>Use strict Agent Client Protocol if supported&mdash;zero custom wrapper maintenance required.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Step 2 &bull; Mirror <code>provider-pi</code></strong><br/>Copy <code>packages/provider-pi</code> layout: <code>server/*</code> runtime plus browser-safe <code>./client</code> metadata.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Step 3 &bull; Subtask Handoffs</strong><br/>Since <code>v0.1.0</code>, agents can delegate subtasks to child agents on <em>other</em> providers via Orchestrator V2.</div>
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
     <span class="page-num">Page 5 of 12</span>
@@ -460,6 +482,22 @@ export const layer = Layer.effect(Foo, make);</code></pre>
     </tbody>
   </table>
 
+  <div class="callout amber" style="margin-top: 8px; padding: 7px 10px; font-size: 7.9pt;">
+    <div class="callout-title">Security &amp; Privacy Note (Dec 2026 Defaults to Verify!)</div>
+    <strong>Device Approval (<code>v0.1.10+</code>):</strong> By default, <em>any</em> device signed into your T3 Connect account can control linked machines unless you turn on opt-in <strong>Device Approval</strong> in Settings.
+    <strong>Telemetry Opt-Out:</strong> Usage data (hashed install/account IDs, never source code) is on by default&mdash;disable with <code>T3CODE_TELEMETRY_ENABLED=false</code> or <code>DO_NOT_TRACK=1</code>.
+  </div>
+
+  <div class="grid-3" style="margin-top: 7px; gap: 8px;">
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Why One Retry Owner?</strong><br/>Avoids web, desktop &amp; mobile each firing duplicate reconnect storms when Wi-Fi blips.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Guest Links (Beta)</strong><br/>Share a 24-hour read/suggest link with a teammate (guests cannot inspect code diffs).</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Remote Docs (Dec 18)</strong><br/><code>docs/user/remote-access.md</code> documents relay limits, Tailscale pairing &amp; firewall tips.</div>
+  </div>
+
+  <div class="card" style="margin-top: 7px; padding: 7px 10px; background: #f8fafc; font-size: 7.6pt;">
+    <strong>Plain-English Summary:</strong> Losing your Wi-Fi never deletes work or kills running agents on your host computer. Clients keep showing cached history, probe the socket gently when you wake your phone, and only sync fresh updates once the host answers again.
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
     <span class="page-num">Page 6 of 12</span>
@@ -513,6 +551,21 @@ export const layer = Layer.effect(Foo, make);</code></pre>
       <tr><td><strong>Direct imports &amp; regeneration</strong></td><td>Import GT helpers directly (re-exports hide strings from CLI). Run <code>vp run i18n:generate</code> in web/mobile/desktop and <code>vp run i18n:check</code>. Suppress intentional English (product/provider names, paths, commands) with <code>// oxlint-disable-next-line t3code/no-untranslated-copy -- &lt;why&gt;</code>.</td></tr>
     </tbody>
   </table>
+
+  <div class="callout" style="margin-top: 8px; padding: 7px 10px; font-size: 7.9pt;">
+    <div class="callout-title">Plain-English Why: Automatic Speed &amp; Zero-Cost Translation</div>
+    The <strong>React Compiler</strong> automatically memoizes components so T3 Code stays snappy even while five agents stream logs at once&mdash;meaning contributors don&rsquo;t need manual <code>useMemo</code> clutter. And <strong>offline GT catalogs</strong> bundle translations right into the app so buttons translate instantly with zero cloud tracking.
+  </div>
+
+  <div class="grid-3" style="margin-top: 7px; gap: 8px;">
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Safe Pop-Outs</strong><br/>Never assume a single <code>window</code>&mdash;popped-out thread windows break bare DOM globals.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Zero Restyle Rule</strong><br/>Pass <code>variant</code> / <code>size</code> props on <code>components/ui</code> instead of ad-hoc CSS overrides.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Copy Audit Command</strong><br/>Run <code>vp run i18n:generate</code> + <code>vp run i18n:check</code> before pushing any UI label edit.</div>
+  </div>
+
+  <div class="card" style="margin-top: 7px; padding: 7px 10px; background: #f8fafc; font-size: 7.6pt;">
+    <strong>First UI PR Tip:</strong> Start by reading <code>ComposerBanner.tsx</code> for slot layout conventions and check <code>reactCompilerCoverage.test.ts</code> right away&mdash;catching a single accidental <code>throw</code> inside a <code>try</code> block locally saves a full CI round-trip.
+  </div>
 
   <div class="page-footer">
     <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
@@ -571,7 +624,7 @@ vp build --watch   # or one-off: vp build</code></pre>
       <div class="card-title"><span class="num-badge emerald">4</span> Rebase Fork to Installed Release Tag</div>
       <pre style="margin:2px 0 4px 0;"><code>git remote add upstream https://github.com/pingdotgg/t3code.git
 git fetch upstream --tags
-git rebase v0.1.16-nightly.20261208.5905
+git rebase v0.1.17   # Dec 19, 2026 (verify tag in releases)
 vp i &amp;&amp; vp run typecheck
 cd apps/web &amp;&amp; vp build</code></pre>
       <p style="font-size:7.6pt; color:#475569; margin:0;">
@@ -583,6 +636,24 @@ cd apps/web &amp;&amp; vp build</code></pre>
   <div class="callout cyan" style="margin-top: 2px;">
     <div class="callout-title">Tailscale / LAN Dev Servers &amp; One-Click Recovery</div>
     Run <code>vp run dev:web --share</code> (Tailscale HTTPS) or <code>vp dev --host &lt;LAN-IP&gt;</code> (trusted LAN only), paste the root URL (no path/query/pairing code), and verify the terminal&rsquo;s cryptographic fingerprint before approving. If a custom build crashes or goes blank, use <strong>View &rarr; Restore Bundled Frontend</strong> (owned by the desktop shell) or click <strong>Use bundled frontend</strong> on the error/crash screen. Restarting Vite keeps your override pinned to the same worktree key.
+  </div>
+
+  <div class="card" style="margin-top: 8px; padding: 8px 11px; background: #f8fafc;">
+    <div class="card-title" style="font-size: 8.6pt; margin-bottom: 3px;">Dec 2026 Add-On Option: Community Extensions Without Forking</div>
+    <p style="font-size: 7.75pt; margin: 0;">
+      Before maintaining a full fork, check the emerging <strong><code>t3code-extension</code></strong> ecosystem (e.g., <code>maddada/t3code-extensions</code> on GitHub, active Dec 2026) and Discussion <code>#31472</code> plugin prototypes. Extensions add custom panels and agent tricks cleanly without modifying core T3 Code source files&mdash;so upgrades take seconds instead of Git rebases!
+    </p>
+  </div>
+
+  <div class="grid-3" style="margin-top: 7px; gap: 8px;">
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Forking = Full UI Control</strong><br/>Great for custom layouts, themes, or experimental views run against the real desktop shell.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Instant Safety Net</strong><br/>A blank screen never locks you out: <strong>Restore Bundled Frontend</strong> resets immediately.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Always Verify URLs</strong><br/>Only point Custom Frontend at localhost, trusted LAN, or verified Tailscale HTTPS hosts.</div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 7px; padding: 6.5px 10px; font-size: 7.8pt;">
+    <div class="callout-title">Rebrand Reminder Before Publishing Any Fork</div>
+    MIT covers code, not logos: swap out T3 Code names/icons, mark your repo clearly as unofficial, and keep a plain-text credit line (see full trademark table on Page 12).
   </div>
 
   <div class="page-footer">
@@ -659,6 +730,19 @@ if (import.meta.main) {
   );
 }</code></pre>
     </div>
+  </div>
+
+  <div class="callout" style="margin-top: 8px; padding: 7px 10px; font-size: 7.9pt;">
+    <div class="callout-title">Plain-English First-Time Contributor Flow (No Paid AI Keys Needed!)</div>
+    <strong>1.</strong> Install <code>vp</code> &amp; run <code>vp i</code>. &nbsp;
+    <strong>2.</strong> Run <code>vp run dev</code>&mdash;the built-in free <strong>Replay (dev)</strong> agent lets you test threads, diffs, and permissions without spending a dime on API tokens. &nbsp;
+    <strong>3.</strong> Before committing, run <code>vp run check:changed</code> once to catch formatting, types, dead exports, and translations automatically.
+  </div>
+
+  <div class="grid-3" style="margin-top: 7px; gap: 8px;">
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Never Touch Prod DB</strong><br/>Linked worktrees isolate state in <code>.t3/userdata</code> so experiments cannot hurt <code>~/.t3/userdata</code>.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Skip Seeding Fast</strong><br/>Pass <code>--no-seed</code> if you want a completely blank database when testing first-run onboarding.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Zero-Install Option</strong><br/>Open the <code>.devcontainer/</code> in Codespaces or VS Code for exact Linux CI tool versions.</div>
   </div>
 
   <div class="page-footer">
@@ -794,6 +878,21 @@ vp run dist:desktop:artifact --platform linux --target AppImage --arch arm64</co
     </tbody>
   </table>
 
+  <div class="callout emerald" style="margin-top: 8px; padding: 7px 10px; font-size: 7.9pt;">
+    <div class="callout-title">Plain-English Release Flow: Why Nightly Comes Before Stable</div>
+    Every 30 minutes (when &ge;6h passed with new commits), <strong><code>nightly</code></strong> ships a fresh test build to early adopters. Only <em>proven</em> nightly commits are promoted to <strong><code>stable</code></strong>&mdash;and CLI packages publish <em>before</em> the web app deploys so clients never ask an older backend for brand-new fields.
+  </div>
+
+  <div class="grid-3" style="margin-top: 7px; gap: 8px;">
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Safe Defaults</strong><br/>Default manual workflow dispatches land on <code>preview</code> (draft only)&mdash;safe for dry runs.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Fast Bad-Build Pull</strong><br/>Pause nightlies via <code>PAUSE_NIGHTLY=true</code>, remove bad tag + asset, and revert npm dist-tag.</div>
+    <div class="card" style="padding: 7px 9px; font-size: 7.5pt;"><strong>Managed Policies</strong><br/>Teams push enterprise locks via macOS profiles, Windows Group Policy, or Intune MDM.</div>
+  </div>
+
+  <div class="card" style="margin-top: 7px; padding: 7px 10px; background: #f8fafc; font-size: 7.55pt;">
+    <strong>Where to Watch Live Builds &amp; Notes:</strong> Track verified tags and installers at <code>github.com/pingdotgg/t3code/releases</code> (latest checked Dec 19, 2026: <strong><code>v0.1.17</code></strong>). External contributors usually only run local builds (Step 1 above)&mdash;maintainers handle signing, npm OIDC, and relay promotion.
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Contributor &amp; Extender Handbook &bull; December 2026</span>
     <span class="page-num">Page 11 of 12</span>
@@ -861,6 +960,21 @@ vp run dist:desktop:artifact --platform linux --target AppImage --arch arm64</co
   <div class="callout" style="margin-top: 4px;">
     <div class="callout-title">Pre-Push Contributor Checklist</div>
     Before opening a PR: confirm every touched transport handler only decodes, calls one service, and maps errors; run <code>vp run check:changed</code> (format, lint, knip, i18n, typecheck, React Compiler coverage, nearby tests); verify every lint-disable directive includes a <code>-- &lt;reason&gt;</code>; and attach concrete verification proof.
+  </div>
+
+  <div class="card" style="margin-top: 8px; padding: 8px 11px; background: #f8fafc;">
+    <div class="card-title" style="font-size: 8.6pt; margin-bottom: 3px;">Plain-English Summary: 4 Ways Non-Maintainers Can Help Today</div>
+    <div class="grid-2" style="gap: 6px 14px; font-size: 7.7pt;">
+      <div><strong>1. Triage Issues:</strong> Spot duplicates, confirm whether a bug still happens on <code>v0.1.17</code>, and share clean repro steps.</div>
+      <div><strong>2. Small Verified Bug Fixes:</strong> Fix one real crash or regression with before/after screenshots or a <code>scenarios:prove</code> run.</div>
+      <div><strong>3. Build Add-Ons Externally:</strong> Ship custom workflows in the <code>t3code-extension</code> ecosystem instead of huge core PRs.</div>
+      <div><strong>4. Share Ideas in Discussions:</strong> Post new feature proposals under <em>Ideas</em> so maintainers can align on design before code.</div>
+    </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 7px; padding: 7px 10px; font-size: 7.9pt;">
+    <div class="callout-title">Key Dec 2026 Repository Snapshots</div>
+    <code>pingdotgg/t3code</code> &bull; Latest: <strong><code>v0.1.17</code></strong> (Dec 19, 2026) &bull; License: MIT (code) + Trademark Policy (branding) &bull; Note: SOC 2 Type II in progress as of Dec 2026; check <code>SECURITY.md</code> for reporting disclosures privately.
   </div>
 
   <div class="page-footer">

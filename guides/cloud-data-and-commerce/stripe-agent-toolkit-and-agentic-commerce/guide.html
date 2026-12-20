@@ -10,17 +10,17 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">CLOUD DATA &amp; AGENTIC COMMERCE &bull; FIELD GUIDE</div>
+    <div class="brand-pill">CLOUD DATA &amp; AGENTIC COMMERCE &bull; VERSION 1.3 &bull; DEC 2026</div>
     <h1>Stripe Agent Toolkit &amp; <span>Agentic Commerce</span></h1>
     <p class="cover-sub">
-      Wire safe payments, usage-based token metering, virtual issuing cards, and human-approved billing actions into AI agents using Stripe Agent Toolkit, Stripe MCP, and Agentic Commerce protocols.
+      Wire safe payments, usage-based token metering, virtual issuing cards, and human-approved billing actions into AI agents using hosted Stripe MCP (<code>mcp.stripe.com</code>), <code>stripe/ai</code>, ACP, UCP, and recurring Shared Payment Tokens.
     </p>
     <div class="cover-badges">
-      <span class="cover-badge">Stripe Agent Toolkit</span>
-      <span class="cover-badge">Hosted MCP (mcp.stripe.com)</span>
+      <span class="cover-badge">Hosted MCP (OAuth / Agent Keys)</span>
+      <span class="cover-badge"><code>stripe/ai</code> Skills &amp; SDKs</span>
       <span class="cover-badge">LLM Token Metering</span>
-      <span class="cover-badge">Credit Grants</span>
-      <span class="cover-badge">Shared Payment Tokens</span>
+      <span class="cover-badge">Recurring &amp; 1-Time SPTs</span>
+      <span class="cover-badge">ACP &bull; UCP &bull; AP2 &bull; x402</span>
       <span class="cover-badge">Issuing Virtual Cards</span>
     </div>
   </div>
@@ -32,7 +32,7 @@
   <div class="cover-bottom">
     <div class="cover-stat">
       <div class="cover-stat-title">Least-Privilege Tooling</div>
-      <div class="cover-stat-desc">Connect agents via <code>mcp.stripe.com</code> OAuth or Agent API keys with explicit action allowlists&mdash;never full-access <code>sk_live_</code> keys.</div>
+      <div class="cover-stat-desc">Post-Nov 30, 2026: <code>mcp.stripe.com</code> requires OAuth or Agent-tagged API keys&mdash;full <code>sk_live_</code> keys return <code>401</code>.</div>
     </div>
     <div class="cover-stat">
       <div class="cover-stat-title">Precision Token Billing</div>
@@ -40,7 +40,7 @@
     </div>
     <div class="cover-stat">
       <div class="cover-stat-title">Zero-PAN Agent Checkout</div>
-      <div class="cover-stat-desc">Authorize autonomous purchases with Shared Payment Tokens (SPTs) and single-use Issuing cards locked by MCC and spend caps.</div>
+      <div class="cover-stat-desc">Authorize one-time or recurring purchases with SPTs, Visa Agentic Ready tokens, and MCC-locked Issuing virtual cards.</div>
     </div>
   </div>
 </section>
@@ -116,7 +116,7 @@
       <text x="444" y="48" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">Approval &amp; Caps</text>
       <rect x="376" y="59" width="136" height="44" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="0.9"/>
       <text x="444" y="75" text-anchor="middle" fill="#d1fae5" font-size="7.3" font-weight="700">Spend &amp; MCC Guard</text>
-      <text x="444" y="88" text-anchor="middle" fill="#a7f3d0" font-size="6.8">Auto-approve &lt; $25; pause &ge; $25</text>
+      <text x="444" y="88" text-anchor="middle" fill="#a7f3d0" font-size="6.8">Auto-approve &lt; $25; pause &#8805; $25</text>
       <rect x="376" y="111" width="136" height="47" rx="5" fill="#064e3b" stroke="#34d399" stroke-width="0.9"/>
       <text x="444" y="128" text-anchor="middle" fill="#d1fae5" font-size="7.3" font-weight="700">Human Confirmation</text>
       <text x="444" y="141" text-anchor="middle" fill="#a7f3d0" font-size="6.8">Refunds, SPT grants &amp; invoices</text>
@@ -147,9 +147,9 @@
       </p>
     </div>
     <div class="card">
-      <div class="card-title"><span class="num-badge cyan">2</span> Late-2026 Platform Shift</div>
-      <p style="font-size:8.4pt; margin:0;">
-        Legacy Subscription Usage Records were retired in API <code>2025-03-31</code> in favor of <strong>Billing Meters</strong>. Stripe acquired <strong>Metronome</strong> (Jan 2026), migrated its Agent Toolkit to pull tools from <code>mcp.stripe.com</code>, and as of Oct 31, 2026 requires OAuth or Agent API keys on hosted MCP.
+      <div class="card-title"><span class="num-badge cyan">2</span> Dec 2026 Platform &amp; Protocol Shift</div>
+      <p style="font-size:8.1pt; margin:0;">
+        Legacy Usage Records retired in API <code>2025-03-31</code> (use <strong>Billing Meters</strong>). Stripe acquired <strong>Metronome</strong> (Jan 2026), deprecated local <code>@stripe/mcp</code> (<code>0.3.4</code>) &amp; <code>@stripe/agent-toolkit</code>, enforced OAuth/Agent API keys on <code>mcp.stripe.com</code> (Nov 30), and added <strong>recurring SPTs</strong>, <strong>ACP Feed API</strong> &amp; <strong>Visa Agentic Ready</strong> (85+ partners, Nov 18).
       </p>
     </div>
   </div>
@@ -384,6 +384,25 @@
       <p style="font-size:8.1pt; margin-bottom:4px;"><span class="num-badge amber">5</span> <strong>HITL Confirmation Gate:</strong> Destructive or fund-moving tools (<code>refunds.create</code>, <code>invoices.finalize</code>) pause execution until a human signs off in Stripe MCP or Slack.</p>
       <p style="font-size:8.1pt; margin-bottom:4px;"><span class="num-badge emerald">6</span> <strong>Signed Webhook Event Stream:</strong> Never trust synchronous LLM tool responses as proof of payment. Fulfill orders or unlock credits only after verifying <code>Stripe-Signature</code>.</p>
       <p style="font-size:8.1pt; margin-bottom:4px;"><span class="num-badge rose">7</span> <strong>Async Meter Error Report:</strong> Because meter ingestion is asynchronous, invalid customer IDs or malformed values surface later via <code>v1.billing.meter.error_report_triggered</code>. Subscribe to it!</p>
+    </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 8px; padding: 6.5px 10px;">
+    <div class="callout-title">Plain-English Decoder: 4 Acronyms You&rsquo;ll See Everywhere in Dec 2026</div>
+    <strong>SPT (Shared Payment Token):</strong> A one-time or recurring spending pass capped to an exact cart &amp; expiry&mdash;never your real card number.
+    <strong>ACP / UCP:</strong> Open checkout languages letting AI apps build carts &amp; push feeds (ACP Feed API).
+    <strong>AP2:</strong> Cryptographic proof of user intent (now inside FIDO Alliance).
+    <strong>x402 / MPP:</strong> Instant machine-to-machine micro-payments over HTTP <code>402</code>.
+  </div>
+
+  <div class="grid-2" style="margin-top: 7px; gap: 8px;">
+    <div class="card" style="padding: 6.5px 9px; font-size: 7.55pt;">
+      <div class="card-title" style="font-size: 8.2pt; margin-bottom: 2px;">Nov 30, 2026 Key Migration</div>
+      Legacy local <code>@stripe/mcp</code> (final <code>0.3.4</code>) and <code>@stripe/agent-toolkit</code> are deprecated&mdash;use hosted <code>mcp.stripe.com</code> with OAuth or Agent API keys.
+    </div>
+    <div class="card" style="padding: 6.5px 9px; font-size: 7.55pt;">
+      <div class="card-title" style="font-size: 8.2pt; margin-bottom: 2px;">Regulatory &amp; Network Trust (Nov 2026)</div>
+      <strong>Visa Agentic Ready</strong> reached 85+ acceptance partners (Nov 18); UK FCA (Nov 24) confirmed regulated firms stay accountable for AI-initiated payments.
     </div>
   </div>
 
@@ -1002,7 +1021,7 @@ for (const row of closedHourlyRollups) {
     <svg viewBox="0 0 700 170" width="100%" height="170" xmlns="http://www.w3.org/2000/svg">
       <!-- Box 1: AI App / Vercel AI Gateway -->
       <rect x="6" y="12" width="154" height="146" rx="9" fill="#0d1f3a" stroke="#818cf8" stroke-width="1.5"/>
-      <text x="83" y="29" text-anchor="middle" fill="#a5b4fc" font-size="7.3" font-weight="700">STAGE 1 &bull; RUNTIME</text>
+      <text x="83" y="29" text-anchor="middle" fill="#a5b4fc" font-size="7.3" font-weight="700">STAGE 1 &#8226; RUNTIME</text>
       <text x="83" y="45" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">AI App / Gateway</text>
       <rect x="16" y="55" width="134" height="40" rx="5" fill="#172554" stroke="#635bff" stroke-width="0.9"/>
       <text x="83" y="71" text-anchor="middle" fill="#e0e7ff" font-size="7.1" font-weight="700">Vercel AI Gateway</text>
@@ -1017,11 +1036,11 @@ for (const row of closedHourlyRollups) {
 
       <!-- Box 2: Stripe Meter Events -->
       <rect x="185" y="12" width="156" height="146" rx="9" fill="#0d1f3a" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="263" y="29" text-anchor="middle" fill="#7dd3fc" font-size="7.3" font-weight="700">STAGE 2 &bull; METERING</text>
+      <text x="263" y="29" text-anchor="middle" fill="#7dd3fc" font-size="7.3" font-weight="700">STAGE 2 &#8226; METERING</text>
       <text x="263" y="45" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Stripe Meter Events</text>
       <rect x="195" y="55" width="136" height="40" rx="5" fill="#0c2a44" stroke="#0891b2" stroke-width="0.9"/>
       <text x="263" y="71" text-anchor="middle" fill="#cffafe" font-size="7.1" font-weight="700">Hourly / Batch Flush</text>
-      <text x="263" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.6">1 call/customer &bull; 0 429s</text>
+      <text x="263" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.6">1 call/customer &#8226; 0 429s</text>
       <rect x="195" y="103" width="136" height="44" rx="5" fill="#0c2a44" stroke="#38bdf8" stroke-width="0.9"/>
       <text x="263" y="119" text-anchor="middle" fill="#cffafe" font-size="7.1" font-weight="700">Metronome / Billing</text>
       <text x="263" y="131" text-anchor="middle" fill="#94a3b8" font-size="6.6">Rates tiers &amp; dedupes IDs</text>
@@ -1032,7 +1051,7 @@ for (const row of closedHourlyRollups) {
 
       <!-- Box 3: Credit Balance Check -->
       <rect x="366" y="12" width="156" height="146" rx="9" fill="#092927" stroke="#10b981" stroke-width="1.5"/>
-      <text x="444" y="29" text-anchor="middle" fill="#6ee7b7" font-size="7.3" font-weight="700">STAGE 3 &bull; ENTITLEMENTS</text>
+      <text x="444" y="29" text-anchor="middle" fill="#6ee7b7" font-size="7.3" font-weight="700">STAGE 3 &#8226; ENTITLEMENTS</text>
       <text x="444" y="45" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Credit Balance Check</text>
       <rect x="376" y="55" width="136" height="40" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="0.9"/>
       <text x="444" y="71" text-anchor="middle" fill="#d1fae5" font-size="7.1" font-weight="700">Credit Grant Burn</text>
@@ -1047,7 +1066,7 @@ for (const row of closedHourlyRollups) {
 
       <!-- Box 4: Invoice & Slack Alert -->
       <rect x="547" y="12" width="147" height="146" rx="9" fill="#14133b" stroke="#a855f7" stroke-width="1.5"/>
-      <text x="620" y="29" text-anchor="middle" fill="#d8b4fe" font-size="7.3" font-weight="700">STAGE 4 &bull; SETTLEMENT</text>
+      <text x="620" y="29" text-anchor="middle" fill="#d8b4fe" font-size="7.3" font-weight="700">STAGE 4 &#8226; SETTLEMENT</text>
       <text x="620" y="45" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800">Invoice &amp; Slack Ops</text>
       <rect x="556" y="55" width="129" height="40" rx="5" fill="#1e1b4b" stroke="#635bff" stroke-width="0.9"/>
       <text x="620" y="71" text-anchor="middle" fill="#e0e7ff" font-size="7.1" font-weight="700">Stripe Invoice &amp; Tax</text>
