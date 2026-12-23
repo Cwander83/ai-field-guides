@@ -10,18 +10,18 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">ANTHROPIC CLAUDE &amp; WORKSPACE STUDIOS &bull; FIELD GUIDE</div>
+    <div class="brand-pill">ANTHROPIC CLAUDE &amp; WORKSPACE STUDIOS &bull; v1.5 &bull; DEC 2026</div>
     <h1>Claude <span>Managed Agents</span> &amp; MCP Connectors</h1>
     <p class="cover-sub">
-      Architecting long-lived autonomous agents without DIY loop plumbing&mdash;decoupling the reasoning brain and PostgreSQL session store from disposable sandboxes, OAuth vaults, and remote HTTPS/SSE <code>/mcp</code> servers.
+      Architecting long-lived autonomous agents without DIY loop plumbing&mdash;decoupling the reasoning brain (Opus/Sonnet 5.6) and PostgreSQL session store from disposable sandboxes, OAuth vaults, workload grants, and remote stateless <code>/mcp</code> servers.
     </p>
     <div class="cover-badges">
       <span class="cover-badge">Brain / Hands Decoupling</span>
       <span class="cover-badge">Self-Hosted <code>cma-server</code></span>
-      <span class="cover-badge">Remote HTTPS/SSE <code>/mcp</code></span>
-      <span class="cover-badge">OAuth 2.1 &amp; Secret Vaults</span>
+      <span class="cover-badge">MCP <code>2026-07-28</code> Stateless</span>
+      <span class="cover-badge">Async Tools &amp; Vault Grants</span>
       <span class="cover-badge">Bedrock &bull; Vertex &bull; Foundry</span>
-      <span class="cover-badge">Zero-Secret Sandboxes</span>
+      <span class="cover-badge">Terraform Beta (Dec 3)</span>
     </div>
   </div>
 
@@ -86,9 +86,9 @@
       <rect x="18" y="44" width="102" height="16" rx="8" fill="#0284c7"/>
       <text x="69" y="55" text-anchor="middle" fill="#ffffff" font-size="7.4" font-weight="800">1. CLIENT / API</text>
       <text x="18" y="77" fill="#ffffff" font-size="9.4" font-weight="800">Session Trigger</text>
-      <text x="18" y="93" fill="#bae6fd" font-size="7.3">&bull; Web / Cowork App</text>
-      <text x="18" y="106" fill="#bae6fd" font-size="7.3">&bull; Messages / Agent SDK</text>
-      <text x="18" y="119" fill="#bae6fd" font-size="7.3">&bull; Passes Vault ID</text>
+      <text x="18" y="93" fill="#bae6fd" font-size="7.3">• Web / Cowork App</text>
+      <text x="18" y="106" fill="#bae6fd" font-size="7.3">• Messages / Agent SDK</text>
+      <text x="18" y="119" fill="#bae6fd" font-size="7.3">• Passes Vault ID</text>
       <text x="18" y="142" fill="#94a3b8" font-size="7">Zero raw secrets sent</text>
 
       <!-- Arrow 1 -> 2 -->
@@ -121,7 +121,7 @@
       <!-- Top: Model Provider Router -->
       <rect x="370" y="12" width="166" height="48" rx="7" fill="#1b1433" stroke="#c084fc" stroke-width="1.5"/>
       <text x="380" y="27" fill="#e9d5ff" font-size="7.4" font-weight="800">MODEL PROVIDER ROUTER</text>
-      <text x="380" y="40" fill="#ffffff" font-size="7.6" font-weight="700">Anthropic &bull; Bedrock &bull; Vertex</text>
+      <text x="380" y="40" fill="#ffffff" font-size="7.6" font-weight="700">Anthropic • Bedrock • Vertex</text>
       <text x="380" y="52" fill="#cbd5e1" font-size="7">Microsoft Foundry / Custom GW</text>
 
       <!-- Middle: Isolated Sandbox -->
@@ -145,9 +145,9 @@
       <rect x="574" y="44" width="108" height="16" rx="8" fill="#d97706"/>
       <text x="628" y="55" text-anchor="middle" fill="#ffffff" font-size="7.3" font-weight="800">4. REMOTE /mcp</text>
       <text x="574" y="76" fill="#ffffff" font-size="9.1" font-weight="800">HTTPS/SSE Tools</text>
-      <text x="574" y="93" fill="#fde68a" font-size="7.3">&bull; GitHub / Linear</text>
-      <text x="574" y="106" fill="#fde68a" font-size="7.3">&bull; Postgres / BigQuery</text>
-      <text x="574" y="119" fill="#fde68a" font-size="7.3">&bull; Internal Enterprise API</text>
+      <text x="574" y="93" fill="#fde68a" font-size="7.3">• GitHub / Linear</text>
+      <text x="574" y="106" fill="#fde68a" font-size="7.3">• Postgres / BigQuery</text>
+      <text x="574" y="119" fill="#fde68a" font-size="7.3">• Internal Enterprise API</text>
       <text x="574" y="143" fill="#94a3b8" font-size="7">Scoped Bearer / OAuth 2.1</text>
     </svg>
   </div>
@@ -176,17 +176,17 @@
     <div class="card" style="padding:8px 11px; border-top:3px solid #0284c7;">
       <div class="card-title" style="font-size:9pt;"><span class="num-badge">1</span> Baseline Prerequisites</div>
       <ul style="font-size:7.95pt; margin:3px 0 0 0; padding-left:16px;">
-        <li><strong>Remote Connectors:</strong> A TLS-terminated HTTPS endpoint exposing <code>/mcp</code> (Streamable HTTP or SSE) plus OAuth 2.1 metadata or static Bearer headers.</li>
-        <li><strong>Cloud Managed Agents:</strong> Anthropic Console API key, declared Environment ID, and Vault IDs for authenticated MCP calls.</li>
-        <li><strong>Self-Hosted <code>cma-server</code>:</strong> Container host (Kubernetes or Docker), <strong>PostgreSQL 16+</strong>, and an upstream model credential.</li>
+        <li><strong>Remote Connectors:</strong> HTTPS <code>/mcp</code> endpoint (stateless <code>2026-07-28</code> spec; next rev Mar 30, 2027) + OAuth 2.1 or <strong>workload grants</strong> (beta, Dec 8&ndash;9).</li>
+        <li><strong>Cloud Managed Agents:</strong> API key or <strong>Terraform provider</strong> (<code>anthropics/anthropic</code> beta, Dec 3), Environment ID, and Vault IDs; <strong>OTel export GA</strong> (Dec 16).</li>
+        <li><strong>Self-Hosted <code>cma-server</code>:</strong> Container host (K8s/Docker), <strong>PostgreSQL 16+</strong>, pause-agent API (Dec 9), and an upstream model credential.</li>
       </ul>
     </div>
     <div class="card" style="padding:8px 11px; border-top:3px solid #d97706;">
       <div class="card-title" style="font-size:9pt;"><span class="num-badge amber">2</span> Supported Inference Providers</div>
       <ul style="font-size:7.95pt; margin:3px 0 0 0; padding-left:16px;">
-        <li><strong>Anthropic API:</strong> Direct first-party access to the latest Claude Opus, Sonnet, and Haiku releases with native Vault integration.</li>
-        <li><strong>Amazon Bedrock (Managed Beta, Dec 2026):</strong> Run Claude Managed Agents across <strong>14 AWS regions</strong> via <strong>AgentCore Runtime</strong> (per-session containers), <strong>AgentCore Gateway</strong> (IAM MCP), <strong>EventBridge</strong> schedules, or on-prem <strong>AWS AI Factories</strong>.</li>
-        <li><strong>Google Cloud Vertex AI &amp; Microsoft Foundry:</strong> Enterprise billing, VPC Service Controls, and Azure private-link routing without changing agent code.</li>
+        <li><strong>Anthropic API:</strong> <strong>Opus 5.6</strong> ($4/$20 MTok) &amp; <strong>Sonnet 5.6</strong> ($2/$10 MTok, Dec 21), Fable 5.2, <strong>Rust SDK beta</strong> (Dec 16) &amp; Resumable Messages (Dec 22).</li>
+        <li><strong>Amazon Bedrock (Beta, Dec 1, 2026):</strong> AWS-operated Managed Agents billed through AWS with IAM access, AgentCore Runtime/Gateway &amp; <strong>AWS AI Factories</strong>.</li>
+        <li><strong>Google Cloud &amp; Microsoft Foundry:</strong> Enterprise billing, VPC Service Controls, Opus 5.6 fast mode, and Azure private-link routing with unchanged agent code.</li>
       </ul>
     </div>
   </div>
@@ -655,6 +655,16 @@ session = client.beta.sessions.create(
     title="PR #482 Regression Triage"
 )</code></pre>
 
+  <div class="card" style="margin-top:8px; padding:8px 11px; background:#f0f9ff; border:1px solid #bae6fd;">
+    <div class="card-title" style="font-size:8.6pt; margin-bottom:4px; color:#0c4a6e;">New in Dec 2026: Four Production Controls Worth Turning On</div>
+    <div class="grid-2" style="gap:5px 14px; font-size:7.65pt; color:#334155;">
+      <div><strong>Async Tools (Beta, Dec 9):</strong> Set <code>async_tools: {"type": "enabled"}</code> so slow builds return <code>status: "running"</code> and the agent keeps answering you instead of freezing.</div>
+      <div><strong>Custom Tool Policies (Dec 9):</strong> Mark each custom tool <code>auto</code> (server check), <code>always_ask</code> (human OK), or <code>always_allow</code>. Refresh <code>ant</code> before <code>ant apply</code>.</div>
+      <div><strong>Workload Grants (Beta, Dec 8&ndash;9):</strong> Agents request their own short-lived OAuth token per MCP server—zero stored secret passwords to leak or rotate.</div>
+      <div><strong>MCP Images (Beta, Dec 18):</strong> Send <code>mcp-client-2026-11-21</code> header so MCP tools can hand screenshots and charts directly back to Claude.</div>
+    </div>
+  </div>
+
   <div class="page-footer"><span>Claude Managed Agents &amp; MCP Connectors &bull; Complete How-To Guide</span><span>Page 9 of 12</span></div>
 </section>
 
@@ -724,9 +734,28 @@ session = client.beta.sessions.create(
     </tbody>
   </table>
 
-  <div class="callout rose" style="margin:2px 0 0 0; padding:7.5px 11px; font-size:8.15pt;">
+  <div class="callout rose" style="margin:2px 0 8px 0; padding:7.5px 11px; font-size:8.15pt;">
     <div class="callout-title">Never Bridge Untrusted Public Inputs With Unattended Admin Write Scopes</div>
     If an agent reads public GitHub issues, incoming support emails, or arbitrary web pages, assume adversarial text will arrive. Keep that session&rsquo;s Vault tokens read-only or gate every write action behind human approval.
+  </div>
+
+  <h3 style="margin:4px 0 4px 0; font-size:10.1pt;">December 2026 Platform Hardening &amp; Compliance Additions</h3>
+  <div class="grid-3" style="gap:8px; margin-bottom:6px;">
+    <div class="card" style="padding:7px 9px; background:#f8fafc; border-top:2.5px solid #0284c7;">
+      <div style="font-weight:700; font-size:7.9pt; color:#0c4a6e;">Limited-Sandbox API Gate (Dec 15)</div>
+      <p style="font-size:7.35pt; margin:3px 0 0 0; color:#334155;">Cloud sandboxes with restricted network rules now reject cross-org API keys/tokens in staged rollout—keep inference routing strictly server-side.</p>
+    </div>
+    <div class="card" style="padding:7px 9px; background:#f8fafc; border-top:2.5px solid #059669;">
+      <div style="font-weight:700; font-size:7.9pt; color:#065f46;">TLS P-384 &amp; OTel GA (Dec 16&ndash;18)</div>
+      <p style="font-size:7.35pt; margin:3px 0 0 0; color:#334155;">Claude API TLS certs are moving to P-384 (enable TLS 1.3 now). OpenTelemetry tracing is GA and covers MCP client spans + <code>traceparent</code>.</p>
+    </div>
+    <div class="card" style="padding:7px 9px; background:#f8fafc; border-top:2.5px solid #7c3aed;">
+      <div style="font-weight:700; font-size:7.9pt; color:#5b21b6;">Purview MIP &amp; Security Center (Dec 9)</div>
+      <p style="font-size:7.35pt; margin:3px 0 0 0; color:#334155;">Enterprise Security Center is GA; Compliance API now surfaces Microsoft Purview sensitivity labels on uploaded chat/project files (beta).</p>
+    </div>
+  </div>
+  <div class="card" style="padding:7px 11px; background:#fffbeb; border:1px solid #fde68a; font-size:7.65pt; color:#451a03;">
+    <strong>Non-Technical Security Check:</strong> Ask three plain questions before turning on a new agent: (1) <em>Can it read private files AND browse open websites at the same time?</em> (2) <em>Does it ask a human before sending, deleting, or spending money?</em> (3) <em>Are passwords locked inside a Vault instead of pasted in chat?</em>
   </div>
 
   <div class="page-footer"><span>Claude Managed Agents &amp; MCP Connectors &bull; Complete How-To Guide</span><span>Page 10 of 12</span></div>
@@ -751,11 +780,11 @@ session = client.beta.sessions.create(
       <text x="18" y="34" fill="#fde68a" font-size="7.7" font-weight="800">1. DOMAIN PLAYBOOK</text>
       <text x="18" y="50" fill="#ffffff" font-size="9.6" font-weight="800">Custom Claude Skill</text>
       <rect x="18" y="60" width="134" height="24" rx="5" fill="#04111c" stroke="#d97706" stroke-width="1"/>
-      <text x="25" y="75" fill="#fde68a" font-size="7.4">&bull; SKILL.md SOP rules</text>
+      <text x="25" y="75" fill="#fde68a" font-size="7.4">• SKILL.md SOP rules</text>
       <rect x="18" y="90" width="134" height="24" rx="5" fill="#04111c" stroke="#d97706" stroke-width="1"/>
-      <text x="25" y="105" fill="#fde68a" font-size="7.4">&bull; references/kpi.md</text>
+      <text x="25" y="105" fill="#fde68a" font-size="7.4">• references/kpi.md</text>
       <rect x="18" y="120" width="134" height="24" rx="5" fill="#04111c" stroke="#d97706" stroke-width="1"/>
-      <text x="25" y="135" fill="#fde68a" font-size="7.4">&bull; scripts/validate.py</text>
+      <text x="25" y="135" fill="#fde68a" font-size="7.4">• scripts/validate.py</text>
       <text x="18" y="158" fill="#94a3b8" font-size="7">Loaded progressively</text>
 
       <!-- Arrow 1->2 -->
@@ -825,9 +854,28 @@ session = client.beta.sessions.create(
     </div>
   </div>
 
-  <div class="callout emerald" style="margin:2px 0 0 0; padding:7px 11px; font-size:8.15pt;">
+  <div class="callout emerald" style="margin:2px 0 8px 0; padding:7px 11px; font-size:8.15pt;">
     <div class="callout-title">Architecture Payoff: Clean Separation of Concerns</div>
     Swap models without rewriting skills, rotate OAuth credentials in Vaults without redeploying agents, and upgrade <code>/mcp</code> tools without touching sandbox images.
+  </div>
+
+  <div class="grid-2" style="gap:8px;">
+    <div class="card" style="padding:7px 10px; background:#f8fafc; border:1px solid #cbd5e1;">
+      <div style="font-weight:700; font-size:8pt; color:#0c4a6e; margin-bottom:3px;">Plain-English Decoder: 4 Core Terms</div>
+      <div style="font-size:7.45pt; color:#334155; line-height:1.42;">
+        <strong>Control Plane (&ldquo;Brain&rdquo;):</strong> Keeps notes on every step so the job survives crashes.<br/>
+        <strong>Sandbox (&ldquo;Hands&rdquo;):</strong> A throwaway virtual desk where scripts run safely.<br/>
+        <strong>OAuth Vault:</strong> A locked key box so AI uses apps without seeing passwords.<br/>
+        <strong>Stateless MCP (<code>2026-07-28</code>):</strong> Each tool call is self-contained—easier to scale and restart.
+      </div>
+    </div>
+    <div class="card" style="padding:7px 10px; background:#fffaf5; border:1px solid #fed7aa;">
+      <div style="font-weight:700; font-size:8pt; color:#9a3412; margin-bottom:3px;">Quick Picker: Cloud Managed vs. Self-Hosted <code>cma-server</code></div>
+      <div style="font-size:7.45pt; color:#44403c; line-height:1.42;">
+        <strong>Start on Anthropic Cloud or Bedrock:</strong> Zero Postgres ops, fastest pilot, automatic updates, Terraform beta ready.<br/>
+        <strong>Graduate to Self-Hosted <code>cma-server</code>:</strong> Only when compliance requires storing session logs inside your own VPC or calling private internal tools with zero public endpoints.
+      </div>
+    </div>
   </div>
 
   <div class="page-footer"><span>Claude Managed Agents &amp; MCP Connectors &bull; Complete How-To Guide</span><span>Page 11 of 12</span></div>
