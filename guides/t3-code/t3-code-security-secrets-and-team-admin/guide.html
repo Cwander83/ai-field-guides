@@ -10,18 +10,18 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">T3 Code Series &bull; Enterprise &amp; Security Handbook</div>
+    <div class="brand-pill">T3 Code Series &bull; v1.1 &bull; December 2026 (v0.1.17)</div>
     <h1>T3 Code Security, <span>Secrets &amp; Team Admin</span></h1>
     <p class="cover-sub">
-      The 12-page operational field guide to T3 Code trust boundaries, scoped DPoP authentication, MDM/GPO managed policies, 1Password secret injection, Linux/macOS/Windows background services, telemetry controls, and security auditing.
+      The 12-page operational field guide to T3 Code <code>v0.1.17</code> trust boundaries, scoped DPoP authentication, MDM/GPO managed policies, 1Password &amp; pasted-key secret safety, Broadcast mode, telemetry truth, and Tailscale vs. T3 Connect auditing.
     </p>
     <div class="cover-badges">
       <span class="cover-badge">Managed Policies (MDM / GPO)</span>
-      <span class="cover-badge">1Password &amp; Secret Cards</span>
+      <span class="cover-badge">1Password &amp; Key Chips (v0.1.17)</span>
       <span class="cover-badge">Scoped Auth &amp; DPoP</span>
-      <span class="cover-badge">Background Services &amp; OOM</span>
+      <span class="cover-badge">Broadcast Mode Beta (v0.1.17)</span>
       <span class="cover-badge">Telemetry &amp; OTLP Export</span>
-      <span class="cover-badge">Threat Model &amp; Audit</span>
+      <span class="cover-badge">T3 Connect vs. Tailscale Audit</span>
     </div>
   </div>
 
@@ -636,6 +636,16 @@ t3 policy show</code></pre>
     </div>
   </div>
 
+  <div class="card" style="margin-top:8px; padding:8px 11px; background:#f0fdfa; border:1px solid #99f6e4;">
+    <div class="card-title" style="font-size:8.6pt; margin-bottom:4px; color:#115e59;">New in T3 Code <code>v0.1.17</code> (Dec 19, 2026) &amp; Plain-English Secret Rules</div>
+    <div class="grid-2" style="gap:5px 14px; font-size:7.6pt; color:#334155;">
+      <div><strong>Pasted API Key Chips (<code>v0.1.17</code>):</strong> Paste a block of text containing multiple API keys and T3 Code highlights each detected key as a reviewable chip so you can secure them all <em>before</em> hitting send.</div>
+      <div><strong>Broadcast Mode Beta (<code>v0.1.17</code>):</strong> Toggle Broadcast mode while screen-sharing or recording demos to automatically mask sensitive tokens, URLs, and keys on screen.</div>
+      <div><strong>What <code>op://</code> Means (Plain English):</strong> Instead of typing your real password, you paste a pointer address—like a safe deposit box number—that T3 Code opens only when needed.</div>
+      <div><strong>Never Paste Production Keys Into Chat:</strong> Always answer <code>request_secret</code> cards with a scoped test key when possible, because shell commands inside a thread can read temp files (~24h).</div>
+    </div>
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
     <span class="page-num">Page 7 of 12</span>
@@ -894,6 +904,15 @@ T3CODE_OTLP_PROTOCOL="http/protobuf"
     </div>
   </div>
 
+  <div class="callout amber" style="margin-top:8px; padding:8px 11px;">
+    <div class="callout-title">Nov 24, 2026 Independent Audit: What Teams Must Know Before Enabling T3 Connect</div>
+    <div style="font-size:7.65pt; line-height:1.42; color:#451a03;">
+      <strong>1. Relay Trust Boundary:</strong> Hosted <strong>T3 Connect is NOT end-to-end encrypted</strong>—T3&rsquo;s relay and Cloudflare tunnel can technically inspect traffic and route to linked machines. For zero-relay E2EE remote control, use <strong>Tailscale + SSH</strong>.<br/>
+      <strong>2. Device Approval Default:</strong> New-device approval (added <code>v0.1.10</code>) is <strong>OFF by default</strong>—turn it ON in Settings immediately so a stolen account cannot silently attach a new device.<br/>
+      <strong>3. Telemetry Auth-File Fix:</strong> Older stable builds (<code>&le;v0.1.11</code>) hashed local Claude/Codex account files for telemetry identity. A Nov 24 fix shipped in <code>v0.1.12+</code> / <code>v0.1.17</code> removes those file reads; usage telemetry stays ON unless you set <code>T3CODE_TELEMETRY_ENABLED=false</code>.
+    </div>
+  </div>
+
   <div class="page-footer">
     <span>T3 Code Security, Secrets &amp; Team Admin &bull; December 2026</span>
     <span class="page-num">Page 10 of 12</span>
@@ -934,7 +953,7 @@ T3CODE_OTLP_PROTOCOL="http/protobuf"
   </div>
 
   <h3>Custom Pricing, Model Filtering &amp; External Quota Sources</h3>
-  <div class="grid-2">
+  <div class="grid-2" style="margin-bottom:8px;">
     <div>
       <p style="font-size:7.9pt; margin:0 0 4px 0;">
         Set USD per million tokens or <strong>Map to</strong> aliases under <strong>Usage &rarr; Model prices</strong>. Filter noisy models before mapping in <code>&lt;t3-home&gt;/userdata/settings.json</code>:
@@ -966,6 +985,16 @@ T3CODE_OTLP_PROTOCOL="http/protobuf"
     }]
   }]
 }</code></pre>
+    </div>
+  </div>
+
+  <div class="card" style="padding:8px 11px; background:#f8fafc; border:1px solid #cbd5e1;">
+    <div class="card-title" style="font-size:8.6pt; margin-bottom:4px; color:#0f172a;">Plain-English Team Admin Decoder &amp; <code>v0.1.17</code> Multi-Account Tip</div>
+    <div class="grid-2" style="gap:5px 14px; font-size:7.55pt; color:#334155;">
+      <div><strong>GitHub Account Selection (<code>v0.1.17</code>):</strong> Pick which GitHub account runs per owner or repo so client work and personal repos never cross-post PRs.</div>
+      <div><strong>Fail-Closed Managed Policy:</strong> If an IT admin&rsquo;s <code>policy.json</code> has a typo, T3 Code refuses to start instead of running unsafe defaults.</div>
+      <div><strong>Free Tier Limits:</strong> T3 Code app is MIT-free; hosted T3 Connect includes up to 3 hosts free (T3 Chat Pro: 10 hosts; Premier: 100 hosts).</div>
+      <div><strong>No Built-In Spend Caps:</strong> T3 Code shows estimated API costs and remaining quotas—set hard dollar ceilings directly inside each model provider.</div>
     </div>
   </div>
 
