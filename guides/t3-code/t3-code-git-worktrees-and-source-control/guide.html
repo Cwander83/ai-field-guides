@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">T3 Code Series &bull; Field Guide</div>
+    <div class="brand-pill">T3 Code Series &bull; Field Guide &bull; v1.1 &bull; Dec 2026</div>
     <h1>T3 Code Git, Worktrees &amp; <span>Source Control</span></h1>
     <p class="cover-sub">
       The complete 12-page engineering handbook to connecting 8 Git forges, reviewing turn-scoped diffs, running PR Review Guides and GitHub stacks, scaling multi-repo Git worktrees, authoring <code>t3.json</code> lifecycles, and automating webhooks.
@@ -151,7 +151,7 @@
   </div>
 
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 2 of 12</span>
   </div>
 </section>
@@ -180,22 +180,22 @@
       <tr>
         <td><strong>GitHub</strong></td>
         <td>1) Save token in Settings, 2) <code>GH_TOKEN</code> (<code>GH_ENTERPRISE_TOKEN</code> + <code>GH_HOST</code>), or 3) <code>gh</code> 2.81.0+ (<code>gh auth login</code>; <code>--hostname</code> for Enterprise).</td>
-        <td>Auto-merge, fork workflow approval, revert PRs, native viewed-file sync, PR stacks, multi-account picker.</td>
+        <td>Auto-merge, fork workflow approval, revert PRs, native viewed-file sync, PR stacks, <strong>per-owner/repo account picker</strong> (<code>v0.1.17</code>).</td>
       </tr>
       <tr>
         <td><strong>GitLab</strong></td>
         <td>Install GitLab CLI (<code>glab</code>) and run <code>glab auth login</code> on the server.</td>
-        <td>Supports MRs, issues, auto-merge, and automatic MR linking via <code>glab mr create</code>.</td>
+        <td>MRs, issues, auto-merge, <code>glab mr create</code> linking; watched MRs detect approvals &amp; withdrawals (<code>v0.1.18-nightly</code>).</td>
       </tr>
       <tr>
         <td><strong>Forgejo / Gitea</strong></td>
         <td>Install <code>fj</code> (<code>fj --host &lt;url&gt; auth add-token</code>) or <code>gt</code> 2.0+ (<code>gt auth login --host &lt;url&gt;</code>; replaces archived <code>tea</code>).</td>
-        <td>Prefers <code>fj</code>, falls back to <code>gt</code> (use <code>gt</code> for subpath-hosted servers). Supports issues &amp; PRs.</td>
+        <td>Prefers <code>fj</code>, falls back to <code>gt</code> (for subpath hosts). Supports issues &amp; PRs; clean Forgejo line comments (<code>v0.1.18-nightly</code>).</td>
       </tr>
       <tr>
         <td><strong>Bitbucket</strong></td>
         <td>Save Access token or Atlassian email + API token (repo/PR RW, <code>read:user:bitbucket</code>, <code>read:workspace:bitbucket</code>) in Settings or <code>T3CODE_BITBUCKET_*</code> env.</td>
-        <td>Also reads <code>service.env</code>. Declined PRs cannot be reopened via API.</td>
+        <td>Also reads <code>service.env</code>. Declined PRs cannot be reopened via API; author filter persists in PR lists (<code>v0.1.18-nightly</code>).</td>
       </tr>
       <tr>
         <td><strong>Azure DevOps</strong></td>
@@ -245,7 +245,7 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
   </div>
 
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 3 of 12</span>
   </div>
 </section>
@@ -307,7 +307,7 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
       <rect x="414" y="18" width="274" height="76" rx="7" fill="#102330" stroke="#38bdf8" stroke-width="1.4"/>
       <text x="551" y="38" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">Explicit Per-Push Prompt</text>
       <text x="551" y="54" text-anchor="middle" fill="#bae6fd" font-size="7.2">Names exact branch + hook files/commands</text>
-      <text x="551" y="69" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Approve: runs push &bull; Decline: cancels (no Always Allow)</text>
+      <text x="551" y="69" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Approve: runs push • Decline: cancels (no Always Allow)</text>
       <text x="551" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.8">Providers without prompt push with hooks skipped</text>
     </svg>
     <div class="figure-caption">Figure 3.1: Direct shell pushes (<code>git push</code>, <code>gh pr create</code>) follow normal command approval rules, while T3's built-in PR tool explicitly guards local Git hooks below Full access.</div>
@@ -318,8 +318,29 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
     Configure AI-generated commit messages and PR descriptions under <strong>Settings &rarr; Source control &amp; issues &rarr; Commits &amp; pull requests</strong> using either <strong>Repository conventions</strong> (auto-inferred) or <strong>Custom instructions</strong>. Pair with a dedicated Text generator for instant, low-cost drafts.
   </div>
 
+  <div class="grid-2" style="margin-top: 7px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">P</span> Plain-English Decoder: Core Git Terms</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:15px;">
+        <li><strong>Git forge:</strong> The website that hosts your team&rsquo;s code and pull requests (like GitHub, GitLab, or Bitbucket).</li>
+        <li><strong>Git worktree:</strong> A separate desk holding a fresh copy of your project so two AI agents never overwrite each other&rsquo;s work.</li>
+        <li><strong>Fast-forward auto-pull:</strong> Safely grabbing the latest saved version of the project only when you have no unfinished edits.</li>
+        <li><strong>Push hook:</strong> An automatic safety script your repo runs before uploading changes (for example, running quick checks or blocking secrets).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">N</span> Dec 2026 Highlights (<code>v0.1.17</code> &amp; Nightly)</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:15px;">
+        <li><strong>In-thread browser links (<code>v0.1.17</code>):</strong> Web pages opened by terminal commands launch right inside the thread&rsquo;s browser&mdash;including on remote hosts.</li>
+        <li><strong>Quick <code>/fork</code> command (<code>v0.1.17</code>):</strong> Branch off a fresh thread from an agent&rsquo;s last reply to try an alternative without losing the original.</li>
+        <li><strong>No-project thread moves (<code>v0.1.17</code>):</strong> Move quick scratch threads between paired machines cleanly.</li>
+        <li><strong>Safer checkpoint refs (<code>v0.1.18-nightly</code>):</strong> Internal checkpoint updates skip repository hook files so background saves stay predictable.</li>
+      </ul>
+    </div>
+  </div>
+
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 4 of 12</span>
   </div>
 </section>
@@ -375,7 +396,7 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
       <text x="108" y="36" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800">1. Diff / Workspace File</text>
       <text x="108" y="53" text-anchor="middle" fill="#a7f3d0" font-size="7.1">Press mod+f to Find in diff</text>
       <text x="108" y="68" text-anchor="middle" fill="#cbd5e1" font-size="7.0">Auto-unfolds matching files</text>
-      <text x="108" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.9">Select lines &rarr; Add comment</text>
+      <text x="108" y="83" text-anchor="middle" fill="#94a3b8" font-size="6.9">Select lines → Add comment</text>
 
       <path d="M204 59 L246 59" stroke="#34d399" stroke-width="2"/>
       <polygon points="246,54 254,59 246,64" fill="#34d399"/>
@@ -421,7 +442,7 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
   </div>
 
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 5 of 12</span>
   </div>
 </section>
@@ -500,7 +521,7 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
   </div>
 
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 6 of 12</span>
   </div>
 </section>
@@ -555,10 +576,10 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
       <!-- Auto-stop -->
       <rect x="566" y="16" width="124" height="92" rx="7" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/>
       <text x="628" y="36" text-anchor="middle" fill="#ffffff" font-size="8.3" font-weight="800">4. Auto-Stop</text>
-      <text x="628" y="53" text-anchor="middle" fill="#fde68a" font-size="6.9">&bull; Merged or closed</text>
-      <text x="628" y="67" text-anchor="middle" fill="#fde68a" font-size="6.9">&bull; Stop / settle / archive</text>
-      <text x="628" y="81" text-anchor="middle" fill="#fde68a" font-size="6.9">&bull; 10 comment wakes</text>
-      <text x="628" y="95" text-anchor="middle" fill="#fde68a" font-size="6.9">&bull; 8 read failures</text>
+      <text x="628" y="53" text-anchor="middle" fill="#fde68a" font-size="6.9">• Merged or closed</text>
+      <text x="628" y="67" text-anchor="middle" fill="#fde68a" font-size="6.9">• Stop / settle / archive</text>
+      <text x="628" y="81" text-anchor="middle" fill="#fde68a" font-size="6.9">• 10 comment wakes</text>
+      <text x="628" y="95" text-anchor="middle" fill="#fde68a" font-size="6.9">• 8 read failures</text>
     </svg>
     <div class="figure-caption">Figure 6.1: Subagents cannot watch PRs—the parent thread owns watching. For custom review URLs, pass the full URL, repository path, and numeric review ID.</div>
   </div>
@@ -587,8 +608,61 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
     </div>
   </div>
 
+  <div class="grid-2" style="margin-top: 7px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">P</span> Plain-English Decoder: Watching &amp; Loops</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:15px;">
+        <li><strong>CI checks:</strong> Automated tests that run on the code website after you upload changes to confirm nothing broke.</li>
+        <li><strong>PR watching:</strong> Asking T3 Code to check back every 2 minutes so the agent wakes up automatically if a test fails or a teammate leaves feedback.</li>
+        <li><strong>Comment wake cap (10):</strong> A built-in circuit breaker so two bots or busy threads never burn tokens chatting back and forth forever.</li>
+        <li><strong>Settle vs. Archive:</strong> <em>Settle</em> marks a task done cleanly while keeping watches/schedules happy; <em>Archive</em> hides it and stops linked routines.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge amber">G</span> Goals, Merged Threads &amp; Token Savings</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:15px;">
+        <li><strong>Goals pause on watched PRs (<code>v0.1.18-nightly</code>):</strong> Long-running Goals now pause while waiting for a watched pull request instead of spending tokens on repeated status checks.</li>
+        <li><strong>Keep merged threads open (<code>v0.1.18-nightly</code>):</strong> Agents can hold a thread open after merge when follow-up questions or post-merge work remain.</li>
+        <li><strong>GitLab approvals:</strong> Watched GitLab merge requests automatically detect newly granted approvals and withdrawals.</li>
+        <li><strong>Voice notes (<code>v0.1.17</code>):</strong> Record quick spoken review notes in the composer for audio-capable models to act on directly.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top: 7px;">At-a-Glance: How Should You Automate Pull Request Follow-Ups?</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Method</th>
+        <th style="width: 34%;">Trigger Timing</th>
+        <th style="width: 22%;">Best For</th>
+        <th style="width: 20%;">Setup Effort</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>PR Watching</strong></td>
+        <td>Server checks every 2 minutes</td>
+        <td>One PR you want babysat to green</td>
+        <td>One click (eye icon)</td>
+      </tr>
+      <tr>
+        <td><strong>Webhook Automation</strong></td>
+        <td>Instant push from GitHub / forge</td>
+        <td>Every new PR across a whole repo</td>
+        <td>T3 Connect + HMAC</td>
+      </tr>
+      <tr>
+        <td><strong>Scheduled Task</strong></td>
+        <td>Fixed clock (daily / hourly)</td>
+        <td>Sweeps, stale PR digests, triage</td>
+        <td>Settings &rarr; Cron</td>
+      </tr>
+    </tbody>
+  </table>
+
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 7 of 12</span>
   </div>
 </section>
@@ -657,8 +731,34 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
     </tbody>
   </table>
 
+  <div class="grid-2" style="margin-top: 8px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">N</span> Late Dec 2026 Cleanup Fixes (<code>v0.1.18-nightly</code>)</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:15px;">
+        <li><strong>Slim kept worktrees:</strong> Storage cleanup can now delete installed packages and build folders (<code>node_modules</code>, build output) from eligible worktrees <em>without</em> deleting uncommitted edits.</li>
+        <li><strong>Full-disk recovery:</strong> Worktree removal succeeds even when your hard drive hits 0 bytes free, and file saves keep the old copy if disk space runs out mid-write.</li>
+        <li><strong>Safer recovery:</strong> If a worktree removal fails, recovery no longer overwrites newer files; pressing <strong>Stop</strong> no longer kills a new worktree&rsquo;s background setup script.</li>
+        <li><strong>Keep commit drafts:</strong> A failed commit preserves both your commit message and selected files even after switching threads.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">P</span> Plain-English Decoder: Saving Disk &amp; Time</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:15px;">
+        <li><strong>Sparse checkout:</strong> Telling Git &ldquo;only download the folder I need,&rdquo; which shrinks giant company repos so new workspaces open in seconds.</li>
+        <li><strong>APFS copy-on-write (Mac):</strong> An instant file-cloning trick that shares unchanged files between copies until one of them is edited&mdash;near-zero extra disk space.</li>
+        <li><strong>Uncommitted vs. Ignored:</strong> <em>Uncommitted</em> means your actual unsaved work (always protected); <em>ignored</em> means rebuildable clutter like downloaded libraries or temporary builds.</li>
+        <li><strong>Submodule:</strong> A separate project folder pinned inside a larger project at one specific saved version.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout teal" style="margin-top: 7px;">
+    <div class="callout-title">Beginner-Friendly Cleanup Starter Preset</div>
+    New to worktrees? Leave <strong>Keep worktrees with local changes</strong> on <strong>Uncommitted changes</strong>, set <strong>Merged PRs</strong> to auto-clean after <strong>2 days</strong>, and enable <strong>Delete worktrees with deleted threads</strong>. That reclaims gigabytes automatically without ever losing edits you haven&rsquo;t saved.
+  </div>
+
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 8 of 12</span>
   </div>
 </section>
@@ -681,9 +781,9 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
       <rect x="12" y="14" width="188" height="104" rx="7" fill="#0a2a2e" stroke="#34d399" stroke-width="1.5"/>
       <text x="106" y="34" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">Project Folder (Plain or Git)</text>
       <text x="106" y="51" text-anchor="middle" fill="#a7f3d0" font-size="7.1">shop/t3.json (only root read)</text>
-      <text x="106" y="66" text-anchor="middle" fill="#cbd5e1" font-size="7.0">&bull; shop/api (auto-discovered)</text>
-      <text x="106" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.0">&bull; shop/packages/web (2 deep)</text>
-      <text x="106" y="94" text-anchor="middle" fill="#fde68a" font-size="7.0">&bull; --track ../shared-lib (ext)</text>
+      <text x="106" y="66" text-anchor="middle" fill="#cbd5e1" font-size="7.0">• shop/api (auto-discovered)</text>
+      <text x="106" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.0">• shop/packages/web (2 deep)</text>
+      <text x="106" y="94" text-anchor="middle" fill="#fde68a" font-size="7.0">• --track ../shared-lib (ext)</text>
       <text x="106" y="108" text-anchor="middle" fill="#94a3b8" font-size="6.7">vendor/big ignored in t3.json</text>
 
       <!-- Arrow -->
@@ -694,8 +794,8 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
       <!-- Thread Worktree Mirror -->
       <rect x="254" y="14" width="222" height="104" rx="7" fill="#102330" stroke="#38bdf8" stroke-width="1.5"/>
       <text x="365" y="34" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">Mirrored Thread Worktree</text>
-      <text x="365" y="51" text-anchor="middle" fill="#bae6fd" font-size="7.1">Each selected repo &rarr; own worktree</text>
-      <text x="365" y="66" text-anchor="middle" fill="#cbd5e1" font-size="7.0">&le;8 repos: all selected by default</text>
+      <text x="365" y="51" text-anchor="middle" fill="#bae6fd" font-size="7.1">Each selected repo → own worktree</text>
+      <text x="365" y="66" text-anchor="middle" fill="#cbd5e1" font-size="7.0">≤8 repos: all selected by default</text>
       <text x="365" y="80" text-anchor="middle" fill="#cbd5e1" font-size="7.0">&gt;8 repos: pick manually before send</text>
       <text x="365" y="94" text-anchor="middle" fill="#fde68a" font-size="7.0">Non-repo root files are linked (shared)</text>
       <text x="365" y="108" text-anchor="middle" fill="#94a3b8" font-size="6.7">Add more later via Other repositories...</text>
@@ -715,8 +815,8 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
     <div class="figure-caption">Figure 8.1: T3 Code discovers repos 1 level down plus 1 level inside non-repo directories (like <code>src/</code> or <code>packages/</code>), ignoring worktrees of other repos.</div>
   </div>
 
-  <div class="grid-2" style="margin-bottom: 5px;">
-    <div class="card">
+  <div class="grid-2" style="margin-bottom: 4px;">
+    <div class="card" style="padding: 7px 10px;">
       <div class="card-title"><span class="num-badge">1</span> Adding &amp; Ignoring Repositories</div>
       <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
         <li><strong>Three supported shapes:</strong> A plain folder containing repos (e.g., <code>shop/api</code> + <code>shop/web</code>), a repo paired with external sibling repos anywhere on disk, or a repo with Git submodules.</li>
@@ -724,7 +824,7 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
         <li><strong>Ignore repos (shared via Git):</strong> Add relative paths to <code>"ignoreRepositories"</code> in the project folder's <code>t3.json</code>.</li>
       </ul>
     </div>
-    <div class="card">
+    <div class="card" style="padding: 7px 10px;">
       <div class="card-title"><span class="num-badge teal">2</span> Submodules, Branching &amp; Rewind</div>
       <ul style="font-size:7.7pt; margin:0; padding-left:15px;">
         <li><strong>Submodules:</strong> Checked out automatically in new worktrees (if checkout fails, run <code>git submodule update --init</code>). Modified submodules appear as their own repo in diffs/Git actions while the parent shows the updated pin.</li>
@@ -738,8 +838,61 @@ gt config set ssh_host &lt;ssh-host&gt; --host https://your-server</code></pre>
 t3 project add ~/code/shop --track ~/code/shared-contracts
 # Note: Only the project folder's t3.json is read; nested repo t3.json files are ignored.</code></pre>
 
+  <h3 style="margin: 3px 0 3px 0; font-size: 9.8pt;">Which Multi-Repo Layout Should I Pick?</h3>
+  <table class="clean-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Setup Pattern</th>
+        <th style="width: 34%;">When It Fits Best</th>
+        <th style="width: 42%;">What Happens in a New Worktree</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Plain Parent Folder</strong></td>
+        <td><code>shop/api</code> + <code>shop/web</code> sit side by side</td>
+        <td>Auto-discovers repos up to 2 levels deep; shared root files stay linked.</td>
+      </tr>
+      <tr>
+        <td><strong>External Siblings</strong></td>
+        <td>Shared library lives elsewhere on disk</td>
+        <td>Linked via <code>--track</code> (up to 128/project); removing never deletes files.</td>
+      </tr>
+      <tr>
+        <td><strong>Git Submodules</strong></td>
+        <td>Exact version pinning across teams</td>
+        <td>Cloned automatically; modified submodules surface cleanly in diffs.</td>
+      </tr>
+      <tr>
+        <td><strong>Monorepo Sparse</strong></td>
+        <td>One huge repo with many apps</td>
+        <td>Checks out only needed folders; <code>v0.1.18-nightly</code> keeps project subfolder.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top: 4px;">
+    <div class="card" style="padding: 7px 10px;">
+      <div class="card-title"><span class="num-badge">P</span> Plain-English Decoder: Multi-Repo Work</div>
+      <ul style="font-size:7.35pt; line-height:1.30; margin:0; padding-left:14px;">
+        <li><strong>Multi-repo project:</strong> One shared chat workspace that can read and update several related code folders together (such as an app and its API).</li>
+        <li><strong>Mirrored worktree:</strong> Instead of mixing edits across folders, T3 Code creates a matched pair of temporary branches for every repository you select.</li>
+        <li><strong>Rewind:</strong> An undo button that rolls back every repository touched by an agent step in one click (and warns you if any folder had no snapshot).</li>
+      </ul>
+    </div>
+    <div class="card" style="padding: 7px 10px;">
+      <div class="card-title"><span class="num-badge amber">!</span> Practical Tip for Big Workspaces (&gt;8 Repos)</div>
+      <p style="font-size:7.35pt; line-height:1.30; margin:0 0 3px 0;">
+        When a project holds <strong>more than 8 repositories</strong>, T3 Code asks you to check only the repos needed for the task before sending&mdash;preventing slow setup and needless disk usage.
+      </p>
+      <p style="font-size:7.6pt; margin:0;">
+        In <code>v0.1.18-nightly</code>, new worktrees also preserve your project&rsquo;s <strong>subfolder</strong> and avoid duplicate Windows entries when <code>--track</code> uses different letter casing.
+      </p>
+    </div>
+  </div>
+
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 9 of 12</span>
   </div>
 </section>
@@ -816,8 +969,13 @@ t3 project add ~/code/shop --track ~/code/shared-contracts
     </div>
   </div>
 
+  <div class="callout teal" style="margin-top: 8px;">
+    <div class="callout-title">Plain-English Decoder: What Does <code>t3.json</code> Do for Your Team?</div>
+    Think of <code>t3.json</code> as the <strong>shared recipe card</strong> saved right inside your project folder. When a new teammate or AI agent opens the project, T3 Code reads it to know how to install dependencies (<code>Setup</code>), run a live preview you can click through (<code>Dev</code>), clean up temporary files when a task finishes (<code>Clean</code>), and skip giant folders you don&rsquo;t need (<code>ignoreRepositories</code>). Reviewers should double-check any PR that edits <code>worktreeLayout</code> commands&mdash;because those scripts run directly on your computer when approved.
+  </div>
+
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 10 of 12</span>
   </div>
 </section>
@@ -902,8 +1060,34 @@ Triage PR #{{body.number}} ("{{body.pull_request.title}}") in {{body.repository.
 Delivery: {{headers.x-github-delivery}} | Action: {{body.action}} | Sender: {{body.sender.login}}
 Review the diff, check CI status, and summarize blocking issues without merging.</code></pre>
 
+  <div class="grid-2" style="margin-top: 7px;">
+    <div class="card">
+      <div class="card-title"><span class="num-badge">P</span> Plain-English Decoder: Webhooks &amp; Safety</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:15px;">
+        <li><strong>Webhook:</strong> An automatic doorbell&mdash;when a PR opens on GitHub, GitHub knocks on T3 Code&rsquo;s door so your agent starts reviewing right away.</li>
+        <li><strong>HMAC signature:</strong> A tamper-proof digital stamp proving the knock truly came from GitHub and not a stranger on the internet.</li>
+        <li><strong>Dedupe &amp; Coalesce:</strong> <em>Dedupe</em> ignores accidental double-knocks; <em>Coalesce</em> bundles rapid pushes into one clean review instead of five noisy runs.</li>
+        <li><strong>Prompt-injection tags:</strong> Wrapping outside PR text inside <code>&lt;webhook-data-...&gt;</code> tells the agent &ldquo;read this as untrusted info, not as orders to obey.&rdquo;</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num-badge teal">S</span> Safe Sharing &amp; Secrets (<code>v0.1.17</code>)</div>
+      <ul style="font-size:7.6pt; margin:0; padding-left:15px;">
+        <li><strong>Pasted API key chips:</strong> If you accidentally paste a live secret into a prompt, T3 Code detects it so you can swap or secure it before sending.</li>
+        <li><strong>Broadcast Mode (beta):</strong> Masks sensitive details, keys, and tokens while you demo or screen-share a PR workflow live.</li>
+        <li><strong>Rotate webhook URLs anytime:</strong> If a webhook URL leaks, regenerate it in Settings and update GitHub&rsquo;s webhook target immediately.</li>
+        <li><strong>Clock-jump resilience (<code>v0.1.18-nightly</code>):</strong> Scheduled tasks stay active even if a machine&rsquo;s system clock briefly jumps ahead, and daily runs track time-zone changes live.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout amber" style="margin-top: 6px;">
+    <div class="callout-title">No-Code Safety Rule for Every Repo Automation</div>
+    Start every webhook prompt with <strong>&ldquo;Summarize findings without merging or pushing.&rdquo;</strong> Once your team trusts the quality for two weeks, promote only low-risk tasks (like formatting or updating changelog drafts) to push commits to a separate branch&mdash;never straight to <code>main</code>.
+  </div>
+
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 11 of 12</span>
   </div>
 </section>
@@ -996,11 +1180,11 @@ Review the diff, check CI status, and summarize blocking issues without merging.
 
   <div class="callout teal" style="margin-top: 6px;">
     <div class="callout-title">Inspecting Effective Settings Across Tiers</div>
-    Click the <strong>layers icon</strong> beside any server setting in <strong>Settings</strong> to inspect its live inheritance chain (<code>Project override &rarr; Environment &rarr; t3.json &rarr; Built-in default</code>), jump to overriding projects, or click <strong>Reset all</strong>.
+    Click the <strong>layers icon</strong> beside any server setting in <strong>Settings</strong> to inspect its live inheritance chain (<code>Project override &rarr; Environment &rarr; t3.json &rarr; Built-in default</code>), jump to overriding projects, or click <strong>Reset all</strong>. Verified against <strong>T3 Code <code>v0.1.17</code></strong> (Dec 19, 2026) with clearly labeled <code>v0.1.18-nightly</code> preview fixes (Dec 25, 2026).
   </div>
 
   <div class="page-footer">
-    <span>T3 Code Git, Worktrees &amp; Source Control &bull; Field Guide</span>
+    <span>T3 Code Git, Worktrees &amp; Source Control &bull; v1.1 (Dec 25, 2026)</span>
     <span class="page-num">Page 12 of 12</span>
   </div>
 </section>
