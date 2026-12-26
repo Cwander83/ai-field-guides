@@ -13,11 +13,11 @@
     <div class="brand-pill">AI AGENT ENGINEERING &amp; ARCHITECTURE &bull; FIELD GUIDE</div>
     <h1>Building Production <span>MCP Servers</span></h1>
     <p class="cover-sub">
-      The complete 12-page visual handbook to designing, validating, securing, and evaluating Model Context Protocol servers using TypeScript SDK v2 and Python FastMCP.
+      The complete 12-page visual handbook to designing, validating, securing, and evaluating Model Context Protocol servers on the <code>2026-07-28</code> spec using TypeScript SDK v2.6 and Python SDK v2.4 (<code>MCPServer</code>).
     </p>
     <div class="cover-badges">
       <span class="cover-badge">TypeScript SDK v2</span>
-      <span class="cover-badge">Python FastMCP</span>
+      <span class="cover-badge">Python SDK v2.4 (MCPServer)</span>
       <span class="cover-badge">Streamable HTTP &amp; stdio</span>
       <span class="cover-badge">Zod v4 &amp; outputSchema</span>
       <span class="cover-badge">OAuth 2.1 &amp; Tool Hints</span>
@@ -31,8 +31,8 @@
 
   <div class="cover-bottom">
     <div class="cover-stat">
-      <div class="cover-stat-title">SDK v2 &amp; FastMCP</div>
-      <div class="cover-stat-desc">Build schema-strict tools in TypeScript <code>@modelcontextprotocol/server</code> v2 or Python <code>FastMCP</code> with Pydantic v2 validation.</div>
+      <div class="cover-stat-title">SDK v2 &amp; MCPServer</div>
+      <div class="cover-stat-desc">Build schema-strict tools in TypeScript <code>@modelcontextprotocol/server</code> v2.6 or Python <code>mcp</code> v2.4 (<code>MCPServer</code>, Python 3.11+) with Pydantic v2.</div>
     </div>
     <div class="cover-stat">
       <div class="cover-stat-title">Stateless Factories</div>
@@ -60,7 +60,7 @@
   <h3>Quick Navigation</h3>
   <div class="toc-list">
     <div class="toc-item"><span><strong>1. Agent-Centric Design &amp; Primitives</strong></span><span class="toc-pg">p. 2</span></div>
-    <div class="toc-item"><span><strong>7. Python FastMCP &amp; Pydantic v2</strong></span><span class="toc-pg">p. 7</span></div>
+    <div class="toc-item"><span><strong>7. Python MCPServer &amp; Pydantic v2</strong></span><span class="toc-pg">p. 7</span></div>
     <div class="toc-item"><span><strong>2. SDK v2 Setup &amp; Transport Matrix</strong></span><span class="toc-pg">p. 3</span></div>
     <div class="toc-item"><span><strong>8. Errors, OAuth 2.1 &amp; Security</strong></span><span class="toc-pg">p. 8</span></div>
     <div class="toc-item"><span><strong>3. MCP Inspector &amp; Trace UI Tour</strong></span><span class="toc-pg">p. 4</span></div>
@@ -112,7 +112,7 @@
       <text x="265" y="75" text-anchor="middle" fill="#cbd5e1" font-size="7.1">POST /mcp + AuthInfo</text>
       <rect x="205" y="90" width="120" height="32" rx="5" fill="#061724" stroke="#38bdf8"/>
       <text x="265" y="104" text-anchor="middle" fill="#7dd3fc" font-size="8.2" font-weight="700">stdio Subprocess</text>
-      <text x="265" y="116" text-anchor="middle" fill="#cbd5e1" font-size="7.1">stdin/stdout &bull; stderr logs</text>
+      <text x="265" y="116" text-anchor="middle" fill="#cbd5e1" font-size="7.1">stdin/stdout &#8226; stderr logs</text>
 
       <!-- Arrow 2 -->
       <path d="M335 75 L379 75" stroke="#818cf8" stroke-width="2"/>
@@ -166,12 +166,12 @@
 <section class="page">
   <div class="page-header">
     <span class="section-tag">02 &bull; SDK Setup &amp; Transports</span>
-    <span>TypeScript SDK v2, Python FastMCP &amp; Transport Selection</span>
+    <span>TypeScript SDK v2, Python MCPServer &amp; Transport Selection</span>
   </div>
 
   <h2 class="page-title">SDK v2 Setup, v1-to-v2 Migration &amp; Transports</h2>
   <p class="page-lead">
-    Always start new TypeScript servers on <strong>SDK v2</strong> (<code>@modelcontextprotocol/server</code>) with <code>zod ^4.2.0</code> and Node <code>&gt;=20.3</code>, or build in Python with <strong>FastMCP</strong> and Pydantic v2. Never mix v1 and v2 imports inside one repository.
+    Start new TypeScript servers on <strong>SDK v2.6.0</strong> (<code>@modelcontextprotocol/server</code>, Dec 17, 2026; Swift SDK reached Tier 1 Nov 24) with <code>zod ^4.2.0</code>, or Python <strong><code>mcp</code> v2.4.1</strong> (Dec 20, 2026, Python 3.11+, <code>MCPServer</code> replaces v1 <code>FastMCP</code>). Never mix v1 and v2 imports.
   </p>
 
   <div class="grid-2" style="margin-bottom:6px;">
@@ -194,15 +194,15 @@ npm install -D @modelcontextprotocol/client typescript tsx
     </div>
 
     <div>
-      <h3>Python FastMCP + Pydantic v2 Stack</h3>
-      <pre class="code-block"><code><span class="tok-cmt"># Python 3.10+ with official mcp SDK &amp; httpx</span>
-pip install mcp pydantic httpx
+      <h3>Python MCPServer + Pydantic v2 Stack</h3>
+      <pre class="code-block"><code><span class="tok-cmt"># Python 3.11+ (v2.4.1; pin mcp&lt;2 for legacy FastMCP)</span>
+pip install "mcp[cli]&gt;=2.4.1" pydantic httpx
 
-<span class="tok-kw">from</span> mcp.server.fastmcp <span class="tok-kw">import</span> FastMCP, Context
+<span class="tok-kw">from</span> mcp.server.mcpserver <span class="tok-kw">import</span> MCPServer, Context
 <span class="tok-kw">from</span> pydantic <span class="tok-kw">import</span> BaseModel, Field, ConfigDict, field_validator
 <span class="tok-kw">import</span> httpx
 
-mcp = FastMCP(<span class="tok-str">"github_mcp"</span>) <span class="tok-cmt"># {service}_mcp convention</span></code></pre>
+mcp = MCPServer(<span class="tok-str">"github_mcp"</span>) <span class="tok-cmt"># {service}_mcp convention</span></code></pre>
       <div class="card" style="padding:8px 10px; margin-top:4px;">
         <div class="card-title"><span class="num-badge">!</span> Naming &amp; Schema Discipline</div>
         <ul style="font-size:8.0pt; margin:0;">
@@ -220,7 +220,7 @@ mcp = FastMCP(<span class="tok-str">"github_mcp"</span>) <span class="tok-cmt">#
       <tr>
         <th style="width:18%;">Transport Mode</th>
         <th style="width:24%;">Best Use Case</th>
-        <th style="width:29%;">SDK v2 / FastMCP Wiring</th>
+        <th style="width:29%;">SDK v2 / MCPServer Wiring</th>
         <th style="width:29%;">Operational Tradeoffs</th>
       </tr>
     </thead>
@@ -228,14 +228,14 @@ mcp = FastMCP(<span class="tok-str">"github_mcp"</span>) <span class="tok-cmt">#
       <tr>
         <td><strong><code>stdio</code></strong><br/><span class="badge-pill badge-teal">Local Default</span></td>
         <td>CLI tools, desktop apps, and local IDEs spawning the server as a child process.</td>
-        <td><code>serveStdio(createServer)</code> in TS v2; <code>mcp.run()</code> in FastMCP.</td>
+        <td><code>serveStdio(createServer)</code> in TS v2.6; <code>mcp.run()</code> in Python v2.4 (<code>MCPServer</code>).</td>
         <td>Zero network config; single client per process. <strong>Never write to stdout</strong>—log strictly to <code>console.error</code> / <code>stderr</code>.</td>
       </tr>
       <tr>
         <td><strong>Stateless Streamable HTTP</strong><br/><span class="badge-pill badge-indigo">Remote Recommended</span></td>
         <td>Cloud APIs, multi-user deployments, containers, serverless, and load-balanced pods.</td>
-        <td><code>createMcpHandler(createServer)</code> + <code>createMcpExpressApp()</code>; FastMCP <code>4.2.5+</code> (<code>subscriptions/listen</code>).</td>
-        <td>Zero session affinity required; scales horizontally; supports <code>2026-07-28</code> spec &amp; <strong>Skills over MCP</strong> (Nov 2026).</td>
+        <td><code>createMcpHandler(createServer)</code> + <code>createMcpExpressApp()</code>; Python <code>mcp 2.4.1</code> (<code>pydantic_core.from_json</code>).</td>
+        <td>Zero session affinity; supports <code>2026-07-28</code> spec, <strong>Skills</strong> (<code>extensions: [skills]</code> / <code>mcp[skills]</code>), experimental Events (<code>SEP-3415</code>) &amp; Tasks.</td>
       </tr>
       <tr>
         <td><strong>Stateful HTTP Sessions</strong></td>
@@ -548,13 +548,13 @@ server.<span class="tok-fn">registerTool</span>(<span class="tok-str">"example_s
 <!-- ==================== PAGE 7: PYTHON FASTMCP & PYDANTIC V2 ==================== -->
 <section class="page">
   <div class="page-header">
-    <span class="section-tag">06 &bull; Python FastMCP</span>
+    <span class="section-tag">06 &bull; Python MCPServer</span>
     <span>Pydantic v2 Validation, Async httpx &amp; Resources</span>
   </div>
 
-  <h2 class="page-title">Python <code>FastMCP</code> &amp; Pydantic v2 Production Patterns</h2>
+  <h2 class="page-title">Python <code>MCPServer</code> &amp; Pydantic v2 Production Patterns</h2>
   <p class="page-lead">
-    In Python, <code>mcp.server.fastmcp</code> turns typed Pydantic v2 models and docstrings directly into JSON Schemas. Pair strict <code>ConfigDict</code> settings with a shared <code>httpx.AsyncClient</code> and async lifespan hooks.
+    In Python SDK v2.4.1, <code>MCPServer</code> (<code>mcp.server.mcpserver</code>, replacing legacy v1 <code>FastMCP</code>; requires Python 3.11+) turns Pydantic v2 models into JSON Schemas. Pair <code>ConfigDict</code> with a shared <code>httpx.AsyncClient</code>, typed middleware, and async lifespans.
   </p>
 
   <div class="grid-2" style="margin-bottom:6px;">
@@ -580,7 +580,7 @@ server.<span class="tok-fn">registerTool</span>(<span class="tok-str">"example_s
 
     <div>
       <h3><code>@mcp.tool</code> &amp; Shared <code>httpx.AsyncClient</code></h3>
-      <pre class="code-block"><code>mcp = <span class="tok-fn">FastMCP</span>(<span class="tok-str">"example_mcp"</span>)
+      <pre class="code-block"><code>mcp = <span class="tok-fn">MCPServer</span>(<span class="tok-str">"example_mcp"</span>)
 _http = httpx.<span class="tok-fn">AsyncClient</span>(base_url=API_BASE_URL, timeout=<span class="tok-num">30.0</span>)
 
 @mcp.<span class="tok-fn">tool</span>(name=<span class="tok-str">"example_search_users"</span>, annotations={
@@ -603,14 +603,14 @@ _http = httpx.<span class="tok-fn">AsyncClient</span>(base_url=API_BASE_URL, tim
     <div>
       <h3>Resources, Prompts &amp; Lifespan State</h3>
       <pre class="code-block"><code>@<span class="tok-fn">asynccontextmanager</span>
-<span class="tok-kw">async def</span> <span class="tok-fn">app_lifespan</span>(server: FastMCP):
+<span class="tok-kw">async def</span> <span class="tok-fn">app_lifespan</span>(server: MCPServer):
     pool = <span class="tok-kw">await</span> <span class="tok-fn">create_db_pool</span>()
     <span class="tok-kw">try</span>:
         <span class="tok-kw">yield</span> {<span class="tok-str">"db"</span>: pool}
     <span class="tok-kw">finally</span>:
         <span class="tok-kw">await</span> pool.<span class="tok-fn">close</span>()
 
-<span class="tok-cmt"># Wire via FastMCP(..., lifespan=app_lifespan)</span>
+<span class="tok-cmt"># Wire via MCPServer(..., lifespan=app_lifespan)</span>
 
 @mcp.<span class="tok-fn">resource</span>(<span class="tok-str">"config://settings/{key}"</span>)
 <span class="tok-kw">async def</span> <span class="tok-fn">get_setting</span>(key: str) -&gt; str:
@@ -629,7 +629,7 @@ _http = httpx.<span class="tok-fn">AsyncClient</span>(base_url=API_BASE_URL, tim
           <li><strong>Use Pydantic v2 idioms:</strong> Use <code>model_config = ConfigDict(...)</code>, <code>@field_validator</code> with <code>@classmethod</code>, and <code>model_dump()</code> (never deprecated v1 <code>Config</code> or <code>.dict()</code>).</li>
           <li><strong>Markdown vs. JSON formatting:</strong> Format Markdown with human-readable UTC timestamps and <code>Name (ID)</code> headers; strip bulky avatar arrays.</li>
           <li><strong>Context superpowers:</strong> Inject <code>ctx: Context</code> for <code>ctx.report_progress()</code>, <code>ctx.info()</code>, <code>ctx.elicit()</code>, and <code>ctx.request_context.lifespan_context</code>.</li>
-          <li><strong>Dual run modes:</strong> Default to <code>mcp.run()</code> for local <code>stdio</code>, or configure <code>FastMCP(..., port=8000)</code> and call <code>mcp.run(transport="streamable-http")</code>.</li>
+          <li><strong>Dual run modes:</strong> Default to <code>mcp.run()</code> for local <code>stdio</code>, or configure <code>MCPServer(..., port=8000)</code> and call <code>mcp.run(transport="streamable-http")</code>.</li>
         </ul>
       </div>
     </div>
@@ -715,14 +715,14 @@ app.<span class="tok-fn">all</span>(<span class="tok-str">"/mcp"</span>, auth, (
 
   <h2 class="page-title">5 Real-World Copy-Paste MCP Recipes</h2>
   <p class="page-lead">
-    Drop these five production primitives directly into your TypeScript v2 or Python FastMCP server to eliminate common protocol bugs, context overflows, and silent startup failures.
+    Drop these five production primitives directly into your TypeScript v2.6 or Python MCPServer server to eliminate common protocol bugs, context overflows, and silent startup failures.
   </p>
 
   <table class="clean-table" style="font-size:7.65pt;">
     <thead>
       <tr>
         <th style="width:21%;">Pattern &amp; Goal</th>
-        <th style="width:54%;">Copy-Paste TypeScript v2 / FastMCP Snippet</th>
+        <th style="width:54%;">Copy-Paste TypeScript v2 / MCPServer Snippet</th>
         <th style="width:25%;">Production Guarantee</th>
       </tr>
     </thead>
@@ -982,6 +982,23 @@ python scripts/evaluation.py -t http -u https://mcp.acme.dev/mcp \
   <div class="callout indigo" style="margin-top:4px; padding:7px 11px;">
     <div class="callout-title">Mine the Eval Report for Tool-Design Bugs</div>
     When accuracy dips or tool-call counts spike, read the agent's per-task feedback in <code>eval_report.md</code>: missing pagination hints, vague parameter descriptions, or oversized responses almost always explain why an agent stalled.
+  </div>
+
+  <div class="grid-2" style="gap:9px; margin-top:7px;">
+    <div class="card" style="padding:8px 10px; border-top:3px solid #0d9488;">
+      <div class="card-title" style="font-size:8.6pt;">In Plain English: What the 4-Stage Gate Checks</div>
+      <p style="font-size:7.8pt; margin:0; line-height:1.4;">
+        <strong>Stage 1</strong> checks spelling and types before running. <strong>Stage 2</strong> sends one quick test ping to make sure the tool starts and catches bad inputs. <strong>Stage 3</strong> gives you a click-through control panel to inspect results visually. <strong>Stage 4</strong> quizzes a real AI with 10 realistic questions to confirm your instructions actually make sense.
+      </p>
+    </div>
+    <div class="card" style="padding:8px 10px; border-top:3px solid #4f46e5;">
+      <div class="card-title" style="font-size:8.6pt;">Dec 2026 MCP SDK Snapshot (<code>2026-07-28</code> Spec)</div>
+      <ul style="font-size:7.65pt; margin:0; padding-left:15px; line-height:1.38;">
+        <li><strong>TypeScript <code>v2.6.0</code></strong> (Dec 17): experimental Events (<code>SEP-3415</code>), Tasks, Skills via <code>extensions: [skills]</code>; v1.x maintenance line at <code>1.32.3</code>.</li>
+        <li><strong>Python <code>v2.4.1</code></strong> (Dec 20): Python 3.11+ required, <code>MCPServer</code>, <code>pydantic_core.from_json()</code>, <code>mcp.client.oauth</code>, Skills (<code>mcp[skills]</code>); v1.x at <code>1.30.0</code>.</li>
+        <li><strong>Swift SDK</strong> became an official Tier 1 SDK on Nov 24, 2026.</li>
+      </ul>
+    </div>
   </div>
 
   <div class="page-footer">
