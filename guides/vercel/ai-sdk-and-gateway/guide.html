@@ -104,7 +104,7 @@
       <text x="266" y="61" text-anchor="middle" fill="#99f6e4" font-size="6.8">No runtime = 'edge' needed (300s default)</text>
       <rect x="190" y="70" width="152" height="40" rx="5" fill="#06101c" stroke="#0d9488" stroke-width="1"/>
       <text x="266" y="85" text-anchor="middle" fill="#ffffff" font-size="7.8" font-weight="700">ToolLoopAgent / streamText</text>
-      <text x="266" y="98" text-anchor="middle" fill="#99f6e4" font-size="6.7">stopWhen: isStepCount(N) &bull; Output.object</text>
+      <text x="266" y="98" text-anchor="middle" fill="#99f6e4" font-size="6.7">stopWhen: isStepCount(N) &#8226; Output.object</text>
       <rect x="190" y="116" width="152" height="40" rx="5" fill="#06101c" stroke="#0d9488" stroke-width="1"/>
       <text x="266" y="131" text-anchor="middle" fill="#e0f2fe" font-size="7.3" font-weight="700">createUIMessageStreamResponse</text>
       <text x="266" y="144" text-anchor="middle" fill="#94a3b8" font-size="6.7">convertToModelMessages(messages)</text>
@@ -122,9 +122,9 @@
       <text x="465" y="84" text-anchor="middle" fill="#cbd5e1" font-size="6.6">or AI_GATEWAY_API_KEY / BYOK</text>
       <rect x="394" y="96" width="142" height="60" rx="5" fill="#06101c" stroke="#0284c7" stroke-width="1"/>
       <text x="465" y="111" text-anchor="middle" fill="#e0f2fe" font-size="7.2" font-weight="700">Policy &amp; Failover Engine</text>
-      <text x="465" y="124" text-anchor="middle" fill="#7dd3fc" font-size="6.6">&bull; Health-aware auto failover</text>
-      <text x="465" y="136" text-anchor="middle" fill="#7dd3fc" font-size="6.6">&bull; Virtual Models (vmc/&lt;slug&gt;)</text>
-      <text x="465" y="148" text-anchor="middle" fill="#7dd3fc" font-size="6.6">&bull; Budgets, ZDR &amp; Logs</text>
+      <text x="465" y="124" text-anchor="middle" fill="#7dd3fc" font-size="6.6">&#8226; Health-aware auto failover</text>
+      <text x="465" y="136" text-anchor="middle" fill="#7dd3fc" font-size="6.6">&#8226; Virtual Models (vmc/&lt;slug&gt;)</text>
+      <text x="465" y="148" text-anchor="middle" fill="#7dd3fc" font-size="6.6">&#8226; Budgets, ZDR &amp; Logs</text>
 
       <!-- Branching Arrows 3 -> 4 -->
       <path d="M548 56 L574 44" stroke="#38bdf8" stroke-width="1.7" fill="none"/>
@@ -149,7 +149,7 @@
 
       <!-- Bottom Summary Strip -->
       <rect x="8" y="174" width="694" height="18" rx="4" fill="#040b14" stroke="#0369a1" stroke-width="0.9"/>
-      <text x="355" y="186" text-anchor="middle" fill="#7dd3fc" font-size="7.1" font-weight="600">Client sends UIMessage[] &rarr; Node 24 Fluid Compute runs ToolLoopAgent &rarr; AI Gateway authenticates via OIDC &amp; fails over across hosts</text>
+      <text x="355" y="186" text-anchor="middle" fill="#7dd3fc" font-size="7.1" font-weight="600">Client sends UIMessage[] &#8594; Node 24 Fluid Compute runs ToolLoopAgent &#8594; AI Gateway authenticates via OIDC &amp; fails over across hosts</text>
     </svg>
   </div>
 
@@ -248,7 +248,7 @@ ls node_modules/ai/docs/</code></pre>
 
   <div class="callout amber" style="margin:2px 0 0 0;">
     <div class="callout-title">Live Catalog, Decision Models &amp; Release Cadence (Dec 2026)</div>
-    AI Gateway routes <strong>400+ models at 0% markup</strong> (including 15 low-cost <strong>Decision models</strong> at ~1/70th LLM cost). Run <code>curl -fsSL https://ai-gateway.vercel.sh/v1/models | jq -r '.data[].id'</code> for live slugs. Note Vercel&rsquo;s fixed schedule: monthly minors, annual June major, and <strong>AI SDK 5 support ends Jan 8, 2027</strong>.
+    Latest stable: <strong><code>ai@7.1.20</code></strong> (Dec 23, 2026: shared tool part schemas, secure JSON parsing, TS 7.1 types; <code>@ai-sdk/gateway@4.0.180</code>). AI Gateway routes 400+ models at 0% markup. Fixed cadence: monthly minors (skips Jan; next Feb 1), June major. <strong>AI SDK 5</strong> ends npm support <strong>Dec 31, 2026</strong> (AI Gateway cutoff <strong>Jan 8, 2027</strong>); <strong>AI SDK 6</strong> ends <strong>June 1, 2027</strong>.
   </div>
 
   <div class="page-footer"><span>Vercel AI SDK 7 &amp; AI Gateway &bull; Complete How-To Guide</span><span class="page-num">Page 3 of 12</span></div>
@@ -353,6 +353,21 @@ ls node_modules/ai/docs/</code></pre>
     </div>
     <div class="card-sky" style="padding:6px 9px; grid-column: span 2;">
       <strong><span class="callout-pin">7</span> Prompt Cache Hit Ratio:</strong> Tracks cached prefix reads from <code>caching: 'auto'</code> (for Anthropic/MiniMax explicit markers) and implicit caching on OpenAI/Google so multi-turn agent loops stay fast and inexpensive.
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:9px; margin-top:8px;">
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #0284c7;">
+      <div class="card-title" style="font-size:8.5pt;">In Plain English: Spot Problems in 5 Seconds</div>
+      <p style="font-size:7.75pt; margin:0; line-height:1.42;">
+        <strong>Pin 2</strong> proves your app automatically switched to a backup AI when the first provider got busy&mdash;zero error screen for your customer. <strong>Pin 6</strong> shows the exact penny cost of each reply, and <strong>Pin 7</strong> tells you whether repeated instructions were reused from cache instead of billed twice.
+      </p>
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #0d9488;">
+      <div class="card-title" style="font-size:8.5pt;">Fastest Upgrade Path (v6 &rarr; v7.1.20)</div>
+      <p style="font-size:7.75pt; margin:0; line-height:1.42;">
+        Run <code>npx @ai-sdk/codemod v7</code> or install the official migration skill: <code>npx skills add vercel/ai --skill migrate-ai-sdk-v6-to-v7</code>. Pin exact versions if calling experimental APIs like <code>experimental_decide</code> (choice, score, boolean &amp; box questions).
+      </p>
     </div>
   </div>
 
@@ -893,9 +908,9 @@ curl -fsSL "https://ai-gateway.vercel.sh/v1/credits" -H "Authorization: Bearer $
       <text x="85" y="54" text-anchor="middle" fill="#ffffff" font-size="9.6" font-weight="800">AI SDK 7 &amp; Gateway</text>
       <text x="85" y="68" text-anchor="middle" fill="#bae6fd" font-size="7.1">Node 24 Fluid Compute</text>
       <line x1="22" y1="77" x2="148" y2="77" stroke="#0369a1" stroke-width="1"/>
-      <text x="20" y="93" fill="#e0f2fe" font-size="7.2">&bull; ToolLoopAgent &amp; tools</text>
-      <text x="20" y="107" fill="#e0f2fe" font-size="7.2">&bull; Output.object() schemas</text>
-      <text x="20" y="121" fill="#e0f2fe" font-size="7.2">&bull; OIDC + vmc/&lt;slug&gt; failover</text>
+      <text x="20" y="93" fill="#e0f2fe" font-size="7.2">&#8226; ToolLoopAgent &amp; tools</text>
+      <text x="20" y="107" fill="#e0f2fe" font-size="7.2">&#8226; Output.object() schemas</text>
+      <text x="20" y="121" fill="#e0f2fe" font-size="7.2">&#8226; OIDC + vmc/&lt;slug&gt; failover</text>
       <rect x="20" y="133" width="130" height="20" rx="4" fill="#0c4a6e"/>
       <text x="85" y="146" text-anchor="middle" fill="#7dd3fc" font-size="7" font-weight="700">Streams &amp; reasons in real time</text>
 
@@ -909,9 +924,9 @@ curl -fsSL "https://ai-gateway.vercel.sh/v1/credits" -H "Authorization: Bearer $
       <text x="267" y="54" text-anchor="middle" fill="#ffffff" font-size="9.6" font-weight="800">Workflow 5</text>
       <text x="267" y="68" text-anchor="middle" fill="#99f6e4" font-size="7.1">WorkflowAgent (@ai-sdk/workflow)</text>
       <line x1="204" y1="77" x2="330" y2="77" stroke="#0f766e" stroke-width="1"/>
-      <text x="202" y="93" fill="#ecfdf5" font-size="7.2">&bull; Checkpoints model steps</text>
-      <text x="202" y="107" fill="#ecfdf5" font-size="7.2">&bull; Survives deploys &amp; crashes</text>
-      <text x="202" y="121" fill="#ecfdf5" font-size="7.2">&bull; Human-in-the-loop sleep()</text>
+      <text x="202" y="93" fill="#ecfdf5" font-size="7.2">&#8226; Checkpoints model steps</text>
+      <text x="202" y="107" fill="#ecfdf5" font-size="7.2">&#8226; Survives deploys &amp; crashes</text>
+      <text x="202" y="121" fill="#ecfdf5" font-size="7.2">&#8226; Human-in-the-loop sleep()</text>
       <rect x="202" y="133" width="130" height="20" rx="4" fill="#134e4a"/>
       <text x="267" y="146" text-anchor="middle" fill="#5eead4" font-size="7" font-weight="700">Runs hours/days reliably</text>
 
@@ -925,9 +940,9 @@ curl -fsSL "https://ai-gateway.vercel.sh/v1/credits" -H "Authorization: Bearer $
       <text x="449" y="54" text-anchor="middle" fill="#ffffff" font-size="9.6" font-weight="800">Next.js Cache</text>
       <text x="449" y="68" text-anchor="middle" fill="#c7d2fe" font-size="7.1">Cache Components + Suspense</text>
       <line x1="386" y1="77" x2="512" y2="77" stroke="#4338ca" stroke-width="1"/>
-      <text x="384" y="93" fill="#eef2ff" font-size="7.2">&bull; Instant static chat shell</text>
-      <text x="384" y="107" fill="#eef2ff" font-size="7.2">&bull; Streams message.parts live</text>
-      <text x="384" y="121" fill="#eef2ff" font-size="7.2">&bull; AI Elements UI rendering</text>
+      <text x="384" y="93" fill="#eef2ff" font-size="7.2">&#8226; Instant static chat shell</text>
+      <text x="384" y="107" fill="#eef2ff" font-size="7.2">&#8226; Streams message.parts live</text>
+      <text x="384" y="121" fill="#eef2ff" font-size="7.2">&#8226; AI Elements UI rendering</text>
       <rect x="384" y="133" width="130" height="20" rx="4" fill="#312e81"/>
       <text x="449" y="146" text-anchor="middle" fill="#c7d2fe" font-size="7" font-weight="700">Zero-wait UX on every route</text>
 
@@ -941,15 +956,15 @@ curl -fsSL "https://ai-gateway.vercel.sh/v1/credits" -H "Authorization: Bearer $
       <text x="623" y="54" text-anchor="middle" fill="#ffffff" font-size="9.6" font-weight="800">Vercel Chat SDK</text>
       <text x="623" y="68" text-anchor="middle" fill="#d8b4fe" font-size="7.1">Slack, Teams, Discord, TG</text>
       <line x1="566" y1="77" x2="680" y2="77" stroke="#6b21a8" stroke-width="1"/>
-      <text x="565" y="93" fill="#f3e8ff" font-size="7.2">&bull; Single thread &amp; bot API</text>
-      <text x="565" y="107" fill="#f3e8ff" font-size="7.2">&bull; Native cards &amp; modals</text>
-      <text x="565" y="121" fill="#f3e8ff" font-size="7.2">&bull; Streams AI SDK output</text>
+      <text x="565" y="93" fill="#f3e8ff" font-size="7.2">&#8226; Single thread &amp; bot API</text>
+      <text x="565" y="107" fill="#f3e8ff" font-size="7.2">&#8226; Native cards &amp; modals</text>
+      <text x="565" y="121" fill="#f3e8ff" font-size="7.2">&#8226; Streams AI SDK output</text>
       <rect x="565" y="133" width="116" height="20" rx="4" fill="#4c1d95"/>
       <text x="623" y="146" text-anchor="middle" fill="#e9d5ff" font-size="7" font-weight="700">Meets users in chat apps</text>
 
       <!-- Bottom Loop Banner -->
       <rect x="8" y="173" width="684" height="24" rx="6" fill="#040b14" stroke="#0369a1" stroke-width="1"/>
-      <text x="350" y="189" text-anchor="middle" fill="#7dd3fc" font-size="7.4" font-weight="600">Unified Pipeline: AI SDK 7 &amp; Gateway power inference &rarr; WorkflowAgent checkpoints long loops &rarr; Next.js &amp; Chat SDK deliver everywhere</text>
+      <text x="350" y="189" text-anchor="middle" fill="#7dd3fc" font-size="7.4" font-weight="600">Unified Pipeline: AI SDK 7 &amp; Gateway power inference &#8594; WorkflowAgent checkpoints long loops &#8594; Next.js &amp; Chat SDK deliver everywhere</text>
     </svg>
   </div>
 
@@ -968,6 +983,42 @@ curl -fsSL "https://ai-gateway.vercel.sh/v1/credits" -H "Authorization: Bearer $
   <div class="callout" style="margin:2px 0 0 0;">
     <div class="callout-title">One Agent Definition, Four Delivery Surfaces</div>
     By encapsulating instructions, Zod tool schemas, and <code>vmc/&lt;slug&gt;</code> routing inside a shared TypeScript module, the exact same intelligence serves interactive web chats, durable Workflow 5 pipelines, and Slack bots simultaneously.
+  </div>
+
+  <h3 style="margin:8px 0 4px 0; font-size:9.8pt;">In Plain English: Pick the Right Vercel Building Block</h3>
+  <table class="clean-table" style="font-size:7.55pt; margin:0 0 6px 0;">
+    <thead>
+      <tr>
+        <th style="width:24%;">Building Block</th>
+        <th style="width:30%;">Everyday Job</th>
+        <th style="width:46%;">Why Not Just Use a Basic Script?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>AI SDK 7 (<code>ai@7.1.20</code>)</strong></td>
+        <td>Live chat boxes &amp; structured data</td>
+        <td>Streams words smoothly, checks answers against strict rules, and swaps providers without rewrites.</td>
+      </tr>
+      <tr>
+        <td><strong>AI Gateway (<code>@ai-sdk/gateway</code>)</strong></td>
+        <td>Keys, backups &amp; spend caps</td>
+        <td>If Anthropic or OpenAI slows down, traffic switches to a backup host automatically with one bill.</td>
+      </tr>
+      <tr>
+        <td><strong>Workflow 5 (<code>@ai-sdk/workflow</code>)</strong></td>
+        <td>Long tasks (minutes to days)</td>
+        <td>Saves progress after every step so a deploy, timeout, or crash never loses work or repeats charges.</td>
+      </tr>
+      <tr>
+        <td><strong>Next.js Cache + Chat SDK</strong></td>
+        <td>Fast web pages &amp; Slack/Teams</td>
+        <td>Draws page frames immediately while the AI types&mdash;and reuses the same brain inside team chat apps.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="card-sky" style="padding:6px 10px; font-size:7.7pt;">
+    <strong>Upgrade Calendar Reminder:</strong> <strong>AI SDK 5</strong> stops receiving patches <strong>Dec 31, 2026</strong> (AI Gateway cutoff <strong>Jan 8, 2027</strong>). <strong>AI SDK 6</strong> (<code>6.0.353</code>) stays supported until <strong>June 1, 2027</strong>. Next scheduled minor lands <strong>Feb 1, 2027</strong> (January is skipped).
   </div>
 
   <div class="page-footer"><span>Vercel AI SDK 7 &amp; AI Gateway &bull; Complete How-To Guide</span><span class="page-num">Page 11 of 12</span></div>
