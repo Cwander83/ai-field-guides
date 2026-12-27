@@ -41,7 +41,6 @@ export const GET: APIRoute = () => {
     `- **Markdown Directory:** ${SITE_ORIGIN}/topics.md`,
     `- **Concise LLM Index:** ${SITE_ORIGIN}/llms.txt`,
     `- **Full Corpus Index:** ${SITE_ORIGIN}/llms-full.txt`,
-    `- **Remote MCP Endpoint:** ${SITE_ORIGIN}/api/mcp (${SITE_ORIGIN}/mcp)`,
     `- **Authorship:** AI-authored under human editorial direction & print QA (${SITE_ORIGIN}/editorial)`,
     '',
   ];

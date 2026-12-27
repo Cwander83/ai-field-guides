@@ -34,7 +34,6 @@ export const GET: APIRoute = () => {
     `- **Markdown Library:** ${SITE_ORIGIN}/prompts.md`,
     `- **Total Curated Recipes:** ${recipes.length} across ${categories.length} ecosystems`,
     `- **Concise LLM Index:** ${SITE_ORIGIN}/llms.txt`,
-    `- **Remote MCP Endpoint:** ${SITE_ORIGIN}/api/mcp (${SITE_ORIGIN}/mcp)`,
     `- **Authorship:** AI-authored under human editorial direction (${SITE_ORIGIN}/editorial)`,
     '',
   ];

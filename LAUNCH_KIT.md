@@ -1,6 +1,6 @@
 # Twelve Pages (`twelve-pages.com`) — Traffic, Indexing & Distribution Playbook
 
-An immediately actionable, copy-paste execution kit for turning **113 visual 12-page handbooks**, **14 topic hubs**, **15 head-to-head comparisons**, **3 interactive developer tools**, and the **Twelve Pages MCP server (`https://twelve-pages.com/api/mcp` & `twelve-pages-mcp`)** into compounding organic search, AI citation, and developer referral traffic.
+An immediately actionable, copy-paste execution kit for turning **113 visual 12-page handbooks**, **14 topic hubs**, **15 head-to-head comparisons**, **3 interactive developer tools**, and clean **`.md` / `/llms.txt` / RSS feeds** into compounding organic search, AI citation, and developer referral traffic.
 
 ---
 
@@ -30,7 +30,6 @@ Because the Astro web app lives in `site/` while handbook HTML/PDF/SVG sources l
    - `https://twelve-pages.com/robots.txt`
    - `https://twelve-pages.com/llms.txt`
    - `https://twelve-pages.com/llms-full.txt`
-   - `https://twelve-pages.com/.well-known/mcp.json`
    - `https://twelve-pages.com/rss.xml`
    - `https://twelve-pages.com/feed.json`
 4. **Inspect & Click "Request Indexing" on These Top 10 High-Fan-Out URLs First** (GSC caps manual requests at ~10–12/day; these 10 pages link directly to every guide, comparison, topic hub, and tool on the domain):
@@ -66,87 +65,7 @@ Bing's index directly powers **Bing Search, DuckDuckGo, and ChatGPT Search web g
 
 ---
 
-## 2. MCP Directory Backlink Blitz (`https://twelve-pages.com/api/mcp` & `twelve-pages-mcp`)
-
-Every MCP directory listing creates a high-authority developer backlink to `https://twelve-pages.com` **and** puts Twelve Pages directly inside Claude Code, Claude Desktop, Cursor, Windsurf, OpenCode, and Antigravity where every tool response cites canonical `https://twelve-pages.com/guides/...` links.
-
-### Pre-Flight Publish (`npm` + Official MCP Registry)
-
-> **Live Zero-Install Remote Option**: `https://twelve-pages.com/api/mcp` is already live over Streamable HTTP (with discovery manifest at `https://twelve-pages.com/.well-known/mcp.json` and docs at `https://twelve-pages.com/mcp`), so developers and directory reviewers can connect immediately with zero local `npm` install!
-
-```bash
-cd mcp
-npm install
-npm run build
-npm test
-npm publish --access public
-```
-
-### Shared Directory Metadata (Copy-Paste Block)
-
-- **Server Name**: `Twelve Pages Handbooks MCP` (`twelve-pages-mcp`)
-- **Registry Namespace**: `io.github.cwander83/twelve-pages-mcp`
-- **Homepage URL**: `https://twelve-pages.com`
-- **MCP Docs & Discovery Manifest**: `https://twelve-pages.com/mcp` · `https://twelve-pages.com/.well-known/mcp.json`
-- **Remote Streamable HTTP Endpoint (Zero-Install, Live)**: `https://twelve-pages.com/api/mcp`
-- **Repository URL**: `https://github.com/Cwander83/ai-field-guides/tree/main/mcp`
-- **License**: `MIT` (Server) / `CC-BY-4.0` (Handbooks)
-- **Claude Code One-Liner (Zero-Install HTTP — Recommended)**: `claude mcp add --transport http twelve-pages https://twelve-pages.com/api/mcp`
-- **Local `stdio` Install Command**: `npx -y twelve-pages-mcp` (`claude mcp add twelve-pages -- npx -y twelve-pages-mcp`)
-- **Short Description (<= 140 chars)**:
-  > Search and read 113+ visual 12-page AI, agent engineering, MCP, and developer workflow handbooks from twelve-pages.com inside your AI IDE.
-- **Zero-Install Remote Streamable HTTP MCP Config (Recommended)**:
-  ```json
-  {
-    "mcpServers": {
-      "twelve-pages": {
-        "type": "http",
-        "url": "https://twelve-pages.com/api/mcp"
-      }
-    }
-  }
-  ```
-- **Local `stdio` MCP JSON Config**:
-  ```json
-  {
-    "mcpServers": {
-      "twelve-pages": {
-        "command": "npx",
-        "args": ["-y", "twelve-pages-mcp"]
-      }
-    }
-  }
-  ```
-
-### Directory-by-Directory Submission Steps
-
-1. **Official MCP Registry (`registry.modelcontextprotocol.io`)**:
-   - Manifest is pre-authored at `mcp/server.json` (`io.github.cwander83/twelve-pages-mcp`) alongside the live on-domain manifest at `https://twelve-pages.com/.well-known/mcp.json`.
-   - Publish from `mcp/`:
-     ```bash
-     npx @modelcontextprotocol/publisher login github
-     npx @modelcontextprotocol/publisher publish
-     ```
-2. **`punkpeye/awesome-mcp-servers` (GitHub PR)**:
-   - Target section: **`## Knowledge & Memory`** (or **`## Developer Tools`**).
-   - Exact PR bullet line:
-     ```markdown
-     - [Cwander83/ai-field-guides (`twelve-pages-mcp`)](https://github.com/Cwander83/ai-field-guides/tree/main/mcp) 📇 ☁️ - Search and read 113+ publication-grade 12-page AI, coding agent, MCP, and developer workflow handbooks from [twelve-pages.com](https://twelve-pages.com) via zero-install Streamable HTTP (`https://twelve-pages.com/api/mcp`) or `stdio` inside Claude Code, Cursor, and Windsurf.
-     ```
-3. **Smithery.ai (`https://smithery.ai/new`)**:
-   - Connect remote Streamable HTTP URL `https://twelve-pages.com/api/mcp` (or GitHub repo `Cwander83/ai-field-guides` with base directory `mcp`), verify zero-auth startup (no API key required!), and set Homepage to `https://twelve-pages.com`.
-4. **Glama.ai (`https://glama.ai/mcp/servers`)**:
-   - Click **Add Server** → GitHub URL `https://github.com/Cwander83/ai-field-guides/tree/main/mcp`, remote HTTP endpoint `https://twelve-pages.com/api/mcp`, npm package `twelve-pages-mcp`, homepage `https://twelve-pages.com`, tags: `documentation`, `ai-agents`, `developer-tools`, `prompts`, `mcp`.
-5. **`mcp.so` (`https://mcp.so/submit`)**:
-   - Submit Name: `Twelve Pages`, URL: `https://twelve-pages.com/mcp`, Remote Endpoint: `https://twelve-pages.com/api/mcp`, GitHub: `https://github.com/Cwander83/ai-field-guides/tree/main/mcp`, Server Config JSON above, Category: `Developer Tools / Knowledge Base`.
-6. **PulseMCP (`https://www.pulsemcp.com/submit`)**:
-   - Submit remote Streamable HTTP endpoint `https://twelve-pages.com/api/mcp` + npm package `twelve-pages-mcp` + Website `https://twelve-pages.com`. Highlight that it exposes `list_handbooks`, `search_handbooks`, and `read_handbook` across 113 visual guides across 14 ecosystems with zero API keys required.
-7. **Cursor Directory (`https://cursor.directory/mcp`)**:
-   - Submit `twelve-pages` with the zero-install `https://twelve-pages.com/api/mcp` `.cursor/mcp.json` snippet above and link to `https://twelve-pages.com/guides/ai-ides/cursor-mastery-composer-rules-and-agents` + `https://twelve-pages.com/tools/agents-md-generator`.
-
----
-
-## 3. Curated `awesome-*` Pull Request Snippets
+## 2. Curated `awesome-*` Pull Request Snippets
 
 > **Maintainer Etiquette**: Submit one clean, focused PR per repository. Read each repo's `CONTRIBUTING.md` first, match alphabetical ordering if required, and mention in the PR comment that everything is free, open-source (`MIT` + `CC-BY-4.0`), zero-login, and ad-free.
 
@@ -159,7 +78,7 @@ npm publish --access public
 ### 2. `awesome-claude-code` (`hesreallyhim/awesome-claude-code`)
 
 ```markdown
-- [Twelve Pages — Claude Code Visual Handbooks & MCP](https://twelve-pages.com/topics/claude) - Free 12-page illustrated engineering guides for [Claude Code Mods](https://twelve-pages.com/guides/claude/claude-code-mods), [Autonomous `/goal` Loops](https://twelve-pages.com/guides/claude/claude-code-autonomous-loops), [Projects & Proactive Coordinator](https://twelve-pages.com/guides/claude/claude-code-projects-and-coordinator), [Channels & Remote Control](https://twelve-pages.com/guides/claude/claude-code-channels-and-remote-control), and [Claude Skills (`SKILL.md`)](https://twelve-pages.com/guides/claude/claude-skills), plus a zero-install Streamable HTTP MCP server (`claude mcp add --transport http twelve-pages https://twelve-pages.com/api/mcp`) and interactive [`AGENTS.md` / `CLAUDE.md` Generator](https://twelve-pages.com/tools/agents-md-generator).
+- [Twelve Pages — Claude Code Visual Handbooks](https://twelve-pages.com/topics/claude) - Free 12-page illustrated engineering guides for [Claude Code Mods](https://twelve-pages.com/guides/claude/claude-code-mods), [Autonomous `/goal` Loops](https://twelve-pages.com/guides/claude/claude-code-autonomous-loops), [Projects & Proactive Coordinator](https://twelve-pages.com/guides/claude/claude-code-projects-and-coordinator), [Channels & Remote Control](https://twelve-pages.com/guides/claude/claude-code-channels-and-remote-control), and [Claude Skills (`SKILL.md`)](https://twelve-pages.com/guides/claude/claude-skills), plus clean `.md` twins and an interactive [`AGENTS.md` / `CLAUDE.md` Generator](https://twelve-pages.com/tools/agents-md-generator).
 ```
 
 ### 3. `awesome-cursorrules` (`PatrickJS/awesome-cursorrules`)
@@ -177,12 +96,12 @@ npm publish --access public
 ### 5. `awesome-llm-apps` (`Shubhamsaboo/awesome-llm-apps`)
 
 ```markdown
-- [Twelve Pages — 113 Visual AI & Agent Engineering Handbooks](https://twelve-pages.com) - Open-source library ([GitHub](https://github.com/Cwander83/ai-field-guides)) of 113 illustrated 12-page handbooks across 14 ecosystems, [15 head-to-head AI stack comparisons](https://twelve-pages.com/compare), [copy-paste prompt & MCP recipes](https://twelve-pages.com/prompts), a live Streamable HTTP [MCP Server](https://twelve-pages.com/mcp) (`https://twelve-pages.com/api/mcp`), and free developer tools including an [`AGENTS.md` Generator](https://twelve-pages.com/tools/agents-md-generator), [AI `robots.txt` Builder](https://twelve-pages.com/tools/ai-robots-txt-generator), and [Local LLM VRAM Calculator](https://twelve-pages.com/tools/local-llm-vram-calculator).
+- [Twelve Pages — 113 Visual AI & Agent Engineering Handbooks](https://twelve-pages.com) - Open-source library ([GitHub](https://github.com/Cwander83/ai-field-guides)) of 113 illustrated 12-page handbooks across 14 ecosystems, [15 head-to-head AI stack comparisons](https://twelve-pages.com/compare), [copy-paste prompt & config recipes](https://twelve-pages.com/prompts), clean `.md` / `/llms.txt` / RSS feeds, and free developer tools including an [`AGENTS.md` Generator](https://twelve-pages.com/tools/agents-md-generator), [AI `robots.txt` Builder](https://twelve-pages.com/tools/ai-robots-txt-generator), and [Local LLM VRAM Calculator](https://twelve-pages.com/tools/local-llm-vram-calculator).
 ```
 
 ---
 
-## 4. 15 Mid-Cap DevRel Technical-Review Outreach Messages
+## 3. 15 Mid-Cap DevRel Technical-Review Outreach Messages
 
 > **Why This Works**: Never ask for a backlink or share. Ask a founder, DevRel lead, or core maintainer via X DM, Discord `#showcase`, or email for a **2-minute technical accuracy sanity check** on specific CLI flags, SDK primitives, or architecture diagrams in their 12-page guide. Engineering teams routinely share publication-grade guides internally and amplify them publicly once they verify technical accuracy.
 
@@ -263,7 +182,7 @@ npm publish --access public
 
 ---
 
-## 5. Community & Document Syndication Copy
+## 4. Community & Document Syndication Copy
 
 ### A. Hacker News — `Show HN` Submission
 
@@ -279,8 +198,8 @@ npm publish --access public
 
   How it's built:
   - Every handbook is authored in dependency-free HTML + print CSS (`guides/<ecosystem>/<slug>/guide.html` + `style.css`) and compiled into both a responsive web edition and a 12-page US Letter PDF.
-  - Zero logins, zero ads, zero newsletter popups. Code & tooling (`site/`, `mcp/`) are MIT; handbooks, SVG diagrams, and PDFs are CC-BY-4.0.
-  - Agent-native endpoints: `/llms.txt`, `/guides/<eco>/<slug>.md` clean Markdown editions (plus `Accept: text/markdown` content negotiation), a zero-install Streamable HTTP MCP server (`https://twelve-pages.com/api/mcp`), and a stdio MCP server (`npx -y twelve-pages-mcp`) so you can query any guide inside Claude Code, Cursor, OpenCode, or VS Code.
+  - Zero logins, zero ads, zero newsletter popups. Code & tooling (`site/`, `skills/`) are MIT; handbooks, SVG diagrams, and PDFs are CC-BY-4.0.
+  - Agent-native plain-text endpoints: `/llms.txt`, `/llms-full.txt`, `/guides/<eco>/<slug>.md` clean Markdown editions (plus `Accept: text/markdown` content negotiation), RSS 2.0, and JSON Feed 1.1 so you can pull any handbook straight into notes or scripts.
   - Three free client-side tools: an `AGENTS.md` / `.cursor/rules` generator (/tools/agents-md-generator), a Local LLM VRAM & GGUF quantization calculator (/tools/local-llm-vram-calculator), and an AI `robots.txt` builder (/tools/ai-robots-txt-generator).
 
   GitHub repo (with all editable HTML/CSS sources & PDFs): https://github.com/Cwander83/ai-field-guides
@@ -417,7 +336,7 @@ Uploading the 12-page US Letter PDFs to **SlideShare / Scribd** creates high-Dom
   - Direct access to the live, searchable web reader at **https://twelve-pages.com**
   - 15 head-to-head AI stack comparison matrices (**https://twelve-pages.com/compare**)
   - Free interactive developer tools (**https://twelve-pages.com/tools**): `AGENTS.md` Generator, AI `robots.txt` Builder, and Local LLM VRAM Calculator
-  - Official MCP Server (zero-install Streamable HTTP at `https://twelve-pages.com/api/mcp` or `npx -y twelve-pages-mcp`) & open-source HTML/CSS sources on GitHub (`https://github.com/Cwander83/ai-field-guides`)
+  - Clean plain-text `.md` editions, `/llms.txt`, RSS/JSON feeds, and open-source HTML/CSS sources on GitHub (`https://github.com/Cwander83/ai-field-guides`)
   ```
 
 ---

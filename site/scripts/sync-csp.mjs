@@ -155,7 +155,7 @@ function buildVercelConfig(scriptHashes) {
       },
       {
         source:
-          '/((?!$|guides/|compare$|compare/|topics$|topics/|prompts$|tools$|tools/|mcp$|about$|contact$|editorial$|privacy$|terms$|404$|api/|\\.well-known/|_astro/|d4e8f2a9c1b743069e5a12c8f0b3d7e1\\.txt$|.*\\.(?:md|txt|xml|json|png|webp|svg|ico|pdf|webmanifest|css|js)$).*)',
+          '/((?!$|guides/|compare$|compare/|topics$|topics/|prompts$|tools$|tools/|about$|contact$|editorial$|privacy$|terms$|404$|api/|\\.well-known/|_astro/|d4e8f2a9c1b743069e5a12c8f0b3d7e1\\.txt$|.*\\.(?:md|txt|xml|json|png|webp|svg|ico|pdf|webmanifest|css|js)$).*)',
         has: markdownAcceptCondition,
         destination: '/api/markdown-404',
       },
@@ -197,24 +197,6 @@ function buildVercelConfig(scriptHashes) {
           { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
           { key: 'Cache-Control', value: 'public, max-age=3600' },
           { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
-        ],
-      },
-      {
-        source: '/.well-known/mcp.json',
-        headers: [
-          { key: 'Content-Type', value: 'application/json; charset=utf-8' },
-          { key: 'Cache-Control', value: 'public, max-age=3600' },
-          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
-          { key: 'Access-Control-Allow-Origin', value: '*' },
-        ],
-      },
-      {
-        source: '/.well-known/mcp/server-card.json',
-        headers: [
-          { key: 'Content-Type', value: 'application/json; charset=utf-8' },
-          { key: 'Cache-Control', value: 'public, max-age=3600' },
-          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
-          { key: 'Access-Control-Allow-Origin', value: '*' },
         ],
       },
       {

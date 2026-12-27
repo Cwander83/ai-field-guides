@@ -39,8 +39,6 @@ export default function handler(req, res) {
     '',
     '- **Concise LLM Index (`llms.txt`)**: https://twelve-pages.com/llms.txt',
     '- **Full Handbook Corpus (`llms-full.txt`)**: https://twelve-pages.com/llms-full.txt',
-    '- **MCP Server & API Docs**: https://twelve-pages.com/mcp (Streamable HTTP endpoint: `https://twelve-pages.com/api/mcp`)',
-    '- **MCP Discovery Manifest**: https://twelve-pages.com/.well-known/mcp.json',
     '- **XML Sitemap**: https://twelve-pages.com/sitemap.xml',
     '',
     '## Clean Markdown Directories',

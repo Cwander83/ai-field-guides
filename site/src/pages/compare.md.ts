@@ -22,7 +22,6 @@ export const GET: APIRoute = () => {
     `- **Canonical Web Directory:** ${SITE_ORIGIN}/compare`,
     `- **Markdown Directory:** ${SITE_ORIGIN}/compare.md`,
     `- **Concise LLM Index:** ${SITE_ORIGIN}/llms.txt`,
-    `- **Remote MCP Endpoint:** ${SITE_ORIGIN}/api/mcp (${SITE_ORIGIN}/mcp)`,
     `- **Authorship:** AI-authored under human editorial direction (${SITE_ORIGIN}/editorial)`,
     '',
   ];

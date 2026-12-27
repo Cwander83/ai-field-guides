@@ -14,7 +14,6 @@ export const GET: APIRoute = () => {
     '',
     `- **Concise LLM & Agent Directory:** ${SITE_ORIGIN}/llms.txt`,
     `- **Full Handbook Corpus Index:** ${SITE_ORIGIN}/llms-full.txt`,
-    `- **MCP Server Setup & Remote HTTP Endpoint:** ${SITE_ORIGIN}/mcp (Streamable HTTP: \`${SITE_ORIGIN}/api/mcp\`, Manifest: \`${SITE_ORIGIN}/.well-known/mcp.json\`)`,
     `- **Canonical XML Sitemap:** ${SITE_ORIGIN}/sitemap.xml`,
     `- **Home Bookshelf (${totalGuides} Handbooks):** ${SITE_ORIGIN}/`,
     `- **All ${totalEcosystems} Topic Hubs (Markdown):** ${SITE_ORIGIN}/topics.md`,

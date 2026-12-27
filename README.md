@@ -13,7 +13,7 @@ Every handbook in this repository is authored as a self-contained **12-page visu
 - **[Head-to-Head AI Tool Comparisons](https://twelve-pages.com/compare)** — 15 engineering decision matrices comparing AI IDEs, terminal harnesses, meeting agents & RAG stacks.
 - **[Copy-Paste Prompt & Config Library](https://twelve-pages.com/prompts)** — Production prompt formulas, `AGENTS.md` / `SKILL.md` blueprints, MCP configs & CLI recipes.
 - **[Free Interactive AI Calculators & Config Generators](https://twelve-pages.com/tools)** ([`AGENTS.md` Generator](https://twelve-pages.com/tools/agents-md-generator) · [AI `robots.txt` Builder](https://twelve-pages.com/tools/ai-robots-txt-generator) · [Local LLM VRAM Calculator](https://twelve-pages.com/tools/local-llm-vram-calculator))
-- **[Official MCP Server (`mcp/`)](mcp/README.md)** & **[Portable Agent Skill (`SKILL.md`)](skills/twelve-pages/SKILL.md)** · [`/llms.txt`](https://twelve-pages.com/llms.txt)
+- **[Portable Agent Skill (`SKILL.md`)](skills/twelve-pages/SKILL.md)** · **[Clean Markdown Index (`/llms.txt`)](https://twelve-pages.com/llms.txt)** · **[RSS Feed](https://twelve-pages.com/rss.xml)**
 
 <!-- STATS:START -->
 ![Library Size](https://img.shields.io/badge/Library-113%20Guides-2563eb?style=for-the-badge)
@@ -1280,5 +1280,5 @@ Each self-contained bundle under [`guides/`](guides/) includes both the ready-to
 
 This repository is dual-licensed — see [`LICENSE`](LICENSE) for full terms:
 
-- **Software, Web Platform & Official MCP Server (`site/`, `mcp/`, `skills/`)**: Licensed under the **[MIT License](LICENSE)**.
+- **Software, Web Platform & Tooling (`site/`, `skills/`)**: Licensed under the **[MIT License](LICENSE)**.
 - **Handbooks, Editorial Prose, Architecture Diagrams, Illustrations & PDFs (`guides/`, `catalog.json`)**: Licensed under **[Creative Commons Attribution 4.0 International (`CC-BY-4.0`)](https://creativecommons.org/licenses/by/4.0/)**. You are free to share, quote, and adapt any handbook or diagram with visible credit and a direct hyperlink to **[twelve-pages.com](https://twelve-pages.com)** (or the canonical handbook URL `https://twelve-pages.com/guides/<ecosystem>/<slug>`).

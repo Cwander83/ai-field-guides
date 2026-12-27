@@ -114,8 +114,7 @@ const toolsHubJsonLd = {
   ],
 };
 
-const mcpCommand =
-  'claude mcp add --transport http twelve-pages https://twelve-pages.com/api/mcp';
+const llmsCommand = 'curl -fsSL https://twelve-pages.com/llms.txt';
 ---
 
 <BaseLayout
@@ -273,45 +272,46 @@ const mcpCommand =
       </div>
     </section>
 
-    <section class="tool-section" aria-labelledby="mcp-server-heading">
+    <section class="tool-section" aria-labelledby="feeds-section-heading">
       <div class="shell">
-        <div class="mcp-panel">
+        <div class="feed-panel">
           <div>
             <div class="tool-kicker-row">
-              <span class="tool-pill-badge">Model Context Protocol</span>
-              <span class="tool-kicker-note">Works in Claude Code, Cursor, Windsurf &amp; OpenCode</span>
+              <span class="tool-pill-badge">Plain-Text Markdown &amp; Feeds</span>
+              <span class="tool-kicker-note">Zero auth, clean .md twins, RSS &amp; JSON Feed</span>
             </div>
-            <h2 id="mcp-server-heading" class="mcp-panel-title">
-              Query All <span class="tabular">{totalGuides}</span> Handbooks via Live HTTP MCP
+            <h2 id="feeds-section-heading" class="feed-panel-title">
+              Fetch All <span class="tabular">{totalGuides}</span> Handbooks as Clean Markdown
             </h2>
-            <p class="mcp-panel-text">
-              Connect the official Twelve Pages MCP server (<a href="/mcp">MCP Server &amp; API Docs</a>) so your coding agent can search chapters, pull plain-text Markdown editions, and verify patterns directly inside your terminal or IDE with zero install. You can also browse our curated <a href="/prompts">Prompt &amp; Config Library</a>, inspect side-by-side <a href="/compare">AI Tool Comparisons</a>, or explore all <a href="/topics">{totalEcosystems} Topic Collections</a>.
+            <p class="feed-panel-text">
+              Every handbook, topic hub, and comparison publishes a chrome-free <code>.md</code> edition alongside <a href="/llms.txt"><code>/llms.txt</code></a>, <a href="/rss.xml">RSS</a>, and <a href="/feed.json">JSON Feed</a> so you can pipe guides into notes, scripts, or AI assistants with one command. You can also browse our curated <a href="/prompts">Prompt &amp; Config Library</a>, inspect side-by-side <a href="/compare">AI Tool Comparisons</a>, or explore all <a href="/topics">{totalEcosystems} Topic Collections</a>.
             </p>
-            <div class="mcp-links-row">
-              <a href="/mcp" class="btn-secondary">MCP Server &amp; API Docs</a>
+            <div class="feed-links-row">
+              <a href="/llms.txt" class="btn-secondary">View /llms.txt Index</a>
               <a href="/prompts" class="btn-secondary">Browse Prompt Library</a>
               <a href="/compare" class="btn-secondary">Compare AI Tools</a>
               <a href="/topics" class="btn-secondary">Explore {totalEcosystems} Topics</a>
+              <a href="/rss.xml" class="btn-secondary">RSS Feed</a>
             </div>
           </div>
 
-          <div class="mcp-cmd-box">
-            <div class="mcp-cmd-head">
-              <span>Install in Claude Code (one command)</span>
+          <div class="feed-cmd-box">
+            <div class="feed-cmd-head">
+              <span>Fetch library index (one command)</span>
               <button
                 type="button"
                 class="tool-action-btn"
-                id="copy-mcp-cmd"
-                data-cmd={mcpCommand}
+                id="copy-feed-cmd"
+                data-cmd={llmsCommand}
               >
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
-                <span id="copy-mcp-label">Copy Command</span>
+                <span id="copy-feed-label">Copy Command</span>
               </button>
             </div>
-            <code class="mcp-cmd-code">{mcpCommand}</code>
+            <code class="feed-cmd-code">{llmsCommand}</code>
           </div>
         </div>
       </div>
@@ -346,8 +346,8 @@ const mcpCommand =
 
 <script is:inline>
   (function () {
-    var btn = document.getElementById('copy-mcp-cmd');
-    var label = document.getElementById('copy-mcp-label');
+    var btn = document.getElementById('copy-feed-cmd');
+    var label = document.getElementById('copy-feed-label');
     if (!btn || !label) return;
     btn.addEventListener('click', function () {
       var cmd = btn.getAttribute('data-cmd') || '';
