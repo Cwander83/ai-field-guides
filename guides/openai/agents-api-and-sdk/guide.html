@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">OPENAI CODEX, AGENTS &amp; REALTIME STUDIOS &bull; FIELD GUIDE</div>
+    <div class="brand-pill">OPENAI CODEX, AGENTS &amp; REALTIME STUDIOS &bull; v1.5 &bull; DEC 2026</div>
     <h1>OpenAI <span>Agents API</span> &amp; SDK</h1>
     <p class="cover-sub">
       From minimal Python and TypeScript primitives to production multi-agent systems&mdash;mastering specialist handoffs, typed tool contracts, parallel guardrails, Redis memory, MCP connectors, and live trace observability.
@@ -168,16 +168,16 @@
 
   <div class="grid-2" style="margin-bottom:6px;">
     <div class="card-indigo" style="border-top:3px solid #4f46e5;">
-      <div class="card-title"><span class="num-badge">1</span> Python SDK (<code>openai-agents</code> 0.26.2 / 1.0a4)</div>
+      <div class="card-title"><span class="num-badge">1</span> Python SDK (<code>openai-agents</code> 0.29.0 / 1.0a7)</div>
       <pre class="code-block" style="margin:3px 0 4px 0; padding:6px 8px; font-size:7pt;"><code># Core SDK + Redis distributed session extra
 pip install "openai-agents[redis]"
 
 # Verify version &amp; export credentials
 export OPENAI_API_KEY="sk-..."</code></pre>
-      <p style="font-size:7.8pt; margin:0; color:#334155;">Python 3.10+ with Pydantic v2 &amp; async <code>Runner.run()</code> (<code>1.0.0-alpha.4</code> Dec 4: custom instructions replace Codex base prompt; <code>instructions_mode="codex"</code> appends).</p>
+      <p style="font-size:7.8pt; margin:0; color:#334155;">Python 3.10+ &amp; Pydantic v2. Dec 2026: <code>v0.29.0</code> (A2A executor, cancel) &amp; <code>1.0.0-alpha.7</code> (pass <code>max_turns=10</code> explicitly!).</p>
     </div>
     <div class="card" style="border-top:3px solid #0891b2;">
-      <div class="card-title"><span class="num-badge cyan">2</span> TypeScript SDK (<code>@openai/agents</code> 0.21+)</div>
+      <div class="card-title"><span class="num-badge cyan">2</span> TypeScript SDK (<code>@openai/agents</code> 0.24.0)</div>
       <pre class="code-block" style="margin:3px 0 4px 0; padding:6px 8px; font-size:7pt;"><code># Core SDK + Zod v3/v4 schema validation
 npm install @openai/agents zod
 
@@ -394,6 +394,15 @@ export OPENAI_API_KEY="sk-..."</code></pre>
     </div>
     <div class="card-indigo" style="padding:6px 9px; grid-column: span 2;">
       <strong><span class="callout-pin">7</span> One-Click Eval Replay:</strong> Promotes any production trace&mdash;especially tripped guardrails or failed tool calls&mdash;directly into an OpenAI Evals regression test case.
+    </div>
+  </div>
+  <div class="card" style="margin-top:8px; padding:7.5px 10px; background:#f8fafc; border-color:#c7d2fe;">
+    <div class="card-title" style="font-size:8.4pt; margin-bottom:3px;">Plain-English Trace Decoder (For Product &amp; Non-Engineering Leads)</div>
+    <div class="grid-2" style="gap:4px 14px; font-size:7.65pt; color:#334155;">
+      <div><strong>Trace &amp; Span:</strong> A <em>Trace</em> is the full receipt for one user request; each <em>Span</em> is a single timed step inside it.</div>
+      <div><strong>Handoff:</strong> Passing the conversation baton to a specialist (like moving from reception to billing).</div>
+      <div><strong>Guardrail Tripwire:</strong> An automatic smoke alarm that stops unsafe inputs (like card numbers) before they spread.</div>
+      <div><strong>Session Memory:</strong> The notepad remembering what the user said earlier across servers or page refreshes.</div>
     </div>
   </div>
 
@@ -738,6 +747,21 @@ async with (
     <div class="callout-title">Composition Rule: Keep Every Agent Single-Purpose (&lt;12 Tools)</div>
     When an agent collects more than 10&ndash;12 tools, tool selection accuracy drops. Split sprawling monoliths into focused specialist agents (Recipe 1 or 2), enforce boundaries with Recipe 3, and persist state cleanly with Recipe 4.
   </div>
+  <h3 style="margin:9px 0 4px 0; font-size:9.8pt;">What&rsquo;s New in Dec 2026: <code>v0.28&ndash;v0.29.0</code> &amp; <code>v1.0.0-alpha.7</code></h3>
+  <div class="grid-2" style="gap:8px;">
+    <div class="card" style="padding:7.5px 10px; background:#f5f3ff; border-color:#c4b5fd; font-size:7.7pt;">
+      <strong style="color:#4338ca;">Stable Line (<code>v0.29.0</code>, Dec 21 &bull; JS <code>0.24.0</code>, Dec 18):</strong><br/>
+      &bull; Optional <strong>A2A Agent executor</strong> &amp; typed A2A client (<code>v0.28+</code>).<br/>
+      &bull; <strong>Per-agent local MCP tool approvals</strong> &amp; Streamable HTTP session renewal.<br/>
+      &bull; Cooperative cancellation for non-streaming <code>Runner</code> tasks + trace processor inspection.
+    </div>
+    <div class="card" style="padding:7.5px 10px; background:#fffbeb; border-color:#fde68a; font-size:7.7pt;">
+      <strong style="color:#92400e;">Codex v1 Preview (<code>1.0.0-alpha.7</code>, Dec 14):</strong><br/>
+      &bull; <strong>Breaking:</strong> <code>max_turns=None</code> by default&mdash;pass <code>max_turns=10</code> explicitly on untrusted runs!<br/>
+      &bull; Code Mode with stored Responses + <code>@function_tool(direct_only=True)</code>.<br/>
+      &bull; Per-attempt <code>approval_id</code>, MCP output schema checks &amp; isolated <code>-I</code> sandbox gateway.
+    </div>
+  </div>
 
   <div class="page-footer"><span>OpenAI Agents API &amp; SDK &bull; Complete How-To Guide</span><span class="page-num">Page 9 of 12</span></div>
 </section>
@@ -799,7 +823,7 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
       <tr>
         <td><strong>Flagship Reasoning Tier</strong></td>
         <td><code>model="gpt-6.2-astra"</code> / <code>gpt-6.2-sol</code></td>
-        <td>Deep synthesis, Healthcare configs, and complex tool-calling workflows (tool calling requires the <strong>Responses API</strong>; <code>chat-latest</code> updated Nov 24).</td>
+        <td>Deep synthesis, Healthcare, and complex tools (<strong>Responses API</strong> required; <code>gpt-6.2-cyber</code> added Dec 21, 2026).</td>
       </tr>
       <tr>
         <td><strong>Async Windows &amp; Ultrafast</strong></td>
@@ -826,12 +850,12 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
 <section class="page">
   <div class="page-header">
     <span class="section-tag">10 &bull; Cross-Tool Synergy Architecture</span>
-    <span>Agents SDK + Codex CLI + Realtime Voice + Canvas/Spaces</span>
+    <span>Agents SDK + Codex CLI + Realtime Voice + Blocks/Sites/Spaces</span>
   </div>
 
   <h2 class="page-title">Cross-Tool Synergy: Full OpenAI Agent Stack</h2>
   <p class="page-lead">
-    The Agents API and SDK sit at the center of OpenAI&rsquo;s builder ecosystem&mdash;connecting developer-built tools from <strong>Codex CLI</strong>, sub-second <strong>Realtime Voice</strong> interfaces, and visual <strong>Canvas / Spaces</strong> human-in-the-loop checkpoints into one cohesive architecture.
+    The Agents API and SDK sit at the center of OpenAI&rsquo;s builder ecosystem&mdash;connecting developer-built tools from <strong>Codex CLI</strong>, sub-second <strong>Realtime Voice</strong> interfaces, and visual <strong>ChatGPT Blocks / Sites / Spaces</strong> (replacing retired Canvas) human-in-the-loop checkpoints into one cohesive architecture.
   </p>
 
   <div class="figure-box" style="background:#090a1a; padding:10px 12px; border-color:#3730a3; margin-bottom:8px;">
@@ -840,11 +864,11 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
       <rect x="8" y="18" width="154" height="145" rx="9" fill="#141736" stroke="#818cf8" stroke-width="1.6"/>
       <text x="85" y="37" text-anchor="middle" fill="#a5b4fc" font-size="7.5" font-weight="700">1. BUILD &amp; TEST TOOLS</text>
       <text x="85" y="54" text-anchor="middle" fill="#ffffff" font-size="10.4" font-weight="800">Codex CLI</text>
-      <text x="85" y="68" text-anchor="middle" fill="#c7d2fe" font-size="7.2">codex exec &bull; Sandboxed</text>
+      <text x="85" y="68" text-anchor="middle" fill="#c7d2fe" font-size="7.2">codex exec &#8226; Sandboxed</text>
       <line x1="22" y1="77" x2="148" y2="77" stroke="#312e81" stroke-width="1"/>
-      <text x="20" y="93" fill="#e2e8f0" font-size="7.3">&bull; Generates Zod/Pydantic tools</text>
-      <text x="20" y="107" fill="#e2e8f0" font-size="7.3">&bull; Scaffolds MCP servers</text>
-      <text x="20" y="121" fill="#e2e8f0" font-size="7.3">&bull; Writes replay eval tests</text>
+      <text x="20" y="93" fill="#e2e8f0" font-size="7.3">&#8226; Generates Zod/Pydantic tools</text>
+      <text x="20" y="107" fill="#e2e8f0" font-size="7.3">&#8226; Scaffolds MCP servers</text>
+      <text x="20" y="121" fill="#e2e8f0" font-size="7.3">&#8226; Writes replay eval tests</text>
       <rect x="20" y="133" width="130" height="20" rx="4" fill="#1e1b4b"/>
       <text x="85" y="146" text-anchor="middle" fill="#a5b4fc" font-size="7.0" font-weight="700">Ships verified SDK code</text>
 
@@ -858,9 +882,9 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
       <text x="271" y="50" text-anchor="middle" fill="#ffffff" font-size="10.8" font-weight="800">Agents SDK / API</text>
       <text x="271" y="64" text-anchor="middle" fill="#a5b4fc" font-size="7.2">Runner + Redis + MCP</text>
       <line x1="203" y1="73" x2="339" y2="73" stroke="#4338ca" stroke-width="1"/>
-      <text x="201" y="90" fill="#f8fafc" font-size="7.3">&bull; Routes specialist handoffs</text>
-      <text x="201" y="104" fill="#f8fafc" font-size="7.3">&bull; Runs parallel guardrails</text>
-      <text x="201" y="118" fill="#f8fafc" font-size="7.3">&bull; Streams spans &amp; traces</text>
+      <text x="201" y="90" fill="#f8fafc" font-size="7.3">&#8226; Routes specialist handoffs</text>
+      <text x="201" y="104" fill="#f8fafc" font-size="7.3">&#8226; Runs parallel guardrails</text>
+      <text x="201" y="118" fill="#f8fafc" font-size="7.3">&#8226; Streams spans &amp; traces</text>
       <rect x="201" y="132" width="140" height="24" rx="4" fill="#312e81" stroke="#818cf8" stroke-width="0.9"/>
       <text x="271" y="147" text-anchor="middle" fill="#e0e7ff" font-size="7.1" font-weight="700">Owns logic, tools &amp; memory</text>
 
@@ -872,11 +896,11 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
       <rect x="380" y="18" width="148" height="145" rx="9" fill="#0f1f2e" stroke="#38bdf8" stroke-width="1.6"/>
       <text x="454" y="37" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">3. VOICE FRONTEND</text>
       <text x="454" y="54" text-anchor="middle" fill="#ffffff" font-size="10.4" font-weight="800">Realtime API</text>
-      <text x="454" y="68" text-anchor="middle" fill="#bae6fd" font-size="7.2">WebRTC &bull; VoiceAgent</text>
+      <text x="454" y="68" text-anchor="middle" fill="#bae6fd" font-size="7.2">WebRTC &#8226; VoiceAgent</text>
       <line x1="393" y1="77" x2="515" y2="77" stroke="#0369a1" stroke-width="1"/>
-      <text x="392" y="93" fill="#e2e8f0" font-size="7.3">&bull; Sub-300ms speech I/O</text>
-      <text x="392" y="107" fill="#e2e8f0" font-size="7.3">&bull; Barge-in &amp; VAD turn sync</text>
-      <text x="392" y="121" fill="#e2e8f0" font-size="7.3">&bull; Spoken specialist handoffs</text>
+      <text x="392" y="93" fill="#e2e8f0" font-size="7.3">&#8226; Sub-300ms speech I/O</text>
+      <text x="392" y="107" fill="#e2e8f0" font-size="7.3">&#8226; Barge-in &amp; VAD turn sync</text>
+      <text x="392" y="121" fill="#e2e8f0" font-size="7.3">&#8226; Spoken specialist handoffs</text>
       <rect x="392" y="133" width="124" height="20" rx="4" fill="#0c4a6e"/>
       <text x="454" y="146" text-anchor="middle" fill="#7dd3fc" font-size="7.0" font-weight="700">Speaks to users naturally</text>
 
@@ -887,18 +911,18 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
       <!-- Box 4: Canvas / Spaces HITL -->
       <rect x="555" y="18" width="137" height="145" rx="9" fill="#0d261d" stroke="#34d399" stroke-width="1.6"/>
       <text x="623" y="37" text-anchor="middle" fill="#6ee7b7" font-size="7.5" font-weight="700">4. HUMAN CHECKPOINT</text>
-      <text x="623" y="54" text-anchor="middle" fill="#ffffff" font-size="10.4" font-weight="800">Canvas &amp; Spaces</text>
+      <text x="623" y="54" text-anchor="middle" fill="#ffffff" font-size="9.6" font-weight="800">Blocks &amp; Spaces</text>
       <text x="623" y="68" text-anchor="middle" fill="#a7f3d0" font-size="7.2">Human-in-the-Loop</text>
       <line x1="567" y1="77" x2="680" y2="77" stroke="#065f46" stroke-width="1"/>
-      <text x="566" y="93" fill="#e2e8f0" font-size="7.3">&bull; Approves high-risk actions</text>
-      <text x="566" y="107" fill="#e2e8f0" font-size="7.3">&bull; Side-by-side artifact edits</text>
-      <text x="566" y="121" fill="#e2e8f0" font-size="7.3">&bull; Shares team runbooks</text>
+      <text x="566" y="93" fill="#e2e8f0" font-size="7.3">&#8226; Approves high-risk actions</text>
+      <text x="566" y="107" fill="#e2e8f0" font-size="7.3">&#8226; Side-by-side artifact edits</text>
+      <text x="566" y="121" fill="#e2e8f0" font-size="7.3">&#8226; Shares team runbooks</text>
       <rect x="566" y="133" width="114" height="20" rx="4" fill="#11382a"/>
       <text x="623" y="146" text-anchor="middle" fill="#6ee7b7" font-size="7.0" font-weight="700">Keeps humans in command</text>
 
       <!-- Bottom Loop -->
       <rect x="8" y="178" width="684" height="24" rx="6" fill="#141736" stroke="#3730a3" stroke-width="1"/>
-      <text x="350" y="194" text-anchor="middle" fill="#c7d2fe" font-size="7.5" font-weight="600">Unified Flow: Codex builds typed tools &rarr; Agents SDK orchestrates state &amp; guards &rarr; Realtime streams voice &rarr; Canvas/Spaces confirms</text>
+      <text x="350" y="194" text-anchor="middle" fill="#c7d2fe" font-size="7.5" font-weight="600">Unified Flow: Codex builds typed tools &#8594; Agents SDK orchestrates state &amp; guards &#8594; Realtime streams voice &#8594; Blocks/Spaces confirm</text>
     </svg>
   </div>
 
@@ -910,13 +934,21 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge cyan">2</span> Voice Speed + Human Approval Gates</div>
-      <p style="font-size:7.95pt; margin:0;">Pair a <code>RealtimeSession</code> voice frontend for instant spoken triage while delegating deep database or billing mutations to your Agents SDK backend&mdash;pausing for one-click human approval inside <strong>Canvas</strong> or <strong>Spaces</strong> before irreversible writes.</p>
+      <p style="font-size:7.95pt; margin:0;">Pair a <code>RealtimeSession</code> voice frontend for instant spoken triage while delegating deep database or billing mutations to your Agents SDK backend&mdash;pausing for one-click human approval inside <strong>ChatGPT Writing/Code Blocks, Sites, or Spaces</strong> before irreversible writes.</p>
     </div>
   </div>
 
   <div class="callout" style="margin:0;">
     <div class="callout-title">One Trace ID Across Voice, Backend Agents &amp; UI</div>
     Propagate a single <code>trace_id</code> from the Realtime voice client through your Agents SDK backend and MCP calls so product engineers can replay an entire multi-modal customer conversation from one unified timeline.
+  </div>
+  <div class="card" style="margin-top:9px; padding:8px 11px; background:#f8fafc; border-color:#c7d2fe;">
+    <div class="card-title" style="font-size:8.6pt; margin-bottom:4px;">Plain-English 5-Second Picker: Which OpenAI Layer Do You Actually Need?</div>
+    <div class="grid-3" style="gap:8px; font-size:7.65pt; color:#334155;">
+      <div><strong style="color:#0e7490;">Responses API:</strong> Pick this for a simple 1-turn Q&amp;A or single-tool call where your app already manages conversation history.</div>
+      <div><strong style="color:#4338ca;">Agents SDK (MIT):</strong> Pick this when you want handoffs, safety tripwires, Redis memory, and traces running inside your own servers.</div>
+      <div><strong style="color:#047857;">Hosted Agents API:</strong> Pick this when you want OpenAI (or AWS Bedrock) to host the long-running sandbox, retries &amp; schedules for you.</div>
+    </div>
   </div>
 
   <div class="page-footer"><span>OpenAI Agents API &amp; SDK &bull; Complete How-To Guide</span><span class="page-num">Page 11 of 12</span></div>
@@ -1009,7 +1041,7 @@ add_trace_processor(BatchTraceProcessor(OtlpSpanExporter()))</code></pre>
     </div>
   </div>
 
-  <div class="page-footer"><span>OpenAI Agents API &amp; SDK &bull; Complete How-To Guide</span><span class="page-num">Page 12 of 12</span></div>
+  <div class="page-footer"><span>OpenAI Agents API &amp; SDK &bull; v1.5 (Dec 2026)</span><span class="page-num">Page 12 of 12</span></div>
 </section>
 
 </body>
