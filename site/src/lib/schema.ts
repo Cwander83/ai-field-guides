@@ -79,7 +79,7 @@ export function buildWebSiteSchema(description: string): Record<string, unknown>
     description,
     inLanguage: 'en-US',
     keywords:
-      'visual 12-page handbooks, AI field guides, MCP server, AGENTS.md generator, AI tool comparisons, prompt library',
+      'visual 12-page handbooks, AI field guides, AGENTS.md generator, AI tool comparisons, prompt library',
     publisher: {
       '@id': ORGANIZATION_ID,
     },

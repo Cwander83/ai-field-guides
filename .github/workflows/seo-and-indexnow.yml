@@ -1,4 +1,4 @@
-name: SEO Compliance, MCP Build & IndexNow
+name: SEO Compliance & IndexNow
 
 on:
   pull_request:
@@ -6,7 +6,6 @@ on:
       - 'site/**'
       - 'guides/**'
       - 'catalog.json'
-      - 'mcp/**'
       - '.github/workflows/seo-and-indexnow.yml'
   push:
     branches:
@@ -21,7 +20,7 @@ concurrency:
 
 jobs:
   build-verify-and-indexnow:
-    name: Build Site & MCP, Verify SEO Compliance & Ping IndexNow
+    name: Build Site, Verify SEO Compliance & Ping IndexNow
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -34,20 +33,12 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: |
-            site/package-lock.json
-            mcp/package-lock.json
+          cache-dependency-path: site/package-lock.json
 
       - name: Install & build site (includes parser + SEO & CSP compliance gates)
         run: |
           npm --prefix site ci
           npm --prefix site run build
-
-      - name: Install, build & test MCP server
-        run: |
-          npm --prefix mcp ci
-          npm --prefix mcp run build
-          npm --prefix mcp test
 
       - name: Wait for Vercel production alias & notify IndexNow
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

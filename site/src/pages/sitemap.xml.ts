@@ -76,7 +76,6 @@ export const GET: APIRoute = () => {
     urlNode(`${SITE_ORIGIN}/compare`, latestMod, 'weekly', '0.9'),
     urlNode(`${SITE_ORIGIN}/prompts`, latestMod, 'weekly', '0.9'),
     urlNode(`${SITE_ORIGIN}/tools`, latestMod, 'weekly', '0.9'),
-    urlNode(`${SITE_ORIGIN}/mcp`, latestMod, 'monthly', '0.85'),
     urlNode(`${SITE_ORIGIN}/tools/agents-md-generator`, latestMod, 'monthly', '0.85'),
     urlNode(`${SITE_ORIGIN}/tools/ai-robots-txt-generator`, latestMod, 'monthly', '0.85'),
     urlNode(`${SITE_ORIGIN}/tools/local-llm-vram-calculator`, latestMod, 'monthly', '0.85'),

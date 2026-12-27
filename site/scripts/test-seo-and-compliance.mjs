@@ -173,7 +173,6 @@ function main() {
   assertDistFile('editorial/index.html');
   assertDistFile('privacy/index.html');
   assertDistFile('terms/index.html');
-  assertDistFile('mcp/index.html');
   assertDistFile('about/index.html');
   assertDistFile('contact/index.html');
   assertDistFile('topics/index.html');
@@ -318,27 +317,14 @@ function main() {
     );
   }
 
-  // 4. Discovery & syndication feeds, MCP manifests, robots.txt, and RFC 9116 security.txt
+  // 4. Discovery & syndication feeds, robots.txt, and RFC 9116 security.txt
   const llmsTxt = assertDistFile('llms.txt');
   const llmsByteSize = Buffer.byteLength(llmsTxt, 'utf8');
   assert.ok(llmsByteSize < 50000, `Expected llms.txt < 50000 bytes (50 KB), got ${llmsByteSize}`);
-  for (const requiredLlmsToken of ['/llms-full.txt', '.md', 'When to Use', '/mcp', '/api/mcp', '/compare/']) {
+  for (const requiredLlmsToken of ['/llms-full.txt', '.md', 'When to Use', '/compare/']) {
     assert.ok(
       llmsTxt.includes(requiredLlmsToken),
       `Missing required token "${requiredLlmsToken}" in llms.txt`,
-    );
-  }
-
-  for (const mcpManifestRel of ['.well-known/mcp.json', '.well-known/mcp/server-card.json']) {
-    const rawMcpManifest = assertDistFile(mcpManifestRel);
-    const parsedMcpManifest = JSON.parse(rawMcpManifest);
-    assert.ok(
-      parsedMcpManifest && typeof parsedMcpManifest === 'object',
-      `Invalid JSON object in ${mcpManifestRel}`,
-    );
-    assert.ok(
-      JSON.stringify(parsedMcpManifest).includes('https://twelve-pages.com/api/mcp'),
-      `${mcpManifestRel} must advertise https://twelve-pages.com/api/mcp`,
     );
   }
 
@@ -372,7 +358,6 @@ function main() {
     '/tools/agents-md-generator',
     '/tools/ai-robots-txt-generator',
     '/tools/local-llm-vram-calculator',
-    '/mcp',
     '/about',
     '/contact',
     '/editorial',
@@ -556,8 +541,6 @@ function main() {
 
   const expectedCrossOriginRoutes = [
     '/.well-known/security.txt',
-    '/.well-known/mcp.json',
-    '/.well-known/mcp/server-card.json',
     '/robots.txt',
     '/sitemap.xml',
     '/og-default.png',
@@ -605,7 +588,7 @@ function main() {
 
   // 6. Inspect every built HTML page for JSON-LD, SEO meta tags, Consent Mode v2, Cookie Banner, CSP hashes, and internal links
   const htmlFiles = walkFiles(DIST_DIR, (n) => n.endsWith('.html'));
-  const expectedHtmlCount = 6 + 3 + categories.length + guides.length + 1 + 1 + comparisonsCount + 4;
+  const expectedHtmlCount = 5 + 3 + categories.length + guides.length + 1 + 1 + comparisonsCount + 4;
   assert.equal(
     htmlFiles.length,
     expectedHtmlCount,
@@ -618,7 +601,6 @@ function main() {
     'editorial/index.html',
     'privacy/index.html',
     'terms/index.html',
-    'mcp/index.html',
     'about/index.html',
     'contact/index.html',
   ]);
@@ -775,7 +757,7 @@ function main() {
   console.log(
     `PASS: Verified ${htmlFiles.length} HTML pages (${internalLinksChecked} internal links), ${totalMdTwins} clean Markdown twins, ` +
       `${guides.length + comparisonsCount} 1200x630 OG cards, ${guides.length} 1600px diagrams, ${categories.length} topic hubs, ` +
-      `${comparisonsCount} comparisons, /prompts, /mcp, /about, /contact, 3 interactive tools, MCP manifests, ` +
+      `${comparisonsCount} comparisons, /prompts, /about, /contact, 3 interactive tools, ` +
       `llms.txt (${llmsByteSize} B), image sitemap (${sitemapImages.length} images), IndexNow key, feeds, ` +
       `robots/security.txt, Organization schema (${orgSchemaVerifiedCount} pages), Consent Mode v2, Vary/CORP/CSP/X-Robots-Tag headers, and DESIGN.md §5 guards.`,
   );

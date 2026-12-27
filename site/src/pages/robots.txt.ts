@@ -39,8 +39,6 @@ export const GET: APIRoute = () => {
     `# LLMs Full: ${SITE_ORIGIN}/llms-full.txt`,
     `# RSS: ${SITE_ORIGIN}/rss.xml`,
     `# JSON Feed: ${SITE_ORIGIN}/feed.json`,
-    `# MCP Docs: ${SITE_ORIGIN}/mcp`,
-    `# MCP Manifest: ${SITE_ORIGIN}/.well-known/mcp.json`,
   ].join('\n');
 
   const body = `${blocks.join('\n\n')}\n\n${footer}\n`;
