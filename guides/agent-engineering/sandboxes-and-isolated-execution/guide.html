@@ -10,14 +10,14 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AI Agent Engineering &amp; Architecture &bull; Field Guide</div>
+    <div class="brand-pill">AI Agent Engineering &amp; Architecture &bull; Field Guide &bull; v1.3 &bull; Dec 25, 2026</div>
     <h1>Sandboxes &amp; Isolated <span>Execution</span></h1>
     <p class="cover-sub">
       The complete 12-page visual handbook to architecting ephemeral microVMs, Firecracker, E2B, Docker, and gVisor environments for safe autonomous code execution, snapshotting, and network egress control.
     </p>
     <div class="cover-badges">
-      <span class="cover-badge">Firecracker microVMs</span>
-      <span class="cover-badge">E2B &amp; Cloud Sandboxes</span>
+      <span class="cover-badge">Firecracker v1.18 &amp; Nitro</span>
+      <span class="cover-badge">E2B 2.68 &amp; Daytona v2</span>
       <span class="cover-badge">Docker &amp; gVisor Limits</span>
       <span class="cover-badge">CoW Snapshot &amp; Resume</span>
       <span class="cover-badge">Zero-Trust Egress Filtering</span>
@@ -31,8 +31,8 @@
 
   <div class="cover-bottom">
     <div class="cover-stat">
-      <div class="cover-stat-title">Sub-50ms Cold Starts</div>
-      <div class="cover-stat-desc">Instant KVM microVM instantiation via pre-warmed snapshot pools and stripped minimalist guest Linux kernels.</div>
+      <div class="cover-stat-title">Fast MicroVM Startup</div>
+      <div class="cover-stat-desc">Documented Firecracker cold boot up to ~125 ms on KVM or Nitro Sandboxes, plus faster resumes from pre-warmed snapshots.</div>
     </div>
     <div class="cover-stat">
       <div class="cover-stat-title">Zero-Trust Containment</div>
@@ -79,7 +79,7 @@
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge teal">K</span> KVM Isolation Gate</div>
-      <p style="font-size:7.9pt; margin:0;">A hardware-enforced wall giving each task its own private operating system, so a buggy script can never escape to the host machine.</p>
+      <p style="font-size:7.9pt; margin:0;">A hardware-enforced wall via KVM (<code>/dev/kvm</code>) or Nitro Sandboxes (<code>/dev/nitro_enclaves</code>) giving each task its own Linux kernel.</p>
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge purple">G</span> Ephemeral Guest Space</div>
@@ -147,8 +147,13 @@
     </svg>
   </div>
 
+  <div class="callout" style="margin-top: 8px;">
+    <div class="callout-title">Plain-English Decoder: Think of a Sandbox Like a Hotel Room</div>
+    A regular shared container is like giving guests keys to rooms that share the same hallway plumbing&mdash;if someone breaks a pipe, everyone gets wet. A <strong>microVM sandbox</strong> gives every AI task its own tiny self-contained cabin with its own locked door, capped electricity, and a fresh wipe when it checks out.
+  </div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 2 of 12</span>
   </div>
 </section>
@@ -187,15 +192,15 @@
         <td><strong>gVisor / runsc</strong></td>
         <td><code>150ms &ndash; 400ms</code></td>
         <td>Go user-space kernel (Sentry)</td>
-        <td>Intercepts syscalls; partial Linux ABI (~80%)</td>
-        <td>Serverless endpoints, multi-tenant untrusted Python data scripts.</td>
+        <td><strong>295 of 385</strong> <code>amd64</code> syscalls (full/part)</td>
+        <td>Fixed, tested toolchains (Dec 17, 2026 E2B guide); high density.</td>
       </tr>
       <tr>
         <td><strong>Firecracker microVM</strong></td>
-        <td><code>5ms &ndash; 35ms</code></td>
-        <td>Hardware KVM hypervisor + jailer</td>
-        <td>100% native isolated guest kernel</td>
-        <td>Autonomous coding agents, terminal bash tools, untrusted npm/pip builds.</td>
+        <td><code>Up to ~125 ms</code><br/><span style="font-size:7pt; color:#64748b;">cold boot</span></td>
+        <td>KVM (<code>/dev/kvm</code>) or <strong>Nitro</strong> (<code>/dev/nitro_enclaves</code>)</td>
+        <td>Full dedicated Linux kernel per sandbox</td>
+        <td>Arbitrary untrusted code, coding agents, npm/pip builds &amp; bash tools.</td>
       </tr>
       <tr>
         <td><strong>WASI / WebAssembly</strong></td>
@@ -234,8 +239,13 @@
     Standard Docker containers share the host Linux kernel. A single unpatched kernel vulnerability (such as Dirty COW, overlayfs privilege escalation, or use-after-free in netfilter) allows an autonomous agent running untrusted code to break out to the host. Production AI agents must always run inside hardware-assisted microVMs or user-space sandboxes.
   </div>
 
+  <div class="callout emerald" style="margin-top: 6px;">
+    <div class="callout-title">Which Option Should I Pick? (Quick Plain-English Rule)</div>
+    <strong>Fixed, known script runner?</strong> <strong>gVisor</strong> covers 295/385 <code>amd64</code> syscalls cleanly with lower overhead. <strong>Arbitrary untrusted AI code?</strong> Choose <strong>Firecracker</strong> (dedicated Linux kernel per sandbox). <strong>Need Windows, macOS, or GPUs?</strong> <strong>Daytona v2</strong> adds Windows Server 2022, macOS 26.6.2 (Apple silicon), and NVIDIA/AMD GPUs alongside Firecracker Linux VMs.
+  </div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 3 of 12</span>
   </div>
 </section>
@@ -344,8 +354,29 @@
     </div>
   </div>
 
+  <h3 style="margin-top: 7px; font-size:9.8pt;">Plain-English Decoder: Reading the Monitor</h3>
+  <div class="grid-2" style="margin-bottom: 5px; gap: 8px;">
+    <div class="card" style="padding: 6.5px 9px;">
+      <div class="card-title" style="font-size:8.3pt; margin-bottom:2px;"><span class="num-badge">A</span> Workspace &amp; Limits</div>
+      <p style="font-size:7.35pt; line-height:1.32; margin:0;">
+        <strong>CoW Overlay:</strong> Tracing paper over your project; edits stay separate until approved. &bull; <strong>cgroups v2:</strong> Hard breakers for CPU, RAM &amp; PIDs. &bull; <strong>PTY Stream:</strong> Live output with colors as commands run.
+      </p>
+    </div>
+    <div class="card" style="padding: 6.5px 9px;">
+      <div class="card-title" style="font-size:8.3pt; margin-bottom:2px;"><span class="num-badge teal">B</span> Safety &amp; Secrets</div>
+      <p style="font-size:7.35pt; line-height:1.32; margin:0;">
+        <strong>Egress Firewall:</strong> Bouncer blocking internal IPs (<code>169.254.169.254</code>). &bull; <strong>Snapshot Tree:</strong> Save-game checkpoints for rewind/fork. &bull; <strong>Secret Quarantine:</strong> Keeps real keys outside; guest gets short-lived tokens.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 2px; padding: 6px 9px; font-size: 7.55pt; line-height: 1.3;">
+    <div class="callout-title" style="font-size:8.1pt;">3-Second Operator Check</div>
+    <strong>&square;</strong> Confirm RAM/PIDs/timer stayed under caps. &nbsp;&bull;&nbsp; <strong>&square;</strong> Scan Pin <strong>5</strong> for blocked internal IPs. &nbsp;&bull;&nbsp; <strong>&square;</strong> Export only the audited <code>git diff</code> from Pin <strong>2</strong>.
+  </div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 4 of 12</span>
   </div>
 </section>
@@ -357,9 +388,9 @@
     <span>Sandboxes &amp; Isolated Execution for AI Agents</span>
   </div>
 
-  <h2 class="page-title">Firecracker &amp; KVM: Sub-50ms MicroVM Instantiation</h2>
+  <h2 class="page-title">Firecracker v1.18.0: KVM &amp; Nitro Sandboxes</h2>
   <p class="page-lead">
-    Amazon Firecracker strips away legacy PC peripherals, BIOS emulations, and complex ACPI tables, delivering minimalist virtual machines that boot in under 35 milliseconds with under 5MB memory overhead.
+    Amazon Firecracker strips away legacy PC peripherals and BIOS emulation, delivering minimalist virtual machines with documented cold boot <strong>up to ~125 ms</strong> and dedicated Linux kernel isolation.
   </p>
 
   <div class="grid-2">
@@ -416,8 +447,29 @@
     <div>}</div>
   </div>
 
+  <h3 style="margin-top: 7px; font-size:9.9pt;">Verified Late-2026 Architecture Updates</h3>
+  <div class="grid-2" style="margin-bottom: 5px; gap: 8px;">
+    <div class="card" style="padding: 6.5px 9px;">
+      <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;"><span class="num-badge">N</span> Firecracker v1.18.0 Nitro Sandboxes</div>
+      <p style="font-size:7.45pt; line-height:1.33; margin:0;">
+        <strong>Nov 9, 2026:</strong> Adds <strong>Nitro Sandboxes</strong> (<code>/dev/nitro_enclaves</code>) alongside KVM (<code>/dev/kvm</code>) on eligible virtualized EC2 instances&mdash;no longer strictly limited to bare-metal hosts.
+      </p>
+    </div>
+    <div class="card" style="padding: 6.5px 9px;">
+      <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;"><span class="num-badge purple">V</span> Firecracker vs. gVisor (Dec 17, 2026)</div>
+      <p style="font-size:7.45pt; line-height:1.33; margin:0;">
+        E2B&rsquo;s guide notes <strong>gVisor</strong> implements <strong>295 of 385 <code>amd64</code> syscalls</strong> (full/part)&mdash;great for fixed, tested toolchains. <strong>Firecracker</strong> gives each sandbox its own Linux kernel for arbitrary untrusted code.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 2px; padding: 6px 9px; font-size: 7.55pt; line-height: 1.32;">
+    <div class="callout-title" style="font-size:8.1pt;">Plain-English Decoder: Syscalls &amp; Cold Boot</div>
+    <strong>Syscall:</strong> An app&rsquo;s request to the OS (e.g. &ldquo;open file&rdquo;). &bull; <strong>Cold boot vs. warm restore:</strong> Fresh Firecracker boot takes up to ~125 ms; restoring a saved memory snapshot is faster because the OS is already loaded.
+  </div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 5 of 12</span>
   </div>
 </section>
@@ -467,8 +519,29 @@
     To test a repository: (1) Host clones the git branch; (2) Host streams the git worktree into the guest over vsock in &lt;100ms; (3) The agent executes test suites and edits files inside the sandbox; (4) On completion, the host runs <code>git diff</code> against the worktree, audits the patch, and commits only verified clean changes back to Git.
   </div>
 
+  <h3 style="margin-top: 7px; font-size:9.8pt;">E2B SDK 2.68.0 / CLI 2.26.2 Updates (Dec 14&ndash;21, 2026)</h3>
+  <div class="grid-2" style="margin-bottom: 5px; gap: 8px;">
+    <div class="card" style="padding: 6.5px 9px;">
+      <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;"><span class="num-badge amber">P</span> Pause-Safe Status Checks</div>
+      <p style="font-size:7.45pt; line-height:1.33; margin:0;">
+        <code>isRunning()</code> / <code>is_running()</code> <strong>no longer auto-resumes paused sandboxes</strong>&mdash;so status checks will not trigger surprise wakeups or billing. Call <code>connect()</code> explicitly to wake.
+      </p>
+    </div>
+    <div class="card" style="padding: 6.5px 9px;">
+      <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;"><span class="num-badge purple">A</span> Public Android Templates</div>
+      <p style="font-size:7.45pt; line-height:1.33; margin:0;">
+        New public <strong><code>android-16</code></strong> and <strong><code>android-17</code></strong> templates boot ready-made Android sandboxes. Layer test APKs onto the scratch overlay and discard after each run.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 2px; padding: 6px 9px; font-size: 7.5pt; line-height: 1.3;">
+    <div class="callout-title" style="font-size:8.1pt;">Snapshot Hygiene Checklist</div>
+    <strong>&square;</strong> Checkpoint before risky installs &nbsp;&bull;&nbsp; <strong>&square;</strong> Poll with <code>isRunning()</code>, wake via <code>connect()</code> &nbsp;&bull;&nbsp; <strong>&square;</strong> Keep secrets out of shared base templates.
+  </div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 6 of 12</span>
   </div>
 </section>
@@ -516,8 +589,29 @@
     <div>iptables -t nat -A PREROUTING -i tap-sbx+ -p tcp -m multiport --dports 80,443 -j REDIRECT --to-port 3128</div>
   </div>
 
+  <h3 style="margin-top: 6px; font-size:9.6pt;">E2B SDK 2.68.0 Proxy &amp; Secret Upgrades (Dec 2026)</h3>
+  <div class="grid-2" style="margin-bottom: 4px; gap: 8px;">
+    <div class="card" style="padding: 6px 9px;">
+      <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;"><span class="num-badge">R</span> GA Per-Host Request Transforms</div>
+      <p style="font-size:7.3pt; line-height:1.3; margin:0;">
+        <strong><code>network.rules</code></strong> injects outbound HTTPS headers outside the guest; <code>e2b-traffic-access-token</code> is <strong>stripped before reaching the sandbox</strong>.
+      </p>
+    </div>
+    <div class="card" style="padding: 6px 9px;">
+      <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;"><span class="num-badge teal">S</span> Randomized Placeholders</div>
+      <p style="font-size:7.3pt; line-height:1.3; margin:0;">
+        <code>Secret.create({ randomizedPlaceholder: true })</code> (<code>randomized_placeholder</code>) gives the guest an unguessable decoy swapped only at approved HTTPS hosts.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top: 2px; padding: 5.5px 9px; font-size: 7.4pt; line-height: 1.28;">
+    <div class="callout-title" style="font-size:7.9pt;">Plain-English Decoder: The Valet Card Pattern &amp; Quick Checklist</div>
+    Like keeping your real credit card with a trusted guard who presents it <em>only</em> at the approved window&mdash;if a prompt injection reads memory, it only sees a fake placeholder. <strong>Check:</strong> &square; Block <code>169.254.169.254</code> &bull; &square; Strip <code>e2b-traffic-access-token</code> &bull; &square; Enable <code>randomizedPlaceholder: true</code> &bull; &square; Scope <code>network.rules</code> per host.
+  </div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 7 of 12</span>
   </div>
 </section>
@@ -583,8 +677,30 @@
     </div>
   </div>
 
+  <h3 style="margin-top: 6px; font-size:9.6pt;">E2B SDK 2.68.0 Safe Lifecycle &amp; Secrets Snippet</h3>
+  <div class="card-dark" style="font-family:'SF Mono',Menlo,monospace; font-size:6.95pt; line-height:1.38; padding:6px 10px; margin-bottom:5px;">
+    <div><span style="color:#94a3b8;">// isRunning() / is_running() no longer auto-resumes paused sandboxes (CLI 2.26.2)</span></div>
+    <div><span style="color:#38bdf8;">if</span> (!(<span style="color:#38bdf8;">await</span> sbx.isRunning())) <span style="color:#38bdf8;">await</span> sbx.connect(); <span style="color:#94a3b8;">// explicit wake</span></div>
+    <div><span style="color:#38bdf8;">const</span> s = <span style="color:#38bdf8;">await</span> Secret.create({ randomizedPlaceholder: <span style="color:#34d399;">true</span> }); <span style="color:#94a3b8;">// randomized_placeholder</span></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 4px; gap: 8px;">
+    <div class="card" style="padding: 6px 9px;">
+      <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;"><span class="num-badge">D</span> Plain-English Decoder</div>
+      <p style="font-size:7.25pt; line-height:1.3; margin:0;">
+        <strong>PTY vs. Pipe:</strong> Streams live with colors vs. waits in clumps. &bull; <strong>Process Group:</strong> One stop button ends child tasks too. &bull; <strong><code>isRunning()</code> vs. <code>connect()</code>:</strong> Peek through the window vs. unlock the door and wake it up.
+      </p>
+    </div>
+    <div class="card" style="padding: 6px 9px;">
+      <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;"><span class="num-badge teal">?</span> Which Mode Should I Pick?</div>
+      <p style="font-size:7.25pt; line-height:1.3; margin:0;">
+        <strong>Short build?</strong> Standard run + <code>timeout_ms</code>. &bull; <strong>Interactive CLI/tests?</strong> <code>pty: true</code>. &bull; <strong>Paused session?</strong> Poll <code>isRunning()</code>, wake via <code>connect()</code>. &bull; <strong>Untrusted code?</strong> Dedicated Firecracker kernel + secret redaction.
+      </p>
+    </div>
+  </div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 8 of 12</span>
   </div>
 </section>
@@ -646,7 +762,7 @@
 
   <h3>Integration Snippet: TypeScript Sandbox Execution Wrapper</h3>
   <div class="card-dark" style="font-family:'SF Mono',Menlo,monospace; font-size:7.3pt; padding:8px 12px; margin-top:4px;">
-    <div style="color:#67e8f9; font-weight:700; margin-bottom:3px;">// Production Safe Execution Pattern with Timeout &amp; Git Diff Gate (E2B SDK)</div>
+    <div style="color:#67e8f9; font-weight:700; margin-bottom:3px;">// Production Safe Execution Pattern with Timeout &amp; Git Diff Gate (E2B SDK 2.68.0)</div>
     <div><span style="color:#38bdf8;">export async function</span> <span style="color:#34d399;">executeInSandbox</span>(sbx: <span style="color:#e0f2fe;">Sandbox</span>, cmd: <span style="color:#e0f2fe;">string</span>) {</div>
     <div>&nbsp;&nbsp;<span style="color:#38bdf8;">const</span> output = <span style="color:#38bdf8;">await</span> sbx.commands.run(cmd, { timeoutMs: <span style="color:#f59e0b;">45_000</span> });</div>
     <div>&nbsp;&nbsp;<span style="color:#38bdf8;">if</span> (output.exitCode !== <span style="color:#f59e0b;">0</span>) {</div>
@@ -658,7 +774,7 @@
   </div>
 
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 9 of 12</span>
   </div>
 </section>
@@ -700,7 +816,7 @@
   <div class="grid-3" style="margin-bottom: 6px;">
     <div class="card">
       <div class="card-title" style="font-size:8.8pt;"><span class="num-badge purple">C</span> Cold Start On-Demand</div>
-      <p style="font-size:7.9pt; margin:0;">Zero idle cost. MicroVM boots in 25ms-40ms on user request. Optimal for sporadic or interactive human-in-the-loop agent workflows.</p>
+      <p style="font-size:7.9pt; margin:0;">Zero idle cost. Firecracker cold boot up to ~125 ms on request. Optimal for sporadic or human-in-the-loop agent workflows.</p>
     </div>
     <div class="card">
       <div class="card-title" style="font-size:8.8pt;"><span class="num-badge amber">W</span> Warm Standby Pool</div>
@@ -717,8 +833,61 @@
     Even with zero network egress, an agent could leak secrets by printing environment variables to stdout (e.g. <code>env</code> or <code>cat .env</code>). Host orchestrators must install regex token interceptors that redact API keys, session tickets, and private keys into <code>[REDACTED_SECRET]</code> tokens before passing terminal output back into LLM context prompts.
   </div>
 
+  <h3 style="margin-top: 6px; font-size:9.6pt;">Platform &amp; OS Matrix (December 2026)</h3>
+  <table class="clean-table" style="font-size:7.05pt; margin: 2px 0 5px 0;">
+    <thead>
+      <tr>
+        <th style="width:21%; padding:4px 6px;">Platform</th>
+        <th style="width:27%; padding:4px 6px;">OS &amp; Hardware</th>
+        <th style="width:32%; padding:4px 6px;">Key Dec 2026 Updates</th>
+        <th style="width:20%; padding:4px 6px;">Best Fit</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding:3.5px 6px;"><strong>E2B Cloud / Embed</strong><br/>SDK 2.68 / CLI 2.26.2</td>
+        <td style="padding:3.5px 6px;">Linux microVMs + public <code>android-16</code> &amp; <code>android-17</code>.</td>
+        <td style="padding:3.5px 6px;">GA <code>network.rules</code>, <code>randomizedPlaceholder</code>, stripped <code>e2b-traffic-access-token</code>, OIDC SSO &amp; Viewer role (Dec 7).</td>
+        <td style="padding:3.5px 6px;">Managed agent SaaS &amp; Android QA.</td>
+      </tr>
+      <tr>
+        <td style="padding:3.5px 6px;"><strong>Daytona v2</strong><br/>Multi-OS &amp; GPU</td>
+        <td style="padding:3.5px 6px;">Firecracker Linux, <strong>Windows Server 2022</strong>, <strong>macOS 26.6.2</strong> (Apple silicon), <strong>NVIDIA/AMD GPUs</strong>.</td>
+        <td style="padding:3.5px 6px;">Unifies desktop OS sandboxes and GPU ML workloads in one platform.</td>
+        <td style="padding:3.5px 6px;">Cross-OS builds &amp; GPU jobs.</td>
+      </tr>
+      <tr>
+        <td style="padding:3.5px 6px;"><strong>Firecracker v1.18.0</strong><br/>Self-Hosted (Nov 9)</td>
+        <td style="padding:3.5px 6px;">KVM (<code>/dev/kvm</code>) or <strong>Nitro</strong> (<code>/dev/nitro_enclaves</code>) on eligible EC2.</td>
+        <td style="padding:3.5px 6px;">Dedicated Linux kernel per sandbox; cold boot up to ~125 ms.</td>
+        <td style="padding:3.5px 6px;">High-volume self-hosted &amp; EC2.</td>
+      </tr>
+      <tr>
+        <td style="padding:3.5px 6px;"><strong>gVisor / runsc</strong><br/>User-Space Kernel</td>
+        <td style="padding:3.5px 6px;">Linux K8s pods (<code>runtimeClassName: gvisor</code>).</td>
+        <td style="padding:3.5px 6px;"><strong>295 of 385 <code>amd64</code> syscalls</strong> (full/part); high density.</td>
+        <td style="padding:3.5px 6px;">Fixed, tested toolchains.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="gap: 8px;">
+    <div class="card" style="padding: 6px 9px;">
+      <div class="card-title" style="font-size:8.1pt; margin-bottom:2px;"><span class="num-badge">?</span> Which Platform Should I Pick?</div>
+      <p style="font-size:7.15pt; line-height:1.3; margin:0;">
+        <strong>Turnkey + SSO?</strong> E2B Cloud. &bull; <strong>Windows / macOS / GPUs?</strong> Daytona v2. &bull; <strong>EC2 virtualized?</strong> Firecracker <code>v1.18.0</code> Nitro. &bull; <strong>Fixed scripts?</strong> gVisor.
+      </p>
+    </div>
+    <div class="card" style="padding: 6px 9px;">
+      <div class="card-title" style="font-size:8.1pt; margin-bottom:2px;"><span class="num-badge teal">G</span> Enterprise Checklist</div>
+      <p style="font-size:7.15pt; line-height:1.3; margin:0;">
+        <strong>&square;</strong> Turn on E2B OIDC SSO &amp; read-only Viewer role. &bull; <strong>&square;</strong> On E2B Embed, set <code>E2B_USAGE_REPORT=off</code> to disable daily report. &bull; <strong>&square;</strong> Use <code>isRunning()</code> so paused VMs stay asleep.
+      </p>
+    </div>
+  </div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 10 of 12</span>
   </div>
 </section>
@@ -819,8 +988,59 @@
     </div>
   </div>
 
+  <h3 style="margin-top: 6px; font-size:9.6pt;">Plain-English Decoder (6 Essential Terms)</h3>
+  <div class="grid-3" style="margin-bottom: 6px; gap: 7px;">
+    <div class="card" style="padding:6px 8px;">
+      <div class="card-title" style="font-size:7.9pt; margin-bottom:2px;"><strong>1. MicroVM</strong></div>
+      <p style="font-size:7.0pt; line-height:1.42; margin:0;">Tiny VM with its own Linux kernel for untrusted tasks.</p>
+    </div>
+    <div class="card" style="padding:6px 8px;">
+      <div class="card-title" style="font-size:7.9pt; margin-bottom:2px;"><strong>2. Syscall</strong></div>
+      <p style="font-size:7.0pt; line-height:1.42; margin:0;">OS request; gVisor covers 295/385 <code style="font-size:6.6pt; padding:0.5px 3px;">amd64</code> syscalls.</p>
+    </div>
+    <div class="card" style="padding:6px 8px;">
+      <div class="card-title" style="font-size:7.9pt; margin-bottom:2px;"><strong>3. Nitro Sandbox</strong></div>
+      <p style="font-size:7.0pt; line-height:1.42; margin:0;"><code style="font-size:6.4pt; padding:0.5px 3px;">/dev/nitro_enclaves</code> on eligible virtualized EC2.</p>
+    </div>
+    <div class="card" style="padding:6px 8px;">
+      <div class="card-title" style="font-size:7.9pt; margin-bottom:2px;"><strong>4. Request Transform</strong></div>
+      <p style="font-size:7.0pt; line-height:1.42; margin:0;"><code style="font-size:6.5pt; padding:0.5px 3px;">network.rules</code> injects HTTPS headers outside guest.</p>
+    </div>
+    <div class="card" style="padding:6px 8px;">
+      <div class="card-title" style="font-size:7.9pt; margin-bottom:2px;"><strong>5. Copy-on-Write</strong></div>
+      <p style="font-size:7.0pt; line-height:1.42; margin:0;">Edits hit a throwaway scratch layer; base stays clean.</p>
+    </div>
+    <div class="card" style="padding:6px 8px;">
+      <div class="card-title" style="font-size:7.9pt; margin-bottom:2px;"><strong>6. Warm Pool</strong></div>
+      <p style="font-size:7.0pt; line-height:1.42; margin:0;">Saved snapshots beating fresh ~125 ms cold boots.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top: 4px; font-size:9.6pt;">Quick Routing Guide: Match Your Task</h3>
+  <table class="clean-table" style="font-size:7.05pt; margin: 2px 0 5px 0;">
+    <thead>
+      <tr>
+        <th style="width:30%; padding:3.5px 6px;">Task</th>
+        <th style="width:27%; padding:3.5px 6px;">Recommended</th>
+        <th style="width:43%; padding:3.5px 6px;">Plain-English Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="padding:3px 6px;"><strong>Arbitrary AI code &amp; installs</strong></td><td style="padding:3px 6px;">Firecracker microVM</td><td style="padding:3px 6px;">Own Linux kernel handles unpredictable code safely.</td></tr>
+      <tr><td style="padding:3px 6px;"><strong>Fixed, tested Python/Node</strong></td><td style="padding:3px 6px;">gVisor (<code>runsc</code>)</td><td style="padding:3px 6px;">295/385 <code>amd64</code> syscalls; lightweight for known stacks.</td></tr>
+      <tr><td style="padding:3px 6px;"><strong>Android app QA</strong></td><td style="padding:3px 6px;">E2B <code>android-16</code> / <code>17</code></td><td style="padding:3px 6px;">Public ready-made mobile sandbox templates.</td></tr>
+      <tr><td style="padding:3px 6px;"><strong>Windows, macOS, or GPUs</strong></td><td style="padding:3px 6px;">Daytona v2</td><td style="padding:3px 6px;">Windows Server 2022, macOS 26.6.2, NVIDIA/AMD GPUs.</td></tr>
+      <tr><td style="padding:3px 6px;"><strong>Virtualized AWS EC2</strong></td><td style="padding:3px 6px;">Firecracker <code>v1.18.0</code> Nitro</td><td style="padding:3px 6px;">Runs via <code>/dev/nitro_enclaves</code> alongside KVM.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout emerald" style="margin-top: 2px; padding: 5.5px 9px; font-size: 7.25pt; line-height: 1.28;">
+    <div class="callout-title" style="font-size:7.85pt;">Key Verified Releases &bull; Nov&ndash;Dec 2026</div>
+    <strong>Nov 9:</strong> Firecracker <code>v1.18.0</code> (Nitro). &bull; <strong>Dec 7:</strong> E2B OIDC SSO &amp; Viewer role. &bull; <strong>Dec 14&ndash;21:</strong> E2B SDK <code>2.68.0</code> / CLI <code>2.26.2</code> (<code>isRunning()</code>, <code>randomizedPlaceholder</code>, GA <code>network.rules</code>, <code>E2B_USAGE_REPORT=off</code>). &bull; <strong>Dec 17:</strong> Firecracker vs. gVisor guide (295/385 syscalls).
+  </div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 2026)</span>
     <span class="page-num">Page 11 of 12</span>
   </div>
 </section>
@@ -863,8 +1083,8 @@
       </tr>
       <tr>
         <td><strong><code>Permission denied: /dev/kvm</code></strong></td>
-        <td>Rootless sandbox daemon missing KVM device group.</td>
-        <td>Run <code>sudo usermod -aG kvm $USER</code> and verify permissions <code>chmod 666 /dev/kvm</code>.</td>
+        <td>Missing KVM group, or EC2 host uses Nitro instead.</td>
+        <td>Add user to <code>kvm</code> group; on eligible virtualized EC2, use Firecracker <code>v1.18.0</code> Nitro (<code>/dev/nitro_enclaves</code>).</td>
       </tr>
       <tr>
         <td><strong><code>No space left on device</code></strong></td>
@@ -887,7 +1107,7 @@
   <h3>6-Point Pre-Flight Sandbox Security Checklist</h3>
   <div class="grid-2">
     <div class="card">
-      <p style="font-size:8.2pt; margin:0 0 4px 0;"><strong>&square; 1. Hardware Virtualization Verified:</strong> Run <code>kvm-ok</code> to confirm Intel VT-x / AMD-V acceleration is active and microVM cold boot takes under 40ms.</p>
+      <p style="font-size:8.2pt; margin:0 0 4px 0;"><strong>&square; 1. Hardware Virtualization Verified:</strong> Run <code>kvm-ok</code> (or verify <code>/dev/nitro_enclaves</code> on eligible EC2); confirm Firecracker cold boot is up to ~125 ms.</p>
       <p style="font-size:8.2pt; margin:0 0 4px 0;"><strong>&square; 2. cgroups v2 Limits Enforced:</strong> Confirm hard caps on <code>memory.max</code>, <code>cpu.max</code>, and <code>pids.max</code> are active to prevent host starvation.</p>
       <p style="font-size:8.2pt; margin:0;"><strong>&square; 3. Metadata SSRF Blocked:</strong> Verify that requests to <code>http://169.254.169.254</code> from inside the sandbox immediately drop with zero response.</p>
     </div>
@@ -898,8 +1118,15 @@
     </div>
   </div>
 
+  <div class="callout" style="margin-top: 8px;">
+    <div class="callout-title">E2B SDK 2.68.0 Upgrade Gotcha: Paused Sandbox Not Waking?</div>
+    If monitoring code checks <code>isRunning()</code> or <code>is_running()</code> expecting a paused sandbox to resume automatically, update your code to call <strong><code>connect()</code></strong> explicitly when you need it awake. On self-hosted <strong>E2B Embed</strong>, add <code>E2B_USAGE_REPORT=off</code> if internal policy disables daily usage reports.
+  </div>
+
+  <div style="margin-top:6px; font-size:7.3pt; color:#64748b; text-align:center;">Edition <strong>v1.3</strong> &bull; Updated December 25, 2026 &bull; Verified against Firecracker <code>v1.18.0</code>, E2B SDK <code>2.68.0</code> / CLI <code>2.26.2</code> &amp; Daytona v2</div>
+
   <div class="page-footer">
-    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Complete Field Guide</span>
+    <span>Sandboxes &amp; Isolated Execution for AI Agents &bull; Field Guide v1.3 (Dec 25, 2026)</span>
     <span class="page-num">Page 12 of 12</span>
   </div>
 </section>
