@@ -6,6 +6,15 @@ import type { EcosystemCategory, EnrichedGuide } from '../types/guide';
 
 const COLOR_EMOJI_STRIP_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
 
+function compactSummary(text: string, maxLen = 180): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace > maxLen * 0.6 ? slice.slice(0, lastSpace) : slice;
+  return `${cut.replace(/[,;:\-—–\s]+$/, '')}…`;
+}
+
 export const GET: APIRoute = () => {
   const categories = catalogData.categories as EcosystemCategory[];
   const guides = catalogData.guides as EnrichedGuide[];
@@ -86,7 +95,7 @@ export const GET: APIRoute = () => {
     lines.push('');
     for (const guide of catGuides) {
       lines.push(
-        `- [${guide.title}](${SITE_ORIGIN}${guide.markdownUrl}): ${guide.subtitle}`,
+        `- [${guide.title}](${SITE_ORIGIN}${guide.markdownUrl}): ${compactSummary(guide.subtitle)}`,
       );
     }
     lines.push('');
