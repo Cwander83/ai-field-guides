@@ -69,7 +69,7 @@
     <div class="toc-item"><span><strong>10. Webhook Security, Fallbacks &amp; Replay</strong></span><span class="toc-pg">p. 10</span></div>
     <div class="toc-item"><span><strong>5. Redis Locks &amp; Handler Anatomy</strong></span><span class="toc-pg">p. 6</span></div>
     <div class="toc-item"><span><strong>11. Cross-Tool Synergy Pipeline</strong></span><span class="toc-pg">p. 11</span></div>
-    <div class="toc-item"><span><strong>6. Troubleshooting Clinic &amp; Pre-Flight</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>11. Troubleshooting Clinic &amp; Pre-Flight</strong></span><span class="toc-pg">p. 12</span></div>
     <div class="toc-item"><span><strong>Golden Rule: Check Catalog Capabilities First</strong></span><span class="toc-pg">All</span></div>
   </div>
 
@@ -154,7 +154,7 @@
 
       <!-- Bottom Summary Strip -->
       <rect x="6" y="173" width="696" height="18" rx="4" fill="#23120a" stroke="#7c2d12" stroke-width="0.9"/>
-      <text x="354" y="185" text-anchor="middle" fill="#fdba74" font-size="7.15" font-weight="600">Webhook Event &rarr; Adapter Normalize &rarr; Redis Thread Lock &rarr; ToolLoopAgent via AI Gateway &rarr; Native Card / Stream</text>
+      <text x="354" y="185" text-anchor="middle" fill="#fdba74" font-size="7.15" font-weight="600">Webhook Event &#8594; Adapter Normalize &#8594; Redis Thread Lock &#8594; ToolLoopAgent via AI Gateway &#8594; Native Card / Stream</text>
     </svg>
   </div>
 
@@ -217,7 +217,7 @@ npm i chat @chat-adapter/slack @chat-adapter/state-redis</code></pre>
     <tbody>
       <tr>
         <td><strong>Primary Sweet Spot</strong></td>
-        <td>Multi-platform bots (<code>chat@4.45+</code>) in Next.js, Hono, Nitro, Nuxt, or plain standalone Node servers (no Vercel deploy required).</td>
+        <td>Multi-platform bots (<code>chat@4.49.0+</code>, Dec 2026) in Next.js, Hono, Nitro, Nuxt, or standalone Node (<code>create-chat-sdk --adapter resend --connect</code>).</td>
         <td>Single-platform edge cases needing custom real-time desktop socket APIs outside standard messaging.</td>
         <td>Greenfield, filesystem-first durable internal agents where Slack is one of several agent channels.</td>
       </tr>
@@ -799,6 +799,11 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
         <td><code>VERCEL_OIDC_TOKEN</code> / Connect</td>
         <td>Attach separate dev/staging Connect connectors or verify preview webhook URLs have active OIDC and AI Gateway credentials.</td>
       </tr>
+      <tr>
+        <td><strong>4. OpenTelemetry (Dec 21)</strong></td>
+        <td><code>import { OpenTelemetry } from "chat/otel"</code></td>
+        <td>Pass <code>telemetry: new OpenTelemetry()</code> on <code>chat@4.49.0+</code> + <code>@opentelemetry/api</code> &amp; <code>@vercel/otel</code>; query <code>span.name:chat.webhook</code> or <code>vercel traces search --name chat.webhook --json</code>.</td>
+      </tr>
     </tbody>
   </table>
 
@@ -842,9 +847,9 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
       <text x="83" y="54" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">Vercel Chat SDK</text>
       <text x="83" y="68" text-anchor="middle" fill="#fed7aa" font-size="7.1">8+ Native Platform Adapters</text>
       <line x1="22" y1="77" x2="144" y2="77" stroke="#9a3412" stroke-width="1"/>
-      <text x="20" y="93" fill="#fff7ed" font-size="7.2">&bull; Unified event handlers</text>
-      <text x="20" y="107" fill="#fff7ed" font-size="7.2">&bull; Redis locks &amp; subscriptions</text>
-      <text x="20" y="121" fill="#fff7ed" font-size="7.2">&bull; Native Cards &amp; Modals</text>
+      <text x="20" y="93" fill="#fff7ed" font-size="7.2">&#8226; Unified event handlers</text>
+      <text x="20" y="107" fill="#fff7ed" font-size="7.2">&#8226; Redis locks &amp; subscriptions</text>
+      <text x="20" y="121" fill="#fff7ed" font-size="7.2">&#8226; Native Cards &amp; Modals</text>
       <rect x="20" y="133" width="126" height="20" rx="4" fill="#7c2d12"/>
       <text x="83" y="146" text-anchor="middle" fill="#ffedd5" font-size="7" font-weight="700">Normalizes human intent</text>
 
@@ -858,9 +863,9 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
       <text x="262" y="54" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">Vercel Connect</text>
       <text x="262" y="68" text-anchor="middle" fill="#bae6fd" font-size="7.1">@vercel/connect/chat</text>
       <line x1="200" y1="77" x2="324" y2="77" stroke="#0369a1" stroke-width="1"/>
-      <text x="198" y="93" fill="#e0f2fe" font-size="7.2">&bull; Short-lived OAuth tokens</text>
-      <text x="198" y="107" fill="#e0f2fe" font-size="7.2">&bull; App &amp; per-user subjects</text>
-      <text x="198" y="121" fill="#e0f2fe" font-size="7.2">&bull; OIDC-signed triggers</text>
+      <text x="198" y="93" fill="#e0f2fe" font-size="7.2">&#8226; Short-lived OAuth tokens</text>
+      <text x="198" y="107" fill="#e0f2fe" font-size="7.2">&#8226; App &amp; per-user subjects</text>
+      <text x="198" y="121" fill="#e0f2fe" font-size="7.2">&#8226; OIDC-signed triggers</text>
       <rect x="198" y="133" width="128" height="20" rx="4" fill="#0c4a6e"/>
       <text x="262" y="146" text-anchor="middle" fill="#bae6fd" font-size="7" font-weight="700">Supplies scoped credentials</text>
 
@@ -874,9 +879,9 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
       <text x="443" y="54" text-anchor="middle" fill="#ffffff" font-size="9.7" font-weight="800">AI SDK 7 + Gateway</text>
       <text x="443" y="68" text-anchor="middle" fill="#c4b5fd" font-size="7.1">ToolLoopAgent + OIDC</text>
       <line x1="380" y1="77" x2="506" y2="77" stroke="#5b21b6" stroke-width="1"/>
-      <text x="378" y="93" fill="#ede9fe" font-size="7.2">&bull; Multi-provider failover</text>
-      <text x="378" y="107" fill="#ede9fe" font-size="7.2">&bull; Blob &amp; API tool calls</text>
-      <text x="378" y="121" fill="#ede9fe" font-size="7.2">&bull; Streamed thread replies</text>
+      <text x="378" y="93" fill="#ede9fe" font-size="7.2">&#8226; Multi-provider failover</text>
+      <text x="378" y="107" fill="#ede9fe" font-size="7.2">&#8226; Blob &amp; API tool calls</text>
+      <text x="378" y="121" fill="#ede9fe" font-size="7.2">&#8226; Streamed thread replies</text>
       <rect x="378" y="133" width="130" height="20" rx="4" fill="#3b0764"/>
       <text x="443" y="146" text-anchor="middle" fill="#ddd6fe" font-size="7" font-weight="700">Plans &amp; streams answers</text>
 
@@ -890,15 +895,15 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
       <text x="620" y="54" text-anchor="middle" fill="#ffffff" font-size="9.6" font-weight="800">Workflow 5 &amp; Sandbox</text>
       <text x="620" y="68" text-anchor="middle" fill="#a7f3d0" font-size="7.1">createWebhook &amp; microVMs</text>
       <line x1="560" y1="77" x2="680" y2="77" stroke="#065f46" stroke-width="1"/>
-      <text x="559" y="93" fill="#ecfdf5" font-size="7.2">&bull; Zero-idle HITL pauses</text>
-      <text x="559" y="107" fill="#ecfdf5" font-size="7.2">&bull; Durable sleep() timers</text>
-      <text x="559" y="121" fill="#ecfdf5" font-size="7.2">&bull; Isolated PR test sandboxes</text>
+      <text x="559" y="93" fill="#ecfdf5" font-size="7.2">&#8226; Zero-idle HITL pauses</text>
+      <text x="559" y="107" fill="#ecfdf5" font-size="7.2">&#8226; Durable sleep() timers</text>
+      <text x="559" y="121" fill="#ecfdf5" font-size="7.2">&#8226; Isolated PR test sandboxes</text>
       <rect x="559" y="133" width="122" height="20" rx="4" fill="#064e3b"/>
       <text x="620" y="146" text-anchor="middle" fill="#6ee7b7" font-size="7" font-weight="700">Executes safely to completion</text>
 
       <!-- Bottom Loop Banner -->
       <rect x="8" y="173" width="684" height="24" rx="6" fill="#23120a" stroke="#7c2d12" stroke-width="1"/>
-      <text x="350" y="189" text-anchor="middle" fill="#fdba74" font-size="7.4" font-weight="600">End-to-End Loop: Mention in Chat &rarr; Connect OAuth &rarr; ToolLoopAgent via AI Gateway &rarr; Workflow 5 / Sandbox &rarr; Native Card Reply</text>
+      <text x="350" y="189" text-anchor="middle" fill="#fdba74" font-size="7.4" font-weight="600">End-to-End Loop: Mention in Chat &#8594; Connect OAuth &#8594; ToolLoopAgent via AI Gateway &#8594; Workflow 5 / Sandbox &#8594; Native Card Reply</text>
     </svg>
   </div>
 
@@ -930,8 +935,8 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
       <strong>Vercel Connect</strong> replaces permanent API passwords with short-lived passes, while <strong>Workflow 5</strong> records every human button click for audit logs.
     </div>
     <div class="card" style="padding:7.5px 9.5px; border-top:3px solid #059669;">
-      <div class="card-title" style="font-size:8.6pt;">Late 2026 Ecosystem (v4.45+)</div>
-      Expanded with <code>@chat-adapter/gitlab</code>, WhatsApp &amp; X adapters, <code>ag-ui</code> web streaming, AI SDK 7 <code>ToolLoopAgent</code>, and <code>@json-render/chat</code> generative UI cards.
+      <div class="card-title" style="font-size:8.6pt;">Dec 2026 Ecosystem (<code>v4.49+</code>)</div>
+      <strong>Dec 21:</strong> Opt-in <code>chat/otel</code> traces &amp; metrics (independent of sampling). Paired with AI SDK <strong>7.1</strong>, GitLab/X/WhatsApp adapters, <code>ag-ui</code>, and <code>@json-render/chat</code>.
     </div>
   </div>
 
@@ -1025,7 +1030,7 @@ export async function deployApprovalWorkflow(releaseTag: string, channelId: stri
     </div>
   </div>
 
-  <div class="page-footer"><span>Multi-Platform Bots With Vercel Chat SDK &bull; Complete Field Guide</span><span class="page-num">Page 12 of 12</span></div>
+  <div class="page-footer"><span>Multi-Platform Bots With Vercel Chat SDK &bull; v1.5 (Dec 2026)</span><span class="page-num">Page 12 of 12</span></div>
 </section>
 
 </body>

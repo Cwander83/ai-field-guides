@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AI Agent Engineering Series &bull; v1.4 Edition &bull; Dec 2026</div>
+    <div class="brand-pill">AI Agent Engineering Series &bull; v1.4 Edition (Dec 2026)</div>
     <h1>Mastering <span>Git Worktrees &amp; Agent Safety</span></h1>
     <p class="cover-sub">
       The practical visual field guide to running parallel AI coding agents at full speed without file overwrites, port clashes, corrupted lockfiles, or rogue Git commands.
@@ -89,7 +89,7 @@
     </div>
     <div class="card" style="padding:7px 10px;">
       <div class="card-title" style="font-size:8.9pt;"><span class="num-badge blue">4</span> Port &amp; Test Database Clashes</div>
-      <p style="margin:0;">Two dev servers crash with <code>EADDRINUSE</code> on port <code>3000</code>, or two integration suites truncate the same <code>users</code> table in a shared local database.</p>
+      <p style="margin:0;">Two dev servers crash with <code>EADDRINUSE</code> (&ldquo;port already in use&rdquo;) on port <code>3000</code>, or two test suites wipe the same <code>users</code> table in one shared local database.</p>
     </div>
   </div>
   <div class="callout rose" style="margin:0 0 8px 0; padding:7px 11px; font-size:8.45pt;">
@@ -211,8 +211,8 @@
   <h3>4-Point Fleet Readiness Prerequisites (Verify Once)</h3>
   <div class="grid-2" style="margin-bottom:7px;">
     <div class="card">
-      <div class="card-title"><span class="num-badge">1</span> Git 2.56.1+ / 2.98 &amp; Clean Tooling</div>
-      <p style="font-size:8.2pt; margin:0;">Use <strong>Git 2.56.1+</strong> (Nov 2026 security patch for recursive-submodule clones) or <strong>Git 2.98</strong> (Dec 2026; adds <code>git add --resolved</code> for safe conflict staging), plus <code>jq</code> and <code>gh auth status</code>.</p>
+      <div class="card-title"><span class="num-badge">1</span> Git 2.30+ &amp; Clean Tooling</div>
+      <p style="font-size:8.2pt; margin:0;">Verify <code>git --version</code> (supports <code>lock</code>, <code>move</code>, <code>repair</code>, and <code>--porcelain</code>), plus <code>jq</code> for parsing JSON hook payloads and <code>gh auth status</code> for PR gates.</p>
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge">2</span> Fast Deterministic Checks</div>
@@ -357,19 +357,9 @@
     <span class="callout-pin">7</span> <strong>Serial Merge Gate Queue:</strong> Human checkout stays cleanly on <code>main</code> while completed agent branches land one PR at a time through CI.
   </div>
 
-  <div class="callout emerald" style="margin-top:8px;">
+  <div class="callout emerald" style="margin-top:9px;">
     <div class="callout-title">Folder Placement Rule: Sibling Directories Beat Unignored Subfolders</div>
     Prefer sibling paths like <code>../wt-auth</code>. If your harness stores worktrees inside the repo (such as <code>.worktrees/</code> or <code>.claude/worktrees/</code>), verify <code>git check-ignore -q .worktrees</code> passes <em>before</em> spawning so you never accidentally commit an entire nested checkout!
-  </div>
-
-  <div class="card" style="margin-top:8px; padding:8px 11px; background:#f8fafc; border-color:#cbd5e1;">
-    <div class="card-title" style="font-size:8.6pt; margin-bottom:4px;">Plain-English Decoder (Zero Git Jargon Required)</div>
-    <div class="grid-2" style="gap:4px 14px; font-size:7.9pt; color:#334155;">
-      <div><strong>Worktree:</strong> A separate desk holding a fresh copy of the project files, all linked back to one shared filing cabinet (<code>.git</code>).</div>
-      <div><strong>Branch / <code>HEAD</code>:</strong> Your personal draft folder name so two teammates never overwrite the same live document.</div>
-      <div><strong>Detached <code>HEAD</code>:</strong> A read-only inspection copy&mdash;great for checking someone else&rsquo;s pull request without claiming a branch.</div>
-      <div><strong>Rebase / Squash Merge:</strong> Replaying your edits onto the newest <code>main</code>, then combining tiny save steps into one clean entry.</div>
-    </div>
   </div>
 
   <div class="page-footer">
@@ -715,7 +705,7 @@
 
   <div class="callout emerald" style="margin-top:6px;">
     <div class="callout-title">Weekly Housekeeping One-Liner: Spot Forgotten Orphan Worktrees</div>
-    Run <code>git worktree list --porcelain</code> (or compare against a <code>.fleet/registry.tsv</code> log) every Friday afternoon. Any unlocked worktree whose branch already merged into <code>main</code> can be reclaimed in seconds—keeping disk space and mental overhead crystal clear.
+    Agents rarely delete old worktrees on their own, so forgot-about folders can quietly eat gigabytes of laptop storage. Run <code>git worktree list --porcelain</code> every Friday afternoon and remove any unlocked worktree whose branch already merged into <code>main</code>.
   </div>
 
   <div class="page-footer">
@@ -747,13 +737,13 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Claude Code (<code>v2.1.330+</code>)</strong><br/><span style="color:#64748b;font-size:7.5pt;">Anthropic CLI &amp; IDE</span></td>
+        <td><strong>Claude Code (Dec 2026)</strong><br/><span style="color:#64748b;font-size:7.5pt;">Anthropic CLI &amp; IDE</span></td>
         <td>
           <code>claude --worktree feat-auth</code> (<code style="white-space:nowrap;">-w</code>)<br/>
           <code>.worktreeinclude</code> (auto-copy env/fixtures)<br/>
-          In-session tool: <code>EnterWorktree</code>
+          <code>claude agents</code> (background session view)
         </td>
-        <td>Creates worktrees under <code>.claude/worktrees/</code> (<code>v2.1.330+</code> auto-cleanup &amp; concurrent settings safety), <code>claude remote-control --spawn worktree</code> (<code>v2.1.302+</code>), <code>.worktreeinclude</code>, and <code>WorktreeCreate</code> / <code>PreToolUse</code> hooks.</td>
+        <td>Creates isolated trees under <code>.claude/worktrees/</code> (background sessions isolate automatically), copies gitignored files listed in <code>.worktreeinclude</code>, and exposes <code>WorktreeCreate</code> / <code>PreToolUse</code> hooks. Note: <code>--resume</code> restores chat, not running servers.</td>
       </tr>
       <tr>
         <td><strong>Google Antigravity</strong><br/><span style="color:#64748b;font-size:7.5pt;">App, IDE &amp; <code>agy</code> CLI</span></td>
@@ -802,11 +792,6 @@
       <div class="callout-title">2. Never Run Bypass Flags on a Credentialed Host</div>
       Flags like <code>--dangerously-skip-permissions</code>, <code>--yolo</code>, and <em>Run Everything</em> let a confused or prompt-injected agent overwrite <code>.git</code>, delete hooks, and read <code>~/.ssh</code>. Reserve them <strong>strictly</strong> for disposable, credential-free containers!
     </div>
-  </div>
-
-  <div class="callout amber" style="margin-top:8px; padding:7px 11px; font-size:8pt;">
-    <div class="callout-title">Git 2.56+ / 2.98 Caveat: Scripts, Hooks &amp; Submodules</div>
-    In a linked worktree, <code>.git</code> is a 1-line text file rather than a folder. Scripts that hardcode <code>.git/hooks</code> break&mdash;always call <code>git rev-parse --git-path hooks</code> instead. Heavy submodule superprojects still have incomplete worktree support in Git 2.98 (no <code>--recurse-submodules</code> flag on <code>worktree add</code>); prefer separate clones for submodule-heavy repos.
   </div>
 
   <div class="page-footer">

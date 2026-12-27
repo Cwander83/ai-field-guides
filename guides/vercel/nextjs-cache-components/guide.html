@@ -16,7 +16,7 @@
       The complete 12-page visual field guide to instant App Shells, deterministic <code>&quot;use cache&quot;</code> boundaries, <code>ensureStatic</code>, granular <code>&lt;Suspense&gt;</code> streaming, Partial Prefetching (<code>navigation()</code>/<code>prefetch()</code>), and <code>@next/playwright</code> <code>instant()</code> locks in Next.js 16.4+.
     </p>
     <div class="cover-badges">
-      <span class="cover-badge">Next.js 16.4+ App Router</span>
+      <span class="cover-badge">Next.js 16.5.2+ App Router</span>
       <span class="cover-badge">use cache &amp; ensureStatic</span>
       <span class="cover-badge">Granular Suspense</span>
       <span class="cover-badge">next upgrade --agent</span>
@@ -69,7 +69,7 @@
     <div class="toc-item"><span><strong>10. Regression Proof with <code>instant()</code></strong></span><span class="toc-pg">p. 10</span></div>
     <div class="toc-item"><span><strong>5. Mastering <code>&quot;use cache&quot;</code> &amp; Boundary Anatomy</strong></span><span class="toc-pg">p. 6</span></div>
     <div class="toc-item"><span><strong>11. Cross-Tool Vercel Synergy Pipeline</strong></span><span class="toc-pg">p. 11</span></div>
-    <div class="toc-item"><span><strong>6. Troubleshooting Clinic &amp; Pre-Flight</strong></span><span class="toc-pg">p. 12</span></div>
+    <div class="toc-item"><span><strong>11. Troubleshooting Clinic &amp; Pre-Flight</strong></span><span class="toc-pg">p. 12</span></div>
     <div class="toc-item"><span><strong>Golden Rule: Push Reads Down, Keep Shells Rich</strong></span><span class="toc-pg">All</span></div>
   </div>
 
@@ -98,7 +98,7 @@
 
       <!-- Top Track: Prerendered App Shell -->
       <rect x="232" y="14" width="286" height="75" rx="8" fill="#092920" stroke="#10b981" stroke-width="1.7"/>
-      <text x="244" y="31" fill="#6ee7b7" font-size="7.3" font-weight="700">PRERENDERED APP SHELL &bull; COMMITS INSTANTLY</text>
+      <text x="244" y="31" fill="#6ee7b7" font-size="7.3" font-weight="700">PRERENDERED APP SHELL &#8226; COMMITS INSTANTLY</text>
       <text x="244" y="46" fill="#ffffff" font-size="9.6" font-weight="800">Static Chrome + &quot;use cache&quot; UI</text>
       <rect x="244" y="55" width="84" height="24" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="0.8"/>
       <text x="286" y="70" text-anchor="middle" fill="#ecfdf5" font-size="6.9" font-weight="700">Layout Shell</text>
@@ -109,7 +109,7 @@
 
       <!-- Bottom Track: Streamed Suspense Holes -->
       <rect x="232" y="99" width="286" height="71" rx="8" fill="#131024" stroke="#a78bfa" stroke-width="1.7"/>
-      <text x="244" y="116" fill="#ddd6fe" font-size="7.3" font-weight="700">STREAMED &lt;Suspense&gt; HOLES &bull; REQUEST-TIME</text>
+      <text x="244" y="116" fill="#ddd6fe" font-size="7.3" font-weight="700">STREAMED &lt;Suspense&gt; HOLES &#8226; REQUEST-TIME</text>
       <text x="244" y="131" fill="#ffffff" font-size="9.6" font-weight="800">Forwarded Promises &amp; Dynamic Reads</text>
       <rect x="244" y="139" width="84" height="23" rx="4" fill="#2e1065" stroke="#a78bfa" stroke-width="0.8"/>
       <text x="286" y="153" text-anchor="middle" fill="#ede9fe" font-size="6.9">cookies() / auth</text>
@@ -168,7 +168,7 @@
 
   <h2 class="page-title">Prerequisites, Flag Migration &amp; Strategy Matrix</h2>
   <p class="page-lead">
-    Next.js 16.4/16.5 (with <strong>React 19.3</strong>) promotes Cache Components + Partial Prefetching to the default model. Upgrade to <strong><code>16.5.0+</code></strong> now&mdash;the scheduled <strong>Dec 15, 2026 security release</strong> (8 high-severity fixes) ships on <code>16.5.x</code> only.
+    Next.js 16.4/16.5 (<strong>React 19.3</strong>) makes Cache Components + Partial Prefetching the default model with faster Turbopack builds (Dec 2). Target <strong><code>16.5.2+</code></strong>&mdash;the <strong>Dec 15, 2026 security release</strong> (8 advisories; <code>15.5.31</code> for 15.x) ships there only.
   </p>
 
   <div class="grid-2" style="margin-bottom:6px;">
@@ -176,7 +176,7 @@
       <div class="card-title"><span class="num-badge">1</span> Upgrade to Next.js 16.5+ &amp; Check App Tree</div>
       <pre class="code-block" style="margin:2px 0 4px 0; padding:5.5px 8px; font-size:6.85pt; line-height:1.33;"><code># Agent-guided upgrade (or npm install next@latest)
 npx next@canary upgrade --agent=latest
-npx next --version   # Target 16.5.0+ (Dec 2026; 16.4.6+ min)</code></pre>
+npx next --version   # Target 16.5.2+ (Dec 15 patch; 15.x ends Jan 31, 2027)</code></pre>
       <p style="font-size:7.75pt; margin:0; color:#334155;">Cache Components applies to <code>app/</code> (or <code>src/app/</code>). Set <code>experimental.agentUpgrade: &apos;security&apos;</code> for auto upgrade nudges. Hybrid <code>pages/</code> routes keep working untouched.</p>
     </div>
 
@@ -353,6 +353,13 @@ export default nextConfig</code></pre>
     </div>
   </div>
 
+  <div class="callout emerald" style="margin-top:9px; padding:7.5px 11px; font-size:7.85pt;">
+    <div class="callout-title">In Plain English: How to Read the Three Status Colors (Even Without Coding)</div>
+    <strong>Red</strong> = a live lookup is slowing down the whole page (fix before shipping). &nbsp;
+    <strong>Amber (Insights)</strong> = the page works fine, but moving one piece lower lets visitors reuse a faster shared frame. &nbsp;
+    <strong>Green (<code>instant()</code> PASS)</strong> = automated proof that the outer frame paints right away.
+  </div>
+
   <div class="page-footer"><span>Next.js Cache Components &amp; Partial Prefetching &bull; Complete Field Guide</span><span class="page-num">Page 4 of 12</span></div>
 </section>
 
@@ -487,6 +494,11 @@ export async function publishProduct(category: string) {
     A hidden <code>cookies()</code>, <code>headers()</code>, or auth session helper called deep inside a <code>&quot;use cache&quot;</code> call tree often passes <code>next build</code> silently, then throws a runtime error when a real user hits <code>next start</code>. Always verify every newly cached subtree against a live production run (<code>next build &amp;&amp; next start</code>) and test its mutation invalidation path.
   </div>
 
+  <div class="callout amber" style="margin-top:8px; padding:7px 11px; font-size:7.8pt;">
+    <div class="callout-title">Security Patch Check (Nov 3, 2026 Advisory): Scope Public <code>&quot;use cache&quot;</code> Root Params</div>
+    Older builds with Cache Components could leak cached content across root-parameter values (e.g., tenant or locale) when sharing one public <code>&quot;use cache&quot;</code> helper. Stay on <strong>Next.js 16.5.2+</strong> and pass tenant/locale keys explicitly as serializable arguments.
+  </div>
+
   <div class="page-footer"><span>Next.js Cache Components &amp; Partial Prefetching &bull; Complete Field Guide</span><span class="page-num">Page 6 of 12</span></div>
 </section>
 
@@ -556,6 +568,21 @@ agent-browser --session &quot;$SESSION&quot; --restore --enable react-devtools o
     Never delete <code>.next</code> while <code>next dev</code> is running (it breaks active incremental state). When a feature passes <code>next-dev-loop</code>, finish with <code>npx next build</code> as your final commit gate before moving to the next feature.
   </div>
 
+  <div class="grid-3" style="margin-top:8px; gap:8px; font-size:7.65pt;">
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #059669;">
+      <strong style="color:#065f46;">Step 1 &bull; Pick One Folder</strong><br/>
+      Start at the top layout, then remove temporary opt-outs for one small feature area per pull request so reviews stay calm.
+    </div>
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #0284c7;">
+      <strong style="color:#075985;">Step 2 &bull; Open in Real Browser</strong><br/>
+      Look with human eyes (plus <code>/_next/mcp</code>): you want instant headings and nav bars, never an empty spinning circle.
+    </div>
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #d97706;">
+      <strong style="color:#92400e;">Step 3 &bull; Build &amp; Check Siblings</strong><br/>
+      Run <code>npx next build</code> once before merging&mdash;and spot-check neighboring pages whenever you touch a shared menu.
+    </div>
+  </div>
+
   <div class="page-footer"><span>Next.js Cache Components &amp; Partial Prefetching &bull; Complete Field Guide</span><span class="page-num">Page 7 of 12</span></div>
 </section>
 
@@ -604,6 +631,11 @@ async function Thread({ id }: { id: string }) {
     <div class="figure-caption">
       <strong>One Shared Hull, Selective Pre-Warming:</strong> Default <code>&lt;Link&gt;</code> navigations share a single cached emerald App Shell across infinite dynamic URLs, while explicit <code>&lt;Link prefetch={true}&gt;</code> paths pre-warm golden-green URL-specific data crystals before the click.
     </div>
+  </div>
+
+  <div class="callout" style="margin-top:8px; padding:6.5px 11px; font-size:7.8pt;">
+    <div class="callout-title">In Plain English: The Hotel Lobby Analogy</div>
+    Think of the <strong>App Shell</strong> as a hotel lobby that&rsquo;s always lit and ready for every guest. Turning on <code>prefetch={true}</code> for a key button only pre-unlocks that guest&rsquo;s specific room right before they walk over&mdash;keeping server costs low while pages feel instant.
   </div>
 
   <div class="page-footer"><span>Next.js Cache Components &amp; Partial Prefetching &bull; Complete Field Guide</span><span class="page-num">Page 8 of 12</span></div>
@@ -663,14 +695,29 @@ async function Thread({ id }: { id: string }) {
     Forwarding the <code>params</code> promise into a <code>&lt;Suspense&gt;</code> child (Recipe 2) keeps your shared App Shell reusable across all URLs, while calling a <code>&quot;use cache&quot;</code> data helper inside that child (Recipe 4) lets <code>&lt;Link prefetch={true}&gt;</code> resolve the URL&rsquo;s cached content before the user even clicks.
   </div>
 
+  <div class="grid-3" style="margin-top:8px; gap:8px; font-size:7.65pt;">
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #059669;">
+      <strong style="color:#065f46;">Big Existing Team App?</strong><br/>
+      Start with <strong>Recipe 1</strong> so every route stays green today while squads adopt one section per sprint.
+    </div>
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #0284c7;">
+      <strong style="color:#075985;">Fixing a Single Build Error?</strong><br/>
+      Use <strong>Recipe 2</strong> for page-top <code>params</code> waits, or <strong>Recipe 3</strong> for nav bar hook warnings.
+    </div>
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #d97706;">
+      <strong style="color:#92400e;">Marketing or Catalog Site?</strong><br/>
+      Pair <strong>Recipe 4 + Recipe 5</strong> to lock fast static pages and catch accidental slowdowns in CI.
+    </div>
+  </div>
+
   <div class="page-footer"><span>Next.js Cache Components &amp; Partial Prefetching &bull; Complete Field Guide</span><span class="page-num">Page 9 of 12</span></div>
 </section>
 
 <!-- ==================== PAGE 10: REGRESSION PROOF WITH @next/playwright instant() ==================== -->
 <section class="page">
   <div class="page-header">
-    <span class="section-tag">09 &bull; Automated Production Regression Locks</span>
-    <span>@next/playwright instant(), Production Rigs &amp; RED-to-GREEN Contracts</span>
+    <span class="section-tag">09 &bull; Automated Regression Locks</span>
+    <span>@next/playwright instant() &amp; CI Contracts</span>
   </div>
 
   <h2 class="page-title">Regression Proof with <code>@next/playwright</code> <code>instant()</code></h2>
@@ -749,6 +796,11 @@ test('analytics hard load serves shell', async ({ page }) =&gt; {
     If <code>exposeTestingApiInProductionBuild</code> was accidentally omitted, <code>instant()</code> silently becomes a no-op and a shell-only assertion passes falsely! Checking <code>toHaveCount(0)</code> on a known dynamic node inside the lock guarantees the lock actually engaged.
   </div>
 
+  <div class="callout emerald" style="margin-top:8px; padding:7px 11px; font-size:7.8pt;">
+    <div class="callout-title">In Plain English: Why Freeze-Frame Tests Beat Stopwatch Tests</div>
+    A stopwatch test (&ldquo;did it load in under 200ms?&rdquo;) passes randomly on fast laptops and fails on busy servers. <code>instant()</code> pauses live data like hitting freeze-frame, proving your page&rsquo;s frame shows up immediately on every device&mdash;no guesswork needed.
+  </div>
+
   <div class="page-footer"><span>Next.js Cache Components &amp; Partial Prefetching &bull; Complete Field Guide</span><span class="page-num">Page 10 of 12</span></div>
 </section>
 
@@ -772,9 +824,9 @@ test('analytics hard load serves shell', async ({ page }) =&gt; {
       <text x="84" y="53" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">Cache Components</text>
       <text x="84" y="67" text-anchor="middle" fill="#a7f3d0" font-size="7.1">+ Partial Prefetching</text>
       <line x1="20" y1="76" x2="148" y2="76" stroke="#047857" stroke-width="1"/>
-      <text x="20" y="92" fill="#ecfdf5" font-size="7.1">&bull; Prerendered App Shell</text>
-      <text x="20" y="106" fill="#ecfdf5" font-size="7.1">&bull; &quot;use cache&quot; + cacheLife</text>
-      <text x="20" y="120" fill="#ecfdf5" font-size="7.1">&bull; Opted-in Link prefetch</text>
+      <text x="20" y="92" fill="#ecfdf5" font-size="7.1">&#8226; Prerendered App Shell</text>
+      <text x="20" y="106" fill="#ecfdf5" font-size="7.1">&#8226; &quot;use cache&quot; + cacheLife</text>
+      <text x="20" y="120" fill="#ecfdf5" font-size="7.1">&#8226; Opted-in Link prefetch</text>
       <rect x="20" y="132" width="128" height="20" rx="4" fill="#064e3b"/>
       <text x="84" y="145" text-anchor="middle" fill="#6ee7b7" font-size="7" font-weight="700">Splits shell vs. holes</text>
 
@@ -788,9 +840,9 @@ test('analytics hard load serves shell', async ({ page }) =&gt; {
       <text x="264" y="53" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">Vercel CDN +</text>
       <text x="264" y="67" text-anchor="middle" fill="#bae6fd" font-size="7.1">Runtime Cache</text>
       <line x1="200" y1="76" x2="328" y2="76" stroke="#0369a1" stroke-width="1"/>
-      <text x="200" y="92" fill="#e0f2fe" font-size="7.1">&bull; Global shell edge hits</text>
-      <text x="200" y="106" fill="#e0f2fe" font-size="7.1">&bull; Regional KV cache tags</text>
-      <text x="200" y="120" fill="#e0f2fe" font-size="7.1">&bull; Fluid Compute holes</text>
+      <text x="200" y="92" fill="#e0f2fe" font-size="7.1">&#8226; Global shell edge hits</text>
+      <text x="200" y="106" fill="#e0f2fe" font-size="7.1">&#8226; Regional KV cache tags</text>
+      <text x="200" y="120" fill="#e0f2fe" font-size="7.1">&#8226; Fluid Compute holes</text>
       <rect x="200" y="132" width="128" height="20" rx="4" fill="#0c4a6e"/>
       <text x="264" y="145" text-anchor="middle" fill="#7dd3fc" font-size="7" font-weight="700">Serves shell in ~10ms</text>
 
@@ -804,9 +856,9 @@ test('analytics hard load serves shell', async ({ page }) =&gt; {
       <text x="444" y="53" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">AI SDK 7</text>
       <text x="444" y="67" text-anchor="middle" fill="#c4b5fd" font-size="7.1">Generative &amp; Chat UIs</text>
       <line x1="380" y1="76" x2="508" y2="76" stroke="#5b21b6" stroke-width="1"/>
-      <text x="380" y="92" fill="#ede9fe" font-size="7.1">&bull; Instant chat workspace</text>
-      <text x="380" y="106" fill="#ede9fe" font-size="7.1">&bull; Streamed user threads</text>
-      <text x="380" y="120" fill="#ede9fe" font-size="7.1">&bull; Tool UIs inside holes</text>
+      <text x="380" y="92" fill="#ede9fe" font-size="7.1">&#8226; Instant chat workspace</text>
+      <text x="380" y="106" fill="#ede9fe" font-size="7.1">&#8226; Streamed user threads</text>
+      <text x="380" y="120" fill="#ede9fe" font-size="7.1">&#8226; Tool UIs inside holes</text>
       <rect x="380" y="132" width="128" height="20" rx="4" fill="#3b0764"/>
       <text x="444" y="145" text-anchor="middle" fill="#ddd6fe" font-size="7" font-weight="700">Streams tokens live</text>
 
@@ -820,15 +872,15 @@ test('analytics hard load serves shell', async ({ page }) =&gt; {
       <text x="620" y="53" text-anchor="middle" fill="#ffffff" font-size="9.3" font-weight="800">@next/playwright</text>
       <text x="620" y="67" text-anchor="middle" fill="#a7f3d0" font-size="7.1">instant() Lock Suite</text>
       <line x1="560" y1="76" x2="680" y2="76" stroke="#047857" stroke-width="1"/>
-      <text x="559" y="92" fill="#ecfdf5" font-size="7.1">&bull; Soft &amp; hard nav tests</text>
-      <text x="559" y="106" fill="#ecfdf5" font-size="7.1">&bull; Present &amp; gated checks</text>
-      <text x="559" y="120" fill="#ecfdf5" font-size="7.1">&bull; Blocks shell regressions</text>
+      <text x="559" y="92" fill="#ecfdf5" font-size="7.1">&#8226; Soft &amp; hard nav tests</text>
+      <text x="559" y="106" fill="#ecfdf5" font-size="7.1">&#8226; Present &amp; gated checks</text>
+      <text x="559" y="120" fill="#ecfdf5" font-size="7.1">&#8226; Blocks shell regressions</text>
       <rect x="559" y="132" width="122" height="20" rx="4" fill="#064e3b"/>
       <text x="620" y="145" text-anchor="middle" fill="#6ee7b7" font-size="7" font-weight="700">Enforces speed on PRs</text>
 
       <!-- Bottom Loop Banner -->
       <rect x="8" y="173" width="684" height="23" rx="6" fill="#071915" stroke="#047857" stroke-width="1"/>
-      <text x="350" y="188" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="600">End-to-End Flow: Structure routes with Cache Components &rarr; Serve shells from Vercel CDN &rarr; Stream AI SDK 7 UIs &rarr; Lock with instant()</text>
+      <text x="350" y="188" text-anchor="middle" fill="#a7f3d0" font-size="7.4" font-weight="600">End-to-End Flow: Structure routes with Cache Components &#8594; Serve shells from Vercel CDN &#8594; Stream AI SDK 7 UIs &#8594; Lock with instant()</text>
     </svg>
   </div>
 
@@ -848,6 +900,44 @@ test('analytics hard load serves shell', async ({ page }) =&gt; {
     <div class="callout-title">Design Takeaway: Separate Public Infrastructure From Personalized Streamed State</div>
     When your route boundaries mirror how data actually changes&mdash;public chrome in the edge shell, shared reference data in <code>&quot;use cache&quot;</code>, and user-specific AI or auth data behind tight <code>&lt;Suspense&gt;</code> bays&mdash;every layer of the Vercel platform reinforces the next.
   </div>
+
+  <h3 style="margin:8px 0 4px 0; font-size:9.6pt;">Next.js Support &amp; Security Lifecycle (Verified Dec 22, 2026)</h3>
+  <table class="clean-table" style="font-size:7.45pt; margin:0;">
+    <thead>
+      <tr>
+        <th style="width:20%;">Release Line</th>
+        <th style="width:22%;">Patched Version</th>
+        <th style="width:24%;">Security Support Window</th>
+        <th style="width:34%;">Recommended Team Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Next.js 16.5</strong></td>
+        <td><code>16.5.2</code> (Dec 15, 2026)</td>
+        <td>Active (Default Line)</td>
+        <td>Target baseline; includes faster Turbopack cold builds &amp; all 8 Dec 15 fixes.</td>
+      </tr>
+      <tr>
+        <td><strong>Next.js 16.4</strong></td>
+        <td>Upgrade to <code>16.5.2</code></td>
+        <td>No Dec 15 backport</td>
+        <td>Take the minor bump to <code>16.5.x</code> so future patches stay one-line updates.</td>
+      </tr>
+      <tr>
+        <td><strong>Next.js 15.5</strong></td>
+        <td><code>15.5.31</code> (Dec 15, 2026)</td>
+        <td>Ends <strong>Jan 31, 2027</strong></td>
+        <td>Patch immediately and schedule migration to Next.js 16 before February.</td>
+      </tr>
+      <tr>
+        <td><strong>Next.js 13 &amp; 14</strong></td>
+        <td>No patch issued</td>
+        <td>End of Life</td>
+        <td>Prioritize upgrade off EOL versions before public production exposure.</td>
+      </tr>
+    </tbody>
+  </table>
 
   <div class="page-footer"><span>Next.js Cache Components &amp; Partial Prefetching &bull; Complete Field Guide</span><span class="page-num">Page 11 of 12</span></div>
 </section>
@@ -939,7 +1029,7 @@ test('analytics hard load serves shell', async ({ page }) =&gt; {
     </div>
   </div>
 
-  <div class="page-footer"><span>Next.js Cache Components &amp; Partial Prefetching &bull; Complete Field Guide</span><span class="page-num">Page 12 of 12</span></div>
+  <div class="page-footer"><span>Next.js Cache Components &amp; Partial Prefetching &bull; v1.4 (Dec 2026)</span><span class="page-num">Page 12 of 12</span></div>
 </section>
 
 </body>
