@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">T3 Code Field Guide Series &bull; Dec 2026</div>
+    <div class="brand-pill">T3 Code Field Guide Series &bull; v0.1.18 (Dec 2026)</div>
     <h1>T3 Code Remote Access, <span>Mobile &amp; T3 Connect</span></h1>
     <p class="cover-sub">
       The complete 12-page visual handbook to driving remote T3 Code hosts from mobile, desktop, and <code>app.t3.codes</code>—covering T3 Connect, LAN, Tailscale HTTPS, SSH, remote browsers and devices, guest links, and peer-linked environments.
@@ -159,7 +159,7 @@
   <div class="card" style="margin-top: 7px;">
     <div class="card-title"><span class="num-badge">?</span> Plain-English Picker: Which Connection Should You Choose?</div>
     <p style="font-size:7.85pt; margin:0; line-height:1.45;">
-      <strong>Use T3 Connect</strong> if you want one-click mobile access from anywhere (now with <code>v0.1.16</code> public DNS checks before tunnel lookups). <strong>Use LAN</strong> for 2 GiB+ local transfers at home/office Wi-Fi. <strong>Use Tailscale</strong> for a private encrypted mesh VPN across computers. <strong>Use SSH</strong> when your work server only exposes standard developer logins.
+      <strong>Use T3 Connect</strong> for one-click mobile access anywhere (public DNS checks before tunnel lookups; <strong>v0.1.18</strong> Dec 25 adds Windows/Linux tray mode beta so hosts stay reachable). <strong>Use LAN</strong> for 2 GiB+ local transfers, <strong>Tailscale</strong> for mesh VPN, or <strong>SSH</strong> for server logins.
     </p>
   </div>
 
@@ -397,7 +397,7 @@ t3 connect unlink &amp;&amp; t3 connect logout</code></pre>
       <ul style="font-size:7.9pt; margin:0;">
         <li><strong>Desktop host:</strong> Enable <strong>Settings &rarr; Sharing &amp; access &rarr; Network access</strong> (restarts desktop) and generate a one-time pairing link.</li>
         <li><strong>CLI host:</strong> Run <code>t3 up --lan</code> (background) or <code>t3 serve --lan</code> (foreground), then <code>t3 pair</code> for a QR code and <code>t3code://pair</code> URL.</li>
-        <li><strong>HTTPS rule:</strong> Hosted <code>app.t3.codes</code> requires HTTPS (T3 Connect or Tailscale HTTPS). For plain HTTP LAN, open the direct pairing URL locally or pair from desktop/mobile. On Android with custom CAs, install the CA in Android security settings.</li>
+        <li><strong>HTTPS rule:</strong> Hosted <code>app.t3.codes</code> requires HTTPS (T3 Connect or Tailscale HTTPS). Plain HTTP LAN works directly locally (<em>Nightly v0.1.19 preview:</em> private-LAN HTTP machine linking &amp; <code>t3 pair --tailscale</code> sub-path fix).</li>
         <li><strong>Session lifetime:</strong> Paired devices stay signed in while active; sessions unused for <strong>30 days</strong> must re-pair.</li>
       </ul>
     </div>
@@ -683,11 +683,11 @@ t3 auth session revoke &lt;session-id&gt;</code></pre>
 
   <div class="grid-2" style="margin-bottom: 6px;">
     <div class="card">
-      <div class="card-title"><span class="num-badge">1</span> Mobile Push, Voice &amp; LAN Upgrades (v0.1.16)</div>
+      <div class="card-title"><span class="num-badge">1</span> Mobile Push, Voice &amp; v0.1.18 Upgrades</div>
       <ol style="font-size:7.9pt; margin:0; padding-left:15px;">
         <li>Sign in to <strong>T3 Connect</strong> on both phone and host (direct LAN or Tailscale alone cannot deliver background push alerts).</li>
         <li>Enable <strong>Publish agent activity</strong> in <strong>Settings &rarr; Sharing &amp; access</strong> on the host.</li>
-        <li>Enable <strong>Device Notifications</strong> on mobile (skip finished turns to ping <em>only</em> when waiting for your input), copy thread links straight from the mobile menu, record <strong>&gt;5 min voice notes at ~50% data</strong>, or attach up to <strong>2 GiB</strong> over LAN/Tailscale.</li>
+        <li>Enable <strong>Device Notifications</strong> on mobile (skip finished turns to ping <em>only</em> when waiting for your input), copy thread links straight from the mobile menu, dictate with <strong>no 5-min cap</strong>, use <code>/secret</code> masked keys &amp; built-in GitHub Copilot (<strong>v0.1.18</strong>), or attach up to <strong>2 GiB</strong> over LAN/Tailscale.</li>
       </ol>
       <p style="font-size:7.7pt; color:#475569; margin:4px 0 0 0;">
         Ordinary alerts mute while mobile is foregrounded. Force-stopping T3 Code on Android pauses push until reopened.
@@ -1080,7 +1080,7 @@ T3CODE_RELAY_URL=https://relay.example.com
       </tr>
       <tr>
         <td><strong>DNS / Address Fails</strong></td>
-        <td>In <strong>v0.1.16+</strong>, T3 Connect waits for public DNS propagation before resolving a new tunnel address; stale caches clear in ~30 min. Toggle T3 Connect off/on or run <code>t3 connect link</code> if needed.</td>
+        <td>In <strong>v0.1.16&ndash;v0.1.18</strong>, T3 Connect waits for public DNS propagation before resolving new tunnel addresses; stale caches clear in ~30 min. Toggle T3 Connect off/on or run <code>t3 connect link</code>.</td>
       </tr>
       <tr>
         <td><code>environment_link_limit_exceeded</code></td>
