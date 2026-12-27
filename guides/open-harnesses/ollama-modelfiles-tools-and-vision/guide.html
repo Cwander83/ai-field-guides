@@ -85,13 +85,13 @@
       <text x="18" y="28" fill="#fdba74" font-size="7.8" font-weight="700">1. CLI &amp; OFFICIAL SDK CLIENTS</text>
       <text x="18" y="44" fill="#ffffff" font-size="9.8" font-weight="800">HTTP / JSON Callers</text>
       <rect x="18" y="54" width="174" height="25" rx="5" fill="#291b14" stroke="#ea580c" stroke-width="0.9"/>
-      <text x="26" y="70" fill="#ffedd5" font-size="7.4" font-weight="600">&bull; ollama create / show / ps / stop</text>
+      <text x="26" y="70" fill="#ffedd5" font-size="7.4" font-weight="600">&#8226; ollama create / show / ps / stop</text>
       <rect x="18" y="84" width="174" height="25" rx="5" fill="#291b14" stroke="#ea580c" stroke-width="0.9"/>
-      <text x="26" y="100" fill="#ffedd5" font-size="7.4" font-weight="600">&bull; ollama-python (Client / Async)</text>
+      <text x="26" y="100" fill="#ffedd5" font-size="7.4" font-weight="600">&#8226; ollama-python (Client / Async)</text>
       <rect x="18" y="114" width="174" height="25" rx="5" fill="#291b14" stroke="#38bdf8" stroke-width="0.9"/>
-      <text x="26" y="130" fill="#e0f2fe" font-size="7.4" font-weight="600">&bull; ollama-js (Node &amp; ollama/browser)</text>
+      <text x="26" y="130" fill="#e0f2fe" font-size="7.4" font-weight="600">&#8226; ollama-js (Node &amp; ollama/browser)</text>
       <rect x="18" y="144" width="174" height="22" rx="5" fill="#16221b" stroke="#34d399" stroke-width="0.9"/>
-      <text x="26" y="159" fill="#a7f3d0" font-size="7.2" font-weight="600">&bull; POST /api/chat &bull; /api/generate</text>
+      <text x="26" y="159" fill="#a7f3d0" font-size="7.2" font-weight="600">&#8226; POST /api/chat &#8226; /api/generate</text>
 
       <!-- Arrow 1 -> 2 -->
       <path d="M202 93 L232 93" stroke="#fb923c" stroke-width="2.2"/>
@@ -106,10 +106,10 @@
       <text x="351" y="77" text-anchor="middle" fill="#cbd5e1" font-size="7">Shared base tensors + thin SYSTEM/PARAM deltas</text>
       <rect x="252" y="91" width="198" height="36" rx="6" fill="#120d0a" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 2"/>
       <text x="351" y="105" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="700">Multi-Model &amp; Parallel Slot Queue</text>
-      <text x="351" y="118" text-anchor="middle" fill="#cbd5e1" font-size="6.4">MAX_LOADED &bull; NUM_PARALLEL &bull; KEEP_ALIVE</text>
+      <text x="351" y="118" text-anchor="middle" fill="#cbd5e1" font-size="6.4">MAX_LOADED &#8226; NUM_PARALLEL &#8226; KEEP_ALIVE</text>
       <rect x="252" y="133" width="198" height="37" rx="6" fill="#120d0a" stroke="#38bdf8" stroke-width="1"/>
       <text x="351" y="147" text-anchor="middle" fill="#bae6fd" font-size="7.5" font-weight="700">Flash Attention + Quantized KV + Grammar</text>
-      <text x="351" y="160" text-anchor="middle" fill="#cbd5e1" font-size="7">q8_0 KV cache &bull; token mask for JSON format</text>
+      <text x="351" y="160" text-anchor="middle" fill="#cbd5e1" font-size="7">q8_0 KV cache &#8226; token mask for JSON format</text>
 
       <!-- Arrow 2 -> 3 -->
       <path d="M462 93 L492 93" stroke="#38bdf8" stroke-width="2.2"/>
@@ -127,7 +127,7 @@
       <text x="518" y="119" fill="#cbd5e1" font-size="6.9">Zero markdown fences; Pydantic / Zod parity</text>
       <rect x="510" y="132" width="172" height="34" rx="5" fill="#162834" stroke="#34d399" stroke-width="0.9"/>
       <text x="518" y="146" fill="#a7f3d0" font-size="7.5" font-weight="700">Multimodal Vision + OCR</text>
-      <text x="518" y="158" fill="#cbd5e1" font-size="6.9">images[] base64 &rarr; validated JSON structs</text>
+      <text x="518" y="158" fill="#cbd5e1" font-size="6.9">images[] base64 &#8594; validated JSON structs</text>
     </svg>
   </div>
 
@@ -234,7 +234,7 @@
   </table>
 
   <div class="callout amber" style="margin:2px 0 0 0; padding:6px 10px; font-size:7.8pt;">
-    <div class="callout-title">First Sanity Check (v0.40.21+): Inspect Capabilities via <code>ollama show</code> &amp; Watch <code>:cloud</code> Tags</div>
+    <div class="callout-title">First Sanity Check (v0.40.26, Dec 2026): Inspect Capabilities via <code>ollama show</code> &amp; Watch <code>:cloud</code> Tags</div>
     Never assume every tag supports tools or vision&mdash;run <code>ollama show qwen4:35b-a3b</code> (added Dec 2026 with <code>sm120</code> CUDA support) and verify its <strong>Capabilities</strong> block. Also remember: tags ending in <code>:cloud</code> execute on <strong>Ollama Cloud</strong> servers billed per token ($0 Pay-as-you-go to $500 Team) and bypass local <code>OLLAMA_*</code> VRAM/KV tuning.
   </div>
 
@@ -363,6 +363,11 @@
     <span class="callout-pin">7</span> <strong>Compiled <code>Modelfile</code> Inspection:</strong> Run <code>ollama show --modelfile &lt;tag&gt;</code> anytime to audit the exact base weights, <code>num_ctx</code>, stop sequences, and baked system prompt governing a custom tag.
   </div>
 
+  <div class="callout sky" style="margin-top:7px; padding:6.5px 10px; font-size:7.85pt;">
+    <div class="callout-title">In Plain English: Think of This Screen Like a Local Drive-Thru Order</div>
+    The <strong>top-left box</strong> is your order slip (prompt, photo, tools, and strict output template). The <strong>bottom-left box</strong> is the clean receipt your app receives back. The <strong>right side</strong> shows the saved recipe card (<em>Modelfile</em>) and how much graphics memory is currently filled&mdash;all running privately on your own machine with zero per-call cloud bills.
+  </div>
+
   <div class="page-footer"><span>Ollama Modelfiles, Tool Calling, Vision &amp; Server Tuning &bull; Complete How-To Guide</span><span class="page-num">Page 4 of 12</span></div>
 </section>
 
@@ -441,7 +446,7 @@ MESSAGE assistant {"queue":"auth","severity":"high","needs_logs":true}</code></p
 
   <div class="callout emerald" style="margin:2px 0 0 0; padding:6px 10px; font-size:7.9pt;">
     <div class="callout-title">Audit Templates With <code>ollama show --modelfile</code> (Plus <code>CAPABILITY</code> &amp; <code>typical_p</code>)</div>
-    Run <code>ollama show --modelfile qwen3:8b</code> before customizing, and leave the base <code>TEMPLATE</code> intact for tool calling. Modern Ollama (<code>v0.35&ndash;v0.40.18</code>) also supports Modelfile <code>CAPABILITY</code> declarations (including <code>/v1/systemone</code> decision models like <code>autotrust-jev</code>) and deprecated legacy <code>typical_p</code>.
+    Run <code>ollama show --modelfile qwen3:8b</code> before customizing, and leave the base <code>TEMPLATE</code> intact for tool calling. Modern Ollama (<code>v0.35&ndash;v0.40.26</code>) also supports Modelfile <code>CAPABILITY</code> declarations (including <code>/v1/systemone</code> decision models like <code>autotrust-jev</code>) and deprecated legacy <code>typical_p</code>.
   </div>
 
   <div class="page-footer"><span>Ollama Modelfiles, Tool Calling, Vision &amp; Server Tuning &bull; Complete How-To Guide</span><span class="page-num">Page 5 of 12</span></div>
@@ -526,8 +531,8 @@ for _ in range(4):  # Cap loop turns for safety
 
   <div class="grid-2" style="gap:10px; margin-top:2px;">
     <div class="callout amber" style="margin:0; padding:7px 10px; font-size:7.9pt;">
-      <div class="callout-title">Separate Tool Turns From Strict <code>format</code> Turns (v0.40.17+)</div>
-      Gather facts across tool turns first, then omit <code>tools</code> on the final turn with <code>format: schema</code>. Ollama <code>v0.40.17</code> preserves JSON Schema keywords cleanly (and <code>v0.40.16</code> fixed <code>/v1/responses</code> truncation).
+      <div class="callout-title">Separate Tool Turns From Strict <code>format</code> Turns (v0.40.26)</div>
+      Gather facts across tool turns first, then omit <code>tools</code> on the final turn with <code>format: schema</code>. <code>v0.40.26</code> (Dec 24) hardens Muse Glimmer 1.0/1.5 tool calls, speeds <code>/v1/responses</code> streaming, and fixes empty-arg tool history in <code>/v1/chat/completions</code>.
     </div>
     <div class="callout sky" style="margin:0; padding:7px 10px; font-size:7.9pt;">
       <div class="callout-title">Control Reasoning Traces With <code>think</code></div>
@@ -804,7 +809,7 @@ receipt = Receipt.model_validate_json(res.message.content)</code></pre>
 
   <div class="grid-2" style="gap:10px; margin-bottom:7px;">
     <div class="card" style="padding:8px 10px; border-top:3px solid #ea580c;">
-      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge">1</span> Parallel Concurrency &amp; <code>v0.40.18</code> Backends</div>
+      <div class="card-title" style="font-size:8.9pt;"><span class="num-badge">1</span> Parallel Concurrency &amp; <code>v0.40.22&ndash;26</code> Backends</div>
       <p style="font-size:7.8pt; margin:0 0 4px 0;">
         Raising <code>OLLAMA_NUM_PARALLEL=4</code> shares weights while allocating 4 KV slots: <code>VRAM &approx; Weights + (KV &times; N)</code>. Enable <code>FLASH_ATTENTION=1</code> &amp; <code>q8_0</code> KV before scaling!
       </p>
@@ -872,6 +877,23 @@ docker run -d --gpus all -v ollama_data:/root/.ollama \
     On macOS, running <code>launchctl setenv</code> updates GUI apps for the current login only and clears after a reboot—and exporting <code>OLLAMA_*</code> inside <code>~/.zshrc</code> only affects manual foreground <code>ollama serve</code> runs. Put production settings inside a <code>LaunchAgents</code> plist (macOS) or <code>systemctl edit ollama</code> (Linux) and verify via server logs.
   </div>
 
+  <div class="grid-2" style="gap:9px; margin-top:7px;">
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #ea580c;">
+      <div class="card-title" style="font-size:8.5pt;">Dec 2026 Releases (<code>v0.40.22&ndash;v0.40.26</code>)</div>
+      <ul style="font-size:7.45pt; margin:0; padding-left:15px; line-height:1.36;">
+        <li><strong><code>v0.40.26</code> (Dec 24):</strong> Muse Glimmer 1.0/1.5 tool-call fixes, MLX prompt-cache reuse across edited Claude Code replies, faster <code>/v1/responses</code>.</li>
+        <li><strong><code>v0.40.24&ndash;25</code>:</strong> <strong>MolmoWeb2</strong> browser agents (2B&ndash;27B), NemoChonk (Mistral 5), Clef 2 on Win/Linux, <code>ollama launch pi</code>.</li>
+        <li><strong><code>v0.40.22&ndash;23</code>:</strong> MLX <strong>conversation paging</strong> to disk (24h TTL), <strong>Nemotron 3.5 Decision 8B</strong>, <code>d3.1-nano</code> (<code>--ask</code>/<code>--choice</code>), DeepSeek V4.1 Flash (300 GB+ VRAM).</li>
+      </ul>
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #0284c7;">
+      <div class="card-title" style="font-size:8.5pt;">In Plain English: Why Memory Tuning Matters</div>
+      <p style="font-size:7.65pt; margin:0; line-height:1.4;">
+        Your model weights are like books opened on a desk (<strong>VRAM</strong>). Every extra parallel user or longer chat history adds another open notepad on that same desk. <code>FLASH_ATTENTION=1</code> and <code>q8_0</code> act like neat shelving so two jobs stay fast on your graphics card instead of spilling onto your slower main memory.
+      </p>
+    </div>
+  </div>
+
   <div class="page-footer"><span>Ollama Modelfiles, Tool Calling, Vision &amp; Server Tuning &bull; Complete How-To Guide</span><span class="page-num">Page 10 of 12</span></div>
 </section>
 
@@ -891,11 +913,11 @@ docker run -d --gpus all -v ollama_data:/root/.ollama \
     <svg viewBox="0 0 700 202" width="100%" height="202" xmlns="http://www.w3.org/2000/svg">
       <!-- Stage 1: Media & Event Inputs -->
       <rect x="8" y="20" width="144" height="162" rx="9" fill="#1c140f" stroke="#fb923c" stroke-width="1.5"/>
-      <text x="80" y="38" text-anchor="middle" fill="#fdba74" font-size="7.4" font-weight="700">STAGE 1 &bull; INGEST</text>
+      <text x="80" y="38" text-anchor="middle" fill="#fdba74" font-size="7.4" font-weight="700">STAGE 1 &#8226; INGEST</text>
       <text x="80" y="53" text-anchor="middle" fill="#ffffff" font-size="9.4" font-weight="800">Visual &amp; Event Feed</text>
       <rect x="17" y="63" width="126" height="48" rx="5" fill="#291b14" stroke="#ea580c" stroke-width="0.9"/>
       <text x="80" y="78" text-anchor="middle" fill="#ffedd5" font-size="7.3" font-weight="700">Receipts &amp; Screenshots</text>
-      <text x="80" y="90" text-anchor="middle" fill="#cbd5e1" font-size="6.7">Downscaled &le;1600px</text>
+      <text x="80" y="90" text-anchor="middle" fill="#cbd5e1" font-size="6.7">Downscaled &#8804;1600px</text>
       <text x="80" y="101" text-anchor="middle" fill="#cbd5e1" font-size="6.7">JPEG / PNG / PDF pages</text>
       <rect x="17" y="119" width="126" height="52" rx="5" fill="#291b14" stroke="#f59e0b" stroke-width="0.9"/>
       <text x="80" y="134" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">Async Worker Queue</text>
@@ -908,17 +930,17 @@ docker run -d --gpus all -v ollama_data:/root/.ollama \
 
       <!-- Stage 2: Vision + JSON Schema Modelfile -->
       <rect x="183" y="14" width="166" height="174" rx="10" fill="#231812" stroke="#fb923c" stroke-width="2"/>
-      <text x="266" y="32" text-anchor="middle" fill="#fed7aa" font-size="7.5" font-weight="700">STAGE 2 &bull; VISION EXTRACT</text>
+      <text x="266" y="32" text-anchor="middle" fill="#fed7aa" font-size="7.5" font-weight="700">STAGE 2 &#8226; VISION EXTRACT</text>
       <text x="266" y="48" text-anchor="middle" fill="#ffffff" font-size="9.8" font-weight="800">qwen2.5vl + format</text>
       <rect x="194" y="58" width="144" height="36" rx="5" fill="#120d0a" stroke="#ea580c" stroke-width="0.9"/>
       <text x="266" y="72" text-anchor="middle" fill="#ffedd5" font-size="7.2" font-weight="700">Custom Modelfile Tag</text>
-      <text x="266" y="84" text-anchor="middle" fill="#cbd5e1" font-size="6.6">num_ctx 8192 &bull; temp 0</text>
+      <text x="266" y="84" text-anchor="middle" fill="#cbd5e1" font-size="6.6">num_ctx 8192 &#8226; temp 0</text>
       <rect x="194" y="100" width="144" height="38" rx="5" fill="#120d0a" stroke="#a855f7" stroke-width="1" stroke-dasharray="3 2"/>
       <text x="266" y="114" text-anchor="middle" fill="#e9d5ff" font-size="7.2" font-weight="700">Pydantic JSON Schema</text>
       <text x="266" y="126" text-anchor="middle" fill="#cbd5e1" font-size="6.6">Zero-fence structured lines</text>
       <rect x="194" y="144" width="144" height="34" rx="5" fill="#120d0a" stroke="#34d399" stroke-width="0.9"/>
       <text x="266" y="158" text-anchor="middle" fill="#a7f3d0" font-size="7.2" font-weight="700">Slot 1 Hot in VRAM</text>
-      <text x="266" y="170" text-anchor="middle" fill="#cbd5e1" font-size="6.6">FLASH_ATTN=1 &bull; KV q8_0</text>
+      <text x="266" y="170" text-anchor="middle" fill="#cbd5e1" font-size="6.6">FLASH_ATTN=1 &#8226; KV q8_0</text>
 
       <!-- Arrow 2 -> 3 -->
       <path d="M349 101 L377 101" stroke="#38bdf8" stroke-width="2"/>
@@ -926,7 +948,7 @@ docker run -d --gpus all -v ollama_data:/root/.ollama \
 
       <!-- Stage 3: Native Tool-Calling Agent -->
       <rect x="384" y="14" width="156" height="174" rx="10" fill="#111d27" stroke="#38bdf8" stroke-width="1.8"/>
-      <text x="462" y="32" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">STAGE 3 &bull; TOOL LOOP</text>
+      <text x="462" y="32" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">STAGE 3 &#8226; TOOL LOOP</text>
       <text x="462" y="48" text-anchor="middle" fill="#ffffff" font-size="9.8" font-weight="800">qwen3 + tools[]</text>
       <rect x="394" y="58" width="136" height="36" rx="5" fill="#0d151d" stroke="#0284c7" stroke-width="0.9"/>
       <text x="462" y="72" text-anchor="middle" fill="#e0f2fe" font-size="7.2" font-weight="700">lookup_vendor() &amp; budget</text>
@@ -944,7 +966,7 @@ docker run -d --gpus all -v ollama_data:/root/.ollama \
 
       <!-- Stage 4: Validated Shipped Actions -->
       <rect x="571" y="20" width="121" height="162" rx="9" fill="#10221c" stroke="#34d399" stroke-width="1.5"/>
-      <text x="631" y="38" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">STAGE 4 &bull; SHIP</text>
+      <text x="631" y="38" text-anchor="middle" fill="#6ee7b7" font-size="7.4" font-weight="700">STAGE 4 &#8226; SHIP</text>
       <text x="631" y="53" text-anchor="middle" fill="#ffffff" font-size="9.4" font-weight="800">Verified Actions</text>
       <rect x="580" y="63" width="103" height="34" rx="5" fill="#142d24" stroke="#10b981" stroke-width="0.9"/>
       <text x="631" y="77" text-anchor="middle" fill="#d1fae5" font-size="7.1" font-weight="700">SQLite / Postgres</text>
@@ -954,7 +976,7 @@ docker run -d --gpus all -v ollama_data:/root/.ollama \
       <text x="631" y="129" text-anchor="middle" fill="#cbd5e1" font-size="6.5">Flagged anomalies</text>
       <rect x="580" y="143" width="103" height="31" rx="5" fill="#142d24" stroke="#fb923c" stroke-width="0.9"/>
       <text x="631" y="156" text-anchor="middle" fill="#fed7aa" font-size="7.1" font-weight="700">Audit Log Archive</text>
-      <text x="631" y="167" text-anchor="middle" fill="#cbd5e1" font-size="6.5">$0 API bill &bull; Private</text>
+      <text x="631" y="167" text-anchor="middle" fill="#cbd5e1" font-size="6.5">$0 API bill &#8226; Private</text>
     </svg>
   </div>
 
@@ -989,6 +1011,10 @@ docker run -d --gpus all -v ollama_data:/root/.ollama \
   <div class="callout" style="margin:2px 0 0 0; padding:7px 11px; font-size:8pt;">
     <div class="callout-title">Two Small Specialist Models Beat One Overloaded Giant</div>
     Chaining a dedicated <code>7B</code> vision extractor into an <code>8B</code> tool-calling tag typically finishes faster, consumes less peak VRAM (with <code>keep_alive=0</code> swaps), and hits higher schema reliability than cramming OCR and multi-tool planning into one giant prompt.
+  </div>
+
+  <div class="card" style="margin-top:7px; padding:7px 10px; border-left:3.5px solid #ea580c; font-size:7.8pt;">
+    <strong>In Plain English &mdash; Local Decision Routing (<code>v0.40.23+</code>):</strong> Instead of asking a big chat model to judge &ldquo;Is this invoice urgent?&rdquo;, insert a tiny local decision model (<code>d3.1-nano</code> at 2.6 GB, <code>nemotron-3.5-decision</code> at 7.2 GB, or multimodal <code>clef-2</code>) using <code>ollama run ... --ask</code> to route work instantly with calibrated yes/no probabilities.
   </div>
 
   <div class="page-footer"><span>Ollama Modelfiles, Tool Calling, Vision &amp; Server Tuning &bull; Complete How-To Guide</span><span class="page-num">Page 11 of 12</span></div>
