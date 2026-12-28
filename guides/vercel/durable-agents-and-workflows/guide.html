@@ -257,7 +257,7 @@ vercel agent-runs list --limit 10</code></pre>
 
   <div class="callout sky" style="margin:2px 0 0 0;">
     <div class="callout-title">Version Check: Workflow 5.8 Speculative Execution &amp; Shared Worlds</div>
-    In Workflow 5 (<code>workflow@5.8+</code>, Dec 2026), <strong>Speculative Execution</strong> cuts step overhead from 85ms to 7ms, and <code>@ai-sdk/workflow@2.0.123+</code> delegates standard stream chunks to AI SDK Core while preserving custom parts. Import <code>WorkflowAgent</code> from <code>@ai-sdk/workflow</code> (2.x) instead of deprecated <code>DurableAgent</code>; the shared <strong>Worlds</strong> layer also backs <code>fx</code> and <code>durable-harness</code> via AI Gateway OIDC.
+    <strong>Workflow SDK 5 (<code>workflow@5.13+</code>, GA Nov/Dec 2026)</strong> brings automatic <code>zstd</code> compression (~80% smaller AI streams; up to <strong>80% lower compute / 70% lower storage cost</strong>), multi-region pinning, <code>AbortController</code> cancellation, and React Router v7/v8 + NestJS support. Pair with <code>pnpm add ai@7 @ai-sdk/workflow workflow@5</code>; use <code>WorkflowAgent</code> (not deprecated <code>DurableAgent</code>).
   </div>
 
   <div class="page-footer"><span>Vercel Durable Agents, Workflows &amp; Queues &bull; Complete How-To Guide</span><span class="page-num">Page 3 of 12</span></div>
@@ -335,7 +335,7 @@ vercel agent-runs list --limit 10</code></pre>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
             <strong style="color:#ddd6fe;">WorkflowAgent Span</strong> <span class="callout-pin">5</span>
           </div>
-          <div>Model: <code>openai/gpt-5.4</code> (AI Gateway OIDC)</div>
+          <div>Model: <code>openai/gpt-6.2-sol</code> (AI Gateway OIDC)</div>
           <div>Step Count: <code>3 / 10</code> &bull; Tokens: 4,120 in / 680 out</div>
           <div style="color:#6ee7b7;">Stream: <code>getWritable&lt;ModelCallStreamPart&gt;()</code></div>
         </div>
@@ -440,8 +440,8 @@ export async function onboardWorkflow(orgId: string) {
 // Launch in home region (or pin): await start(onboardWorkflow, [orgId], { region: "fra1" });</code></pre>
 
   <div class="callout emerald" style="margin:2px 0 5px 0;">
-    <div class="callout-title">Workflow 5.8+ Speculative Engine &amp; Bundled Docs (<code>node_modules/workflow/docs/</code>)</div>
-    <code>workflow@5.8+</code> cuts step-to-step overhead 12&times; (<code>7 ms</code> p75) and 256-step fan-outs 14&times; via speculative execution: key side effects on <code>getStepMetadata().stepId</code>, set <code>fn.maxRetries = 0</code> on non-idempotent steps, and batch 1,000+ item loops.
+    <div class="callout-title">Workflow 5.13+ Performance, Replay &amp; Bundled Docs (<code>node_modules/workflow/docs/</code>)</div>
+    <code>workflow@5.13+</code> keeps the VM alive across inline steps, skips re-downloading recorded inputs on replay (<code>skip-step-inputs</code>), batches suspension writes, and runs <strong><code>zstd</code> compression</strong> before AES-256-GCM encryption. Key side effects on <code>getStepMetadata().stepId</code>; set <code>fn.maxRetries = 0</code> on non-idempotent steps.
   </div>
 
   <div class="figure-box" style="margin:2px 0 0 0;">
@@ -482,7 +482,7 @@ async function queryCRM({ id }: { id: string }) {
 export async function supportWorkflow(prompt: string) {
   "use workflow";
   const agent = new WorkflowAgent({
-    model: "openai/gpt-5.4", // Routes via AI Gateway
+    model: "openai/gpt-6.2-sol", // Routes via AI Gateway
     tools: { queryCRM: tool({ /* inputSchema, execute: queryCRM */ }) },
   });
   return await agent.stream({
@@ -525,7 +525,7 @@ export async function supportWorkflow(prompt: string) {
   </div>
 
   <div class="card" style="background:#faf8ff; border:1px solid #c4b5fd; padding:7.5px 10px; margin-bottom:6px; font-size:7.95pt; line-height:1.64;">
-    <span class="p-tag p-identity">Instantiate <code>new WorkflowAgent({ model: &quot;openai/gpt-5.4&quot; })</code> or <code>defineAgent()</code> in <code>eve</code> using plain Gateway IDs.</span>
+    <span class="p-tag p-identity">Instantiate <code>new WorkflowAgent({ model: &quot;openai/gpt-6.2-sol&quot; })</code> or <code>defineAgent()</code> in <code>eve</code> using plain Gateway IDs.</span>
     <span class="p-tag p-steps">Tag database, API, and Sandbox tools with <code>&quot;use step&quot;</code> so every side effect caches and auto-retries.</span>
     <span class="p-tag p-hooks">Keep tools calling <code>sleep()</code> or <code>createHook()</code> WITHOUT <code>&quot;use step&quot;</code> so they run directly in workflow scope.</span>
     <span class="p-tag p-model">Pipe <code>getWritable&lt;ModelCallStreamPart&gt;()</code> through <code>createModelCallToUIChunkTransform()</code> (or <code>useEveAgent</code>).</span>
@@ -617,6 +617,17 @@ async function runUntrustedPython(code: string) {
     <div class="callout-title">Sandbox Gotchas, Lifecycle Hooks &amp; AI Gateway OIDC</div>
     <code>runCommand()</code> executes without a shell (wrap pipes in <code>[&quot;bash&quot;, &quot;-c&quot;, &quot;...&quot;]</code>) and non-zero <code>res.exitCode</code> does not throw. Use <code>defineHook()</code> (or Vercel MCP) on <code>sandbox.session.expiring</code> to extend busy sessions cleanly, and broker <code>VERCEL_OIDC_TOKEN</code> to <code>https://ai-gateway.vercel.sh</code> so microVMs hold zero static API keys.
   </div>
+
+  <h3 style="margin-top:8px;">Workflow 5.13+ Hook Controls: Duplicates, Retention &amp; Cancellation</h3>
+  <table class="clean-table" style="font-size:7.6pt; margin-bottom:0;">
+    <thead><tr><th style="width:26%;">New v5 Primitive</th><th style="width:36%;">How It Works</th><th style="width:38%;">Plain-English Benefit</th></tr></thead>
+    <tbody>
+      <tr><td><strong><code>minRetention</code></strong> (up to 30d)</td><td>Passed to <code>createHook({ token, minRetention })</code></td><td>Stops duplicate late retries from restarting a job that already finished.</td></tr>
+      <tr><td><strong><code>start(..., { hook: { token } })</code></strong></td><td>Throws <code>HookConflictError</code> on duplicate start</td><td>Guarantees at most one running workflow per order, user, or invoice.</td></tr>
+      <tr><td><strong><code>AbortController</code> / Signal</strong></td><td>Serializable across workflow &amp; step bounds</td><td>Lets a timeout cancel a slow in-flight API call cleanly instead of hanging.</td></tr>
+      <tr><td><strong><code>experimental_force: true</code></strong></td><td>Newer run claims token from older paused run</td><td>Cleanly supersedes stale approval links when a user submits updated info.</td></tr>
+    </tbody>
+  </table>
 
   <div class="page-footer"><span>Vercel Durable Agents, Workflows &amp; Queues &bull; Complete How-To Guide</span><span class="page-num">Page 7 of 12</span></div>
 </section>
@@ -713,7 +724,7 @@ export const POST = handleCallback(processOrder, {
       <tr>
         <td><strong>1. Crash-Safe Research Agent</strong><br/><span style="color:#6d28d9; font-weight:600;">Workflow 5 + AI SDK</span></td>
         <td><code>start()</code><br/><code>WorkflowAgent</code><br/><code>&quot;use step&quot;</code> tools<br/><code>getWritable()</code></td>
-        <td>Define <code>searchDocs</code> and <code>fetchMetrics</code> with <code>&quot;use step&quot;</code>; instantiate <code>new WorkflowAgent({ model: &quot;openai/gpt-5.4&quot;, tools })</code> inside <code>&quot;use workflow&quot;</code>; pass <code>getWritable&lt;ModelCallStreamPart&gt;()</code> and return <code>run.getReadable().pipeThrough(createModelCallToUIChunkTransform())</code> so browser reloads resume seamlessly.</td>
+        <td>Define <code>searchDocs</code> and <code>fetchMetrics</code> with <code>&quot;use step&quot;</code>; instantiate <code>new WorkflowAgent({ model: &quot;openai/gpt-6.2-sol&quot;, tools })</code> inside <code>&quot;use workflow&quot;</code>; pass <code>getWritable&lt;ModelCallStreamPart&gt;()</code> and return <code>run.getReadable().pipeThrough(createModelCallToUIChunkTransform())</code> so browser reloads resume seamlessly.</td>
       </tr>
       <tr>
         <td><strong>2. Multi-Day Approval Gate</strong><br/><span style="color:#6d28d9; font-weight:600;">Human-in-the-Loop</span></td>
@@ -741,6 +752,15 @@ export const POST = handleCallback(processOrder, {
   <div class="callout emerald" style="margin:2px 0 0 0;">
     <div class="callout-title">Recipe Scaling Rule: Keep Individual Runs Compact</div>
     If a batch workflow iterates over 5,000+ records, avoid creating 5,000 parallel steps inside a single run (which slows replay and risks hitting <code>MAX_EVENTS_EXCEEDED</code>). Process chunks of 50&ndash;100 items per <code>&quot;use step&quot;</code> call, or fan out independent child runs with <code>start()</code>.
+  </div>
+
+  <div class="callout sky" style="margin:7px 0 0 0;">
+    <div class="callout-title">Upgrading From Workflow v4 &amp; Platform Notes (Dec 2026)</div>
+    <strong>v4 &rarr; v5 Migration Skill:</strong> Run <code>npx skills add https://github.com/vercel/workflow --skill migrating-workflow-v4-to-v5</code>. Also note Vercel&rsquo;s late-2026 platform defaults: the legacy <strong>Edge runtime is deprecated</strong> (streaming/SSE &amp; middleware run on Node.js), default Function timeout is <strong>300s</strong> (Active CPU pricing), and <strong>Vercel Postgres / KV</strong> moved to Marketplace integrations.
+  </div>
+  <div class="callout" style="margin:7px 0 0 0;">
+    <div class="callout-title">In Plain English: How to Pick the Right Vercel Building Block</div>
+    Need a quick background job? Use <strong>Queues</strong>. Need a reminder at 9 AM in each customer&rsquo;s time zone? Use <strong>Schedules</strong>. Need multi-day pauses for human approval without paying while waiting? Use <strong>Workflows</strong>. Running untrusted AI-written scripts? Put them inside <strong>Sandbox</strong>.
   </div>
 
   <div class="page-footer"><span>Vercel Durable Agents, Workflows &amp; Queues &bull; Complete How-To Guide</span><span class="page-num">Page 9 of 12</span></div>
@@ -914,6 +934,22 @@ export const POST = handleCallback(processOrder, {
   <div class="callout" style="margin:2px 0 0 0;">
     <div class="callout-title">Platform Coherence: Shared OIDC Authentication Everywhere</div>
     Every modern Vercel runtime primitive&mdash;AI Gateway, Queues, Schedules, Sandbox, Connect, and KMS&mdash;authenticates automatically via <code>VERCEL_OIDC_TOKEN</code> in production and via <code>vercel link &amp;&amp; vercel env pull</code> locally, eliminating fragile static API key rotation.
+  </div>
+
+  <h3 style="margin-top:8px;">In Plain English: Why Durable Apps Save Real Money &amp; Headaches</h3>
+  <div class="grid-3" style="margin-bottom:0; gap:8px;">
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #7c3aed;">
+      <div class="card-title">Zero Idle Billing</div>
+      <p style="font-size:7.65pt; margin:0;">Waiting 3 days for a manager&rsquo;s click costs zero compute&mdash;the workflow sleeps quietly until the webhook arrives.</p>
+    </div>
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #0284c7;">
+      <div class="card-title">Safe Code Deploys</div>
+      <p style="font-size:7.65pt; margin:0;">In-flight runs stay pinned to the version that started them; shipping a new update never crashes active customer tasks.</p>
+    </div>
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #10b981;">
+      <div class="card-title">Built-In Audit Trail</div>
+      <p style="font-size:7.65pt; margin:0;">Attach readable tags like <code>orderId</code> via GA <code>setAttributes()</code> so support teams find any run in seconds inside the trace viewer.</p>
+    </div>
   </div>
 
   <div class="page-footer"><span>Vercel Durable Agents, Workflows &amp; Queues &bull; Complete How-To Guide</span><span class="page-num">Page 11 of 12</span></div>
