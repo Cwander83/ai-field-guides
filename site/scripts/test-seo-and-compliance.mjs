@@ -214,6 +214,7 @@ function main() {
   assertDistFile('tools/agents-md-generator/index.html');
   assertDistFile('tools/ai-robots-txt-generator/index.html');
   assertDistFile('tools/local-llm-vram-calculator/index.html');
+  assertDistFile('tools/llm-cost-calculator/index.html');
 
   const indexNowKey = 'd4e8f2a9c1b743069e5a12c8f0b3d7e1';
   const indexNowTxt = assertDistFile(`${indexNowKey}.txt`);
@@ -361,6 +362,7 @@ function main() {
     '/tools/agents-md-generator',
     '/tools/ai-robots-txt-generator',
     '/tools/local-llm-vram-calculator',
+    '/tools/llm-cost-calculator',
     '/about',
     '/contact',
     '/editorial',
@@ -593,7 +595,7 @@ function main() {
 
   // 6. Inspect every built HTML page for JSON-LD, SEO meta tags, Consent Mode v2, Cookie Banner, CSP hashes, and internal links
   const htmlFiles = walkFiles(DIST_DIR, (n) => n.endsWith('.html'));
-  const expectedHtmlCount = 5 + 3 + categories.length + guides.length + 1 + 1 + 1 + comparisonsCount + 4;
+  const expectedHtmlCount = 5 + 3 + categories.length + guides.length + 1 + 1 + 1 + comparisonsCount + 5;
   assert.equal(
     htmlFiles.length,
     expectedHtmlCount,
@@ -762,7 +764,7 @@ function main() {
   console.log(
     `PASS: Verified ${htmlFiles.length} HTML pages (${internalLinksChecked} internal links), ${totalMdTwins} clean Markdown twins, ` +
       `${guides.length + comparisonsCount} 1200x630 OG cards, ${guides.length} 1600px diagrams, ${categories.length} topic hubs, ` +
-      `${comparisonsCount} comparisons, /prompts, /updates, /about, /contact, 3 interactive tools, ` +
+      `${comparisonsCount} comparisons, /prompts, /updates, /about, /contact, 4 interactive tools, ` +
       `llms.txt (${llmsByteSize} B), image sitemap (${sitemapImages.length} images), IndexNow key, feeds, ` +
       `robots/security.txt, Organization schema (${orgSchemaVerifiedCount} pages), Consent Mode v2, Vary/CORP/CSP/X-Robots-Tag headers, and DESIGN.md §5 guards.`,
   );

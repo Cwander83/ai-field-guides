@@ -58,6 +58,18 @@ const toolsList = [
       'Computes maximum safe num_ctx tokens and generates a ready-to-save Ollama Modelfile',
     ],
   },
+  {
+    name: 'LLM API & Agent Context Cost Calculator',
+    url: '/tools/llm-cost-calculator',
+    badge: 'Token Economics',
+    summary:
+      'Model quadratic multi-turn agent context growth, prompt-caching savings across Claude, Gemini, OpenAI, and DeepSeek, and local hardware break-even.',
+    bullets: [
+      'Presets for coding agent loops, Document Q&A / RAG, batch extraction, and multi-agent research',
+      'Live side-by-side comparison across 8 flagship, fast, and open-weight API pricing tiers',
+      'Shareable URL parameters plus 1-click Markdown cost breakdown and local Mac/GPU ROI months',
+    ],
+  },
 ];
 
 const featuredGuideIds = [
@@ -150,10 +162,11 @@ const llmsCommand = 'curl -fsSL https://twelve-pages.com/llms.txt';
         </p>
 
         <nav class="tool-nav-pills" aria-label="Interactive tools navigation">
-          <a href="/tools" class="tool-nav-pill" aria-current="page">All Tools (3)</a>
+          <a href="/tools" class="tool-nav-pill" aria-current="page">All Tools (4)</a>
           <a href="/tools/agents-md-generator" class="tool-nav-pill">AGENTS.md Generator</a>
           <a href="/tools/ai-robots-txt-generator" class="tool-nav-pill">AI robots.txt Builder</a>
           <a href="/tools/local-llm-vram-calculator" class="tool-nav-pill">Local LLM VRAM Calculator</a>
+          <a href="/tools/llm-cost-calculator" class="tool-nav-pill">LLM API Cost Calculator</a>
         </nav>
       </div>
     </section>
@@ -261,6 +274,36 @@ const llmsCommand = 'curl -fsSL https://twelve-pages.com/llms.txt';
             <div class="tool-hub-foot">
               <a href={toolsList[2].url} class="btn-primary">
                 <span>Calculate Memory Fit</span>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="tool-hub-card">
+            <div class="tool-kicker-row">
+              <span class="tool-hub-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </span>
+              <span class="tool-pill-badge">{toolsList[3].badge}</span>
+            </div>
+
+            <h3 class="tool-hub-title">
+              <a href={toolsList[3].url}>{toolsList[3].name}</a>
+            </h3>
+            <p class="tool-hub-desc">{toolsList[3].summary}</p>
+            <ul class="tool-hub-bullets">
+              {toolsList[3].bullets.map((b) => <li>{b}</li>)}
+            </ul>
+
+            <div class="tool-hub-foot">
+              <a href={toolsList[3].url} class="btn-primary">
+                <span>Estimate API Spend</span>
                 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M5 12h14"></path>
                   <path d="m12 5 7 7-7 7"></path>

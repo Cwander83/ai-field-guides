@@ -12,7 +12,7 @@ Every handbook in this repository is authored as a self-contained **12-page visu
 - **[14 Topic Hubs](https://twelve-pages.com/topics)** — Curated ecosystem portals across Google AI, Claude, OpenAI, Vercel, Obsidian, Agent Engineering, T3 Code & more.
 - **[Head-to-Head AI Tool Comparisons](https://twelve-pages.com/compare)** — 15 engineering decision matrices comparing AI IDEs, terminal harnesses, meeting agents & RAG stacks.
 - **[Copy-Paste Prompt & Config Library](https://twelve-pages.com/prompts)** — Production prompt formulas, `AGENTS.md` / `SKILL.md` blueprints, MCP configs & CLI recipes.
-- **[Free Interactive AI Calculators & Config Generators](https://twelve-pages.com/tools)** ([`AGENTS.md` Generator](https://twelve-pages.com/tools/agents-md-generator) · [AI `robots.txt` Builder](https://twelve-pages.com/tools/ai-robots-txt-generator) · [Local LLM VRAM Calculator](https://twelve-pages.com/tools/local-llm-vram-calculator))
+- **[Free Interactive AI Calculators & Config Generators](https://twelve-pages.com/tools)** ([`AGENTS.md` Generator](https://twelve-pages.com/tools/agents-md-generator) · [AI `robots.txt` Builder](https://twelve-pages.com/tools/ai-robots-txt-generator) · [Local LLM VRAM Calculator](https://twelve-pages.com/tools/local-llm-vram-calculator) · [LLM API Cost Calculator](https://twelve-pages.com/tools/llm-cost-calculator))
 - **[Portable Agent Skill (`SKILL.md`)](skills/twelve-pages/SKILL.md)** · **[Clean Markdown Index (`/llms.txt`)](https://twelve-pages.com/llms.txt)** · **[RSS Feed](https://twelve-pages.com/rss.xml)**
 
 <!-- STATS:START -->
