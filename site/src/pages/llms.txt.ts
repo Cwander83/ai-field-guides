@@ -62,6 +62,7 @@ export const GET: APIRoute = () => {
     `- [AGENTS.md & CLAUDE.md Generator](${SITE_ORIGIN}/tools/agents-md-generator): Build portable repo rule contracts`,
     `- [AI Crawler robots.txt Generator](${SITE_ORIGIN}/tools/ai-robots-txt-generator): Configure retrieval vs. training bot directives`,
     `- [Local LLM VRAM & Quantization Calculator](${SITE_ORIGIN}/tools/local-llm-vram-calculator): Size GPU/Apple Silicon memory for GGUF, AWQ, MLX, and FP8 models`,
+    `- [LLM API & Agent Context Cost Calculator](${SITE_ORIGIN}/tools/llm-cost-calculator): Model multi-turn agent spend, prompt caching, and local hardware break-even`,
     `- [Full LLM Corpus Index](${SITE_ORIGIN}/llms-full.txt): Complete takeaways and 11-chapter outlines for every handbook`,
     `- [XML Sitemap](${SITE_ORIGIN}/sitemap.xml): Canonical URL and image index`,
     `- [RSS 2.0 Feed](${SITE_ORIGIN}/rss.xml): XML feed with PDF enclosures`,

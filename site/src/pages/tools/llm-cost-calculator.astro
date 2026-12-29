@@ -1,0 +1,981 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import catalogData from '../../generated/catalog-enriched.json';
+import {
+  buildFaqSchema,
+  buildOrganizationSchema,
+  buildWebAppSchema,
+  SITE_ORIGIN,
+} from '../../lib/schema';
+import type { EnrichedGuide } from '../../types/guide';
+import '../../styles/home.css';
+import '../../styles/tools.css';
+import '../../styles/cost-calculator.css';
+
+const guides = catalogData.guides as EnrichedGuide[];
+const { totalGuides, totalEcosystems } = catalogData.stats;
+
+const title = 'LLM API & Agent Context Cost Calculator | Twelve Pages';
+const description =
+  'Estimate multi-turn AI agent token growth, prompt caching savings, monthly API spend across Claude, Gemini, OpenAI, and DeepSeek, plus local Mac/GPU break-even.';
+const canonicalUrl = `${SITE_ORIGIN}/tools/llm-cost-calculator`;
+
+const faqs = [
+  {
+    question: 'Why do coding agent loops cost much more than single-turn chat prompts?',
+    answer:
+      'Every turn in an agentic loop re-sends the entire conversation history, system prompt, tool schemas, and prior tool outputs as input tokens. Across 14 turns, input token volume grows quadratically rather than linearly—so a 18,000-token starting context easily consumes 400,000+ cumulative input tokens in a single debugging session.',
+  },
+  {
+    question: 'How much does prompt caching actually save on multi-turn workflows?',
+    answer:
+      'When your system prompt, repository map, and earlier turns stay stable as a shared prefix, providers bill cached input reads at roughly 10% to 25% of standard input rates. Reaching a 70% to 85% cache hit rate commonly cuts multi-turn agent spend by 55% to 75% without changing model quality.',
+  },
+  {
+    question: 'When does buying local hardware (Mac Studio or NVIDIA GPU) break even against cloud APIs?',
+    answer:
+      'Divide your target workstation cost by your monthly cloud API spend. Teams spending $300 to $600 per month on high-volume coding or batch extraction can break even on a $2,000 to $4,000 local machine in 4 to 12 months—provided the quantized model fits inside usable memory. Use our Local LLM VRAM Calculator to verify memory fit first.',
+  },
+];
+
+const relatedGuideIds = [
+  'agent-engineering/local-and-on-device-ai',
+  'google/google-ai-studio',
+  'openai/agents-api-and-sdk',
+  'open-harnesses/ollama-local-coding-and-harnesses',
+];
+const relatedGuides = relatedGuideIds
+  .map((id) => guides.find((g) => g.id === id))
+  .filter((g): g is EnrichedGuide => Boolean(g));
+
+const pageJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    buildWebAppSchema({
+      name: 'LLM API & Agent Context Cost Calculator',
+      url: canonicalUrl,
+      description,
+      featureList: [
+        'Quadratic multi-turn agent context growth modeling (base context + per-turn input/output accumulation)',
+        'Prompt caching savings simulation from 0% to 90% cache hit rates',
+        'Live side-by-side comparison across Claude, Gemini, OpenAI, and DeepSeek API pricing tiers',
+        'Local Mac Studio and NVIDIA GPU hardware break-even calculation with shareable URL parameters and Markdown export',
+      ],
+    }),
+    buildFaqSchema(faqs),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Interactive Tools',
+          item: `${SITE_ORIGIN}/tools`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'LLM API Cost Calculator',
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ],
+};
+
+interface ModelRow {
+  id: string;
+  name: string;
+  tier: string;
+  inRate: number;
+  cacheRate: number;
+  outRate: number;
+}
+
+const MODELS: ModelRow[] = [
+  { id: 'claude-sonnet', name: 'Claude Sonnet (Balanced)', tier: 'Flagship', inRate: 3.0, cacheRate: 0.3, outRate: 15.0 },
+  { id: 'claude-opus', name: 'Claude Opus (Frontier)', tier: 'Reasoning', inRate: 5.0, cacheRate: 0.5, outRate: 25.0 },
+  { id: 'claude-haiku', name: 'Claude Haiku (Fast)', tier: 'Fast', inRate: 1.0, cacheRate: 0.1, outRate: 5.0 },
+  { id: 'gemini-helium', name: 'Gemini Helium (GA)', tier: 'Flagship', inRate: 1.5, cacheRate: 0.375, outRate: 7.5 },
+  { id: 'gemini-flash-lite', name: 'Gemini Flash-Lite', tier: 'Budget', inRate: 0.25, cacheRate: 0.0625, outRate: 1.5 },
+  { id: 'openai-flagship', name: 'OpenAI GPT Flagship', tier: 'Flagship', inRate: 2.5, cacheRate: 0.25, outRate: 10.0 },
+  { id: 'openai-mini', name: 'OpenAI Mini / Fast', tier: 'Budget', inRate: 0.4, cacheRate: 0.1, outRate: 1.6 },
+  { id: 'deepseek-api', name: 'DeepSeek Open-Weight API', tier: 'Budget', inRate: 0.28, cacheRate: 0.028, outRate: 0.42 },
+];
+
+const initialMarkdown = `# LLM API & Agent Context Cost Estimate
+- Workflow: Coding Agent Loop (14 turns/session, 120 sessions/mo)
+- Context: 18,000 base + 2,200 new input / 900 output per turn (75% cache hit)
+- Volume: 565,600 input + 12,600 output tokens/session (69.38M tokens/mo)
+- Selected Model: Claude Sonnet (Balanced) — $0.75/session | $90.47/mo (saves $137.44/mo via caching)
+- Local Hardware Break-Even: 22.1 months vs. Mac Studio 64 GB ($2,000)`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage="/og-default.png"
+  ogImageAlt="Twelve Pages — Interactive LLM API and multi-turn AI agent context cost calculator"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="tool"
+  jsonLd={pageJsonLd}
+>
+  <SiteHeader totalGuides={totalGuides} />
+
+  <main id="main-content">
+    <section class="tool-hero" aria-labelledby="cost-tool-heading">
+      <div class="shell">
+        <nav class="tool-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">All Handbooks</a>
+          <span aria-hidden="true">/</span>
+          <a href="/tools">Interactive Tools</a>
+          <span aria-hidden="true">/</span>
+          <span>LLM API Cost Calculator</span>
+        </nav>
+
+        <div class="tool-kicker-row">
+          <span class="tool-pill-badge">Token &amp; Context Economics</span>
+          <span class="tool-kicker-note">Multi-Turn Agent Loops &middot; Prompt Caching &middot; Local Hardware Break-Even</span>
+        </div>
+
+        <h1 id="cost-tool-heading" class="tool-title">
+          LLM API &amp; Agent Context Cost Calculator
+        </h1>
+        <p class="tool-lead">
+          Model quadratic context growth across multi-turn coding agents, measure real prompt-caching savings across Claude, Gemini, OpenAI, and DeepSeek, and compare monthly cloud API spend against local Mac or GPU hardware.
+        </p>
+
+        <nav class="tool-nav-pills" aria-label="Interactive tools navigation">
+          <a href="/tools" class="tool-nav-pill">All Tools (4)</a>
+          <a href="/tools/agents-md-generator" class="tool-nav-pill">AGENTS.md Generator</a>
+          <a href="/tools/ai-robots-txt-generator" class="tool-nav-pill">AI robots.txt Builder</a>
+          <a href="/tools/local-llm-vram-calculator" class="tool-nav-pill">Local LLM VRAM Calculator</a>
+          <a href="/tools/llm-cost-calculator" class="tool-nav-pill" aria-current="page">LLM API Cost Calculator</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-label="LLM cost calculator workbench">
+      <div class="shell">
+        <div class="tool-workbench">
+          <div class="tool-card">
+            <div class="tool-card-header">
+              <h2 class="tool-card-title">1. Workflow &amp; Context Profile</h2>
+              <p class="tool-card-sub">
+                Start from a real-world preset or drag any slider to model your exact agent loop, cache hit rate, and monthly volume.
+              </p>
+            </div>
+
+            <div class="cost-presets" role="group" aria-label="Workflow presets">
+              <button type="button" class="cost-preset-btn" data-preset="coding-agent" aria-pressed="true">
+                Coding Agent Loop
+              </button>
+              <button type="button" class="cost-preset-btn" data-preset="rag-qa" aria-pressed="false">
+                Document Q&amp;A / RAG
+              </button>
+              <button type="button" class="cost-preset-btn" data-preset="batch-extract" aria-pressed="false">
+                Batch Extraction
+              </button>
+              <button type="button" class="cost-preset-btn" data-preset="deep-research" aria-pressed="false">
+                Multi-Agent Research
+              </button>
+            </div>
+
+            <form class="tool-form" id="cost-form" novalidate>
+              <div class="tool-field-row">
+                <div class="tool-field">
+                  <label class="tool-label" for="model-select">Primary Model</label>
+                  <div class="tool-select-wrap">
+                    <select class="tool-select" id="model-select">
+                      {
+                        MODELS.map((m) => (
+                          <option value={m.id} selected={m.id === 'claude-sonnet'}>
+                            {m.name} (${m.inRate.toFixed(2)} / ${m.outRate.toFixed(2)})
+                          </option>
+                        ))
+                      }
+                    </select>
+                    <svg class="tool-select-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="tool-field">
+                  <label class="tool-label" for="hardware-budget-select">Local Hardware Comparison</label>
+                  <div class="tool-select-wrap">
+                    <select class="tool-select" id="hardware-budget-select">
+                      <option value="2000" selected>Mac Studio 64 GB ($2,000)</option>
+                      <option value="3000">RTX 4090 / 5090 Workstation ($3,000)</option>
+                      <option value="4000">Mac Studio 128 GB ($4,000)</option>
+                      <option value="1200">Mac Mini M4 Pro 24 GB ($1,200)</option>
+                    </select>
+                    <svg class="tool-select-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cost-slider-field">
+                <div class="cost-slider-head">
+                  <label class="tool-label" for="slider-base">Base System + Repo Context</label>
+                  <output class="cost-slider-output tabular" id="out-base" for="slider-base">18,000 tokens</output>
+                </div>
+                <input
+                  type="range"
+                  class="cost-range"
+                  id="slider-base"
+                  min="1000"
+                  max="100000"
+                  step="1000"
+                  value="18000"
+                  aria-valuetext="18,000 tokens"
+                />
+                <span class="cost-slider-hint">System instructions, tool schemas, and initial files sent on turn 1.</span>
+              </div>
+
+              <div class="cost-slider-field">
+                <div class="cost-slider-head">
+                  <label class="tool-label" for="slider-turns">Turns per Session</label>
+                  <output class="cost-slider-output tabular" id="out-turns" for="slider-turns">14 turns</output>
+                </div>
+                <input
+                  type="range"
+                  class="cost-range"
+                  id="slider-turns"
+                  min="1"
+                  max="40"
+                  step="1"
+                  value="14"
+                  aria-valuetext="14 turns"
+                />
+                <span class="cost-slider-hint">Each turn re-sends prior turns plus tool results (quadratic growth).</span>
+              </div>
+
+              <div class="tool-field-row">
+                <div class="cost-slider-field">
+                  <div class="cost-slider-head">
+                    <label class="tool-label" for="slider-new-in">New Input / Turn</label>
+                    <output class="cost-slider-output tabular" id="out-new-in" for="slider-new-in">2,200 tok</output>
+                  </div>
+                  <input
+                    type="range"
+                    class="cost-range"
+                    id="slider-new-in"
+                    min="200"
+                    max="10000"
+                    step="100"
+                    value="2200"
+                    aria-valuetext="2,200 tokens"
+                  />
+                </div>
+
+                <div class="cost-slider-field">
+                  <div class="cost-slider-head">
+                    <label class="tool-label" for="slider-out">Output / Turn</label>
+                    <output class="cost-slider-output tabular" id="out-out" for="slider-out">900 tok</output>
+                  </div>
+                  <input
+                    type="range"
+                    class="cost-range"
+                    id="slider-out"
+                    min="100"
+                    max="4000"
+                    step="100"
+                    value="900"
+                    aria-valuetext="900 tokens"
+                  />
+                </div>
+              </div>
+
+              <div class="tool-field-row">
+                <div class="cost-slider-field">
+                  <div class="cost-slider-head">
+                    <label class="tool-label" for="slider-cache">Prompt Cache Hit Rate</label>
+                    <output class="cost-slider-output tabular" id="out-cache" for="slider-cache">75%</output>
+                  </div>
+                  <input
+                    type="range"
+                    class="cost-range"
+                    id="slider-cache"
+                    min="0"
+                    max="90"
+                    step="5"
+                    value="75"
+                    aria-valuetext="75 percent"
+                  />
+                </div>
+
+                <div class="cost-slider-field">
+                  <div class="cost-slider-head">
+                    <label class="tool-label" for="slider-sessions">Sessions / Month</label>
+                    <output class="cost-slider-output tabular" id="out-sessions" for="slider-sessions">120 / mo</output>
+                  </div>
+                  <input
+                    type="range"
+                    class="cost-range"
+                    id="slider-sessions"
+                    min="10"
+                    max="3000"
+                    step="10"
+                    value="120"
+                    aria-valuetext="120 sessions per month"
+                  />
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="calc-results-stack" aria-live="polite">
+            <div class="verdict-banner">
+              <div class="verdict-top">
+                <span class="verdict-label">Estimated Monthly Spend</span>
+                <span class="verdict-badge verdict-badge--good" id="cost-verdict-badge">Cache-Optimized</span>
+              </div>
+
+              <p class="verdict-summary" id="cost-verdict-summary">
+                <strong class="tabular">$90.47/mo</strong> on <strong>Claude Sonnet (Balanced)</strong> across <strong class="tabular">120</strong> sessions (<strong class="tabular">$0.75</strong>/session), saving <strong class="tabular">$137.44/mo</strong> from 75% prompt caching.
+              </p>
+
+              <div class="meter-track" aria-hidden="true">
+                <div class="meter-fill" id="cost-cache-meter" style="width: 60.3%;"></div>
+              </div>
+
+              <div class="meter-caption tabular">
+                <span id="cost-meter-left">60% saved via prompt caching</span>
+                <span id="cost-meter-right">$227.91/mo without caching</span>
+              </div>
+            </div>
+
+            <div class="calc-stats-grid">
+              <div class="calc-stat-card">
+                <span class="calc-stat-label">Cost per Session</span>
+                <span class="calc-stat-value tabular" id="stat-session-cost">$0.75</span>
+                <span class="calc-stat-sub" id="stat-session-sub">565.6K input + 12.6K output</span>
+              </div>
+
+              <div class="calc-stat-card">
+                <span class="calc-stat-label">Monthly API Spend</span>
+                <span class="calc-stat-value tabular" id="stat-monthly-cost">$90.47</span>
+                <span class="calc-stat-sub" id="stat-monthly-sub">69.38M total tokens/mo</span>
+              </div>
+
+              <div class="calc-stat-card">
+                <span class="calc-stat-label">Monthly Cache Savings</span>
+                <span class="calc-stat-value tabular" id="stat-cache-savings">$137.44</span>
+                <span class="calc-stat-sub" id="stat-cache-sub">vs. 0% prompt caching</span>
+              </div>
+
+              <div class="calc-stat-card">
+                <span class="calc-stat-label">Local Hardware Break-Even</span>
+                <span class="calc-stat-value tabular" id="stat-breakeven">22.1 mo</span>
+                <span class="calc-stat-sub" id="stat-breakeven-sub">vs. Mac Studio 64 GB ($2,000)</span>
+              </div>
+            </div>
+
+            <div class="cost-share-bar">
+              <span class="cost-share-copy">Share this exact estimate or paste into Slack &amp; GitHub:</span>
+              <code id="share-url-source" class="sr-only">{canonicalUrl}</code>
+              <div class="cost-share-actions">
+                <span class="cost-copy-wrap">
+                  <button
+                    type="button"
+                    class="cost-copy-btn cost-copy-btn--primary"
+                    aria-label="Copy shareable calculator URL"
+                    {...({ command: '--copy', commandfor: 'share-url-source' } as any)}
+                  >
+                    <svg class="icon-copy" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                    <svg class="icon-check" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span>Copy Share Link</span>
+                  </button>
+                  <span class="cost-copy-status" role="status"></span>
+                </span>
+
+                <span class="cost-copy-wrap">
+                  <button
+                    type="button"
+                    class="cost-copy-btn"
+                    aria-label="Copy Markdown cost summary"
+                    {...({ command: '--copy', commandfor: 'cost-markdown-code' } as any)}
+                  >
+                    <svg class="icon-copy" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <svg class="icon-check" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span>Copy Markdown</span>
+                  </button>
+                  <span class="cost-copy-status" role="status"></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="tool-output-panel" style="position: static;">
+              <div class="tool-output-top">
+                <span class="tool-output-path">cost-estimate.md</span>
+              </div>
+              <pre class="tool-pre"><code id="cost-markdown-code">{initialMarkdown}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="cost-table-heading">
+      <div class="shell">
+        <div class="cost-table-card">
+          <div class="cost-table-header">
+            <h2 id="cost-table-heading" class="cost-table-title">
+              2. Side-by-Side Model Cost Comparison
+            </h2>
+            <p class="cost-table-note">
+              Reference API rates (USD per 1M tokens) — always verify current vendor pricing before budgeting.
+            </p>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="cost-table-heading" class="cost-table-wrap">
+            <table class="cost-table">
+              <caption class="sr-only">Side-by-side LLM API session cost, monthly spend, cache savings, and local hardware break-even</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col">Tier</th>
+                  <th scope="col" class="num-col">Rates (In / Out per 1M)</th>
+                  <th scope="col" class="num-col">Per Session</th>
+                  <th scope="col" class="num-col">Monthly Cost</th>
+                  <th scope="col" class="num-col">Cache Savings</th>
+                  <th scope="col" class="num-col">Local Break-Even</th>
+                </tr>
+              </thead>
+              <tbody id="cost-table-body">
+                {
+                  MODELS.map((m) => (
+                    <tr data-model-row={m.id} class={m.id === 'claude-sonnet' ? 'is-selected' : undefined}>
+                      <th scope="row">{m.name}</th>
+                      <td><span class="cost-tier-badge">{m.tier}</span></td>
+                      <td class="num-col">${m.inRate.toFixed(2)} / ${m.outRate.toFixed(2)}</td>
+                      <td class="num-col" data-cell="session">$0.75</td>
+                      <td class="num-col cost-strong" data-cell="monthly">$90.47</td>
+                      <td class="num-col cost-savings" data-cell="savings">$137.44</td>
+                      <td class="num-col" data-cell="breakeven">22.1 mo</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="cost-vram-callout">
+            <span>Thinking about running local weights instead of paying per token?</span>
+            <a href="/tools/local-llm-vram-calculator">Check memory fit in the Local LLM VRAM Calculator</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="cost-prose-heading">
+      <div class="shell">
+        <div class="section-header">
+          <h2 id="cost-prose-heading" class="section-title">
+            Why Agent Context Multiplies Faster Than Expected
+          </h2>
+          <p class="section-lead">
+            Single-turn token calculators underestimate coding and research agents by 5x to 15x because they ignore how conversation history compounds across tool calls.
+          </p>
+        </div>
+
+        <div class="tool-prose-grid">
+          <article class="tool-prose-card">
+            <h3>The Quadratic Agent Loop Formula</h3>
+            <p>
+              In a stateless HTTP chat API, turn 1 sends your base context plus the first prompt. Turn 14 sends your base context <strong>plus all 13 prior turns and tool outputs</strong>. Total input tokens scale roughly with <code>turns * (turns - 1) / 2</code>.
+            </p>
+            <p>
+              Compacting long tool logs, keeping <code>AGENTS.md</code> lean, and starting fresh threads per task are the three fastest ways to halve spend without downgrading your model.
+            </p>
+          </article>
+
+          <article class="tool-prose-card">
+            <h3>Model Routing Beats Single-Model Spend</h3>
+            <p>
+              Most production teams split traffic: route routine classification, test parsing, and boilerplate edits to fast tiers (Haiku, Gemini Flash-Lite, OpenAI Mini, or local Ollama), and reserve flagship reasoning models for architecture and tricky debugging.
+            </p>
+            <ul>
+              <li>Explore side-by-side coding harness architectures on <a href="/compare">AI Tool Comparisons</a>.</li>
+              <li>Grab lean repo rule templates in our <a href="/tools/agents-md-generator">AGENTS.md Generator</a>.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" aria-labelledby="cost-faq-heading">
+      <div class="shell">
+        <div class="section-header">
+          <h2 id="cost-faq-heading" class="section-title">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="tool-faq-list">
+          {
+            faqs.map((faq) => (
+              <article class="tool-faq-item">
+                <h3 class="tool-faq-question">{faq.question}</h3>
+                <p class="tool-faq-answer">{faq.answer}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {
+      relatedGuides.length > 0 && (
+        <section class="tool-section tool-section--last" aria-labelledby="cost-guides-heading">
+          <div class="shell">
+            <div class="section-header">
+              <h2 id="cost-guides-heading" class="section-title">
+                Related Agent Economics &amp; Local AI Handbooks
+              </h2>
+              <p class="section-lead">
+                Dive deeper into model routing, Gemini &amp; OpenAI APIs, and hybrid local-cloud coding stacks.
+              </p>
+            </div>
+
+            <div class="bookshelf-grid">
+              {relatedGuides.map((guide) => (
+                <GuideCard guide={guide} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </main>
+
+  <SiteFooter totalGuides={totalGuides} totalEcosystems={totalEcosystems} />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var MODELS = [
+      { id: 'claude-sonnet', name: 'Claude Sonnet (Balanced)', tier: 'Flagship', inRate: 3.0, cacheRate: 0.3, outRate: 15.0 },
+      { id: 'claude-opus', name: 'Claude Opus (Frontier)', tier: 'Reasoning', inRate: 5.0, cacheRate: 0.5, outRate: 25.0 },
+      { id: 'claude-haiku', name: 'Claude Haiku (Fast)', tier: 'Fast', inRate: 1.0, cacheRate: 0.1, outRate: 5.0 },
+      { id: 'gemini-helium', name: 'Gemini Helium (GA)', tier: 'Flagship', inRate: 1.5, cacheRate: 0.375, outRate: 7.5 },
+      { id: 'gemini-flash-lite', name: 'Gemini Flash-Lite', tier: 'Budget', inRate: 0.25, cacheRate: 0.0625, outRate: 1.5 },
+      { id: 'openai-flagship', name: 'OpenAI GPT Flagship', tier: 'Flagship', inRate: 2.5, cacheRate: 0.25, outRate: 10.0 },
+      { id: 'openai-mini', name: 'OpenAI Mini / Fast', tier: 'Budget', inRate: 0.4, cacheRate: 0.1, outRate: 1.6 },
+      { id: 'deepseek-api', name: 'DeepSeek Open-Weight API', tier: 'Budget', inRate: 0.28, cacheRate: 0.028, outRate: 0.42 },
+    ];
+
+    var PRESETS = {
+      'coding-agent': { label: 'Coding Agent Loop', base: 18000, turns: 14, newIn: 2200, out: 900, cache: 75, sessions: 120 },
+      'rag-qa': { label: 'Document Q&A / RAG', base: 12000, turns: 4, newIn: 1500, out: 600, cache: 60, sessions: 500 },
+      'batch-extract': { label: 'Batch Extraction', base: 3000, turns: 1, newIn: 2500, out: 400, cache: 50, sessions: 2000 },
+      'deep-research': { label: 'Multi-Agent Research', base: 25000, turns: 20, newIn: 3500, out: 1400, cache: 80, sessions: 60 },
+    };
+
+    var HARDWARE_LABELS = {
+      '2000': 'Mac Studio 64 GB ($2,000)',
+      '3000': 'RTX 4090 / 5090 Workstation ($3,000)',
+      '4000': 'Mac Studio 128 GB ($4,000)',
+      '1200': 'Mac Mini M4 Pro 24 GB ($1,200)',
+    };
+
+    var modelSelect = document.getElementById('model-select');
+    var hwSelect = document.getElementById('hardware-budget-select');
+    var sliderBase = document.getElementById('slider-base');
+    var sliderTurns = document.getElementById('slider-turns');
+    var sliderNewIn = document.getElementById('slider-new-in');
+    var sliderOut = document.getElementById('slider-out');
+    var sliderCache = document.getElementById('slider-cache');
+    var sliderSessions = document.getElementById('slider-sessions');
+
+    var outBase = document.getElementById('out-base');
+    var outTurns = document.getElementById('out-turns');
+    var outNewIn = document.getElementById('out-new-in');
+    var outOut = document.getElementById('out-out');
+    var outCache = document.getElementById('out-cache');
+    var outSessions = document.getElementById('out-sessions');
+
+    var verdictBadge = document.getElementById('cost-verdict-badge');
+    var verdictSummary = document.getElementById('cost-verdict-summary');
+    var cacheMeter = document.getElementById('cost-cache-meter');
+    var meterLeft = document.getElementById('cost-meter-left');
+    var meterRight = document.getElementById('cost-meter-right');
+
+    var statSessionCost = document.getElementById('stat-session-cost');
+    var statSessionSub = document.getElementById('stat-session-sub');
+    var statMonthlyCost = document.getElementById('stat-monthly-cost');
+    var statMonthlySub = document.getElementById('stat-monthly-sub');
+    var statCacheSavings = document.getElementById('stat-cache-savings');
+    var statCacheSub = document.getElementById('stat-cache-sub');
+    var statBreakeven = document.getElementById('stat-breakeven');
+    var statBreakevenSub = document.getElementById('stat-breakeven-sub');
+
+    var shareUrlSource = document.getElementById('share-url-source');
+    var mdCode = document.getElementById('cost-markdown-code');
+    var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.cost-preset-btn'));
+    var activePresetLabel = 'Coding Agent Loop';
+
+    function fmtUsd(val) {
+      if (val >= 1000) return '$' + val.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      if (val >= 10) return '$' + val.toFixed(2);
+      if (val >= 0.01) return '$' + val.toFixed(2);
+      return '$' + val.toFixed(4);
+    }
+
+    function fmtTokens(n) {
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+      return String(Math.round(n));
+    }
+
+    function fmtMonths(hwCost, monthlySpend) {
+      if (monthlySpend <= 0.01) return '99+ mo';
+      var months = hwCost / monthlySpend;
+      if (months > 99) return '99+ mo';
+      return months.toFixed(1) + ' mo';
+    }
+
+    function syncSliderCss(el) {
+      if (!el) return;
+      el.style.setProperty('--attr-min', el.min || '0');
+      el.style.setProperty('--attr-max', el.max || '100');
+      el.style.setProperty('--control-value', el.value);
+    }
+
+    function computeModel(model, totalInSession, totalOutSession, cacheFrac, sessions, hwCost) {
+      var cachedIn = totalInSession * cacheFrac;
+      var uncachedIn = totalInSession - cachedIn;
+      var sessionCost =
+        (uncachedIn / 1e6) * model.inRate +
+        (cachedIn / 1e6) * model.cacheRate +
+        (totalOutSession / 1e6) * model.outRate;
+      var noCacheSessionCost =
+        (totalInSession / 1e6) * model.inRate +
+        (totalOutSession / 1e6) * model.outRate;
+      var monthlyCost = sessionCost * sessions;
+      var noCacheMonthlyCost = noCacheSessionCost * sessions;
+      var savingsMonthly = Math.max(0, noCacheMonthlyCost - monthlyCost);
+      return {
+        sessionCost: sessionCost,
+        monthlyCost: monthlyCost,
+        noCacheMonthlyCost: noCacheMonthlyCost,
+        savingsMonthly: savingsMonthly,
+        breakevenText: fmtMonths(hwCost, monthlyCost),
+      };
+    }
+
+    function updateUrlParams(state) {
+      var params = new URLSearchParams();
+      params.set('model', state.modelId);
+      params.set('base', String(state.base));
+      params.set('turns', String(state.turns));
+      params.set('in', String(state.newIn));
+      params.set('out', String(state.out));
+      params.set('cache', String(state.cachePct));
+      params.set('sessions', String(state.sessions));
+      params.set('hw', String(state.hwCost));
+      var fullUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+      if (shareUrlSource) shareUrlSource.textContent = fullUrl;
+      try {
+        window.history.replaceState(null, '', '?' + params.toString());
+      } catch (_err) {
+        // Ignore history restrictions in sandboxed previews
+      }
+    }
+
+    function recalculate(syncUrl) {
+      var base = Number.parseInt(sliderBase.value, 10) || 18000;
+      var turns = Number.parseInt(sliderTurns.value, 10) || 14;
+      var newIn = Number.parseInt(sliderNewIn.value, 10) || 2200;
+      var out = Number.parseInt(sliderOut.value, 10) || 900;
+      var cachePct = Number.parseInt(sliderCache.value, 10) || 0;
+      var sessions = Number.parseInt(sliderSessions.value, 10) || 120;
+      var hwCost = Number.parseInt(hwSelect.value, 10) || 2000;
+      var modelId = modelSelect.value || 'claude-sonnet';
+
+      [sliderBase, sliderTurns, sliderNewIn, sliderOut, sliderCache, sliderSessions].forEach(syncSliderCss);
+
+      outBase.textContent = base.toLocaleString('en-US') + ' tokens';
+      sliderBase.setAttribute('aria-valuetext', base.toLocaleString('en-US') + ' tokens');
+      outTurns.textContent = turns + (turns === 1 ? ' turn' : ' turns');
+      sliderTurns.setAttribute('aria-valuetext', turns + (turns === 1 ? ' turn' : ' turns'));
+      outNewIn.textContent = newIn.toLocaleString('en-US') + ' tok';
+      sliderNewIn.setAttribute('aria-valuetext', newIn.toLocaleString('en-US') + ' tokens');
+      outOut.textContent = out.toLocaleString('en-US') + ' tok';
+      sliderOut.setAttribute('aria-valuetext', out.toLocaleString('en-US') + ' tokens');
+      outCache.textContent = cachePct + '%';
+      sliderCache.setAttribute('aria-valuetext', cachePct + ' percent');
+      outSessions.textContent = sessions.toLocaleString('en-US') + ' / mo';
+      sliderSessions.setAttribute('aria-valuetext', sessions.toLocaleString('en-US') + ' sessions per month');
+
+      var totalInSession = turns * (base + newIn) + ((turns * (turns - 1)) / 2) * (newIn + out);
+      var totalOutSession = turns * out;
+      var totalTokensMonthly = (totalInSession + totalOutSession) * sessions;
+      var cacheFrac = cachePct / 100;
+
+      var primaryModel = MODELS[0];
+      for (var i = 0; i < MODELS.length; i++) {
+        if (MODELS[i].id === modelId) {
+          primaryModel = MODELS[i];
+          break;
+        }
+      }
+
+      var primary = computeModel(primaryModel, totalInSession, totalOutSession, cacheFrac, sessions, hwCost);
+      var savingsPct = primary.noCacheMonthlyCost > 0 ? (primary.savingsMonthly / primary.noCacheMonthlyCost) * 100 : 0;
+      var hwLabel = HARDWARE_LABELS[String(hwCost)] || ('$' + hwCost);
+
+      statSessionCost.textContent = fmtUsd(primary.sessionCost);
+      statSessionSub.textContent = fmtTokens(totalInSession) + ' input + ' + fmtTokens(totalOutSession) + ' output';
+      statMonthlyCost.textContent = fmtUsd(primary.monthlyCost);
+      statMonthlySub.textContent = fmtTokens(totalTokensMonthly) + ' total tokens/mo';
+      statCacheSavings.textContent = fmtUsd(primary.savingsMonthly);
+      statCacheSub.textContent = 'vs. 0% prompt caching (' + fmtUsd(primary.noCacheMonthlyCost) + '/mo)';
+      statBreakeven.textContent = primary.breakevenText;
+      statBreakevenSub.textContent = 'vs. ' + hwLabel;
+
+      cacheMeter.style.width = Math.min(100, Math.max(2, savingsPct)).toFixed(1) + '%';
+      meterLeft.textContent = Math.round(savingsPct) + '% saved via prompt caching';
+      meterRight.textContent = fmtUsd(primary.noCacheMonthlyCost) + '/mo without caching';
+
+      if (primary.monthlyCost >= hwCost / 6) {
+        verdictBadge.textContent = 'Strong Local ROI';
+        verdictBadge.className = 'verdict-badge verdict-badge--warn';
+      } else if (cachePct >= 50) {
+        verdictBadge.textContent = 'Cache-Optimized';
+        verdictBadge.className = 'verdict-badge verdict-badge--good';
+      } else {
+        verdictBadge.textContent = 'Enable Caching';
+        verdictBadge.className = 'verdict-badge verdict-badge--warn';
+      }
+
+      verdictSummary.textContent = '';
+      var strongMonthly = document.createElement('strong');
+      strongMonthly.className = 'tabular';
+      strongMonthly.textContent = fmtUsd(primary.monthlyCost) + '/mo';
+      var strongModel = document.createElement('strong');
+      strongModel.textContent = primaryModel.name;
+      var strongSessions = document.createElement('strong');
+      strongSessions.className = 'tabular';
+      strongSessions.textContent = sessions.toLocaleString('en-US');
+      var strongPer = document.createElement('strong');
+      strongPer.className = 'tabular';
+      strongPer.textContent = fmtUsd(primary.sessionCost);
+      var strongSave = document.createElement('strong');
+      strongSave.className = 'tabular';
+      strongSave.textContent = fmtUsd(primary.savingsMonthly) + '/mo';
+
+      verdictSummary.append(
+        strongMonthly,
+        ' on ',
+        strongModel,
+        ' across ',
+        strongSessions,
+        ' sessions (',
+        strongPer,
+        '/session), saving ',
+        strongSave,
+        ' from ' + cachePct + '% prompt caching.',
+      );
+
+      for (var j = 0; j < MODELS.length; j++) {
+        var m = MODELS[j];
+        var res = computeModel(m, totalInSession, totalOutSession, cacheFrac, sessions, hwCost);
+        var row = document.querySelector('tr[data-model-row="' + m.id + '"]');
+        if (!row) continue;
+        row.classList.toggle('is-selected', m.id === primaryModel.id);
+        var cSession = row.querySelector('[data-cell="session"]');
+        var cMonthly = row.querySelector('[data-cell="monthly"]');
+        var cSavings = row.querySelector('[data-cell="savings"]');
+        var cBreakeven = row.querySelector('[data-cell="breakeven"]');
+        if (cSession) cSession.textContent = fmtUsd(res.sessionCost);
+        if (cMonthly) cMonthly.textContent = fmtUsd(res.monthlyCost);
+        if (cSavings) cSavings.textContent = fmtUsd(res.savingsMonthly);
+        if (cBreakeven) cBreakeven.textContent = res.breakevenText;
+      }
+
+      var mdLines = [
+        '# LLM API & Agent Context Cost Estimate',
+        '- Workflow: ' + activePresetLabel + ' (' + turns + ' turns/session, ' + sessions.toLocaleString('en-US') + ' sessions/mo)',
+        '- Context: ' + base.toLocaleString('en-US') + ' base + ' + newIn.toLocaleString('en-US') + ' new input / ' + out.toLocaleString('en-US') + ' output per turn (' + cachePct + '% cache hit)',
+        '- Volume: ' + fmtTokens(totalInSession) + ' input + ' + fmtTokens(totalOutSession) + ' output tokens/session (' + fmtTokens(totalTokensMonthly) + ' tokens/mo)',
+        '- Selected Model: ' + primaryModel.name + ' — ' + fmtUsd(primary.sessionCost) + '/session | ' + fmtUsd(primary.monthlyCost) + '/mo (saves ' + fmtUsd(primary.savingsMonthly) + '/mo via caching)',
+        '- Local Hardware Break-Even: ' + primary.breakevenText + ' vs. ' + hwLabel,
+      ];
+      mdCode.textContent = mdLines.join('\n');
+
+      if (syncUrl) {
+        updateUrlParams({
+          modelId: primaryModel.id,
+          base: base,
+          turns: turns,
+          newIn: newIn,
+          out: out,
+          cachePct: cachePct,
+          sessions: sessions,
+          hwCost: hwCost,
+        });
+      }
+    }
+
+    function applyQueryParams() {
+      var params = new URLSearchParams(window.location.search);
+      if (!params.toString()) return;
+      var qModel = params.get('model');
+      if (qModel && modelSelect.querySelector('option[value="' + qModel + '"]')) {
+        modelSelect.value = qModel;
+      }
+      var clampSet = function (el, key) {
+        var raw = params.get(key);
+        if (!raw) return;
+        var val = Number.parseInt(raw, 10);
+        if (Number.isNaN(val)) return;
+        var min = Number.parseInt(el.min, 10);
+        var max = Number.parseInt(el.max, 10);
+        el.value = String(Math.min(max, Math.max(min, val)));
+      };
+      clampSet(sliderBase, 'base');
+      clampSet(sliderTurns, 'turns');
+      clampSet(sliderNewIn, 'in');
+      clampSet(sliderOut, 'out');
+      clampSet(sliderCache, 'cache');
+      clampSet(sliderSessions, 'sessions');
+      var qHw = params.get('hw');
+      if (qHw && hwSelect.querySelector('option[value="' + qHw + '"]')) {
+        hwSelect.value = qHw;
+      }
+      activePresetLabel = 'Custom Shared Estimate';
+      presetBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.getAttribute('data-preset');
+        var p = PRESETS[key];
+        if (!p) return;
+        activePresetLabel = p.label;
+        sliderBase.value = String(p.base);
+        sliderTurns.value = String(p.turns);
+        sliderNewIn.value = String(p.newIn);
+        sliderOut.value = String(p.out);
+        sliderCache.value = String(p.cache);
+        sliderSessions.value = String(p.sessions);
+        presetBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        recalculate(true);
+      });
+    });
+
+    function onManualInput() {
+      activePresetLabel = 'Custom Workflow';
+      presetBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', 'false');
+      });
+      recalculate(true);
+    }
+
+    [sliderBase, sliderTurns, sliderNewIn, sliderOut, sliderCache, sliderSessions].forEach(function (el) {
+      el.addEventListener('input', onManualInput);
+    });
+    modelSelect.addEventListener('change', function () {
+      recalculate(true);
+    });
+    hwSelect.addEventListener('change', function () {
+      recalculate(true);
+    });
+
+    // Accessible Copy Buttons (Modern Web Guidance)
+    var timers = new WeakMap();
+    var lastMessage = '';
+
+    function reportCopy(button, ok) {
+      var tip = button.nextElementSibling;
+      if (!tip) return;
+      clearTimeout(timers.get(button));
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      var message = ok ? 'Copied' : 'Copy failed';
+      if (message === lastMessage) message += '\u00A0';
+      lastMessage = message;
+      tip.textContent = '';
+      void button.offsetWidth;
+      button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      requestAnimationFrame(function () {
+        tip.textContent = message;
+      });
+      timers.set(
+        button,
+        setTimeout(function () {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          tip.textContent = '';
+        }, 2000),
+      );
+    }
+
+    async function copyTarget(button, target) {
+      if (!target) return;
+      var text = (target.innerText || target.textContent || '').trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        reportCopy(button, true);
+      } catch (_err) {
+        reportCopy(button, false);
+      }
+    }
+
+    document.addEventListener(
+      'command',
+      function (event) {
+        if (event.command === '--copy') {
+          copyTarget(event.source, event.target);
+        }
+      },
+      true,
+    );
+
+    if (!('CommandEvent' in window)) {
+      document.addEventListener('click', function (event) {
+        if (event.defaultPrevented) return;
+        var btn = event.target.closest('button[command="--copy"]');
+        if (!btn) return;
+        var targetId = btn.getAttribute('commandfor');
+        var target = targetId ? document.getElementById(targetId) : null;
+        if (target) copyTarget(btn, target);
+      });
+    }
+
+    applyQueryParams();
+    recalculate(false);
+    if (shareUrlSource && !window.location.search) {
+      shareUrlSource.textContent = window.location.origin + window.location.pathname;
+    }
+  })();
+</script>
