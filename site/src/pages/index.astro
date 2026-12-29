@@ -14,6 +14,7 @@ import {
 import {
   buildOrganizationSchema,
   buildWebSiteSchema,
+  formatIsoDate,
   ORGANIZATION_ID,
   SITE_ORIGIN,
   WEBSITE_ID,
@@ -40,6 +41,17 @@ const ecoCounts = new Map<string, number>();
 for (const g of sortedGuides) {
   ecoCounts.set(g.ecosystem, (ecoCounts.get(g.ecosystem) ?? 0) + 1);
 }
+
+const latestUpdatedIso = guides.reduce((latest, g) => {
+  const iso = g.updatedDate || formatIsoDate(g.updated);
+  return iso > latest ? iso : latest;
+}, '2026-11-01');
+const [latestY, latestM, latestD] = latestUpdatedIso.split('-').map((n) => Number.parseInt(n, 10));
+const latestShortDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(Date.UTC(latestY || 2026, (latestM || 1) - 1, latestD || 1)));
 
 const guidesById = new Map<string, EnrichedGuide>(sortedGuides.map((g) => [g.id, g]));
 const featuredGuide = guidesById.get('claude/claude-meetings') ?? guides[0];
@@ -106,6 +118,9 @@ const homeJsonLd = {
             <li class="tabular">{stats.totalGuides} Handbooks</li>
             <li class="tabular">{stats.totalPages} Illustrated Pages</li>
             <li>Read Online or Save PDF</li>
+            <li class="tabular">
+              <a href="/updates" class="hero-freshness-link">Verified {latestShortDate}</a>
+            </li>
           </ul>
         </div>
 

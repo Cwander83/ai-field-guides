@@ -179,6 +179,8 @@ function main() {
   assertCleanMarkdownTwin('topics.md');
   assertDistFile('prompts/index.html');
   assertCleanMarkdownTwin('prompts.md');
+  assertDistFile('updates/index.html');
+  assertCleanMarkdownTwin('updates.md');
   assertDistFile('compare/index.html');
   assertCleanMarkdownTwin('compare.md');
 
@@ -354,6 +356,7 @@ function main() {
     '/topics',
     '/compare',
     '/prompts',
+    '/updates',
     '/tools',
     '/tools/agents-md-generator',
     '/tools/ai-robots-txt-generator',
@@ -510,7 +513,7 @@ function main() {
     'Expected Content-Type: text/plain; charset=utf-8 on /.well-known/security.txt',
   );
 
-  for (const noindexRoute of ['/guides/(.*)\\.md', '/llms.txt', '/llms-full.txt']) {
+  for (const noindexRoute of ['/guides/(.*)\\.md', '/updates\\.md', '/llms.txt', '/llms-full.txt']) {
     const rule = vercelConfig.headers.find((h) => h.source === noindexRoute);
     assert.ok(rule, `Missing vercel.json header rule for ${noindexRoute}`);
     assert.equal(
@@ -528,6 +531,7 @@ function main() {
     '/topics\\.md',
     '/topics/(.*)\\.md',
     '/prompts\\.md',
+    '/updates\\.md',
   ];
   for (const varyRoute of expectedVaryAcceptRoutes) {
     const rule = vercelConfig.headers.find((h) => h.source === varyRoute);
@@ -562,6 +566,7 @@ function main() {
     '/topics\\.md',
     '/topics/(.*)\\.md',
     '/prompts\\.md',
+    '/updates\\.md',
     '/llms.txt',
     '/llms-full.txt',
     '/rss.xml',
@@ -588,7 +593,7 @@ function main() {
 
   // 6. Inspect every built HTML page for JSON-LD, SEO meta tags, Consent Mode v2, Cookie Banner, CSP hashes, and internal links
   const htmlFiles = walkFiles(DIST_DIR, (n) => n.endsWith('.html'));
-  const expectedHtmlCount = 5 + 3 + categories.length + guides.length + 1 + 1 + comparisonsCount + 4;
+  const expectedHtmlCount = 5 + 3 + categories.length + guides.length + 1 + 1 + 1 + comparisonsCount + 4;
   assert.equal(
     htmlFiles.length,
     expectedHtmlCount,
@@ -753,11 +758,11 @@ function main() {
     }
   }
 
-  const totalMdTwins = guides.length + comparisonsCount + categories.length + 4;
+  const totalMdTwins = guides.length + comparisonsCount + categories.length + 5;
   console.log(
     `PASS: Verified ${htmlFiles.length} HTML pages (${internalLinksChecked} internal links), ${totalMdTwins} clean Markdown twins, ` +
       `${guides.length + comparisonsCount} 1200x630 OG cards, ${guides.length} 1600px diagrams, ${categories.length} topic hubs, ` +
-      `${comparisonsCount} comparisons, /prompts, /about, /contact, 3 interactive tools, ` +
+      `${comparisonsCount} comparisons, /prompts, /updates, /about, /contact, 3 interactive tools, ` +
       `llms.txt (${llmsByteSize} B), image sitemap (${sitemapImages.length} images), IndexNow key, feeds, ` +
       `robots/security.txt, Organization schema (${orgSchemaVerifiedCount} pages), Consent Mode v2, Vary/CORP/CSP/X-Robots-Tag headers, and DESIGN.md §5 guards.`,
   );
