@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">T3 Code Field Guide Series &bull; Dec 2026</div>
+    <div class="brand-pill">T3 Code Field Guide Series &bull; Dec 2026 (v1.2 &bull; v0.1.18)</div>
     <h1>T3 Code Troubleshooting <span>&amp; Diagnostics Playbook</span></h1>
     <p class="cover-sub">
       The complete 12-page incident-response handbook for diagnosing T3 Code hosts, background services, SQLite databases, T3 Connect tunnels, local NDJSON traces, OTLP telemetry, and Axiom relay alerts.
@@ -149,7 +149,7 @@ t3 service status</code></pre>
 
   <div class="callout amber" style="margin-top: 7px; padding: 9px 12px;">
     <div class="callout-title">In Plain English: How T3 Code Layers Fit Together</div>
-    Your <strong>Client</strong> (desktop, web, or phone) sends prompts over a <strong>Transport</strong> (local network, SSH, or T3 Connect tunnel) to a <strong>Host Server</strong> running your AI tools. In <strong>v0.1.16+ (Dec 2026)</strong>, background database upgrades keep automatic rollback backups, SSH waits cleanly for slow upgrades, and background waits show an <strong>Input</strong> badge whenever a thread needs you. Always match a bug to its exact layer before changing settings or reinstalling.
+    Your <strong>Client</strong> (desktop, web, or phone) sends prompts over a <strong>Transport</strong> (local network, SSH, or T3 Connect tunnel) to a <strong>Host Server</strong> running your AI tools. In <strong>v0.1.18 (Dec 25&ndash;26, 2026; 2,398 changes, 113K+ stars)</strong>, T3 adds built-in GitHub Copilot, <code>/secret</code>, on-demand MCP servers, tray mode (beta), and uncapped voice notes&mdash;atop v0.1.16 DB rollback backups. Always match a bug to its exact layer before changing settings or reinstalling.
   </div>
 
   <div class="page-footer">
@@ -415,7 +415,7 @@ t3 doctor --fix</code></pre>
 
   <div class="callout sky" style="margin-top: 6px;">
     <div class="callout-title">In Plain English &amp; v0.1.16 Safety: What <code>t3 doctor</code> &amp; OOM Protection Do</div>
-    Think of <strong>OOM protection</strong> as telling Linux &ldquo;never freeze or close T3 Code first when memory gets tight,&rdquo; while <code>t3 doctor</code> acts like a disk tune-up. Since <strong>v0.1.16</strong>, database upgrades retain automatic rollback backups, use less RAM, never time out prematurely on huge files, and make SSH logins wait cleanly until upgrades finish.
+    Think of <strong>OOM protection</strong> as telling Linux &ldquo;never freeze or close T3 Code first when memory gets tight,&rdquo; while <code>t3 doctor</code> acts like a disk tune-up. Since <strong>v0.1.16&ndash;0.1.18</strong>, DB upgrades keep rollback backups, SSH waits cleanly, and <code>0.1.19-nightly</code> names the exact failing check when a backend cannot register for crash recovery.
   </div>
 
   <div class="page-footer">
@@ -499,7 +499,7 @@ t3 service restart</code></pre>
   <div class="card" style="margin-top: 6px;">
     <div class="card-title"><span class="num-badge emerald">?</span> Plain-English Tip: Should You Use Stable or Nightly?</div>
     <p style="font-size:7.8pt; margin:0; line-height:1.42;">
-      Keep everyday work computers on <strong>Stable</strong> (<code>v0.1.16</code> as of Dec 2026) so updates arrive vetted with safe database rollback backups. Try <strong>Nightly</strong> only if you want same-day fixes or preview features, and remember downgrading later may require staying on the same database schema. Always update both your laptop/phone app and your host computer together so version notices stay green.
+      Keep everyday work computers on <strong>Stable</strong> (<code>v0.1.18</code>, Dec 25&ndash;26, 2026) so updates arrive vetted with safe database rollback backups. Try <strong>Nightly</strong> only if you want same-day fixes or preview features, and remember downgrading later may require staying on the same database schema. Always update both your laptop/phone app and your host computer together so version notices stay green.
     </p>
   </div>
 
@@ -585,7 +585,7 @@ t3 service restart</code></pre>
       </tr>
       <tr>
         <td><strong>DNS / Address Fails</strong></td>
-        <td>In <strong>v0.1.16+</strong>, T3 Connect waits for public DNS propagation before resolving a new tunnel address; stale local caches expire in ~30 min. Toggle T3 Connect off/on or run <code>t3 connect link</code> if needed.</td>
+        <td>T3 Connect waits for public DNS propagation (stale caches expire ~30 min). On <code>0.1.19-nightly</code>, missing QR pairing links explicitly prompt you to turn on <strong>Network access</strong>; toggle off/on or run <code>t3 connect link</code>.</td>
       </tr>
       <tr>
         <td><code>environment_link_limit_exceeded</code></td>
@@ -996,11 +996,11 @@ vp exec alchemy state read T3CodeRelay/prod/output</code></pre>
       </tr>
       <tr>
         <td><strong>Claude 5-Hour Limit Draining Fast</strong></td>
-        <td>Resolved since <strong>v0.1.7</strong> (earlier Anthropic Agent SDK discrepancy). Update T3 Code on the <strong>host machine</strong> running your agents (latest Stable <strong>v0.1.16</strong> also adds DB migration safeguards &amp; Thread Groups).</td>
+        <td>Resolved since <strong>v0.1.7</strong> (earlier Anthropic Agent SDK discrepancy). Update T3 Code on the <strong>host machine</strong> (Stable <strong>v0.1.18</strong> adds Copilot, <code>/secret</code>, on-demand MCP &amp; tray mode beta; <code>0.1.19-nightly</code> fixes terminal layering &amp; Claude context bars).</td>
       </tr>
       <tr>
         <td><strong>Local Models / Is T3 a Harness?</strong></td>
-        <td>No—T3 Code drives frontier coding agent harnesses you already own (Claude Code, Codex, Grok Build, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx, or any ACP agent). Local models are not supported.</td>
+        <td>No—T3 Code drives harnesses you own (Claude Code, Codex, <strong>GitHub Copilot</strong> built in as of v0.1.18, Grok Build, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx, or any ACP agent). Local models are not supported.</td>
       </tr>
       <tr>
         <td><strong>Multiple Accounts / API Keys</strong></td>
@@ -1035,7 +1035,7 @@ vp exec alchemy state read T3CodeRelay/prod/output</code></pre>
 
   <div class="callout emerald" style="margin-top: 7px; padding: 10px 13px;">
     <div class="callout-title">In Plain English: The Fastest Fix Flow</div>
-    Try <strong>Step 1 (Cmd/Ctrl+K &rarr; Triage an issue)</strong> first&mdash;your built-in AI assistant already knows where logs live and checks your computer safely while asking permission before making any changes. Updating both your client app and remote host to the latest Stable build (<code>v0.1.16+</code>) resolves most version-mismatch and slow-migration errors in one click.
+    Try <strong>Step 1 (Cmd/Ctrl+K &rarr; Triage an issue)</strong> first&mdash;your built-in AI assistant already knows where logs live and checks your computer safely while asking permission before making any changes. Updating both your client app and remote host to the latest Stable build (<code>v0.1.18</code>) resolves most version-mismatch and slow-migration errors in one click.
   </div>
 
   <div class="page-footer">
