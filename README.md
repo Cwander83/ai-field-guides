@@ -1274,6 +1274,19 @@ Each self-contained bundle under [`guides/`](guides/) includes both the ready-to
 - **`guide.html` & `style.css`** — Clean, dependency-free HTML & print CSS source for customizing, remixing, or updating any page in a browser.
 - **`assets/` & `cover.png`** — Custom 16:9 editorial illustrations and bookshelf cover card.
 
+### Export a LinkedIn / X Visual Carousel
+
+Turn any of the 113 handbooks into a ready-to-post 12-slide (or 8-slide) visual carousel (`slide-01.png`–`slide-12.png`), a multi-page LinkedIn Document PDF, and companion post copy (`post-copy.md`):
+
+```bash
+npm --prefix site run carousel -- t3-code/t3-code-complete-field-guide
+# Optional: 8-slide square deck or list all guide IDs
+npm --prefix site run carousel -- claude-code --slides 8 --format square
+npm --prefix site run carousel -- --list
+```
+
+Generated decks are written to `site/dist-carousels/<ecosystem>-<slug>/` (gitignored).
+
 ---
 
 ## License & Attribution
