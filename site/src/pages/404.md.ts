@@ -19,6 +19,7 @@ export const GET: APIRoute = () => {
     `- **All ${totalEcosystems} Topic Hubs (Markdown):** ${SITE_ORIGIN}/topics.md`,
     `- **Head-to-Head AI Tool Comparisons (Markdown):** ${SITE_ORIGIN}/compare.md`,
     `- **Copy-Paste Prompt & Config Library (Markdown):** ${SITE_ORIGIN}/prompts.md`,
+    `- **Recently Verified Updates (Markdown):** ${SITE_ORIGIN}/updates.md`,
     '',
   ];
 

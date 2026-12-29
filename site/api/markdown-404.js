@@ -46,6 +46,7 @@ export default function handler(req, res) {
     '- **14 Ecosystem Topic Hubs**: https://twelve-pages.com/topics.md',
     '- **15 Head-to-Head AI Tool Comparisons**: https://twelve-pages.com/compare.md',
     '- **Curated Prompt, `AGENTS.md` & CLI Recipes**: https://twelve-pages.com/prompts.md',
+    '- **Recently Verified Updates**: https://twelve-pages.com/updates.md',
     '- **Individual Handbooks**: `https://twelve-pages.com/guides/<ecosystem>/<slug>.md` (or send `Accept: text/markdown` to any handbook URL)',
     '',
   ].join('\n');

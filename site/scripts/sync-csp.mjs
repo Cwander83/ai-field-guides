@@ -154,8 +154,13 @@ function buildVercelConfig(scriptHashes) {
         destination: '/prompts.md',
       },
       {
+        source: '/updates',
+        has: markdownAcceptCondition,
+        destination: '/updates.md',
+      },
+      {
         source:
-          '/((?!$|guides/|compare$|compare/|topics$|topics/|prompts$|tools$|tools/|about$|contact$|editorial$|privacy$|terms$|404$|api/|\\.well-known/|_astro/|d4e8f2a9c1b743069e5a12c8f0b3d7e1\\.txt$|.*\\.(?:md|txt|xml|json|png|webp|svg|ico|pdf|webmanifest|css|js)$).*)',
+          '/((?!$|guides/|compare$|compare/|topics$|topics/|prompts$|tools$|tools/|updates$|about$|contact$|editorial$|privacy$|terms$|404$|api/|\\.well-known/|_astro/|d4e8f2a9c1b743069e5a12c8f0b3d7e1\\.txt$|.*\\.(?:md|txt|xml|json|png|webp|svg|ico|pdf|webmanifest|css|js)$).*)',
         has: markdownAcceptCondition,
         destination: '/api/markdown-404',
       },
@@ -242,6 +247,10 @@ function buildVercelConfig(scriptHashes) {
         headers: [{ key: 'Vary', value: 'Accept' }],
       },
       {
+        source: '/updates',
+        headers: [{ key: 'Vary', value: 'Accept' }],
+      },
+      {
         source: '/d4e8f2a9c1b743069e5a12c8f0b3d7e1.txt',
         headers: [
           { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
@@ -271,6 +280,10 @@ function buildVercelConfig(scriptHashes) {
       },
       {
         source: '/prompts\\.md',
+        headers: markdownHeaders,
+      },
+      {
+        source: '/updates\\.md',
         headers: markdownHeaders,
       },
       {

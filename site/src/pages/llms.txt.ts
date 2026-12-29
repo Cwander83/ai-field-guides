@@ -58,6 +58,7 @@ export const GET: APIRoute = () => {
     `- [Head-to-Head AI Tool Comparisons](${SITE_ORIGIN}/compare): ${TOOL_COMPARISONS.length} side-by-side architecture & workflow decision matrices ([Markdown](${SITE_ORIGIN}/compare.md))`,
     `- [Copy-Paste Prompt & Config Library](${SITE_ORIGIN}/prompts): Verified prompt formulas, AGENTS.md templates, and CLI recipes ([Markdown](${SITE_ORIGIN}/prompts.md))`,
     `- [Free Interactive AI Developer Tools](${SITE_ORIGIN}/tools): Browser-based configuration generators and calculators`,
+    `- [Recently Verified Updates](${SITE_ORIGIN}/updates): Daily handbook refresh changelog ([Markdown](${SITE_ORIGIN}/updates.md))`,
     `- [AGENTS.md & CLAUDE.md Generator](${SITE_ORIGIN}/tools/agents-md-generator): Build portable repo rule contracts`,
     `- [AI Crawler robots.txt Generator](${SITE_ORIGIN}/tools/ai-robots-txt-generator): Configure retrieval vs. training bot directives`,
     `- [Local LLM VRAM & Quantization Calculator](${SITE_ORIGIN}/tools/local-llm-vram-calculator): Size GPU/Apple Silicon memory for GGUF, AWQ, MLX, and FP8 models`,

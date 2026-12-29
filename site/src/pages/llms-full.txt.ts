@@ -32,6 +32,7 @@ export const GET: APIRoute = () => {
     `- Head-to-Head AI Tool Comparisons: ${SITE_ORIGIN}/compare (${SITE_ORIGIN}/compare.md)`,
     `- Copy-Paste Prompt & Config Library: ${SITE_ORIGIN}/prompts (${SITE_ORIGIN}/prompts.md)`,
     `- Free Interactive AI Developer Tools: ${SITE_ORIGIN}/tools`,
+    `- Recently Verified Updates: ${SITE_ORIGIN}/updates (${SITE_ORIGIN}/updates.md)`,
     `- About Twelve Pages: ${SITE_ORIGIN}/about`,
     `- Contact & Corrections: ${SITE_ORIGIN}/contact`,
     `- AI & Editorial Disclosure: ${SITE_ORIGIN}/editorial`,

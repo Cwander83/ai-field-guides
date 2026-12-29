@@ -1,0 +1,590 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import catalogData from '../../generated/catalog-enriched.json';
+import { ECOSYSTEM_SHORT_NAMES } from '../../lib/goals';
+import {
+  buildOrganizationSchema,
+  formatIsoDate,
+  ORGANIZATION_ID,
+  SITE_ORIGIN,
+  WEBSITE_ID,
+} from '../../lib/schema';
+import type { EcosystemCategory, EnrichedGuide } from '../../types/guide';
+import '../../styles/home.css';
+import '../../styles/updates.css';
+
+const categories = catalogData.categories as EcosystemCategory[];
+const guides = catalogData.guides as EnrichedGuide[];
+const { totalGuides, totalEcosystems } = catalogData.stats;
+
+function getGuideIsoDate(guide: EnrichedGuide): string {
+  return guide.updatedDate || formatIsoDate(guide.updated);
+}
+
+const MS_PER_DAY = 86_400_000;
+function toUtcMidnightMs(isoDate: string): number {
+  const [y, m, d] = isoDate.split('-').map((n) => Number.parseInt(n, 10));
+  return Date.UTC(y || 2026, (m || 1) - 1, d || 1);
+}
+
+const longDateFmt = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const shortDateFmt = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const sortedGuides = [...guides].sort((a, b) => {
+  const da = getGuideIsoDate(a);
+  const db = getGuideIsoDate(b);
+  if (da !== db) return db.localeCompare(da);
+  return a.title.localeCompare(b.title);
+});
+
+const latestIsoDate = sortedGuides.length > 0 ? getGuideIsoDate(sortedGuides[0]) : '2026-12-27';
+const latestMs = toUtcMidnightMs(latestIsoDate);
+const shortLatestDate = shortDateFmt.format(new Date(latestMs));
+
+interface DateGroup {
+  isoDate: string;
+  displayDate: string;
+  daysAgo: number;
+  guides: EnrichedGuide[];
+}
+
+const groupMap = new Map<string, DateGroup>();
+let count7d = 0;
+let count30d = 0;
+
+for (const guide of sortedGuides) {
+  const isoDate = getGuideIsoDate(guide);
+  const daysAgo = Math.max(0, Math.round((latestMs - toUtcMidnightMs(isoDate)) / MS_PER_DAY));
+  if (daysAgo <= 7) count7d += 1;
+  if (daysAgo <= 30) count30d += 1;
+
+  let group = groupMap.get(isoDate);
+  if (!group) {
+    group = {
+      isoDate,
+      displayDate: longDateFmt.format(new Date(toUtcMidnightMs(isoDate))),
+      daysAgo,
+      guides: [],
+    };
+    groupMap.set(isoDate, group);
+  }
+  group.guides.push(guide);
+}
+
+const dateGroups = Array.from(groupMap.values());
+const totalDateBatches = dateGroups.length;
+
+const title = 'Recently Verified Handbooks & Daily Updates | Twelve Pages';
+const description =
+  `Track daily handbook refreshes across all ${totalGuides} visual 12-page AI and developer guides on Twelve Pages, grouped by verification date with RSS and JSON feeds.`;
+
+const updatesJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema(),
+    {
+      '@type': 'CollectionPage',
+      '@id': `${SITE_ORIGIN}/updates#page`,
+      name: 'Recently Verified Handbooks & Daily Updates',
+      url: `${SITE_ORIGIN}/updates`,
+      description,
+      inLanguage: 'en-US',
+      dateModified: latestIsoDate,
+      numberOfItems: totalGuides,
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': ORGANIZATION_ID },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: Math.min(20, sortedGuides.length),
+        itemListElement: sortedGuides.slice(0, 20).map((g, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `${g.title} (v${g.version})`,
+          description: g.subtitle,
+          url: `${SITE_ORIGIN}${g.url}`,
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Twelve Pages',
+          item: SITE_ORIGIN,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Recently Verified',
+          item: `${SITE_ORIGIN}/updates`,
+        },
+      ],
+    },
+  ],
+};
+
+const rssFeedUrl = `${SITE_ORIGIN}/rss.xml`;
+const jsonFeedUrl = `${SITE_ORIGIN}/feed.json`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage="/og-default.png"
+  ogImageAlt="Twelve Pages — Recently verified 12-page visual handbooks and daily refresh changelog"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  pageType="collection"
+  markdownUrl="/updates.md"
+  jsonLd={updatesJsonLd}
+>
+  <SiteHeader totalGuides={totalGuides} />
+
+  <main id="main-content">
+    <section class="updates-hero" aria-labelledby="updates-heading">
+      <div class="shell">
+        <nav class="updates-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">All Handbooks</a>
+          <span aria-hidden="true">/</span>
+          <span>Recently Verified</span>
+        </nav>
+
+        <h1 id="updates-heading" class="updates-title">Recently Verified Handbooks</h1>
+        <p class="updates-lead">
+          Every edition in Twelve Pages is re-checked on a rolling schedule against current docs, pricing, and CLI flags, then rebuilt as web HTML, clean Markdown, and print-ready 12-page PDF. This log updates automatically from our catalog.
+        </p>
+
+        <div class="updates-stats-row" aria-label="Library verification summary">
+          <div class="updates-stat">
+            <span class="updates-stat-value tabular">{shortLatestDate}</span>
+            <span class="updates-stat-label">Last verification date</span>
+          </div>
+          <div class="updates-stat">
+            <span class="updates-stat-value tabular">{count7d}</span>
+            <span class="updates-stat-label">Refreshed in 7 days</span>
+          </div>
+          <div class="updates-stat">
+            <span class="updates-stat-value tabular">{count30d}</span>
+            <span class="updates-stat-label">Refreshed in 30 days</span>
+          </div>
+          <div class="updates-stat">
+            <span class="updates-stat-value tabular">{totalGuides}</span>
+            <span class="updates-stat-label">Total across {totalEcosystems} topics ({totalDateBatches} dates)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="updates-follow-section" aria-labelledby="follow-bar-heading">
+      <div class="shell">
+        <div class="follow-bar">
+          <div class="follow-bar-head">
+            <h2 id="follow-bar-heading" class="follow-bar-title">Follow New Editions &amp; Daily Refreshes</h2>
+            <p class="follow-bar-note">No accounts, no trackers, no newsletter popups — pick an open feed.</p>
+          </div>
+
+          <code id="rss-feed-url" class="sr-only">{rssFeedUrl}</code>
+          <code id="json-feed-url" class="sr-only">{jsonFeedUrl}</code>
+
+          <div class="follow-actions-row">
+            <div class="follow-feed-group">
+              <a href="/rss.xml" class="follow-feed-link">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 11a9 9 0 0 1 9 9" />
+                  <path d="M4 4a16 16 0 0 1 16 16" />
+                  <circle cx="5" cy="19" r="1" />
+                </svg>
+                <span>RSS 2.0 Feed</span>
+              </a>
+              <span class="follow-divider" aria-hidden="true"></span>
+              <span class="copy-wrap">
+                <button
+                  type="button"
+                  class="copy-btn"
+                  aria-label="Copy RSS feed URL"
+                  {...({ command: '--copy', commandfor: 'rss-feed-url' } as any)}
+                >
+                  <svg class="icon-copy" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <svg class="icon-check" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Copy URL</span>
+                </button>
+                <span class="copy-status" role="status"></span>
+              </span>
+            </div>
+
+            <div class="follow-feed-group">
+              <a href="/feed.json" class="follow-feed-link">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />
+                  <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />
+                </svg>
+                <span>JSON Feed 1.1</span>
+              </a>
+              <span class="follow-divider" aria-hidden="true"></span>
+              <span class="copy-wrap">
+                <button
+                  type="button"
+                  class="copy-btn"
+                  aria-label="Copy JSON Feed URL"
+                  {...({ command: '--copy', commandfor: 'json-feed-url' } as any)}
+                >
+                  <svg class="icon-copy" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <svg class="icon-check" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Copy URL</span>
+                </button>
+                <span class="copy-status" role="status"></span>
+              </span>
+            </div>
+
+            <a
+              href="https://github.com/Cwander83/ai-field-guides"
+              class="follow-ext-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+              </svg>
+              <span>Watch on GitHub</span>
+            </a>
+
+            <a href="/updates.md" class="follow-ext-link">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <span>Markdown Changelog</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="updates-controls-section" aria-label="Filter verified handbooks">
+      <div class="shell">
+        <div class="updates-controls">
+          <div class="updates-window-pills" role="group" aria-label="Filter by verification window">
+            <button type="button" class="window-pill" data-window="all" aria-pressed="true">
+              All Dates
+            </button>
+            <button type="button" class="window-pill" data-window="7" aria-pressed="false">
+              Last 7 Days
+            </button>
+            <button type="button" class="window-pill" data-window="14" aria-pressed="false">
+              Last 14 Days
+            </button>
+            <button type="button" class="window-pill" data-window="30" aria-pressed="false">
+              Last 30 Days
+            </button>
+          </div>
+
+          <div class="updates-filter-inputs">
+            <label for="updates-eco-select" class="sr-only">Filter by topic</label>
+            <select id="updates-eco-select" class="updates-select">
+              <option value="all">All {totalEcosystems} Topics</option>
+              {
+                categories.map((cat) => (
+                  <option value={cat.id}>
+                    {ECOSYSTEM_SHORT_NAMES[cat.id] || cat.shortTitle || cat.title}
+                  </option>
+                ))
+              }
+            </select>
+
+            <label for="updates-search-input" class="sr-only">Search verified handbooks</label>
+            <input
+              id="updates-search-input"
+              class="updates-search"
+              type="search"
+              placeholder="Filter by title or tag..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="updates-meta-row">
+          <p id="updates-count" class="updates-count tabular" aria-live="polite">
+            Showing {totalGuides} of {totalGuides} verified handbooks
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="updates-log-section" aria-label="Verification log by date">
+      <div class="shell">
+        {
+          dateGroups.map((group, groupIdx) => (
+            <section
+              class="updates-day-group"
+              data-group-days-ago={group.daysAgo}
+              aria-labelledby={`day-${group.isoDate}`}
+            >
+              <div class="updates-day-header">
+                <h2 id={`day-${group.isoDate}`} class="updates-day-title">
+                  <time datetime={group.isoDate}>{group.displayDate}</time>
+                </h2>
+                <span class="updates-day-count tabular">
+                  {group.guides.length} {group.guides.length === 1 ? 'handbook' : 'handbooks'} verified
+                </span>
+              </div>
+
+              <div class="updates-grid">
+                {
+                  group.guides.map((guide) => {
+                    const ecoName = ECOSYSTEM_SHORT_NAMES[guide.ecosystem] || guide.ecosystemShort;
+                    const searchBlob = [
+                      guide.title,
+                      guide.subtitle,
+                      ecoName,
+                      guide.ecosystemTitle,
+                      ...(guide.tags ?? []),
+                    ]
+                      .join(' ')
+                      .toLowerCase();
+
+                    return (
+                      <article
+                        class="update-card"
+                        data-days-ago={group.daysAgo}
+                        data-eco={guide.ecosystem}
+                        data-search={searchBlob}
+                      >
+                        <a
+                          href={guide.url}
+                          class="update-cover-link"
+                          tabindex="-1"
+                          aria-hidden="true"
+                        >
+                          <img
+                            class="update-cover"
+                            src={guide.coverWebpUrl}
+                            alt=""
+                            width={guide.coverWidth}
+                            height={guide.coverHeight}
+                            loading={groupIdx === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            style={`aspect-ratio: ${guide.coverWidth} / ${guide.coverHeight};`}
+                          />
+                        </a>
+
+                        <div class="update-body">
+                          <h3 class="update-title">
+                            <a href={guide.url}>{guide.title}</a>
+                          </h3>
+
+                          <div class="update-meta meta-flow">
+                            <span class="update-version tabular">v{guide.version}</span>
+                            <a href={`/topics/${guide.ecosystem}`} class="update-eco-link">
+                              {ecoName}
+                            </a>
+                            <span class="tabular">{guide.pages} pages</span>
+                          </div>
+
+                          <p class="update-subtitle">{guide.subtitle}</p>
+
+                          <div class="update-actions">
+                            <a href={guide.url} class="update-action-link update-action-link--primary">
+                              <span>Read Online</span>
+                              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                              </svg>
+                            </a>
+                            <a href={guide.pdfUrl} download={guide.pdfFilename} class="update-action-link">
+                              <span>PDF</span>
+                            </a>
+                            <a href={guide.markdownUrl} class="update-action-link">
+                              <span>.md</span>
+                            </a>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })
+                }
+              </div>
+            </section>
+          ))
+        }
+
+        <div id="updates-empty" class="updates-empty" hidden>
+          <p class="updates-empty-title">No verified handbooks match your filters</p>
+          <p class="updates-empty-text">
+            Try widening the verification window, choosing another topic, or clearing your search.
+          </p>
+          <button type="button" id="updates-reset-btn" class="btn-secondary">
+            Reset filters
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter totalGuides={totalGuides} totalEcosystems={totalEcosystems} />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var timers = new WeakMap();
+    var lastMessage = '';
+
+    function report(button, ok) {
+      var tip = button.nextElementSibling;
+      if (!tip) return;
+      clearTimeout(timers.get(button));
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      var message = ok ? 'Copied' : 'Copy failed';
+      if (message === lastMessage) message += '\u00A0';
+      lastMessage = message;
+      tip.textContent = '';
+      void button.offsetWidth;
+      button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      requestAnimationFrame(function () {
+        tip.textContent = message;
+      });
+      timers.set(
+        button,
+        setTimeout(function () {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          tip.textContent = '';
+        }, 2000),
+      );
+    }
+
+    async function copyFromTarget(button, target) {
+      if (!target) return;
+      var text = (target.innerText || target.textContent || '').trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        report(button, true);
+      } catch (_err) {
+        report(button, false);
+      }
+    }
+
+    document.addEventListener(
+      'command',
+      function (event) {
+        if (event.command === '--copy') {
+          copyFromTarget(event.source, event.target);
+        }
+      },
+      true,
+    );
+
+    if (!('CommandEvent' in window)) {
+      document.addEventListener('click', function (event) {
+        if (event.defaultPrevented) return;
+        var btn = event.target.closest('button[command="--copy"]');
+        if (!btn) return;
+        var targetId = btn.getAttribute('commandfor');
+        var target = targetId ? document.getElementById(targetId) : null;
+        if (target) copyFromTarget(btn, target);
+      });
+    }
+
+    var windowButtons = Array.prototype.slice.call(document.querySelectorAll('.window-pill'));
+    var ecoSelect = document.getElementById('updates-eco-select');
+    var searchInput = document.getElementById('updates-search-input');
+    var countEl = document.getElementById('updates-count');
+    var emptyEl = document.getElementById('updates-empty');
+    var resetBtn = document.getElementById('updates-reset-btn');
+    var dayGroups = Array.prototype.slice.call(document.querySelectorAll('.updates-day-group'));
+    var allCards = Array.prototype.slice.call(document.querySelectorAll('.update-card'));
+    var totalCount = allCards.length;
+    var activeWindow = 'all';
+
+    function applyFilters() {
+      var eco = ecoSelect ? ecoSelect.value : 'all';
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      var maxDays = activeWindow === 'all' ? Infinity : Number.parseInt(activeWindow, 10);
+      var visibleTotal = 0;
+
+      for (var i = 0; i < dayGroups.length; i++) {
+        var group = dayGroups[i];
+        var cards = group.querySelectorAll('.update-card');
+        var groupVisible = 0;
+
+        for (var j = 0; j < cards.length; j++) {
+          var card = cards[j];
+          var daysAgo = Number.parseInt(card.getAttribute('data-days-ago') || '0', 10);
+          var cardEco = card.getAttribute('data-eco') || '';
+          var blob = card.getAttribute('data-search') || '';
+          var show =
+            daysAgo <= maxDays &&
+            (eco === 'all' || cardEco === eco) &&
+            (q === '' || blob.indexOf(q) !== -1);
+          card.hidden = !show;
+          if (show) {
+            groupVisible += 1;
+            visibleTotal += 1;
+          }
+        }
+        group.hidden = groupVisible === 0;
+      }
+
+      if (countEl) {
+        countEl.textContent = 'Showing ' + visibleTotal + ' of ' + totalCount + ' verified handbooks';
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visibleTotal !== 0;
+      }
+    }
+
+    for (var k = 0; k < windowButtons.length; k++) {
+      windowButtons[k].addEventListener('click', function () {
+        activeWindow = this.getAttribute('data-window') || 'all';
+        for (var m = 0; m < windowButtons.length; m++) {
+          windowButtons[m].setAttribute('aria-pressed', windowButtons[m] === this ? 'true' : 'false');
+        }
+        applyFilters();
+      });
+    }
+
+    if (ecoSelect) ecoSelect.addEventListener('change', applyFilters);
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        activeWindow = 'all';
+        for (var m = 0; m < windowButtons.length; m++) {
+          windowButtons[m].setAttribute(
+            'aria-pressed',
+            windowButtons[m].getAttribute('data-window') === 'all' ? 'true' : 'false',
+          );
+        }
+        if (ecoSelect) ecoSelect.value = 'all';
+        if (searchInput) searchInput.value = '';
+        applyFilters();
+      });
+    }
+  })();
+</script>
