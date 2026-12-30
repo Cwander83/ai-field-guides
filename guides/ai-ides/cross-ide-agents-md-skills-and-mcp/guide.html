@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AI ENGINEERING ARCHITECTURE &bull; OPEN STANDARDS FIELD GUIDE</div>
+    <div class="brand-pill">AI ENGINEERING ARCHITECTURE &bull; DEC 30, 2026 (V1.4)</div>
     <h1>Cross-IDE <span>Portability</span>:<br/>AGENTS.md, <em>SKILL.md</em> &amp; MCP</h1>
     <p class="cover-sub">
       Write repo instructions, portable <code>SKILL.md</code> playbooks, and MCP server configs once so every developer on your team gets identical agent behavior across Cursor, Claude Code, Codex, Copilot, Windsurf/Devin, OpenCode, and Antigravity.
@@ -158,7 +158,7 @@
     </div>
     <div class="card-coral">
       <div class="card-title"><span class="num-badge coral">3</span> Live Tool Connectivity</div>
-      <p style="font-size:8.1pt; margin:0;"><strong>MCP</strong> connects agents to live databases, issue trackers, and docs. Commit a secret-free <code>.mcp.json</code> and inject tokens via env vars or OAuth 2.1.</p>
+      <p style="font-size:8.1pt; margin:0;"><strong>MCP</strong> (spec <code>2026-07-28</code>) connects agents to live tools &amp; data. Commit a secret-free <code>.mcp.json</code> with env vars or OAuth 2.1; treat tool annotations as guidance, never sandboxes.</p>
     </div>
   </div>
 
@@ -197,7 +197,7 @@
     <tbody>
       <tr>
         <td style="padding:3.8px 7px;"><strong>Claude Code</strong><br/><span class="status-pill st-shim">Thin Shim</span></td>
-        <td style="padding:3.8px 7px;">1. <code>CLAUDE.md</code> (highest)<br/>2. <code>AGENTS.md</code> (native in v2.1.277+ if no <code>CLAUDE.md</code>)<br/>3. <code>.claude/rules/*.md</code> (<code>paths:</code>)</td>
+        <td style="padding:3.8px 7px;">1. <code>CLAUDE.md</code> (highest)<br/>2. <code>AGENTS.md</code> (native v2.1.277+; latest <code>v2.1.358</code>)<br/>3. <code>.claude/rules/*.md</code> (<code>paths:</code>)</td>
         <td style="padding:3.8px 7px;"><code>.claude/skills/</code><br/><code>.agents/skills/</code><br/><code>~/.claude/skills/</code> (global)</td>
         <td style="padding:3.8px 7px;">Root <code>.mcp.json</code> (key: <code>mcpServers</code>, supports <code>${VAR}</code> &amp; <code>${VAR:-default}</code>). Also reads user <code>~/.claude.json</code>.</td>
       </tr>
@@ -211,7 +211,7 @@
         <td style="padding:3.8px 7px;"><strong>GitHub Copilot</strong><br/><span class="status-pill st-native">Native</span></td>
         <td style="padding:3.8px 7px;">1. <code>.github/copilot-instructions.md</code><br/>2. <code>AGENTS.md</code> (root &amp; nested)<br/>3. <code>.github/instructions/*.instructions.md</code> (<code>applyTo:</code>)</td>
         <td style="padding:3.8px 7px;"><code>.agents/skills/</code><br/><code>.github/skills/</code><br/><code>.claude/skills/</code> (compat)</td>
-        <td style="padding:3.8px 7px;">Root <code>.mcp.json</code> (<code>mcpServers</code>, Nov 2026 Copilot/VS Code) or <code>.vscode/mcp.json</code> (key: <code>servers</code> + <code>${input:...}</code>).</td>
+        <td style="padding:3.8px 7px;">Root <code>.mcp.json</code> (MCP <code>2026-07-28</code>, <code>github-mcp-server v2.4.2</code>) or <code>.vscode/mcp.json</code> (key: <code>servers</code> + <code>${input:...}</code>).</td>
       </tr>
       <tr>
         <td style="padding:3.8px 7px;"><strong>Codex CLI &amp; Cloud</strong><br/><span class="status-pill st-native">Native</span></td>
@@ -228,7 +228,7 @@
       <tr>
         <td style="padding:3.8px 7px;"><strong>OpenCode</strong><br/><span class="status-pill st-native">Native</span></td>
         <td style="padding:3.8px 7px;">1. <code>AGENTS.md</code> (primary)<br/>2. <code>CLAUDE.md</code> (automatic fallback if <code>AGENTS.md</code> absent)</td>
-        <td style="padding:3.8px 7px;"><code>.agents/skills/</code><br/><code>.opencode/skills/</code><br/><code>~/.config/opencode/skills/</code><br/>MCP skills (v2.6+)</td>
+        <td style="padding:3.8px 7px;"><code>.agents/skills/</code><br/><code>.opencode/skills/</code><br/><code>~/.config/opencode/skills/</code><br/>MCP skills (v2.6&ndash;v2.7)</td>
         <td style="padding:3.8px 7px;">Root <code>opencode.json</code> (key: <code>mcp</code>, uses <code>type: "local" | "remote"</code> and <code>command: [...]</code> array). Sync from <code>.mcp.json</code>.</td>
       </tr>
       <tr>
@@ -677,7 +677,7 @@ Follow `packages/db/AGENTS.md`.</code></pre>
         <td><strong>Devin Desktop / OpenCode</strong></td>
         <td><code>.devin/mcp_config.json</code> / <code>opencode.json</code></td>
         <td><code>mcpServers</code> / <code>mcp</code></td>
-        <td>Sync script maps <code>url &rarr; serverUrl</code> (Devin/Windsurf) and <code>type: "remote"</code> (OpenCode; v2.6+ also exposes <code>&lt;server&gt;:&lt;skill&gt;</code> automatically).</td>
+        <td>Sync script maps <code>url &rarr; serverUrl</code> (Devin/Windsurf) and <code>type: "remote"</code> (OpenCode <code>v2.7.0</code>; exposes <code>&lt;server&gt;:&lt;skill&gt;</code> &amp; MCP <code>2026-07-28</code> spec).</td>
       </tr>
     </tbody>
   </table>
@@ -879,7 +879,7 @@ jobs:
   lint-agent-config:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Enforce AGENTS.md line cap (&lt;=150)
         run: test "$(wc -l &lt; AGENTS.md)" -le 150
       - name: Verify CLAUDE.md thin shim
@@ -1161,7 +1161,7 @@ jobs:
       <tr>
         <td><strong>1</strong></td>
         <td>Claude Code ignores <code>AGENTS.md</code></td>
-        <td>Older build (&lt;v2.1.277), disabled plugin, or stale <code>CLAUDE.md</code> shadowing it.</td>
+        <td>Older build (&lt;v2.1.277; latest <code>v2.1.358</code>), disabled plugin, or stale <code>CLAUDE.md</code>.</td>
         <td>Keep a 1-line <code>CLAUDE.md</code> containing <code>@AGENTS.md</code> and verify <em>Project instructions</em> in <code>/config</code>.</td>
       </tr>
       <tr>
@@ -1178,9 +1178,9 @@ jobs:
       </tr>
       <tr>
         <td><strong>4</strong></td>
-        <td>Windsurf remote MCP silently fails</td>
+        <td>Devin Desktop / Windsurf MCP fails</td>
         <td>Config uses <code>"url"</code> instead of Windsurf&rsquo;s <code>"serverUrl"</code> key.</td>
-        <td>Map <code>url &rarr; serverUrl</code> in your MCP sync script when emitting Windsurf&rsquo;s <code>mcp_config.json</code>.</td>
+        <td>Map <code>url &rarr; serverUrl</code> in your MCP sync script for Devin Desktop / Windsurf&rsquo;s <code>mcp_config.json</code>.</td>
       </tr>
       <tr>
         <td><strong>5</strong></td>
