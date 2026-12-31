@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AI Agent Engineering &amp; FinOps &bull; Version 1.4 &bull; Dec 2026</div>
+    <div class="brand-pill">AI Agent Engineering &amp; FinOps &bull; Version 1.5 &bull; Dec 31, 2026</div>
     <h1>Agentic Observability &amp; <span>Prompt Caching</span></h1>
     <p class="cover-sub">
       The complete 12-page visual handbook to OpenTelemetry GenAI trace trees, static-first prefix caching, historical tool compaction, dynamic model routing, and production token economics.
@@ -155,35 +155,35 @@
     Every major model provider handles prefix reuse differently. Knowing minimum token floors, write multipliers, and TTL timers lets you avoid silent cache misses and map exact usage fields into OpenTelemetry.
   </p>
 
-  <table class="clean-table" style="font-size:7.9pt; margin-bottom:6px;">
+  <table class="clean-table" style="font-size:7.3pt; line-height:1.25; margin-bottom:4px;">
     <thead>
       <tr>
-        <th style="width: 18%;">Provider Mode</th>
-        <th style="width: 24%;">Activation &amp; Threshold</th>
-        <th style="width: 21%;">Write &amp; Read Pricing</th>
-        <th style="width: 16%;">Default &amp; Max TTL</th>
+        <th style="width: 15%;">Provider Mode</th>
+        <th style="width: 22%;">Activation &amp; Threshold</th>
+        <th style="width: 28%;">Write &amp; Read Pricing</th>
+        <th style="width: 14%;">Default &amp; Max TTL</th>
         <th style="width: 21%;">Usage Telemetry Field</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td><strong>Anthropic Cache</strong><br/><span style="font-size:7.2pt; color:#64748b;">Explicit &amp; Auto</span></td>
-        <td>Up to 4 <code>cache_control</code> breakpoints (<code>ephemeral</code>) or auto flag (min <strong>512 tok</strong> on 5.5/Fable 5; 1,024&ndash;4,096 older)</td>
-        <td>5m: <code>1.25x</code> &bull; 1h: <code>2.0x</code><br/>Read: <code>0.025x</code> (Fable 5.2), <code>0.05x</code> (5.5), <code>0.1x</code> (5.0/Haiku)</td>
+        <td>Up to 4 <code>cache_control</code> breakpoints (<code>ephemeral</code>) or auto (min <strong>512 tok</strong> on 5.6/5.5/Fable; 1,024&ndash;4,096 older)</td>
+        <td>5m: <code>1.25x</code> &bull; 1h: <code>2.0x</code><br/>Read: <code>0.025x</code> (Fable 5.2), <code>0.05x</code> (Opus/Sonnet 5.5&ndash;5.6), <code>0.1x</code> (Haiku 5.5/older)</td>
         <td>5 min default or <code>ttl: "1h"</code>; resets on every hit</td>
         <td><code>cache_creation_input_tokens</code><br/><code>cache_read_input_tokens</code></td>
       </tr>
       <tr>
         <td><strong>OpenAI Prefix</strong><br/><span style="font-size:7.2pt; color:#64748b;">Auto + Options</span></td>
         <td>Automatic &ge; 1,024 tokens; newer models support <code>prompt_cache_options</code></td>
-        <td>Zero auto write fee; 90%&ndash;95% read cut; 12h tier write fee</td>
+        <td><strong>GPT-5.6+/6.x:</strong> <code>1.25x</code> write (30m), <code>2.5x</code> (12h); read <code>0.1x</code> (<code>0.05x</code> 6.2 Astra/Sol, 6.1 Sol/Terra). Pre-5.6: 0 write fee.</td>
         <td>30 min default; up to 12h extended retention</td>
-        <td><code>prompt_tokens_details.cached_tokens</code></td>
+        <td><code>input_tokens_details.cached_tokens</code> + <code>cache_write_tokens</code>*</td>
       </tr>
       <tr>
         <td><strong>Gemini Implicit</strong><br/><span style="font-size:7.2pt; color:#64748b;">Gemini 3 / 4</span></td>
         <td>Always on by default (min 4,096 tok on Gemini 3.x / 4.x; 2,048 on 2.5)</td>
-        <td>Zero storage fee; ~90% hit discount (best-effort)</td>
+        <td>Zero storage fee; <strong>95% off</strong> (Gemini 4), up to 90% (3/2.5)</td>
         <td>Auto-managed (up to ~24h Cloud window)</td>
         <td><code>usage_metadata.cached_content_token_count</code></td>
       </tr>
@@ -197,9 +197,9 @@
     </tbody>
   </table>
 
-  <h3 style="margin:6px 0 4px 0;">OpenTelemetry Normalization &amp; The Break-Even Rule</h3>
+  <h3 style="margin:5px 0 3px 0;">OpenTelemetry Normalization &amp; The Break-Even Rule</h3>
   <div class="grid-2">
-    <div class="card" style="padding:7px 9px;">
+    <div class="card" style="padding:5.5px 8px;">
       <div class="card-title" style="font-size:8.6pt;"><span class="num-badge">1</span> OTel GenAI &amp; Langfuse v4 (Dec 2026)</div>
       <p style="font-size:7.85pt; margin:0 0 3px 0;">
         OTel&rsquo;s <code>semantic-conventions-genai</code> repo shipped its first release Nov 21, 2026 (<code>gen_ai.provider.name</code>). <strong>Langfuse Cloud went v4-only Nov 16, 2026</strong> (v3 evaluators retired).
@@ -208,10 +208,10 @@
         Set <code>OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental</code> in your Collector.
       </p>
     </div>
-    <div class="card" style="padding:7px 9px;">
-      <div class="card-title" style="font-size:8.6pt;"><span class="num-badge amber">2</span> Cache Write Break-Even Math</div>
+    <div class="card" style="padding:5.5px 8px;">
+      <div class="card-title" style="font-size:8.4pt;"><span class="num-badge amber">2</span> Cache Write Break-Even Math</div>
       <p style="font-size:7.85pt; margin:0 0 3px 0;">
-        A 5-minute write (<code>1.25x</code>) breaks even on <strong>1 hit</strong> (<code>1.30x&ndash;1.35x</code> vs <code>2.0x</code> raw). Never write a cache read zero times (+25% waste).
+        Break-even hit rates: <strong>21.7%</strong> (<code>1.25x/0.1x</code>), <strong>20.8%</strong> (<code>1.25x/0.05x</code>), <strong>52.6%</strong> (<code>2.0x/0.1x</code> 1h), <strong>62.5%</strong> (<code>2.5x/0.1x</code> 12h). *Don&rsquo;t double-count <code>ttl_30m/12h_tokens</code>.
       </p>
       <p style="font-size:7.5pt; color:#475569; margin:0;">
         A 1-hour write (<code>2.0x</code>) breaks even on <strong>2 hits</strong>&mdash;measured from request <em>start</em>, not response end.
@@ -289,7 +289,7 @@
             <div style="height:5px; background:#1e293b; border-radius:3px; margin-top:2px;"><div style="margin-left:55%; width:32%; height:5px; background:#818cf8; border-radius:3px;"></div></div>
           </div>
           <div>
-            <span style="color:#e2e8f0;">&#9492;&#9472; chat gpt-4o-mini (Summary)</span>
+            <span style="color:#e2e8f0;">&#9492;&#9472; chat gpt-6.1-terra (Summary)</span>
             <span style="float:right; color:#34d399;">ROUTED &bull; 0.71s</span>
             <div style="height:5px; background:#1e293b; border-radius:3px; margin-top:2px;"><div style="margin-left:87%; width:13%; height:5px; background:#34d399; border-radius:3px;"></div></div>
           </div>
@@ -575,7 +575,7 @@ observability_client.score_trace(**eval_payload)</code></pre>
 
   <h3>1. Anthropic Breakpoints (<code>1h</code> TTL) &amp; Server-Side Context Editing</h3>
   <pre><code>{
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "tools": [ /* Frozen sorted schemas; breakpoint placed on final tool */ ],
   "system": [{
     "type": "text",
@@ -591,20 +591,20 @@ observability_client.score_trace(**eval_payload)</code></pre>
   <h3>2. OpenAI Responses Compaction &amp; Gemini Explicit CachedContent</h3>
   <pre><code>// OpenAI Responses API: Automatic server-side compaction at 64k tokens
 const response = await openai.responses.create({
-  model: "gpt-5",
+  model: "gpt-6.2-sol",
   input: conversationItems,
   context_management: [{ type: "compaction", compact_threshold: 64000 }]
 });
 
 // Gemini Explicit Caching: Guarantee 90% discount on large static repository bundles
 const cache = await ai.caches.create({
-  model: "gemini-2.5-pro",
+  model: "gemini-4-carbon",
   config: { contents: [repoBundlePart], ttl: "3600s", systemInstruction: staticRules }
 });</code></pre>
 
   <h3>3. Ledger-Accurate Effective Input Price &amp; Doom-Loop Guard</h3>
   <pre><code>def compute_turn_cost_and_guard(usage, base_in_per_m, base_out_per_m, ttl="5m", read_mult=0.05):
-    # read_mult: 0.025 (Fable 5.2), 0.05 (Opus/Sonnet 5.5), 0.10 (Opus/Sonnet 5, Haiku 5.5)
+    # read_mult: 0.025 (Fable 5.2), 0.05 (Opus/Sonnet 5.5/5.6), 0.10 (Haiku 5.5/older)
     write_mult = 2.0 if ttl == "1h" else 1.25
     uncached = max(usage.input_tokens - usage.cache_read - usage.cache_creation, 0)
     in_cost = (uncached + write_mult * usage.cache_creation + read_mult * usage.cache_read) * (base_in_per_m / 1e6)
@@ -672,7 +672,7 @@ const cache = await ai.caches.create({
       <tr>
         <td><strong>5. Streaming OpenAI Usage</strong><br/><span style="font-size:7.5pt; color:#64748b;">Audit cached tokens</span></td>
         <td>OpenAI SDK / Responses</td>
-        <td><code>stream_options: { include_usage: true }</code> + read <code>cached_tokens</code></td>
+        <td><code>stream_options: { include_usage: true }</code> + read <code>cached_tokens</code> &amp; <code>cache_write_tokens</code></td>
         <td>Populates accurate cache-hit ledger rows even on SSE streams.</td>
       </tr>
     </tbody>
@@ -930,7 +930,7 @@ exporters:
       <tr>
         <td><strong><code>cache_read == 0</code> every turn</strong></td>
         <td>Dynamic timestamp, UUID, or reordered tool schema near top of prompt.</td>
-        <td>Move dynamic fields into the latest user turn; sort tool schemas deterministically.</td>
+        <td>Move dynamic fields into the latest turn; sort tool schemas. On GPT-6.2 Sol, place static system text in a <code>developer</code> message (not top-level <code>instructions</code>).</td>
       </tr>
       <tr>
         <td><strong><code>cache_creation</code> spikes every 6m</strong></td>
