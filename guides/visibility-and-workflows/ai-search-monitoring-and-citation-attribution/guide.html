@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AI VISIBILITY TELEMETRY &amp; ATTRIBUTION &bull; FIELD GUIDE</div>
+    <div class="brand-pill">AI VISIBILITY TELEMETRY &amp; ATTRIBUTION &bull; v1.4 &bull; DEC 31, 2026</div>
     <h1>AI Search Monitoring &amp; <span>Citation Attribution</span></h1>
     <p class="cover-sub">
       The engineering and analytics playbook for measuring real AI Search performance&mdash;combining multi-run prompt panels, DuckDB edge crawler logs, GA4 custom AI channels, hallucination diff audits, and dark-AI attribution to tie citations directly to pipeline and revenue.
@@ -228,7 +228,7 @@
         <td style="padding:4px 6.5px;">Search: <code>Googlebot</code><br/>Train: <code>Google-Extended</code></td>
         <td style="padding:4px 6.5px;">Reverse + forward DNS (<code>*.googlebot.com</code>) and published Google IP JSON.</td>
         <td style="padding:4px 6.5px;">Standard <code>google.com</code> organic referrer; text-fragment <code>#:~:text=</code> hints.</td>
-        <td style="padding:4px 6.5px;">Dec 9, 2026 API adds <code>&quot;scope&quot;: &quot;generativeAi&quot;</code> (back to May 18, 2026); Dec 11 GA report ties in Search Console.</td>
+        <td style="padding:4px 6.5px;">Dec 9 API adds <code>&quot;scope&quot;: &quot;generativeAi&quot;</code> (no query/pos; May 18+) + social properties; Dec 10&ndash;11 GA report links GSC.</td>
       </tr>
       <tr>
         <td style="padding:4px 6.5px;"><strong>Anthropic / Claude Search</strong></td>
@@ -668,8 +668,8 @@ WHERE bot != '' GROUP BY 1 ORDER BY total_hits DESC;</code></pre>
     </div>
   </div>
   <div class="callout amber" style="margin:0; padding:6.5px 10px; font-size:7.75pt;">
-    <div class="callout-title">Dec 14, 2026 Timing Note: Google Spam Update Rollout</div>
-    Before blaming a WAF change for a sudden Google AI citation drop, check Search Status Dashboard dates. Google began rolling out its <strong>December 2026 Spam Update on Dec 14, 2026</strong>&mdash;always compare DuckDB HTTP <code>200</code> rates against Google update windows to separate technical blocks from ranking shifts.
+    <div class="callout-title">Dec 2026 Update Timing: Core (Dec 2&ndash;18) &amp; Spam (Dec 8&ndash;9)</div>
+    Before blaming a WAF change for a sudden Google AI citation drop, check Search Status Dashboard dates. Google&rsquo;s <strong>Dec 2026 Core Update</strong> ran <strong>Dec 2&ndash;18, 2026</strong> and the <strong>Dec 2026 Spam Update</strong> ran <strong>Dec 8&ndash;9, 2026</strong> (~28 hrs)&mdash;compare DuckDB HTTP <code>200</code> rates against those windows.
   </div>
 
   <div class="page-footer"><span>AI Search Monitoring &amp; Citation Attribution &bull; Field Guide</span><span class="page-num">Page 6 of 12</span></div>
@@ -758,10 +758,10 @@ WHERE bot != '' GROUP BY 1 ORDER BY total_hits DESC;</code></pre>
     <div class="grid-2" style="gap:8px; font-size:7.5pt; color:#cbd5e1; line-height:1.4;">
       <div>
         <strong style="color:#67e8f9;">Dec 1 &amp; Dec 2, 2026 &mdash; Insights &amp; Guidance:</strong> Google launched Search Console generative AI insights and published the official <code>ai-optimization-guide</code> documentation outlining how sites qualify for AI search surfaces.<br/>
-        <strong style="color:#34d399;">Dec 11, 2026 &mdash; GA Generative AI Report:</strong> Google Analytics added a dedicated Generative AI report tied directly to linked Search Console data&mdash;closing part of the old Organic blending gap.
+        <strong style="color:#34d399;">Dec 10&ndash;11, 2026 &mdash; GA Generative AI Report:</strong> Google Analytics rolled out a dedicated Generative AI report linked directly to Search Console&mdash;closing part of the old Organic blending gap.
       </div>
       <div>
-        <strong style="color:#f472b6;">Dec 9, 2026 &mdash; Search Analytics API:</strong> Added optional <code>&quot;scope&quot;: &quot;generativeAi&quot;</code> plus platform properties, returning <strong>clicks, impressions, and CTR</strong> for <strong>AI Overviews, AI Mode, and Discover AI</strong>&mdash;with historical data backfilled to <strong>May 18, 2026</strong>.<br/>
+        <strong style="color:#f472b6;">Dec 9, 2026 &mdash; Search Analytics API:</strong> Added <code>&quot;scope&quot;: &quot;generativeAi&quot;</code> returning <strong>clicks, impressions &amp; CTR</strong> by <code>date</code>, <code>page</code>, <code>country</code>, <code>device</code> (<strong>no <code>query</code> or avg. position</strong>; May 18+) plus social platform properties (YouTube, Instagram, TikTok, X via <code>platformProperty</code>).<br/>
         <strong style="color:#fbbf24;">Plain-English win:</strong> Non-technical marketers can view Google AI clicks right inside GA/GSC, while analysts pull clean time series via API.
       </div>
     </div>
@@ -790,7 +790,7 @@ WHERE bot != '' GROUP BY 1 ORDER BY total_hits DESC;</code></pre>
       </p>
       <pre class="code-block" style="margin:0; font-size:6.65pt; line-height:1.28;"><code>{
   "brand": "Acme Cloud",
-  "verified_at": "2026-12-19",
+  "verified_at": "2026-12-31",
   "pricing_tiers": {
     "Team": "$199/mo (up to 250 GB/mo)",
     "Enterprise": "Custom annual + dedicated VPC"
@@ -915,8 +915,8 @@ USER: BRAND_FACTS_JSON={{facts_json}} | CITED_URLS={{urls}} | AI_ANSWER={{answer
   <h3 style="margin:6px 0 2px 0; font-size:8.9pt;"><span class="num-badge">6</span> Google Search Console API &mdash; <code>&quot;scope&quot;: &quot;generativeAi&quot;</code> (Added Dec 9, 2026)</h3>
   <pre class="code-block" style="margin:0 0 6px 0; padding:4.5px 8px; font-size:6.55pt; line-height:1.25;"><code># POST https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain:yoursite.com/searchAnalytics/query
 {
-  "startDate": "2026-05-18", "endDate": "2026-12-18",
-  "scope": "generativeAi",  // AI Overviews, AI Mode &amp; Discover AI (clicks, impressions, CTR)
+  "startDate": "2026-05-18", "endDate": "2026-12-31",
+  "scope": "generativeAi",  // clicks, impr., CTR only — NO query or avg. position
   "dimensions": ["date", "page"], "rowLimit": 250
 }</code></pre>
 
@@ -1301,7 +1301,7 @@ USER: BRAND_FACTS_JSON={{facts_json}} | CITED_URLS={{urls}} | AI_ANSWER={{answer
   <div class="card-dark" style="margin-top:8px; padding:8px 11px;">
     <div class="card-title" style="font-size:8.5pt; color:#67e8f9; margin-bottom:2px;">December 2026 Official Search &amp; Analytics Reference Dates</div>
     <div style="font-size:7.4pt; color:#cbd5e1; line-height:1.42;">
-      <strong>Dec 1, 2026:</strong> GSC generative AI insights rollout &bull; <strong>Dec 2, 2026:</strong> Google <code>ai-optimization-guide</code> docs published &bull; <strong>Dec 9, 2026:</strong> Search Analytics API adds <code>&quot;scope&quot;: &quot;generativeAi&quot;</code> + platform properties (back to May 18, 2026) &bull; <strong>Dec 11, 2026:</strong> Google Analytics Generative AI report linked to Search Console &bull; <strong>Dec 14, 2026:</strong> Google Spam Update rollout began.
+      <strong>Dec 1, 2026:</strong> GSC GenAI insights &bull; <strong>Dec 2&ndash;18, 2026:</strong> Google Core Update (+ Dec 2 <code>ai-optimization-guide</code>) &bull; <strong>Dec 8&ndash;9, 2026:</strong> Google Spam Update (~28 hrs) &bull; <strong>Dec 9, 2026:</strong> API <code>&quot;scope&quot;: &quot;generativeAi&quot;</code> (no query/pos; May 18+) &amp; social platform properties &bull; <strong>Dec 10&ndash;11, 2026:</strong> GA GenAI report linked to GSC.
     </div>
   </div>
 

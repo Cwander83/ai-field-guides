@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">T3 Code Series &bull; Version 1.1 &bull; Dec 2026</div>
+    <div class="brand-pill">T3 Code Series &bull; Version 1.2 &bull; Dec 31, 2026</div>
     <h1>T3 Code Contributor &amp; <span>Extender Handbook</span></h1>
     <p class="cover-sub">
       The 12-page engineering blueprint to T3 Code&rsquo;s event-sourced architecture, Effect service conventions, ACP &amp; provider adapters, shared connection runtime, React Compiler &amp; i18n, custom desktop frontends, performance budgets, and release operations.
@@ -154,7 +154,7 @@
 
   <div class="callout emerald" style="margin-top: 8px; padding: 7px 10px; font-size: 7.9pt;">
     <div class="callout-title">Plain-English Quick Translation (New to T3 Code?)</div>
-    Think of <strong>T3 Code</strong> (<code>pingdotgg/t3code</code>, MIT-licensed, 20,000+ stars) as an <em>air-traffic control tower</em>, not an AI model itself. It runs the coding agents you already pay for (Claude Code, Codex, OpenCode, Cursor, Antigravity, Pi) on your machine&mdash;while your phone or browser connects via encrypted RPC. <strong>Dec 2026 latest:</strong> <code>v0.1.17</code> (Dec 19, 2026).
+    Think of <strong>T3 Code</strong> (<code>pingdotgg/t3code</code>, MIT-licensed, 20,000+ stars) as an <em>air-traffic control tower</em>, not an AI model itself. It runs the coding agents you already pay for (11 built-in providers incl. Claude Code, Codex, GitHub Copilot, Cursor, OpenCode, Antigravity &amp; Pi + ACP) on your machine. <strong>Latest stable:</strong> <code>v0.1.18</code> (Dec 26, 2026).
   </div>
 
   <div class="grid-3" style="margin-top: 7px; gap: 8px;">
@@ -223,6 +223,26 @@
   <div class="callout amber" style="margin-top: 5px;">
     <div class="callout-title">Crash Recovery &amp; Lost Process Effects</div>
     On startup, retire outbox effects tied to a lost provider process before admitting new work. Persist restart-continuation intent in the outbox and wait for launcher activation before running it. Cap consecutive crash recoveries per unfinished turn, and never auto-continue archived, settled, snoozed, user-stopped, or approval/secret-blocked turns.
+  </div>
+
+  <h3 style="margin:10px 0 4px 0;">Plain-English Walkthrough: Lifecycle of One User Click</h3>
+  <div class="grid-2" style="gap:8px; margin-bottom:6px;">
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #0ea5e9;">
+      <div class="card-title" style="font-size:8.4pt;"><span class="num-badge cyan">1</span> Click &amp; Command Envelope</div>
+      <p style="font-size:7.65pt; margin:0; line-height:1.36;">Your desktop, web, or phone button sends a typed RPC command (with an idempotency key) to the host server so accidental double-taps never run twice.</p>
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #10b981;">
+      <div class="card-title" style="font-size:8.4pt;"><span class="num-badge">2</span> Event Log &amp; Read Projection</div>
+      <p style="font-size:7.65pt; margin:0; line-height:1.36;">The host validates rules, appends one immutable SQLite event, and updates the projected view so every connected device refreshes in sync.</p>
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #f59e0b;">
+      <div class="card-title" style="font-size:8.4pt;"><span class="num-badge amber">3</span> Outbox Dispatch (incl. Secrets)</div>
+      <p style="font-size:7.65pt; margin:0; line-height:1.36;">Side effects&mdash;like running Codex, Copilot, or injecting a masked <code>/secret</code> (<code>op://</code> ref)&mdash;queue in the durable outbox rather than blocking the UI.</p>
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:3px solid #6366f1;">
+      <div class="card-title" style="font-size:8.4pt;"><span class="num-badge slate">4</span> Checkpoint &amp; Safe Recovery</div>
+      <p style="font-size:7.65pt; margin:0; line-height:1.36;">If a CLI crashes or an update fails its trial gate, T3 Code restores the snapshot cleanly and never silently replays blocked or stopped turns.</p>
+    </div>
   </div>
 
   <div class="page-footer">
@@ -624,7 +644,7 @@ vp build --watch   # or one-off: vp build</code></pre>
       <div class="card-title"><span class="num-badge emerald">4</span> Rebase Fork to Installed Release Tag</div>
       <pre style="margin:2px 0 4px 0;"><code>git remote add upstream https://github.com/pingdotgg/t3code.git
 git fetch upstream --tags
-git rebase v0.1.17   # Dec 19, 2026 (verify tag in releases)
+git rebase v0.1.18   # Dec 26, 2026 (verify tag in releases)
 vp i &amp;&amp; vp run typecheck
 cd apps/web &amp;&amp; vp build</code></pre>
       <p style="font-size:7.6pt; color:#475569; margin:0;">
@@ -890,7 +910,7 @@ vp run dist:desktop:artifact --platform linux --target AppImage --arch arm64</co
   </div>
 
   <div class="card" style="margin-top: 7px; padding: 7px 10px; background: #f8fafc; font-size: 7.55pt;">
-    <strong>Where to Watch Live Builds &amp; Notes:</strong> Track verified tags and installers at <code>github.com/pingdotgg/t3code/releases</code> (latest checked Dec 19, 2026: <strong><code>v0.1.17</code></strong>). External contributors usually only run local builds (Step 1 above)&mdash;maintainers handle signing, npm OIDC, and relay promotion.
+    <strong>Where to Watch Live Builds &amp; Notes:</strong> Track verified tags and installers at <code>github.com/pingdotgg/t3code/releases</code> (latest stable: <strong><code>v0.1.18</code></strong>, Dec 26, 2026; <code>0.1.19-nightly</code> active Dec 31). External contributors usually only run local builds (Step 1 above)&mdash;maintainers handle signing, npm OIDC, and relay promotion.
   </div>
 
   <div class="page-footer">
@@ -965,7 +985,7 @@ vp run dist:desktop:artifact --platform linux --target AppImage --arch arm64</co
   <div class="card" style="margin-top: 8px; padding: 8px 11px; background: #f8fafc;">
     <div class="card-title" style="font-size: 8.6pt; margin-bottom: 3px;">Plain-English Summary: 4 Ways Non-Maintainers Can Help Today</div>
     <div class="grid-2" style="gap: 6px 14px; font-size: 7.7pt;">
-      <div><strong>1. Triage Issues:</strong> Spot duplicates, confirm whether a bug still happens on <code>v0.1.17</code>, and share clean repro steps.</div>
+      <div><strong>1. Triage Issues:</strong> Spot duplicates, confirm whether a bug still happens on <code>v0.1.18</code>, and share clean repro steps.</div>
       <div><strong>2. Small Verified Bug Fixes:</strong> Fix one real crash or regression with before/after screenshots or a <code>scenarios:prove</code> run.</div>
       <div><strong>3. Build Add-Ons Externally:</strong> Ship custom workflows in the <code>t3code-extension</code> ecosystem instead of huge core PRs.</div>
       <div><strong>4. Share Ideas in Discussions:</strong> Post new feature proposals under <em>Ideas</em> so maintainers can align on design before code.</div>
@@ -974,7 +994,7 @@ vp run dist:desktop:artifact --platform linux --target AppImage --arch arm64</co
 
   <div class="callout emerald" style="margin-top: 7px; padding: 7px 10px; font-size: 7.9pt;">
     <div class="callout-title">Key Dec 2026 Repository Snapshots</div>
-    <code>pingdotgg/t3code</code> &bull; Latest: <strong><code>v0.1.17</code></strong> (Dec 19, 2026) &bull; License: MIT (code) + Trademark Policy (branding) &bull; Note: SOC 2 Type II in progress as of Dec 2026; check <code>SECURITY.md</code> for reporting disclosures privately.
+    <code>pingdotgg/t3code</code> &bull; Latest: <strong><code>v0.1.18</code></strong> (Dec 26, 2026; 2,398 changes, native Copilot, <code>/secret</code>, Broadcast beta) &bull; License: MIT (code) + Trademark Policy (branding) &bull; Note: SOC 2 Type II in progress as of Dec 2026; check <code>SECURITY.md</code> for reporting disclosures privately.
   </div>
 
   <div class="page-footer">

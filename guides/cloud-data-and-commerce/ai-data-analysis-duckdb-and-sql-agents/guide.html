@@ -202,7 +202,7 @@
         <td>Team-shared DuckDB lakes, embedded analytics, collaborative AI SQL agents</td>
         <td>GBs&ndash;tens of TBs; dual local+cloud execution; read-scaling replicas</td>
         <td>Remote MCP (<code>query</code>/<code>query_rw</code>), Guides, Agent Chat, <code>prompt_jev()</code>, Write-back Dives</td>
-        <td>Serverless per-second compute + RLS/CLS <code>session_context()</code>; AWS &amp; Azure</td>
+        <td>Free 10 GB + 10 Pulse hrs/mo; $0.60&ndash;$24/compute-hr, $0.04/GB-mo; AWS &amp; Azure</td>
       </tr>
       <tr>
         <td><strong>Postgres / Supabase</strong><br/>OLTP + pgvector</td>
@@ -254,7 +254,7 @@
     <div class="card-dark">
       <div class="card-title" style="color:#fde68a;">DuckDB 2.0.1 LTS + MotherDuck Dec 2026</div>
       <p style="font-size:8pt; color:#cbd5e1; margin-bottom:0;">
-        <strong>DuckDB 2.0.1 LTS</strong> brings CLI Agent Mode, shredded <code>VARIANT</code> JSON, <code>CREATE TRIGGER</code>, and 3&times; faster async S3 I/O. MotherDuck&rsquo;s Dec 10 release adopts DuckDB 2.0 storage natively, while <strong>DuckDB Scales</strong> runs in Amazon Athena (~2.5&times; faster than Trino) with <code>session_context()</code> RLS.
+        <strong>DuckDB 2.0.1 LTS</strong> brings CLI Agent Mode, shredded <code>VARIANT</code> JSON, <code>CREATE TRIGGER</code>, and 3&times; faster async S3 I/O. MotherDuck runs DuckDB 2.0 natively (Dec 2026; auto multi-node fan-out for heavy queries; free 10 GB + 10 Pulse hrs/mo, $0.60&ndash;$24/compute-hr), while DuckLake 1.1 speeds large catalogs up to 102&times;.
       </p>
     </div>
     <div class="card">
@@ -489,7 +489,7 @@ GROUP BY 1 ORDER BY 2 DESC LIMIT 20;</code></pre>
     </div>
     <div class="card" style="padding:7px 9.5px;">
       <div class="card-title" style="font-size:8.7pt;">DuckLake 1.1 Inlining</div>
-      <p style="font-size:7.7pt; margin-bottom:0;">Small incremental updates stay inlined in the SQL catalog before compacting to Parquet&mdash;giving ACID transactions without small-file bloat.</p>
+      <p style="font-size:7.7pt; margin-bottom:0;">Small updates stay neatly inside the SQL catalog before merging into Parquet&mdash;safe edits (<em>ACID</em>) without thousands of tiny slow files, and up to 102&times; faster table listing.</p>
     </div>
   </div>
 

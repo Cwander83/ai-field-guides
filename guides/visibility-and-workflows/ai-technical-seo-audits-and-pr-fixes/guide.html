@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">TECHNICAL SEO &amp; ENGINEERING OPS &bull; DEC 2026 EDITION (V1.2)</div>
+    <div class="brand-pill">TECHNICAL SEO &amp; ENGINEERING OPS &bull; DEC 30, 2026 (V1.3)</div>
     <h1>AI Technical SEO Audits &amp; <span>Automated PR Fixes</span></h1>
     <p class="cover-sub">
       Connect Search Console (including Dec 2026 AI Search &amp; Core Update metrics), Screaming Frog (<code>v25</code>), and server logs directly to AI coding agents&mdash;turning broken links, duplicate pages, and slow templates into small, automatic pull requests.
@@ -178,8 +178,8 @@
     <div class="card" style="padding:7.5px 10px; border-top:3px solid #4f46e5;">
       <div class="card-title" style="font-size:8.9pt;"><span class="num-badge indigo">1</span> Telemetry Sources (Ground Truth)</div>
       <ul style="font-size:7.8pt; margin:2px 0 0 0; padding-left:16px;">
-        <li><strong>Search Engine Truth (Dec 2026):</strong> GSC API/MCP exposes indexation, canonicals, URL Inspection, and Dec 9 <strong><code>generativeAi</code></strong> clicks/CTR across AI Overviews, AI Mode &amp; Discover.</li>
-        <li><strong>Site Graph &amp; DOM Truth (<code>v25.2</code>):</strong> Screaming Frog <code>v25</code> (Nov 2026) adds JSON config &amp; MCP debugging tooling on top of <code>v24</code> SEO Spider MCP.</li>
+        <li><strong>Search Engine Truth (Dec 2026):</strong> GSC UI (Dec 1) + API (Dec 9 <code>generativeAi</code>) expose AI clicks, CTR, query groups, social properties &amp; Property Groups (keep separate from Web totals).</li>
+        <li><strong>Site Graph &amp; DOM Truth (<code>v25.2</code>):</strong> Screaming Frog <code>v25</code> (Nov 2026; 500 URLs free, &pound;199/yr) adds JSON config &amp; MCP debugging on top of <code>v24</code> MCP.</li>
         <li><strong>Real-User &amp; Bot Reality:</strong> CrUX API tracks 28-day p75 Core Web Vitals while CDN edge logs reveal exactly where Googlebot wastes crawl budget.</li>
       </ul>
     </div>
@@ -251,7 +251,7 @@
   <div class="grid-2" style="gap:10px;">
     <div class="card" style="padding:7.5px 10px;">
       <div class="card-title" style="font-size:8.7pt;"><span class="num-badge indigo">A</span> Tracking AI Overviews &amp; AI Mode via GSC API (Dec 9)</div>
-      <p style="font-size:7.75pt; margin:0;">Pass optional parameter <code>scope: "generativeAi"</code> to Search Analytics API queries to pull clicks, impressions, and CTR across AI Overviews, AI Mode, and Discover back to May 18, 2026.</p>
+      <p style="font-size:7.75pt; margin:0;">Pass <code>"scope": "generativeAi"</code> to pull AI clicks, impressions &amp; CTR back to May 18, 2026 (page/country/device/date; no query or position breakdown).</p>
     </div>
     <div class="card" style="padding:7.5px 10px;">
       <div class="card-title" style="font-size:8.7pt;"><span class="num-badge cyan">B</span> Plain-English Quick Check: Look at Patterns, Not URLs</div>
@@ -404,7 +404,7 @@
     </div>
     <div class="card" style="padding:8px 10.5px;">
       <div class="card-title" style="font-size:8.8pt;"><span class="num-badge cyan">2</span> Separate Algo Updates From Real Code Bugs</div>
-      <p style="font-size:7.8pt; margin:0;">Traffic dipped overnight? Always check Google&rsquo;s <strong>Search Status Dashboard</strong> (e.g., Nov &amp; Dec 2026 Core Updates finished Dec 18) before blaming site code or rolling back clean templates.</p>
+      <p style="font-size:7.8pt; margin:0;">Traffic dipped overnight? Check Google&rsquo;s <strong>Search Status Dashboard</strong> first: the Dec 2026 Core Update ran <strong>Dec 2&ndash;18</strong> (distinct from the <strong>Dec 9 Spam Update</strong>).</p>
     </div>
   </div>
 
@@ -502,7 +502,7 @@ if (url.searchParams.size &gt;= 2 || BLOCKED_FACETS.some((k) =&gt; url.searchPar
 
   <div class="callout amber" style="margin:2px 0 0 0; padding:6.5px 10px; font-size:8pt;">
     <div class="callout-title">Classic Trap: Never Combine <code>robots.txt Disallow</code> with <code>meta robots noindex</code></div>
-    If a URL is already indexed and you block it in <code>robots.txt</code>, Googlebot can no longer crawl the page to see your <code>noindex</code> tag&mdash;leaving it stuck in the index indefinitely. Deindex first with <code>noindex</code> (keeping it crawlable), verify removal in GSC, and only then add a <code>robots.txt</code> rule if needed.
+    Never block an indexed URL in <code>robots.txt</code> before Googlebot sees <code>noindex</code>. Also skip <code>/llms.txt</code> ranking hacks: Google Cloud deleted &amp; apologized (Dec 20&ndash;21) for its Dec 15 Markdown/<code>llms.txt</code> post—stick to clean SSR HTML, canonicals &amp; schema.
   </div>
 
   <div class="page-footer"><span>AI Technical SEO Audits &amp; Automated PR Fixes &bull; Field Guide</span><span class="page-num">Page 5 of 12</span></div>
@@ -899,7 +899,7 @@ jobs:
   seo-audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci &amp;&amp; node scripts/ci-seo-validate.mjs --base-url "${{ vars.PREVIEW_URL }}" --manifest seo-routes.json
       - run: npx @lhci/cli autorun --collect.url="${{ vars.PREVIEW_URL }}" --assert.preset=lighthouse:recommended</code></pre>
 
@@ -909,7 +909,7 @@ jobs:
   </div>
   <pre class="code-block" style="margin:0 0 7px 0; padding:5.5px 8.5px; font-size:6.8pt; line-height:1.3;"><code>// Added Dec 9, 2026: Fetch AI Overviews, AI Mode &amp; Discover clicks/CTR since May 18, 2026
 POST https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Facme.io/searchAnalytics/query
-{ "startDate": "2026-11-01", "endDate": "2026-12-17", "dimensions": ["page", "date"], "scope": "generativeAi" }</code></pre>
+{ "startDate": "2026-11-01", "endDate": "2026-12-29", "dimensions": ["page", "date"], "scope": "generativeAi" }</code></pre>
 
   <div class="callout" style="margin:0; padding:7px 10px; font-size:7.9pt;">
     <div class="callout-title">For Non-Technical Marketing Managers: How to Brief Engineers Using These Recipes</div>
@@ -1003,7 +1003,7 @@ POST https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Facme.io/search
   <div class="grid-2" style="gap:10px;">
     <div class="card" style="padding:8px 10.5px;">
       <div class="card-title" style="font-size:8.7pt;"><span class="num-badge indigo">1</span> Non-Technical Launch Habit: Wait Before Reacting</div>
-      <p style="font-size:7.8pt; margin:0;">Just launched a redesign or noticed volatility during the Nov/Dec 2026 Core Updates? Monitor GSC Search &amp; <code>generativeAi</code> metrics over 7–14 days before ordering sweeping template rewrites.</p>
+      <p style="font-size:7.8pt; margin:0;">After the <strong>Dec 2&ndash;18 Core Update</strong>, monitor GSC Search &amp; <code>generativeAi</code> for 7&ndash;14 days. Note Google&rsquo;s <strong>Position-30 sign-in wall</strong> (Dec 17) limits signed-out rank trackers past page 3—trust GSC clicks over deep SERP scraping.</p>
     </div>
     <div class="card" style="padding:8px 10.5px;">
       <div class="card-title" style="font-size:8.7pt;"><span class="num-badge cyan">2</span> Why Tiering Matters for Small Teams</div>

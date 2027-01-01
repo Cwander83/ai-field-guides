@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AGENT ENGINEERING SERIES &bull; VERSION 1.4 &bull; DECEMBER 2026</div>
+    <div class="brand-pill">AGENT ENGINEERING SERIES &bull; VERSION 1.5 &bull; DECEMBER 2026</div>
     <h1>Local &amp; On-Device <span>AI Stack</span></h1>
     <p class="cover-sub">
       Run private AI models straight on your own laptop or workstation&mdash;covering simple setups with Ollama, <code>llama.cpp</code>, and Apple MLX, smart memory sizing, zero-cost file search, and hybrid cloud handoffs.
@@ -111,7 +111,7 @@
       <text x="24" y="131" fill="#cbd5e1" font-size="8">Cross-platform C++: Metal, CUDA, Vulkan, ROCm &amp; CPU</text>
 
       <rect x="358" y="104" width="330" height="34" rx="7" fill="#0f172a" stroke="#a78bfa" stroke-width="1.3"/>
-      <text x="370" y="118" fill="#ddd6fe" font-size="8.2" font-weight="800">LAYER 2B &#8226; APPLE MLX (OLLAMA 0.40.22+)</text>
+      <text x="370" y="118" fill="#ddd6fe" font-size="8.2" font-weight="800">LAYER 2B &#8226; APPLE MLX (OLLAMA 0.40.25+)</text>
       <text x="370" y="131" fill="#cbd5e1" font-size="8">Native Apple Silicon kernels + disk KV paging + LoRA</text>
 
       <!-- Arrow -->
@@ -171,16 +171,16 @@
     </thead>
     <tbody>
       <tr>
-        <td style="padding:4px 7px;"><strong>Ollama</strong><br/><span style="color:#64748b;font-size:7pt;">v0.40.22+ Daemon</span></td>
+        <td style="padding:4px 7px;"><strong>Ollama</strong><br/><span style="color:#64748b;font-size:7pt;">v0.40.25 Stable</span></td>
         <td style="padding:4px 7px;"><code>MLX</code> (Mac default) &amp; <code>GGUF</code></td>
         <td style="padding:4px 7px;"><code>localhost:11434/v1</code></td>
-        <td style="padding:4px 7px;"><strong>Best everyday default.</strong> One-command pulls, <code>ollama launch</code> agent integrations, and disk-backed MLX conversation paging (<code>v0.40.22+</code>) across <code>DeepSeek v4.1</code>, <code>Qwen4</code> &amp; <code>Gemma 4</code>.</td>
+        <td style="padding:4px 7px;"><strong>Best everyday default.</strong> One-command pulls, <code>ollama launch</code> agent integrations, and MLX paging: <code>DeepSeek v4.1 Flash</code>, <code>Qwen4</code>, <code>Gemma 4</code>, <code>Mistral 5</code>, <code>Muse Glimmer 1.5</code> (<code>rc1</code>: <code>run -x</code>).</td>
       </tr>
       <tr>
         <td style="padding:4px 7px;"><strong>llama.cpp</strong><br/><span style="color:#64748b;font-size:7pt;">v1.2+ <code>llama-server</code></span></td>
         <td style="padding:4px 7px;"><code>GGUF</code></td>
         <td style="padding:4px 7px;"><code>127.0.0.1:9931/v1</code><br/><span style="font-size:6.7pt; color:#64748b;">(or <code>--port 8080</code>)</span></td>
-        <td style="padding:4px 7px;"><strong>Maximum low-level control &amp; portability.</strong> Runs on Metal, CUDA, Vulkan, ROCm, and CPU; <code>v1.2</code> adds <code>llama service</code> daemon mode and built-in MCP client support.</td>
+        <td style="padding:4px 7px;"><strong>Maximum low-level control &amp; portability.</strong> Runs on Metal, CUDA, Vulkan, ROCm, and CPU; <code>v1.2.0</code> (Dec 16): <code>llama service</code> daemon, faster MoE cache &amp; MCP client.</td>
       </tr>
       <tr>
         <td style="padding:4px 7px;"><strong>Apple MLX</strong><br/><span style="color:#64748b;font-size:7pt;"><code>mlx_lm.server</code></span></td>
@@ -189,10 +189,10 @@
         <td style="padding:4px 7px;"><strong>Peak Mac throughput &amp; local LoRA.</strong> Fastest prefill/decode on M1&ndash;M5 silicon and native Python/Swift embedding; macOS Apple Silicon only.</td>
       </tr>
       <tr>
-        <td style="padding:4px 7px;"><strong>LM Studio</strong><br/><span style="color:#64748b;font-size:7pt;">GUI + <code>lms</code> CLI</span></td>
+        <td style="padding:4px 7px;"><strong>LM Studio</strong><br/><span style="color:#64748b;font-size:7pt;">v0.4.32 + <code>lms</code> CLI</span></td>
         <td style="padding:4px 7px;"><code>GGUF</code> &amp; <code>MLX</code></td>
         <td style="padding:4px 7px;"><code>localhost:1234/v1</code></td>
-        <td style="padding:4px 7px;"><strong>Visual exploration &amp; hardware fit checks.</strong> Built-in Hugging Face browser estimates GPU fit before download and runs a headless local server.</td>
+        <td style="padding:4px 7px;"><strong>Visual exploration &amp; hardware fit checks.</strong> Visual GPU-fit checker + headless server; pairs with <strong>Bionic 1.2.9</strong> (iOS/desktop) &amp; LM Link.</td>
       </tr>
       <tr>
         <td style="padding:4px 7px;"><strong>vLLM</strong><br/><span style="color:#64748b;font-size:7pt;">Multi-User GPU</span></td>
@@ -757,7 +757,7 @@ print(ans.choices[0].message.content)</code></pre>
         <td style="padding:5.5px 8px;">
           <code>def get_llm(tier="local"):</code><br/>
           <code>&nbsp;&nbsp;if tier == "local": return OpenAI(base_url="http://127.0.0.1:11434/v1", api_key="ollama"), "coder-16k"</code><br/>
-          <code>&nbsp;&nbsp;return OpenAI(base_url="https://api.openai.com/v1", api_key=os.environ["OPENAI_API_KEY"]), "gpt-5"</code>
+          <code>&nbsp;&nbsp;return OpenAI(base_url="https://api.openai.com/v1", api_key=os.environ["OPENAI_API_KEY"]), "gpt-6.2-sol"</code>
         </td>
       </tr>
       <tr>
