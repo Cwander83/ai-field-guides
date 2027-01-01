@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">CLOUD DATA &amp; EDGE AI ARCHITECTURE &bull; FIELD GUIDE</div>
+    <div class="brand-pill">CLOUD DATA &amp; EDGE AI &bull; DEC 30, 2026 (V1.4)</div>
     <h1>Cloudflare Agents, Workers AI &amp; <span>Sandboxes</span></h1>
     <p class="cover-sub">
       Deploy stateful, globally distributed AI agents on the Cloudflare edge using the Cloudflare Agents SDK, Durable Objects SQLite state, Workflows, AI Gateway, Workers AI, and Container Sandboxes.
@@ -155,7 +155,7 @@
 
   <div class="callout" style="margin-top:6px;">
     <div class="callout-title">Why This Matters in Late 2026</div>
-    By December 2026, <strong>Agents SDK v0.35.1</strong> adds <code>ai.decision()</code> for Clef typed decisions (Dec 9), Pi 1.8 &amp; OpenCode 2.4 harnesses (Dec 8), <code>createAI()</code> unifying Workers AI/Gateway (Oct 21), and Workspace <code>SKILL.md</code> files (Oct 29). Rebuilt <code>ctx.container</code> Sandboxes (<code>0.12.14+</code>), Artifacts Git remotes, <code>/mcp</code>-only Cloudflare servers (<code>/sse</code> retired Oct 22), and Search for Agents (Nov 25) complete the stack.
+    By Dec 30, 2026, <strong>Agents SDK v0.38.0</strong> runs <strong>Pi 1.11</strong> (Dec 22), <strong>internal hostnames</strong> in persistent browsers (Dec 22), <strong>Agent tracing</strong> (Dec 17; Think/Flue/AI SDK + OTel), <code>ai.decision()</code> (Clef), and <code>createAI()</code>. Legacy Sandbox <code>0.x</code> (<code>0.12</code>) updates end <strong>Dec 31, 2026 (tomorrow!)</strong>—use native <code>ctx.container</code>.
   </div>
 
   <div class="page-footer">
@@ -253,7 +253,7 @@
 
   <div class="callout amber" style="margin-top:5px; padding:6.5px 10px; font-size:8.1pt;">
     <div class="callout-title" style="font-size:8.4pt;">Migration Advisory (Dec 31, 2026 Cutoff)</div>
-    Rebuilt Containers (Sep 30, 2026) deliver 6x faster starts, runtime image selection, and beta filesystem snapshots natively on <code>this.ctx.container</code> + Sandbox SDK 1.0 utilities. Legacy <code>Container</code> / <code>Sandbox</code> classes receive updates only through <strong>Dec 31, 2026</strong>.
+    Rebuilt Containers (Sep 30, 2026) deliver 6x faster starts, runtime image selection, and beta filesystem snapshots natively on <code>this.ctx.container</code> + Sandbox SDK 1.0 utilities. Legacy <code>Container</code> / <code>Sandbox 0.x</code> (<code>0.12</code>) updates stop <strong>Dec 31, 2026 (tomorrow!)</strong>.
   </div>
 
   <div class="card-tint" style="margin-top:8px; padding:7.5px 10px;">
@@ -376,8 +376,8 @@
             <span class="callout-pin">6</span>
           </div>
           <div style="font-family:monospace; font-size:6.4pt; color:#cbd5e1; line-height:1.36;">
-            <div>1. Primary: <code>anthropic/claude-opus-5.5</code> (BYOK)</div>
-            <div>2. Fallback (429/5xx): <code>openai/gpt-6.1-sol</code> (Unified)</div>
+            <div>1. Primary: <code>anthropic/claude-opus-5.6</code> (BYOK)</div>
+            <div>2. Fallback (429/5xx): <code>openai/gpt-6.2-sol</code> (Unified)</div>
             <div>3. Fast/Cheap: <code style="white-space:nowrap;">@cf/meta/llama-3.3-70b</code></div>
           </div>
         </div>
@@ -414,7 +414,7 @@
 
   <div class="callout indigo" style="margin-top:9px; padding:7.5px 10px;">
     <div class="callout-title" style="font-size:8.5pt;">Dec 2026 CLI &amp; Local Dev Updates (Plain-English Summary)</div>
-    Update to <strong>Wrangler <code>4.158.0+</code></strong> for Workflow automatic retries (<code>retryable()</code>), and <strong><code>cf 1.0.0-rc.5+</code></strong> to activate Workers Paid ($5/mo), R2, or Zero Trust subscriptions directly from your terminal or an MCP client using elicitation prompts&mdash;no dashboard tab-switching required. Agent traces and <code>ai.decision()</code> logs now surface cleanly inside Workers Logs alongside AI Gateway metrics.
+    Update to <strong>Wrangler <code>4.158.0+</code></strong> for Workflow automatic retries (<code>retryable()</code>), and <strong><code>cf 1.0.0-rc.5+</code></strong> to activate Workers Paid ($5/mo), R2, or Zero Trust subscriptions directly from your terminal or an MCP client using elicitation prompts&mdash;no dashboard tab-switching required. <strong>Agent tracing</strong> (launched Dec 17) captures every session, model call, tool call &amp; token inside Workers Logs (200k events/day free; 20M/mo paid, $0.60/M).
   </div>
 
   <div class="grid-3" style="margin-top:7px;">
@@ -424,7 +424,7 @@
     </div>
     <div class="card-tint" style="padding:6.5px 9px;">
       <div class="card-title" style="font-size:7.9pt;">Preview Safely First</div>
-      <p style="font-size:7.4pt; margin:0;">Pi 1.8 &amp; OpenCode 2.4 migrate DO SQLite forward-only&mdash;test upgrades in a Worker Preview first.</p>
+      <p style="font-size:7.4pt; margin:0;">Pi 1.11 &amp; OpenCode migrate DO SQLite forward-only&mdash;test upgrades in a Worker Preview first.</p>
     </div>
     <div class="card" style="padding:6.5px 9px;">
       <div class="card-title" style="font-size:7.9pt;">Real-Time Spend Cap</div>
@@ -710,7 +710,7 @@ export class CodeRunnerAgent extends Agent&lt;Env&gt; {
     </div>
     <div class="card-indigo">
       <div class="card-title"><span class="num-badge indigo">2</span> Dynamic Routes &amp; SDK</div>
-      <p style="font-size:7.9pt; margin:0;">Use <code>createAI()</code> from <code>agents/models/ai-sdk</code> (replaces frozen <code>workers-ai-provider</code> &amp; <code>ai-gateway-provider</code>) plus <code>ai.decision()</code> (Clef, v0.35.1) for typed routing. Fail over from Claude &rarr; GPT &rarr; Workers AI on 429/5xx automatically.</p>
+      <p style="font-size:7.9pt; margin:0;">Use <code>createAI()</code> from <code>agents/models/ai-sdk</code> (replaces frozen <code>workers-ai-provider</code> &amp; <code>ai-gateway-provider</code>) plus <code>ai.decision()</code> (Clef; SDK <code>v0.38.0</code>) for typed routing. Fail over from Claude &rarr; GPT &rarr; Workers AI on 429/5xx automatically.</p>
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge amber">3</span> BYOK vs. Unified Billing</div>
@@ -1107,7 +1107,7 @@ export function OpsConsole({ id }: { id: string }) {
     </div>
     <div class="card-indigo" style="padding:7px 10px;">
       <div class="card-title" style="font-size:8.2pt;">Pluggable Agent Harnesses (Nov&ndash;Dec 2026)</div>
-      <p style="font-size:7.65pt; margin:0;">Run <strong>Pi 1.8</strong>, <strong>OpenCode 2.4</strong>, <strong>Codex</strong> (Wasm), <strong>Exo</strong>, or <strong>Nanocode</strong> directly inside Durable Objects with persistent SQLite transcripts and automatic crash recovery. Remember: Pi 1.8 / OpenCode 2.4 storage upgrades are forward-only.</p>
+      <p style="font-size:7.65pt; margin:0;">Run <strong>Pi 1.11</strong> (<code>v0.38.0</code>), <strong>OpenCode</strong>, <strong>Codex</strong> (Wasm), <strong>Exo</strong>, or <strong>Nanocode</strong> inside Durable Objects with persistent SQLite &amp; Dec 22 internal browser hostnames. Note: storage upgrades are forward-only.</p>
     </div>
   </div>
 
@@ -1171,7 +1171,7 @@ export function OpsConsole({ id }: { id: string }) {
       </tr>
       <tr>
         <td><strong>No snapshots / slow container</strong></td>
-        <td>Still extending legacy <code>Container</code> or <code>Sandbox</code> wrapper classes (frozen Dec 31, 2026).</td>
+        <td>Still extending legacy <code>Container</code> / <code>Sandbox 0.x</code> (<code>0.12</code> updates end <strong>Dec 31, 2026</strong>).</td>
         <td>Migrate to native <code>this.ctx.container</code> with <code>durable_object</code> scheduling + Sandbox SDK 1.0 helpers.</td>
       </tr>
     </tbody>

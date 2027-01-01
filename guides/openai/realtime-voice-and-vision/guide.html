@@ -242,8 +242,8 @@
   </table>
 
   <div class="callout sky" style="margin:4px 0 0 0;">
-    <div class="callout-title">Dec 2026 Model Choice: <code>gpt-realtime-2.1</code> vs. <code>gpt-live-1.1</code> &amp; STT Sunsets</div>
-    Use <strong><code>gpt-realtime-2.1</code></strong> (or <code>-mini</code>) when one model owns voice, <code>addImage()</code> vision, and tool calls together over WebRTC. Use <strong><code>gpt-live-1.1</code></strong> (Nov 19, 2026; <strong>$0.05/min</strong> active, <strong>$0.02/min</strong> standby, WebRTC recommended) for full-duplex speech that delegates deep reasoning to backends like <code>gpt-5.6-terra</code> or <code>gpt-6-astra</code>. Note: standalone <code>whisper-1</code> &amp; <code>gpt-4o-transcribe</code> retire <strong>Feb 26, 2027</strong> for <code>gpt-live-transcribe</code> / <code>gpt-transcribe</code>.
+    <div class="callout-title">Dec 28, 2026 Models &amp; Upcoming Shutdowns</div>
+    Use <strong><code>gpt-realtime-2.1</code></strong> (or <code>-mini</code>, ~30% cost) for single-model voice + <code>addImage()</code> + tools. <strong><code>gpt-live-1.2</code></strong> (Dec 18, 2026; <strong>$0.07/min</strong>) adds <strong>live camera video</strong>; <code>gpt-live-1.1</code> is <strong>$0.05/min</strong> (pair with <code>gpt-6.2-sol</code> or <code>gpt-6.3-astra</code>). <strong>Shutdowns:</strong> TTS models (<strong>Jan 6, 2027</strong>), <code>gpt-realtime</code>/<code>-mini</code>/<code>gpt-4o-realtime</code> (<strong>Jan 20</strong>), <code>whisper-1</code> (<strong>Feb 26</strong>), and <code>gpt-realtime-2</code> &amp; <code>gpt-live-1</code> (<strong>Jun 1, 2027</strong>).
   </div>
 
   <div class="page-footer"><span>OpenAI Realtime Voice &amp; Vision &bull; Complete How-To Guide</span><span class="page-num">Page 3 of 12</span></div>
@@ -512,6 +512,21 @@ await session.addImage(frameDataUrl, { triggerResponse: false });</code></pre>
     Text LLMs love numbered lists, bold headers, and nested parentheses. Out loud, those sound robotic and inflate turn duration. Explicitly ban Markdown formatting and instruct the model to give <strong>one concrete step at a time</strong>, waiting for the caller&rsquo;s &ldquo;Okay, done&rdquo; before moving on.
   </div>
 
+  <h3 style="margin-top:8px;">Live Camera Bandwidth &amp; Quality Guide (Plain-English Cheat Sheet)</h3>
+  <table class="clean-table" style="font-size:7.65pt; margin-bottom:6px;">
+    <thead><tr><th style="width:24%;">Frame Setting</th><th style="width:22%;">Typical Upload</th><th style="width:26%;">Best Real-World Use</th><th style="width:28%;">Plain-English Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><strong>640px @ 0.5 fps</strong></td><td>~25&ndash;40 KB/frame</td><td>Quick check-ins, room tours</td><td>Fastest on weak cellular; crisp enough for big objects.</td></tr>
+      <tr><td><strong>960px @ 0.5 fps (Default)</strong></td><td>~60&ndash;95 KB/frame</td><td>Screen share, repair labels, UIs</td><td>Sweet spot: readable small text without stalling audio.</td></tr>
+      <tr><td><strong>1280px+ or 15&ndash;30 fps</strong></td><td>300 KB&ndash;2 MB/frame</td><td>Rarely needed</td><td>Wastes budget &amp; adds lag; avoid for voice assistants.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout sky" style="margin:2px 0 0 0;">
+    <div class="callout-title">Prefer Built-In Live Video? Check <code>gpt-live-1.2</code> (Dec 18, 2026)</div>
+    Manual <code>addImage()</code> snapshots remain the lightest choice on <code>gpt-realtime-2.1</code>. If your app needs continuous full-duplex speech <em>plus</em> native live camera streaming with a separate reasoning backend, evaluate <strong><code>gpt-live-1.2</code></strong> (<code>$0.07/min</code> active; promotional pricing notes apply through <strong>Dec 31, 2026</strong>).
+  </div>
+
   <div class="page-footer"><span>OpenAI Realtime Voice &amp; Vision &bull; Complete How-To Guide</span><span class="page-num">Page 6 of 12</span></div>
 </section>
 
@@ -563,6 +578,11 @@ session.on('mcp_tool_call_approval_request', (req) =&gt; {
     <div class="figure-caption">
       <strong>Two Parallel Planes of Responsiveness:</strong> Top lane&mdash;incoming and outgoing soundwaves part instantaneously at the <strong>VAD Barge-In Gate</strong> on <code>audio_interrupted</code> / <code>interrupt()</code>. Bottom lane&mdash;glowing <strong>Async Tool &amp; MCP Sparks</strong> return data via <code>sendFunctionCallOutput()</code> and approve gated MCP calls via <code>sendMcpResponse()</code> with zero dead air.
     </div>
+  </div>
+
+  <div class="callout" style="margin:6px 0 0 0;">
+    <div class="callout-title">In Plain English: Key Voice Controls Decoded</div>
+    <strong>Server VAD (Voice Activity Detection):</strong> An automatic ear that notices when you start and stop talking. &bull; <strong><code>threshold</code> (0.55&ndash;0.72):</strong> How loud a sound must be to count as speech&mdash;raise it in noisy caf&eacute;s. &bull; <strong><code>silence_duration_ms</code> (500ms default):</strong> How long the bot waits after you pause before replying (use <code>850ms</code> for language tutoring). &bull; <strong>Barge-in / <code>interrupt()</code>:</strong> Lets callers cut the AI off mid-sentence just like a real phone call.
   </div>
 
   <div class="page-footer"><span>OpenAI Realtime Voice &amp; Vision &bull; Complete How-To Guide</span><span class="page-num">Page 7 of 12</span></div>
@@ -699,6 +719,17 @@ session.on('mcp_tool_call_approval_request', (req) =&gt; {
     Pair a browser <strong>WebRTC</strong> connection with optional screen-share <code>addImage()</code> snapshots and async <code>tool()</code> / <code>sendFunctionCallOutput()</code> account lookups. Your support agent can literally look at a customer&rsquo;s broken checkout screen, check their live Stripe invoice in the background, and walk them to a fix in under 45 seconds.
   </div>
 
+  <h3 style="margin-top:8px;">Verified 2027 Audio &amp; Voice Shutdown Calendar (From OpenAI Deprecations, Dec 28, 2026)</h3>
+  <table class="clean-table" style="font-size:7.45pt; margin-bottom:0;">
+    <thead><tr><th style="width:18%;">Shutdown Date</th><th style="width:36%;">Retiring Model / Endpoint</th><th style="width:46%;">Official Replacement &amp; Migration Note</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Jan 6, 2027</strong></td><td><code>tts-1</code>, <code>tts-1-hd</code>, <code>gpt-4o-mini-tts</code></td><td><code>gpt-realtime-2.1-mini</code> (note: <strong>not</strong> on <code>/v1/audio/speech</code>; use Realtime API).</td></tr>
+      <tr><td><strong>Jan 20, 2027</strong></td><td><code>gpt-realtime</code>, <code>-mini</code>, <code>gpt-4o-realtime</code>, <code>gpt-audio</code></td><td><code>gpt-realtime-2.1</code>, <code>-2.1-mini</code>, or <code>gpt-audio-1.5</code>.</td></tr>
+      <tr><td><strong>Feb 26, 2027</strong></td><td><code>whisper-1</code>, <code>gpt-4o-transcribe*</code>, <code>/v1/audio/translations</code></td><td><code>gpt-live-transcribe</code> ($0.017/min), <code>gpt-transcribe</code>, or <code>/v1/realtime/translations</code>.</td></tr>
+      <tr><td><strong>Jun 1, 2027</strong></td><td><code>gpt-realtime-2</code> &amp; <code>gpt-live-1</code></td><td><code>gpt-realtime-2.1</code> &amp; <code>gpt-live-1.1</code> (or <code>1.2</code> for live video).</td></tr>
+    </tbody>
+  </table>
+
   <div class="page-footer"><span>OpenAI Realtime Voice &amp; Vision &bull; Complete How-To Guide</span><span class="page-num">Page 9 of 12</span></div>
 </section>
 
@@ -757,6 +788,21 @@ session.on('mcp_tool_call_approval_request', (req) =&gt; {
   <div class="callout" style="margin:2px 0 0 0;">
     <div class="callout-title">Track Time-to-First-Audio-Byte (TTFAB) Separately from Total Turn Duration</div>
     A 4-second spoken answer feels instant if audio starts in <strong>240ms</strong>, whereas a 1-second answer feels broken if silence stretches past <strong>1.4 seconds</strong> before the first syllable plays. Alert on P95 TTFAB spikes caused by bloated system instructions or oversized <code>addImage()</code> payloads.
+  </div>
+
+  <h3 style="margin-top:8px;">Voice Cost Control: Per-Minute Reality &amp; Prompt Caching (Dec 2026)</h3>
+  <table class="clean-table" style="font-size:7.6pt; margin-bottom:7px;">
+    <thead><tr><th style="width:24%;">Model / Setup</th><th style="width:24%;">Billing Pattern</th><th style="width:26%;">Typical Cost Driver</th><th style="width:26%;">Fastest Cost Saver</th></tr></thead>
+    <tbody>
+      <tr><td><strong><code>gpt-realtime-2.1</code></strong></td><td>$32 / $64 per 1M audio in/out</td><td>Re-sent audio history ($0.40 cached)</td><td>Keep prompt caching warm; turn 10 costs ~5&times; turn 1 without cache!</td></tr>
+      <tr><td><strong><code>gpt-realtime-2.1-mini</code></strong></td><td>~30% of full model cost</td><td>Long idle silence or noisy mics</td><td>Use Server VAD + auto-hangup on 60s silence.</td></tr>
+      <tr><td><strong><code>gpt-live-1.1</code> / <code>1.2</code></strong></td><td>$0.05/min (<code>1.2</code>: $0.07 video)</td><td>Duration + separate backend LLM</td><td>Use <code>gpt-6-luna</code> or <code>-6.1-terra</code> for simple lookups.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout sky" style="margin:2px 0 0 0;">
+    <div class="callout-title">In Plain English: Why Firewalls, TURN &amp; TTFAB Matter</div>
+    <strong>STUN / TURN:</strong> Office Wi-Fi often blocks direct voice traffic; a <strong>TURN over TLS (port 443)</strong> relay lets calls travel through the same secure doorway as normal websites. <strong>TTFAB (Time-to-First-Audio-Byte):</strong> How long callers wait in silence before hearing the first word&mdash;under <strong>0.5 seconds</strong> feels like a natural human reply, while over 1.2 seconds feels broken.
   </div>
 
   <div class="page-footer"><span>OpenAI Realtime Voice &amp; Vision &bull; Complete How-To Guide</span><span class="page-num">Page 10 of 12</span></div>
@@ -845,6 +891,26 @@ session.on('mcp_tool_call_approval_request', (req) =&gt; {
   <div class="callout" style="margin:2px 0 0 0;">
     <div class="callout-title">Architectural Golden Rule: Keep Heavy Reasoning Out of the Hot Audio Loop</div>
     Never force <code>gpt-realtime-2.1</code> to read 40 pages of policy PDFs inline during a live voice turn. Let a fast background Agents SDK worker query your vector store or database and return a two-sentence spoken summary back through async <code>tool()</code> or <code>sendFunctionCallOutput()</code>.
+  </div>
+
+  <h3 style="margin-top:8px;">3 Non-Technical Real-World Playbooks</h3>
+  <div class="grid-3" style="margin-bottom:6px; gap:8px;">
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #db2777;">
+      <div class="card-title">Home Repair Desk</div>
+      <p style="font-size:7.65pt; margin:0;">Customer points camera at boiler error light &rarr; AI reads label, checks warranty in background, books tech visit &rarr; logs summary Card.</p>
+    </div>
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #0284c7;">
+      <div class="card-title">After-Hours Reception</div>
+      <p style="font-size:7.65pt; margin:0;">Answers phone hotline 24/7 via SIP, handles FAQs &amp; booking confirmation read-backs, transfers urgent calls straight to on-call staff.</p>
+    </div>
+    <div class="card" style="padding:7px 9px; border-top:2.5px solid #10b981;">
+      <div class="card-title">Guided App Onboarding</div>
+      <p style="font-size:7.65pt; margin:0;">Sees customer&rsquo;s screen inside the browser, spots missing fields instantly, and walks them through setup one calm step at a time.</p>
+    </div>
+  </div>
+  <div class="callout emerald" style="margin:2px 0 0 0;">
+    <div class="callout-title">Bottom Line for Product &amp; Ops Leaders</div>
+    Split the job cleanly: let <strong>Realtime / GPT-Live</strong> handle friendly spoken pace and camera eyes, let <strong>Agents SDK</strong> verify prices and policies behind the scenes, and save a redacted summary page automatically so nobody has to replay recordings.
   </div>
 
   <div class="page-footer"><span>OpenAI Realtime Voice &amp; Vision &bull; Complete How-To Guide</span><span class="page-num">Page 11 of 12</span></div>
