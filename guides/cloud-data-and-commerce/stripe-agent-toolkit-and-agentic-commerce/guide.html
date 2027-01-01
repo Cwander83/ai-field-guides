@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">CLOUD DATA &amp; AGENTIC COMMERCE &bull; VERSION 1.3 &bull; DEC 2026</div>
+    <div class="brand-pill">CLOUD DATA &amp; AGENTIC COMMERCE &bull; VERSION 1.4 &bull; JAN 2027</div>
     <h1>Stripe Agent Toolkit &amp; <span>Agentic Commerce</span></h1>
     <p class="cover-sub">
       Wire safe payments, usage-based token metering, virtual issuing cards, and human-approved billing actions into AI agents using hosted Stripe MCP (<code>mcp.stripe.com</code>), <code>stripe/ai</code>, ACP, UCP, and recurring Shared Payment Tokens.
@@ -31,8 +31,8 @@
 
   <div class="cover-bottom">
     <div class="cover-stat">
-      <div class="cover-stat-title">Least-Privilege Tooling</div>
-      <div class="cover-stat-desc">Post-Nov 30, 2026: <code>mcp.stripe.com</code> requires OAuth or Agent-tagged API keys&mdash;full <code>sk_live_</code> keys return <code>401</code>.</div>
+      <div class="cover-stat-title">Jan 11, 2027 MCP Cutoff</div>
+      <div class="cover-stat-desc">On Jan 11, 2027, <code>mcp.stripe.com</code> stops accepting <code>sk_live_</code> &amp; non-agent <code>rk_</code> keys (HTTP <code>401</code>).</div>
     </div>
     <div class="cover-stat">
       <div class="cover-stat-title">Precision Token Billing</div>
@@ -147,9 +147,9 @@
       </p>
     </div>
     <div class="card">
-      <div class="card-title"><span class="num-badge cyan">2</span> Dec 2026 Platform &amp; Protocol Shift</div>
+      <div class="card-title"><span class="num-badge cyan">2</span> Jan 2027 Platform &amp; Protocol Shift</div>
       <p style="font-size:8.1pt; margin:0;">
-        Legacy Usage Records retired in API <code>2025-03-31</code> (use <strong>Billing Meters</strong>). Stripe acquired <strong>Metronome</strong> (Jan 2026), deprecated local <code>@stripe/mcp</code> (<code>0.3.4</code>) &amp; <code>@stripe/agent-toolkit</code>, enforced OAuth/Agent API keys on <code>mcp.stripe.com</code> (Nov 30), and added <strong>recurring SPTs</strong>, <strong>ACP Feed API</strong> &amp; <strong>Visa Agentic Ready</strong> (85+ partners, Nov 18).
+        Legacy Usage Records retired in API <code>2025-03-31</code> (use <strong>Billing Meters</strong>). Stripe acquired <strong>Metronome</strong> (Jan 2026), deprecated local <code>@stripe/mcp</code> (<code>0.3.4</code>, Nov 4) &amp; <code>@stripe/agent-toolkit</code>, sets <strong>Jan 11, 2027</strong> cutoff for non-agent keys on <code>mcp.stripe.com</code> (14-day OAuth sessions), and added <strong>recurring SPTs</strong>, <strong>ACP Feed API</strong> &amp; <strong>Visa Agentic Ready</strong> (85+ partners).
       </p>
     </div>
   </div>
@@ -375,7 +375,7 @@
   <h3>Control-by-Control Breakdown</h3>
   <div class="grid-2" style="gap:7px 11px;">
     <div class="card" style="padding:7px 10px;">
-      <p style="font-size:8.1pt; margin-bottom:4px;"><span class="num-badge">1</span> <strong>MCP OAuth / Agent API Key Badge:</strong> As of Oct 31, 2026, <code>mcp.stripe.com</code> rejects full <code>sk_live_</code> keys. Always verify OAuth or scoped Agent API key binding.</p>
+      <p style="font-size:8.1pt; margin-bottom:4px;"><span class="num-badge">1</span> <strong>MCP OAuth / Agent API Key Badge:</strong> Starting <strong>Jan 11, 2027</strong>, <code>mcp.stripe.com</code> rejects full <code>sk_live_</code> &amp; non-agent keys. Use OAuth (14-day login) or an Agent-tagged API key.</p>
       <p style="font-size:8.1pt; margin-bottom:4px;"><span class="num-badge cyan">2</span> <strong>Billing Meter Event Name &amp; Aggregation:</strong> Immutable after creation. Use <code>sum</code> for token counts or <code>count</code> for discrete agent runs; attach Prices to the Meter ID.</p>
       <p style="font-size:8.1pt; margin-bottom:4px;"><span class="num-badge indigo">3</span> <strong>Idempotent Dedupe Counter:</strong> Tracks retried meter events safely ignored via your deterministic <code>identifier</code> (e.g., <code style="white-space:nowrap;">req_id + step</code>) so customers are never double-billed.</p>
       <p style="font-size:8.1pt; margin:0;"><span class="num-badge slate">4</span> <strong>Toolkit Action Allowlist:</strong> Both SDK config and Restricted Key permissions must agree&mdash;defense in depth prevents prompt injection from escalating privileges.</p>
@@ -397,8 +397,8 @@
 
   <div class="grid-2" style="margin-top: 7px; gap: 8px;">
     <div class="card" style="padding: 6.5px 9px; font-size: 7.55pt;">
-      <div class="card-title" style="font-size: 8.2pt; margin-bottom: 2px;">Nov 30, 2026 Key Migration</div>
-      Legacy local <code>@stripe/mcp</code> (final <code>0.3.4</code>) and <code>@stripe/agent-toolkit</code> are deprecated&mdash;use hosted <code>mcp.stripe.com</code> with OAuth or Agent API keys.
+      <div class="card-title" style="font-size: 8.2pt; margin-bottom: 2px;">Jan 11, 2027 Key Migration</div>
+      Legacy <code>@stripe/mcp</code> (final <code>0.3.4</code>) &amp; <code>agent-toolkit</code> are retired&mdash;point straight at <code>mcp.stripe.com</code> with OAuth (visitor pass) or an Agent API key (scoped badge).
     </div>
     <div class="card" style="padding: 6.5px 9px; font-size: 7.55pt;">
       <div class="card-title" style="font-size: 8.2pt; margin-bottom: 2px;">Regulatory &amp; Network Trust (Nov 2026)</div>
@@ -437,16 +437,14 @@
       <p style="font-size:8.2pt; margin-bottom:4px;">
         Connect Claude Code or any Streamable HTTP MCP client directly to Stripe's hosted endpoint. OAuth handles scoping and built-in human confirmation for refunds:
       </p>
-      <pre class="code-block"><code># Claude Code (Remote Hosted MCP — Recommended)
-claude mcp add --transport http stripe https://mcp.stripe.com
+      <pre class="code-block"><code># Official CLI Plugin Setup (Recommended — auto-adds MCP + skills)
+stripe agent setup
 
-# Local STDIO MCP with Explicit Tool Allowlist
-npx -y @stripe/mcp \
-  --tools=customers.read,paymentLinks.create,invoices.read \
-  --api-key="$STRIPE_RESTRICTED_KEY"</code></pre>
+# Direct Hosted MCP (Claude Code / Streamable HTTP, 16 tools)
+claude mcp add --transport http stripe https://mcp.stripe.com</code></pre>
       <div class="callout cyan" style="margin-top:4px; padding:6.5px 9px;">
-        <div class="callout-title">Dec 2026 Auth Enforcement (Post-Nov 30)</div>
-        <code>mcp.stripe.com</code> accepts <strong>only OAuth or Agent-tagged API keys</strong>&mdash;full-access <code>sk_live_</code> and untagged <code>rk_</code> keys return <code>401</code> + OAuth challenge. Issuing is read-only.
+        <div class="callout-title">Jan 11, 2027 Auth Cutoff (10 Days Left)</div>
+        <code>mcp.stripe.com</code> stops accepting <code>sk_live_</code> &amp; non-agent <code>rk_</code> keys on <strong>Jan 11, 2027</strong> (<code>401</code> + OAuth challenge). OAuth expires every <strong>14 days</strong>; Connect requires an Agent API key + <code>Stripe-Account</code> header.
       </div>
     </div>
 
@@ -1139,7 +1137,7 @@ for (const row of closedHourlyRollups) {
     <tbody>
       <tr>
         <td><strong>MCP 401 / Auth Rejected</strong></td>
-        <td>Passing full <code>sk_live_</code> key to <code>mcp.stripe.com</code> (blocked since Oct 31, 2026).</td>
+        <td>Passing full <code>sk_live_</code> or non-agent <code>rk_</code> key to <code>mcp.stripe.com</code> (rejected starting Jan 11, 2027).</td>
         <td>Authenticate via OAuth or mint a scoped <strong>Agent API Key</strong> in Stripe Dashboard.</td>
       </tr>
       <tr>
