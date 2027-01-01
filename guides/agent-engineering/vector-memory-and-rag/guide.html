@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AI Agent Engineering Series &bull; v1.4 Edition (Dec 2026)</div>
+    <div class="brand-pill">AI Agent Engineering Series &bull; v1.5 Edition (Jan 2027)</div>
     <h1>Mastering <span>Vector Memory &amp; RAG</span></h1>
     <p class="cover-sub">
       The complete practical handbook to building semantic recall for AI agents—covering structure-aware chunking, local Ollama vs. cloud embeddings, Chroma &amp; <code>pgvector</code>, hybrid BM25 search, and on-demand MCP servers.
@@ -195,17 +195,17 @@
         <td><strong>Chroma (OSS)</strong><br/><span style="color:#0891b2; font-weight:700;">Default Local</span></td>
         <td>Embedded Python (<code>./memory_db</code>) or self-hosted VM (<code>v1.5.9+</code>)</td>
         <td>Personal vaults &amp; local agent memory up to ~100K+ chunks, zero ops</td>
-        <td><strong>Note:</strong> Chroma Cloud shuts down Dec 7/22, 2026 (joined Replit); Apache 2.0 OSS continues locally.</td>
+        <td><strong>Note:</strong> <strong>Chroma Cloud closed Dec 22, 2026</strong> (writes ended Dec 7; joined Replit). Apache 2.0 OSS continues locally/self-hosted.</td>
       </tr>
       <tr>
         <td><strong><code>pgvector</code></strong><br/><span style="color:#64748b;">Postgres 13&ndash;19</span></td>
-        <td><code>CREATE EXTENSION vector;</code> (<code>v0.8.7</code>, Oct 2026)</td>
+        <td><code>CREATE EXTENSION vector;</code> (<code>v1.0.0</code>, Dec 8, 2026)</td>
         <td>Teams on Postgres needing ACID joins, backups &amp; Row-Level Security</td>
-        <td>Upgrade to <code>0.8.7+</code> (fixes <code>CVE-2026-103484</code>); vectors &gt;2,000 dims need <code>halfvec</code> casting.</td>
+        <td><strong>Iterative HNSW scans ON by default</strong> in <code>1.0.0</code> (pair with <code>pg_pinecone</code> or <code>halfvec</code> &gt;2,000 dims).</td>
       </tr>
       <tr>
         <td><strong>Qdrant</strong><br/><span style="color:#64748b;">Local / Server</span></td>
-        <td><code>QdrantClient(path=...)</code>, Docker, or Cloud (<code>v1.20.4</code>)</td>
+        <td><code>QdrantClient(path=...)</code>, Docker, or Cloud (<code>v1.20.4</code>, Dec 15)</td>
         <td>Rich JSON payload filtering with smooth jump from local folder to Rust cluster</td>
         <td>More concepts (points, payloads); use <code>collection_exists</code> over deprecated <code>recreate_collection</code>.</td>
       </tr>
@@ -216,10 +216,10 @@
         <td>Fast brute-force / quantized scans up to tens of thousands of chunks; minimal infra footprint.</td>
       </tr>
       <tr>
-        <td><strong>Hosted DBs</strong><br/><span style="color:#64748b;">Pinecone, Weaviate, Turbopuffer</span></td>
-        <td>Fully managed cloud API</td>
+        <td><strong>Hosted &amp; Alt DBs</strong><br/><span style="color:#64748b;">Pinecone, Weaviate, Milvus, LanceDB</span></td>
+        <td>Weaviate <code>v1.41.3</code>, Milvus <code>v3.0.8</code>, LanceDB <code>v0.42.1</code></td>
         <td>Multi-device SaaS apps, tens of millions of vectors, and zero-DBA SLAs</td>
-        <td>Chunk text + vectors leave your machine; check region residency, retention SLAs, and metered tiers.</td>
+        <td>Check region residency, retention SLAs, and metered tiers (Redis <code>v8.12.2</code> / ES <code>v9.6.0</code> also updated Dec 2026).</td>
       </tr>
     </tbody>
   </table>
@@ -283,7 +283,7 @@
 
   <div class="callout amber" style="padding:7px 11px; margin:4px 0 0 0; font-size:8.35pt;">
     <div class="callout-title" style="font-size:8.8pt;">Cardinal Rule: Never Mix Embedding Models Inside One Collection!</div>
-    Vectors from <code>nomic-embed-text</code> and <code>text-embedding-3-small</code> live in incompatible coordinate spaces&mdash;always query with the exact model that built the index (wipe &amp; re-embed when switching). <strong>Dec 2026 update:</strong> <strong>Qdrant v1.20.4</strong> ships built-in BM25 + <code>turbo8</code>/<code>turbo16</code> compression (and <strong>Qdrant Cloud</strong> made hosted embedding inference free Dec 2, 2026); <strong>pgvector 0.8.7</strong> patches an IVFFlat overflow (upgrade past 0.8.1 for CVE-2026-3172); <strong>Milvus 3.0</strong>, <strong>Weaviate 1.40</strong>, and <strong>Pinecone API 2026-07</strong> all include native keyword/BM25 search. <em>Plain English:</em> an <strong>embedding</strong> turns a paragraph into coordinates by meaning; a <strong>reranker</strong> double-checks the top matches so the best quote lands first.
+    Vectors from <code>nomic-embed-text</code> and <code>text-embedding-3-small</code> live in incompatible coordinate spaces&mdash;always query with the exact model that built the index (wipe &amp; re-embed when switching). <strong>Jan 2027 update:</strong> <strong>pgvector <code>1.0.0</code></strong> (Dec 8) turns iterative HNSW scans ON by default; <strong>Qdrant <code>v1.20.4</code></strong> ships BM25 + free Cloud Inference; <strong>Milvus <code>3.0.8</code></strong>, <strong>Weaviate <code>1.41.3</code></strong>, and <strong>Pinecone API 2026-07</strong> include native BM25; <strong><code>gemini-embedding-2</code></strong> (text <code>$0.20/M</code>, Batch <code>$0.10/M</code>, images/audio/video) is GA (incompatible w/ <code>001</code>). <em>Plain English:</em> an <strong>embedding</strong> turns text into meaning coordinates; a <strong>reranker</strong> re-scores top hits so the best quote lands first.
   </div>
 
   <div class="page-footer">
@@ -821,9 +821,9 @@ def hybrid_search(query: str, embed_fn, k=6, leg=20):
       </tr>
       <tr>
         <td><strong>4. Multi-Tenant Postgres <code>pgvector</code> w/ RLS</strong></td>
-        <td>PostgreSQL 17&ndash;19 + <code>pgvector</code> 0.8.7 HNSW + <code>text-embedding-3-large</code> (<code>halfvec</code>)</td>
+        <td>PostgreSQL 17&ndash;19 + <code>pgvector 1.0.0</code> HNSW + <code>text-embedding-3-large</code> / <code>gemini-embedding-2</code></td>
         <td><code>chunks</code> table joined to <code>documents</code> with <code>tenant_id UUID NOT NULL</code></td>
-        <td>Enforce <code>ENABLE ROW LEVEL SECURITY</code> on <code>tenant_id</code> + iterative HNSW scans (export Chroma Cloud via <code>include=["embeddings",...]</code> before Dec 22).</td>
+        <td><code>ENABLE ROW LEVEL SECURITY</code> on <code>tenant_id</code>; iterative HNSW scans ON by default in <code>1.0.0</code>. (Chroma Cloud closed Dec 22, 2026; self-host OSS.)</td>
       </tr>
       <tr>
         <td><strong>5. 100% Air-Gapped Laptop Vault</strong></td>
