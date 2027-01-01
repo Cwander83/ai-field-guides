@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">OPEN HARNESSES SERIES &bull; EXTENSIONS &amp; AUTOMATION GUIDE</div>
+    <div class="brand-pill">OPEN HARNESSES SERIES &bull; DEC 2026 (V1.6 &bull; OPENCODE V2.6.7)</div>
     <h1>OpenCode Plugins, <span>Custom Tools, Servers &amp; CI</span></h1>
     <p class="cover-sub">
       Extend OpenCode v2 from an interactive terminal into a programmable engineering platform&mdash;registering typed custom tools via <code>ctx.tool.transform()</code>, intercepting calls with <code>@opencode/plugin</code> hooks, enforcing ordered <code>permissions</code> firewalls, running headless <code>opencode serve</code> daemons, and automating PRs in GitHub Actions.
@@ -211,8 +211,8 @@
   </table>
 
   <div class="callout" style="margin-top:8px;">
-    <div class="callout-title">Dec 2026 Release Pulse: OpenCode <code>v2.6.0</code> (Dec 17, 2026) &mdash; Rune Native Era</div>
-    <strong>OpenCode <code>v2.6.0</code></strong> replaces Electron/SolidJS with native Rust on <strong>Rune</strong> (up to 100&times; faster, 40% smaller installers, Chrome/Edge 137+ / Firefox 153+ / Safari 27+ Web UI), moves Desktop GUI plugins to zero-build <strong>Psychoscript</strong> (<code>@opencode/plugin/gui-experimental/*</code>, live-reloaded via <code>--plugin-hot</code>), removes the 30s code-automation timeout, caps foreground shell waits at 10m before backgrounding, raises default subagent nesting to <strong>2 levels</strong>, exposes MCP server <code>&lt;server&gt;:&lt;skill&gt;</code> skills, and switches Web UI pairing to cookie-free <code>/#pair=&lt;code&gt;</code> tokens!
+    <div class="callout-title">Dec 2026 Release Pulse: OpenCode <code>v2.6.0&ndash;v2.6.7</code> (Dec 17&ndash;22, 2026) &mdash; Rune Native Era</div>
+    <strong><code>v2.6.0</code></strong> replaced Electron with native Rust on <strong>Rune</strong> (Chrome/Edge 137+, Firefox 153+, Safari 27+), moved GUI plugins to <strong>Psychoscript</strong> (<code>@opencode/plugin/gui-experimental/*</code>), and adopted cookie-free <code>/#pair=</code>. <strong><code>v2.6.5</code></strong> set <strong>Gemini Helium</strong> (high) as Google AI default + Prompt Shortcuts; <strong><code>v2.6.6</code></strong> enabled GUI plugins on <strong>Web &amp; remote servers</strong> (<code>GET /api/plugin/gui?include=files</code>, 16 MiB cap); <strong><code>v2.6.7</code></strong> added <strong>Persistent mode</strong>, Markdown/JSON export, inline HTML previews &amp; screen-reader mode!
   </div>
 
   <div class="page-footer">
@@ -344,7 +344,7 @@
       &bull; GUI plugins moved from Electron to <strong>Psychoscript</strong> (<code>@opencode/plugin/gui-experimental/*</code>).<br/>
       &bull; Claude 1M models cap at <strong>432k</strong> tokens (auto-compacting near ~367k); GPT-6.1+ Sol/Terra cap at <strong>500k</strong>.<br/>
       &bull; Keep <code>Cache-Control: no-cache</code> &amp; <code>ETag</code> intact on custom reverse proxies serving <code>app.js</code> / <code>app_bg.wasm</code>.<br/>
-      &bull; Install extensions with <code>opencode plugin add</code> and live-test panels via <code>--plugin-hot</code>.
+      &bull; Remote/Web GUI bundles (<code>v2.6.6+</code>) cap at 512 files / 2 MiB each / 16 MiB total; test with <code>--plugin-hot</code>.
     </div>
   </div>
 
@@ -751,7 +751,7 @@ jobs:
 
   <div class="grid-2" style="gap:9px;">
     <div class="card">
-      <div class="card-title"><span class="num-badge">6</span> <code>v2.6.0</code> Quick Media &amp; GUI Plugin Add-On</div>
+      <div class="card-title"><span class="num-badge">6</span> <code>v2.6.6+</code> Web &amp; Remote GUI Plugin Add-On</div>
       <p style="font-size:8pt; margin-bottom:4px;">Install zero-build Psychoscript GUI plugins live with zero Webpack/Vite config:</p>
       <pre class="code-block" style="margin:0;"><code># Install &amp; approve a workspace GUI/tool plugin (v2.6.0+)
 opencode plugin add @acme/opencode-metrics
@@ -926,7 +926,7 @@ opencode --plugin-hot   # Live-reload Psychoscript GUI panels</code></pre>
       <path d="M617 170 L617 196 L85 196 L85 170" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
       <polygon points="80,174 85,166 90,174" fill="#22d3ee"/>
       <rect x="175" y="184" width="350" height="22" rx="11" fill="#092530" stroke="#22d3ee" stroke-width="1.1"/>
-      <text x="350" y="198" text-anchor="middle" fill="#a5f3fc" font-size="8.1" font-weight="700">opencode session export Archives JSON Traces Into Regression Eval Datasets</text>
+      <text x="350" y="198" text-anchor="middle" fill="#a5f3fc" font-size="8.1" font-weight="700">v2.6.7: Export Sessions as Markdown or JSON (Desktop, Web &amp; CLI) for Evals</text>
     </svg>
   </div>
 
@@ -1007,7 +1007,7 @@ opencode --plugin-hot   # Live-reload Psychoscript GUI panels</code></pre>
       </tr>
       <tr>
         <td><strong>6. Remote MCP auth error or CI skips push</strong></td>
-        <td>Refresh remote tokens via <code>opencode mcp auth &lt;name&gt;</code> and verify GitHub Actions <code>permissions: contents: write, pull-requests: write</code>.</td>
+        <td>Refresh remote tokens via <code>opencode mcp auth &lt;name&gt;</code>; check Actions <code>permissions</code> and note <code>v2.6.3&ndash;2.6.4</code> restored Home + consolidated sessions sidebar.</td>
       </tr>
       <tr>
         <td><strong>7. Context overflow or surprise token spike</strong></td>

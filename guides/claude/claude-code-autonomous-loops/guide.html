@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">ANTHROPIC CLAUDE &amp; WORKSPACE STUDIOS &bull; FIELD GUIDE</div>
+    <div class="brand-pill">ANTHROPIC CLAUDE &amp; WORKSPACE STUDIOS &bull; DEC 2026 (V1.6)</div>
     <h1>Claude Code <span>Autonomous</span> Loops</h1>
     <p class="cover-sub">
       Turning interactive coding chats into self-verifying engineering loops&mdash;mastering <code>/goal</code> completion contracts, Goal + Rider specs, <code>claude agents</code> fleet supervision, atomic <code>/rewind</code> recovery, and live Code Artifacts.
@@ -75,7 +75,7 @@
 
   <h3>The Three Pillars of Autonomous Claude Code Workflows</h3>
   <p style="font-size:8.65pt;">
-    Reliable autonomy rests on separating <strong>doing the work</strong> from <strong>judging whether the work is complete</strong>. When you trigger <code>/goal</code>, the primary coding model (such as <code>Opus 5.5</code> or <code>Fable 5.2</code>) edits code and runs tests across multiple turns. After each turn settles, a fast, neutral evaluator inspects the transcript, tool outputs, and workspace state&mdash;returning one of four verdicts instead of blindly trusting the worker&rsquo;s optimism. Meanwhile, <code>claude agents</code> lets you supervise multiple loops concurrently, and <strong>Code Artifacts</strong> package the finished diff into a live visual walkthrough.
+    Reliable autonomy rests on separating <strong>doing the work</strong> from <strong>judging whether the work is complete</strong>. When you trigger <code>/goal</code>, the primary coding model (defaulting to <code>Opus 5.6</code> since <code>v2.1.354</code>, or <code>Fable 5.2</code>) edits code and runs tests across multiple turns. After each turn settles, a fast, neutral evaluator inspects the transcript, tool outputs, and workspace state&mdash;returning one of four verdicts instead of blindly trusting the worker&rsquo;s optimism. Meanwhile, <code>claude agents</code> lets you supervise multiple loops concurrently, and <strong>Code Artifacts</strong> package the finished diff into a live visual walkthrough.
   </p>
 
   <h3>Autonomous Execution &amp; Independent Evaluator Cycle</h3>
@@ -102,7 +102,7 @@
       <rect x="183" y="65" width="130" height="36" rx="5" fill="#381020" stroke="#9f1239" stroke-width="0.9"/>
       <text x="248" y="79" text-anchor="middle" fill="#fff1f2" font-size="7.1">Edit files, spawn /subtask,</text>
       <text x="248" y="91" text-anchor="middle" fill="#fecdd3" font-size="7.1">run builds &amp; inspect logs</text>
-      <text x="248" y="116" text-anchor="middle" fill="#e7e5e4" font-size="7.0">Fable 5.2 / Opus 5.5</text>
+      <text x="248" y="116" text-anchor="middle" fill="#e7e5e4" font-size="7.0">Fable 5.2 / Opus 5.6</text>
       <text x="248" y="129" text-anchor="middle" fill="#67e8f9" font-size="7.0" font-weight="700">Auto-commits checkpoints</text>
 
       <!-- Arrow 2->3 -->
@@ -165,7 +165,7 @@
   <div class="grid-3" style="margin-bottom:7px;">
     <div class="card" style="border-top:2.5px solid #e11d48;">
       <div class="card-title"><span class="num-badge">1</span> CLI &amp; Desktop Sync</div>
-      <p style="font-size:7.8pt; margin:0;">Run <code>claude update</code> (<code>v2.1.351+</code> Dec 2026 raises subagent concurrency <strong>20&rarr;64</strong>, caps Code Artifacts at <strong>23 MiB</strong>, &amp; adds MCP event subscriptions). Review overnight loops visually in Desktop via <code>/resume</code>.</p>
+      <p style="font-size:7.8pt; margin:0;">Run <code>claude update</code> (<code>v2.1.358</code> Dec 24 raises subagent concurrency <strong>20&rarr;64</strong>, caps Code Artifacts at <strong>23 MiB</strong>, makes MCP server skills GA, &amp; ships <code>/goal</code> 8K). Review overnight loops visually in Desktop via <code>/resume</code>.</p>
     </div>
     <div class="card" style="border-top:2.5px solid #0891b2;">
       <div class="card-title"><span class="num-badge cyan">2</span> Worktrees &amp; Agents</div>
@@ -173,13 +173,13 @@
     </div>
     <div class="card" style="border-top:2.5px solid #059669;">
       <div class="card-title"><span class="num-badge emerald">3</span> 1M Context &amp; Effort</div>
-      <p style="font-size:7.8pt; margin:0;">Use <code>Opus 5.5</code> (1M context window) for high-speed daily engineering loops, or step up to <code>Fable 5.2</code> on High/Max effort for deep architectural refactors and multi-hour research goals.</p>
+      <p style="font-size:7.8pt; margin:0;">Use <code>Opus 5.6</code> (default in <code>v2.1.354+</code>, 1M context) for daily engineering loops, or step up to <code>Fable 5.2</code> on High/Max effort for deep architectural refactors and multi-hour research goals.</p>
     </div>
   </div>
 
   <h3>Essential Workspace Paths &amp; CLI Launch Flags</h3>
   <pre class="code-block" style="padding:6px 9px; font-size:7.0pt; line-height:1.35;"><code># Launch an isolated autonomous worktree session with Opus 5.5 (1M context) and budget cap
-claude --worktree feat-billing-v2 --model claude-opus-5-5 --max-budget-usd 12
+claude --worktree feat-billing-v2 --model claude-opus-5-6 --max-budget-usd 12
 
 # Open the interactive fleet monitor across all active background loops in this repo
 claude agents --cwd .           # Add --json --all to script status dashboards in CI
@@ -239,8 +239,8 @@ claude agents --cwd .           # Add --json --all to script status dashboards i
   </table>
 
   <div class="callout sky" style="margin:2px 0 0 0;">
-    <div class="callout-title">Choosing <code>Opus 5.5</code> vs. <code>Fable 5.2</code> &amp; Closing Loops With <code>/ship</code> / <code>/steward</code> (Dec 2026)</div>
-    Start 80% of <code>/goal</code> runs on <strong>Opus 5.5</strong> (1M context) for fast, low-cost multi-file loops, and reserve <strong>Fable 5.2</strong> (High effort) for hard cross-service refactors. Once a loop passes, hand off PR review and merge hygiene directly to <strong>Claude Ship</strong> (<code>/ship</code>) and <strong>PR Steward</strong> (<code>/steward</code>).
+    <div class="callout-title">Choosing <code>Opus 5.6</code> vs. <code>Fable 5.2</code> &amp; Closing Loops With <code>/ship</code> / <code>/steward</code> (Dec 2026)</div>
+    Start 80% of <code>/goal</code> runs on <strong>Opus 5.6</strong> (1M context, default since <code>v2.1.354</code>) for fast multi-file loops, and reserve <strong>Fable 5.2</strong> (High effort) for hard cross-service refactors. Once a loop passes, hand off PR review and merge hygiene directly to <strong>Claude Ship</strong> (<code>/ship</code>) and <strong>PR Steward</strong> (<code>/steward</code>).
   </div>
 
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 3 of 12</span></div>
@@ -267,7 +267,7 @@ claude agents --cwd .           # Add --json --all to script status dashboards i
       </div>
       <div style="display:flex; align-items:center; gap:8px; font-size:7.1pt;">
         <span style="background:#3f0e1d; color:#fda4af; border:1px solid #e11d48; padding:1.5px 6px; border-radius:4px; font-weight:700;">&#9679; /goal Turn 6 / 18 <span class="callout-pin">2</span></span>
-        <span style="background:#132e38; color:#67e8f9; border:1px solid #0891b2; padding:1.5px 6px; border-radius:4px; font-weight:700;">Opus 5.5 &bull; 1M Ctx <span class="callout-pin">7</span></span>
+        <span style="background:#132e38; color:#67e8f9; border:1px solid #0891b2; padding:1.5px 6px; border-radius:4px; font-weight:700;">Opus 5.6 &bull; 1M Ctx <span class="callout-pin">7</span></span>
       </div>
     </div>
 
@@ -362,8 +362,24 @@ claude agents --cwd .           # Add --json --all to script status dashboards i
       <strong><span class="callout-pin">6</span> Live Code Artifact Card:</strong> Publishes interactive PR walkthroughs, architecture maps, and release checklists to private <code>claude.ai</code> pages.
     </div>
     <div class="card-rose" style="padding:6px 8.5px; grid-column: span 2;">
-      <strong><span class="callout-pin">7</span> Model, 1M Context &amp; Atomic <code>/rewind</code> Bar:</strong> Confirms active tier (<code>Opus 5.5</code> / <code>Fable 5.2</code>), remaining context headroom, and checkpoint count for instant one-command rollback of both files and chat history.
+      <strong><span class="callout-pin">7</span> Model, 1M Context &amp; Atomic <code>/rewind</code> Bar:</strong> Confirms active tier (<code>Opus 5.6</code> / <code>Fable 5.2</code>), remaining context headroom, and checkpoint count for instant one-command rollback of both files and chat history.
     </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:9px; gap:10px; font-size:7.9pt;">
+    <div class="card" style="padding:8px 10px; border-top:3px solid #e11d48;">
+      <div class="card-title" style="font-size:8.4pt;">In Plain English: Why Fleet View Beats 5 Terminal Tabs</div>
+      Instead of squinting at five scrolling black windows wondering which task froze or needs approval, <code>claude agents</code> shows one status board: green means <em>ready to review</em>, amber means <em>needs a password or answer</em>, and red flags stuck errors immediately.
+    </div>
+    <div class="card" style="padding:8px 10px; border-top:3px solid #0891b2;">
+      <div class="card-title" style="font-size:8.4pt;">Late-Dec 2026 Stability Fixes (<code>v2.1.346&ndash;2.1.358</code>)</div>
+      Deleting a finished background session in <code>claude agents</code> no longer removes a worktree shared with another run, the list stays open while re-sorting, and opening the same chat in two terminals now shows a live warning so edits cannot collide silently.
+    </div>
+  </div>
+
+  <div class="callout sky" style="margin-top:9px; font-size:7.95pt;">
+    <div class="callout-title">Quick Keyboard Controls While Supervising</div>
+    Use <code>Shift+Up</code> / <code>Shift+Down</code> (or <code>Ctrl+X</code> then <code>=</code>/<code>-</code> in Apple Terminal) to nudge reasoning effort mid-session without restarting, and run <code>/effort</code> to save your preferred level permanently. Check <code>/usage</code> after updating: <code>v2.1.354</code> fixed an older 2&ndash;3&times; token over-count in the Stats tab.
   </div>
 
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 4 of 12</span></div>
@@ -393,7 +409,7 @@ claude agents --cwd .           # Add --json --all to script status dashboards i
     <div class="card-rose">
       <div class="card-title"><span class="num-badge garnet">2</span> The Goal + Rider Pattern</div>
       <ul style="font-size:7.8pt; margin:2px 0 0 0;">
-        <li><strong>Goal File (~4,000-char spine):</strong> Ultra-crisp contract passed to <code>/goal</code>&mdash;holding the target outcome, read-first paths, exit commands, and stop rules.</li>
+        <li><strong>Goal File (up to 8,000-char spine):</strong> Crisp contract passed to <code>/goal</code> (doubled from 4,000 chars in <code>v2.1.354</code>)&mdash;holding outcome, read-first paths, exit commands, and stop rules.</li>
         <li><strong>Rider File (unlimited depth):</strong> Detailed spec committed in <code>.claude/goals/&lt;slug&gt;-rider.md</code> with phased steps, SQL/API schemas, edge cases, and non-goals.</li>
         <li><strong>Phased Commits:</strong> Instruct the loop to commit after each passing phase so <code>/rewind</code> or <code>git reset</code> never loses progress.</li>
       </ul>
@@ -408,6 +424,31 @@ claude agents --cwd .           # Add --json --all to script status dashboards i
     <div class="figure-caption">
       <strong>Continuous Execution Meets Deterministic Verification:</strong> Every coding turn spins through the crimson execution ring, passes across the neutral sapphire evaluator gate to verify real command outputs, and advances to the emerald completion beacon only when zero exit conditions remain unmet.
     </div>
+  </div>
+
+  <div class="grid-3" style="margin-top:10px; gap:8px; font-size:7.75pt;">
+    <div class="card" style="padding:7.5px 9px; border-top:2.5px solid #e11d48;">
+      <div class="card-title" style="font-size:8.2pt;">Step 1: Define &ldquo;Done&rdquo;</div>
+      Write 2&ndash;3 checks anyone could verify in ten seconds: &ldquo;All tests green,&rdquo; &ldquo;No skipped specs,&rdquo; and &ldquo;Build succeeds with zero errors.&rdquo;
+    </div>
+    <div class="card" style="padding:7.5px 9px; border-top:2.5px solid #0891b2;">
+      <div class="card-title" style="font-size:8.2pt;">Step 2: Link the Spec</div>
+      Put long examples, edge cases, and screenshots in a Rider file (<code>.claude/goals/</code>) so the active <code>/goal</code> string stays crisp and cheap to re-read.
+    </div>
+    <div class="card" style="padding:7.5px 9px; border-top:2.5px solid #059669;">
+      <div class="card-title" style="font-size:8.2pt;">Step 3: Let It Stop Sooner</div>
+      In <code>v2.1.354+</code>, once your exit commands pass cleanly, the evaluator halts faster instead of spending extra turns second-guessing finished work.
+    </div>
+  </div>
+
+  <div class="callout emerald" style="margin-top:8px; font-size:7.95pt;">
+    <div class="callout-title">In Plain English: The Goal + Rider Analogy for Product &amp; Ops Leads</div>
+    Think of the <strong><code>/goal</code></strong> as the one-paragraph job ticket pinned to the wall (&ldquo;Remodel the kitchen, pass city inspection, keep the pantry untouched&rdquo;) and the <strong>Rider</strong> as the full blueprint binder sitting on the counter. You can hand that ticket to Claude and go grab coffee knowing an inspector checks every item before signing off.
+  </div>
+
+  <div class="callout sky" style="margin-top:7px; font-size:7.85pt;">
+    <div class="callout-title">Watch Your <code>MEMORY.md</code> Size (<code>v2.1.354+</code>)</div>
+    If your repo&rsquo;s auto-memory <code>MEMORY.md</code> grows past <strong>200 lines or 25 KB</strong>, Claude Code now warns at startup and in <code>/status</code> because anything beyond that limit is not loaded in full. Keep durable loop rules in <code>CLAUDE.md</code> or a committed Rider spec.
   </div>
 
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 5 of 12</span></div>
@@ -471,8 +512,31 @@ claude agents --cwd .           # Add --json --all to script status dashboards i
   </table>
 
   <div class="callout amber" style="margin:2px 0 0 0;">
-    <div class="callout-title">Rider Sizing Rule: Keep the <code>/goal</code> Spine Under ~4,000 Characters</div>
-    Because the evaluator re-reads your <code>/goal</code> contract on every turn, keep the active goal string compact and link to your detailed Rider Markdown file on disk. That saves evaluator tokens and ensures critical non-negotiables never get truncated.
+    <div class="callout-title">Rider Sizing Rule: 8,000-Char Limit &mdash; Still Aim for ~2,000&ndash;4,000</div>
+    <code>v2.1.354</code> raised the hard <code>/goal</code> cap from <strong>4,000 to 8,000 characters</strong>. Use the extra room for exact error-handling rules, but keep sprawling specs in a Rider Markdown file on disk because the evaluator re-reads your active goal string after every turn.
+  </div>
+
+  <h3 style="margin-top:10px;">Fill-in-the-Blank <code>/goal</code> Starter Template (Copy &amp; Customize)</h3>
+  <pre class="code-block" style="padding:8px 10px; font-size:7.1pt; line-height:1.42; margin:0 0 8px 0;"><code>/goal [1. Outcome: Implement feature X / fix bug Y in &lt;folder&gt; following .claude/goals/&lt;name&gt;-rider.md.]
+[2. Exit Gate: Run &lt;test cmd&gt;, &lt;typecheck cmd&gt;, and &lt;lint cmd&gt; fresh after final edit; all exit 0.]
+[3. Boundaries: Zero .skip/.only, do not edit &lt;protected path&gt;, do not install unapproved packages.]
+[4. Checkpoints: Commit once after each green phase with a clear summary message.]
+[5. Escalation: If missing API keys, broken upstream service, or unclear spec, halt as BLOCKED and explain.]</code></pre>
+
+  <div class="grid-2" style="gap:9px; font-size:7.85pt;">
+    <div class="card" style="padding:8px 10px; border-top:2.5px solid #059669;">
+      <div class="card-title" style="font-size:8.3pt;">Good Signal Test (Before Pressing Enter)</div>
+      Ask yourself: <em>&ldquo;Could a brand-new contractor prove this task is finished using only copy-pasted terminal output?&rdquo;</em> If the answer is yes, the evaluator will grade it accurately on every turn.
+    </div>
+    <div class="card" style="padding:8px 10px; border-top:2.5px solid #e11d48;">
+      <div class="card-title" style="font-size:8.3pt;">Three Words That Create Endless Loops</div>
+      Avoid <em>&ldquo;cleaner,&rdquo;</em> <em>&ldquo;production-ready,&rdquo;</em> and <em>&ldquo;fast&rdquo;</em> without numbers. Replace them with concrete ceilings like <em>&ldquo;under 180 KB gzipped,&rdquo;</em> <em>&ldquo;p95 &lt; 120 ms,&rdquo;</em> or <em>&ldquo;0 ESLint warnings.&rdquo;</em>
+    </div>
+  </div>
+
+  <div class="callout sky" style="margin-top:8px; font-size:7.85pt;">
+    <div class="callout-title">In Plain English: Why Clause #5 (&ldquo;When to Stop&rdquo;) Saves Real Money</div>
+    Without an explicit exit ramp, an overly helpful AI keeps guessing around a missing password or expired staging key for twenty turns. Clause #5 tells it plainly: <em>&ldquo;If a door is locked, knock once, write down which key you need, and stop.&rdquo;</em>
   </div>
 
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 6 of 12</span></div>
@@ -513,7 +577,7 @@ claude agents --cwd .           # Add --json --all to script status dashboards i
   <pre class="code-block" style="padding:6px 9px; font-size:6.95pt; line-height:1.34; margin:0 0 7px 0;"><code>---
 name: test-verifier
 description: Neutral test and type-check runner invoked by /goal loops via /subtask
-model: claude-opus-5-5
+model: claude-opus-5-6
 tools: Read, Grep, Glob, Bash
 ---
 Run only read-only checks and test commands. Never modify source files or add .skip/.only flags.
@@ -527,6 +591,44 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
   <div class="callout emerald" style="margin:2px 0 0 0;">
     <div class="callout-title">Pro Recovery Playbook: When a <code>/goal</code> Loop Drifts on Turn 8</div>
     Never argue with an autonomous loop that has filled 70% of its context window with broken attempts. Hit <code>/goal clear</code>, run <code>/rewind</code> back to Turn 3 (where the baseline was clean), tighten one constraint in your Rider file, and relaunch <code>/goal</code> with fresh context.
+  </div>
+
+  <h3 style="margin-top:10px;">Which Time-Travel Move Should I Use?</h3>
+  <table class="clean-table" style="font-size:7.65pt; margin-bottom:8px;">
+    <thead>
+      <tr>
+        <th style="width:24%;">What Just Happened?</th>
+        <th style="width:21%;">Safest Command</th>
+        <th style="width:55%;">Why It Beats Manual Undo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Want to test a risky idea without hurting your active loop</td>
+        <td><code>/fork</code></td>
+        <td>Copies context into a separate background run with its own independent <code>/goal</code> (<code>v2.1.349+</code>).</td>
+      </tr>
+      <tr>
+        <td>Want to compare two designs side-by-side right now</td>
+        <td><code>/branch</code></td>
+        <td>Switches you onto a named parallel thread while keeping the original conversation untouched.</td>
+      </tr>
+      <tr>
+        <td>Last 3 edits broke tests and polluted the chat log</td>
+        <td><code>/rewind</code> (<code>Esc&times;2</code>)</td>
+        <td>Restores <strong>both</strong> files on disk and chat history together to the clean checkpoint.</td>
+      </tr>
+      <tr>
+        <td>Running on a remote SSH host via Desktop</td>
+        <td>Update to <code>v2.1.355+</code></td>
+        <td>Matches Desktop&rsquo;s SSH helper &amp; plugin skill loading; prevents dropped messages on brief disconnects.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout amber" style="margin-top:6px; font-size:7.85pt;">
+    <div class="callout-title">In Plain English: Subagents Work Like Specialized Assistants</div>
+    If you ask one chef to peel potatoes, scrub pots, and plate a wedding cake simultaneously, details slip. Handing noisy jobs (like reading a 2,000-line crash log) to a read-only <code>/subtask</code> helper keeps your main loop sharp, calm, and far cheaper per turn.
   </div>
 
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 7 of 12</span></div>
@@ -568,6 +670,54 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
     <div class="figure-caption">
       <strong>From Raw CLI Loop to Interactive Review Page:</strong> Claude Code Artifacts project terminal diffs, verifier logs, and MCP release checks onto frosted, shareable web panes on <code>claude.ai</code>&mdash;giving code reviewers instant clarity before opening a pull request.
     </div>
+  </div>
+
+  <h3 style="margin-top:10px;">Three Ways Non-Technical Stakeholders Use Code Artifacts</h3>
+  <div class="grid-3" style="gap:8px; font-size:7.75pt; margin-bottom:8px;">
+    <div class="card" style="padding:7.5px 9px; border-top:2.5px solid #e11d48;">
+      <div class="card-title" style="font-size:8.2pt;">Product Managers</div>
+      Review plain-English change summaries, before/after screenshots, and clickable user flows without cloning Git or opening a code editor.
+    </div>
+    <div class="card" style="padding:7.5px 9px; border-top:2.5px solid #0891b2;">
+      <div class="card-title" style="font-size:8.2pt;">Security &amp; Compliance</div>
+      Audit one checklist page showing exact permissions touched, dependency diffs, and fresh test-run timestamps for change-control sign-off.
+    </div>
+    <div class="card" style="padding:7.5px 9px; border-top:2.5px solid #059669;">
+      <div class="card-title" style="font-size:8.2pt;">Engineering Leads</div>
+      Scan color-coded risk maps and jump straight to the two tricky files that deserve deep review instead of wading through 40 boilerplate lines.
+    </div>
+  </div>
+
+  <table class="clean-table" style="font-size:7.6pt; margin-bottom:7px;">
+    <thead>
+      <tr>
+        <th style="width:26%;">Artifact Type</th>
+        <th style="width:24%;">Best Source Inputs</th>
+        <th style="width:50%;">Practical Tip Before Sharing the Link</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>PR Walkthrough Page</strong></td>
+        <td><code>git diff</code> + test log</td>
+        <td>Highlight database migrations and auth checks in red callout boxes at the top.</td>
+      </tr>
+      <tr>
+        <td><strong>Incident Timeline</strong></td>
+        <td>Sentry MCP + git blame</td>
+        <td>List timeline in UTC, root cause in 1 sentence, and prevention test added.</td>
+      </tr>
+      <tr>
+        <td><strong>Release Readiness Board</strong></td>
+        <td>GitHub + Linear MCP</td>
+        <td>Keep it under <strong>23 MiB</strong>; note that MCP server skills are GA in <code>v2.1.353+</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout emerald" style="margin-top:6px; font-size:7.85pt;">
+    <div class="callout-title">Safety Check for HTML Previews Outside Your Project Folder</div>
+    Recent Claude Desktop builds fixed interactive scripts inside opened HTML files (like Downloads) while blocking external web access until you click <strong>&ldquo;Load web content.&rdquo;</strong> Always strip API keys, customer emails, and internal URLs before publishing a shareable link.
   </div>
 
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 8 of 12</span></div>
@@ -627,6 +777,31 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
     Run your phased migration inside a <code>--worktree</code> overnight using Recipe #2, wake up and verify progress in <code>claude agents</code>, then trigger Recipe #4 to generate a polished Code Artifact walkthrough your teammates can review in two minutes.
   </div>
 
+  <h3 style="margin-top:10px;">Bonus Recipe #6 &bull; Docs, Accessibility &amp; Plain-English Audit Loop</h3>
+  <pre class="code-block" style="padding:7px 10px; font-size:7.05pt; line-height:1.4; margin:0 0 8px 0;"><code>/goal Audit every user-facing page in src/pages/ for plain-English clarity, missing image alt text,
+and broken internal links. Run npm run build &amp;&amp; npm run check:links after each batch, commit passing
+fixes per folder, and never rewrite legal/license text. Halt with a summary table of open questions.</code></pre>
+
+  <div class="grid-2" style="gap:9px; font-size:7.85pt;">
+    <div class="card" style="padding:8px 10px; border-top:2.5px solid #e11d48;">
+      <div class="card-title" style="font-size:8.3pt;">Sizing Budgets for Recipes #1&ndash;#6</div>
+      <ul style="margin:2px 0 0 0; font-size:7.7pt;">
+        <li><strong>Quick Test Fix (#1):</strong> <code>--max-budget-usd 3</code>, <code>Opus 5.6</code></li>
+        <li><strong>Docs / Link Audit (#6):</strong> <code>--max-budget-usd 4</code>, <code>Opus 5.6</code></li>
+        <li><strong>Multi-Phase Migration (#2):</strong> <code>--max-budget-usd 15</code>, <code>Fable 5.2</code></li>
+      </ul>
+    </div>
+    <div class="card" style="padding:8px 10px; border-top:2.5px solid #0891b2;">
+      <div class="card-title" style="font-size:8.3pt;">New in <code>v2.1.353+</code>: MCP Server Skills</div>
+      Servers that expose reusable skills now surface directly inside your loops without pasting long instruction blocks. Pair Recipe #5 with your ticketing MCP&rsquo;s built-in triage skill to standardize incident reports automatically.
+    </div>
+  </div>
+
+  <div class="callout sky" style="margin-top:8px; font-size:7.85pt;">
+    <div class="callout-title">First-Time Starter Tip: Start With One Folder, Not the Whole Repo</div>
+    Test your first <code>/goal</code> loop on a small, well-tested subfolder (like <code>tests/payments/</code>) with a $3 cap. Once you see the evaluator verify passing output cleanly, widen the scope to multi-phase Rider specs.
+  </div>
+
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 9 of 12</span></div>
 </section>
 
@@ -673,6 +848,44 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
   <div class="callout sky" style="margin:3px 0 0 0;">
     <div class="callout-title">Deterministic Hooks &amp; Cloud Auto-Mode Controls (<code>v2.1.331–2.1.332</code>)</div>
     Pair <code>CLAUDE.md</code> rules with deterministic hooks: block <code>git push --force</code> via <code>PreToolUse</code>, gate inline skill shell snippets (<code>!`cmd`</code>) with <code>PreSkillShellCommand</code>, and enforce <code>"onFailure": "block"</code> on <code>mcp_tool</code> hooks. Interactive <strong>Auto Mode</strong> is now on by default across Bedrock Mantle, Google Cloud Agent Platform, Foundry, and Claude apps gateway (<code>disableAutoMode: "disable"</code> to opt out; set <code>CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME=1</code> to trim schemas on <code>claude -p --resume</code>).
+  </div>
+
+  <h3 style="margin-top:10px;">December 2026 Sandbox &amp; Auto-Mode Security Controls (<code>v2.1.354&ndash;2.1.358</code>)</h3>
+  <table class="clean-table" style="font-size:7.65pt; margin-bottom:8px;">
+    <thead>
+      <tr>
+        <th style="width:28%;">Setting / Change</th>
+        <th style="width:14%;">Version</th>
+        <th style="width:58%;">What It Protects &amp; Plain-English Meaning</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>sandbox.filesystem.ask</code></td>
+        <td><code>v2.1.354</code></td>
+        <td>Lists sensitive folders (e.g., <code>~/.ssh</code>, billing exports) that sandboxed commands can only touch after you click Allow.</td>
+      </tr>
+      <tr>
+        <td>Git Bash <code>rm</code> Auto Check</td>
+        <td><code>v2.1.358</code></td>
+        <td>On Windows, Auto Mode now evaluates commands like <code>cd out &amp;&amp; rm -rf *</code> itself instead of stalling&mdash;pair with strict folder rules!</td>
+      </tr>
+      <tr>
+        <td>Network-Share Trust Gate</td>
+        <td><code>v2.1.354</code></td>
+        <td>Project <code>agents/</code>, <code>commands/</code>, and <code>.mcp.json</code> linked to network shares load only after you explicitly trust the folder.</td>
+      </tr>
+      <tr>
+        <td>Duplicate-Session Notice</td>
+        <td><code>v2.1.354</code></td>
+        <td>Warns if you resume a chat in terminal while it is still open in Desktop or another tab, preventing conflicting edits.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout amber" style="margin-top:6px; font-size:7.85pt;">
+    <div class="callout-title">In Plain English: The &ldquo;Trust But Lock the Vault&rdquo; Rule</div>
+    Never give an unattended AI agent keys you wouldn&rsquo;t hand to a brand-new summer intern on day one. Keep live customer databases, production cloud credentials, and force-push permissions locked behind human approval&mdash;and review every pull request diff before merging.
   </div>
 
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 10 of 12</span></div>
@@ -762,7 +975,7 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
   <div class="grid-2" style="margin-bottom:6px;">
     <div class="card">
       <div class="card-title"><span class="num-badge">1</span> Morning Launch &amp; Midday Audit</div>
-      <p style="font-size:7.9pt; margin:0;">You commit <code>search-rider.md</code> and launch two <code>claude --worktree</code> sessions on <code>Opus 5.5</code> with <code>/goal</code> contracts. At lunch, <code>claude agents</code> shows one green and one iterating; you open the green session via <code>/resume</code> in Claude Code Desktop to review its <code>/diff</code> pane.</p>
+      <p style="font-size:7.9pt; margin:0;">You commit <code>search-rider.md</code> and launch two <code>claude --worktree</code> sessions on <code>Opus 5.6</code> with <code>/goal</code> contracts. At lunch, <code>claude agents</code> shows one green and one iterating; you open the green session via <code>/resume</code> in Claude Code Desktop to review its <code>/diff</code> pane.</p>
     </div>
     <div class="card">
       <div class="card-title"><span class="num-badge emerald">2</span> One-Click Artifact Handoff</div>
@@ -773,6 +986,27 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
   <div class="callout" style="margin:2px 0 0 0;">
     <div class="callout-title">Always Treat <code>claude agents</code> + <code>/rewind</code> as Your Safety Net</div>
     Running parallel loops only feels effortless when reversing a misbehaving branch takes two seconds. Because every loop lives in its own worktree and saves turn checkpoints, bad runs cost pennies to rewind and zero time to clean up.
+  </div>
+
+  <h3 style="margin-top:10px;">How Teams Roll This Out in 3 Low-Risk Steps</h3>
+  <div class="grid-3" style="gap:8px; font-size:7.75pt; margin-bottom:8px;">
+    <div class="card" style="padding:7.5px 9px; border-top:2.5px solid #e11d48;">
+      <div class="card-title" style="font-size:8.2pt;">Week 1: Single Supervised Loop</div>
+      Pick one bug-fix branch, run a <code>/goal</code> with a $3 cap, and inspect every edit in Desktop <code>/diff</code> so you learn how the evaluator reacts.
+    </div>
+    <div class="card" style="padding:7.5px 9px; border-top:2.5px solid #0891b2;">
+      <div class="card-title" style="font-size:8.2pt;">Week 2: Add Rider + Verifier</div>
+      Commit one shared <code>.claude/agents/test-verifier.md</code> and a Rider template so everyone on the team gets consistent, repeatable checks.
+    </div>
+    <div class="card" style="padding:7.5px 9px; border-top:2.5px solid #059669;">
+      <div class="card-title" style="font-size:8.2pt;">Week 3: Parallel Fleet + Artifacts</div>
+      Run 2&ndash;3 isolated worktrees side by side, close green PRs with <code>/ship</code> / <code>/steward</code>, and publish Code Artifacts for async review.
+    </div>
+  </div>
+
+  <div class="callout sky" style="margin-top:6px; font-size:7.85pt;">
+    <div class="callout-title">In Plain English: Who Does What Across the Four Stages?</div>
+    <strong>Humans</strong> pick the problem, set safety rules, and approve the final merge. <strong>Claude</strong> does the repetitive editing, runs tests, fixes its own typos, and prepares a clean visual briefing so reviewers spend two minutes deciding instead of twenty minutes hunting.
   </div>
 
   <div class="page-footer"><span>Claude Code Autonomous Loops &bull; Complete How-To Guide</span><span>Page 11 of 12</span></div>
@@ -845,11 +1079,11 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
     </div>
     <div class="check-item">
       <span class="check-box">&#10003;</span>
-      <div><strong>Budget &amp; Model Sized:</strong> Selected <code>Opus 5.5</code> (or <code>Fable 5.2</code> High effort) with <code>--max-budget-usd</code> set.</div>
+      <div><strong>Budget &amp; Model Sized:</strong> Selected <code>Opus 5.6</code> (or <code>Fable 5.2</code> High effort) with <code>--max-budget-usd</code> set.</div>
     </div>
     <div class="check-item">
       <span class="check-box">&#10003;</span>
-      <div><strong>Compact Goal + Deep Rider:</strong> Kept <code>/goal</code> under ~4,000 chars and moved phased detail into <code>.claude/goals/</code>.</div>
+      <div><strong>Compact Goal + Deep Rider:</strong> Kept <code>/goal</code> under 8,000 chars (aim ~3K) and moved phased detail into <code>.claude/goals/</code>.</div>
     </div>
     <div class="check-item">
       <span class="check-box">&#10003;</span>
@@ -862,6 +1096,17 @@ Return exact exit codes, failed test names, and minimal stack lines back to the 
     <div class="check-item">
       <span class="check-box">&#10003;</span>
       <div><strong>Review &amp; Artifact Plan Ready:</strong> Configured <code>claude agents</code> monitoring, Desktop <code>/resume</code> diff check, and final Code Artifact export.</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:9px; gap:9px; font-size:7.8pt;">
+    <div class="card" style="padding:7.5px 10px; border-top:2.5px solid #0891b2;">
+      <div class="card-title" style="font-size:8.2pt;">Quick Glossary for Non-Engineers</div>
+      <strong>Worktree:</strong> A private sandbox copy of the project folder. <strong>Evaluator:</strong> A neutral checker that grades test proof. <strong><code>/rewind</code>:</strong> An instant undo button that restores both files and chat. <strong>Artifact:</strong> A private, interactive summary web page.
+    </div>
+    <div class="card" style="padding:7.5px 10px; border-top:2.5px solid #059669;">
+      <div class="card-title" style="font-size:8.2pt;">Verified Edition: Dec 29, 2026 (<code>v2.1.358</code>)</div>
+      Reflects <code>Opus 5.6</code> default, 8,000-char <code>/goal</code> limit, <code>MEMORY.md</code> 200-line/25 KB warning, <code>sandbox.filesystem.ask</code>, MCP server skills GA, <code>v2.1.355</code> SSH helper sync, and Windows Git Bash <code>rm</code> auto-mode rules.
     </div>
   </div>
 

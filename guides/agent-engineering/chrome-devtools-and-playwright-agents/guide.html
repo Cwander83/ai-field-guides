@@ -10,10 +10,10 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">AI AGENT ENGINEERING &bull; DEC 2026 EDITION (V1.3)</div>
+    <div class="brand-pill">AI AGENT ENGINEERING &bull; DEC 2026 EDITION (V1.4)</div>
     <h1>Browser Agents with <span>Chrome DevTools MCP &amp; Playwright</span></h1>
     <p class="cover-sub">
-      Stop letting AI coding agents guess from buggy screenshots. Connect live <strong>Chrome DevTools MCP</strong> (<code>v1.17</code>) so agents inspect real pages like a senior developer, then lock every fix into automatic <strong>Playwright</strong> (<code>v1.66</code>) tests that never regress.
+      Stop letting AI coding agents guess from buggy screenshots. Connect live <strong>Chrome DevTools MCP</strong> (<code>v1.17</code>) so agents inspect real pages like a senior developer, then lock every fix into automatic <strong>Playwright</strong> (<code>v1.66.1</code>) tests that never regress.
     </p>
     <div class="cover-badges">
       <span class="cover-badge">chrome-devtools-mcp</span>
@@ -180,7 +180,7 @@
   }
 }</code></pre>
       <p style="font-size:7.9pt; margin:0; color:#475569;">
-        <strong>Restart required:</strong> Enable <code>--categoryExtensions</code>, <code>--memoryDebugging</code>, or <code>--backgroundNewPages</code> (keeps <code>new_page</code> tabs backgrounded in <code>v1.14+</code>), then restart your MCP client.
+        <strong>Flags &amp; privacy:</strong> Enable <code>--categoryExtensions</code>, <code>--memoryDebugging</code>, or <code>--backgroundNewPages</code> (restart client). <code>v1.17</code> exposes <strong>38 default tools</strong> (<code>--slim</code> = 3); opt out via <code>--no-usage-statistics</code> &amp; <code>--no-performance-crux</code>.
       </p>
     </div>
     <div>
@@ -188,7 +188,7 @@
       <ul style="font-size:7.95pt; margin:3px 0 6px 0;">
         <li><strong>Persistent Profile (Default):</strong> Great for active dev logins, local servers, and 401/403 debugging via <code>list_pages</code>, <code>pageId</code>, and the built-in <code>inspect-in-devtools</code> skill.</li>
         <li><strong>Clean-Slate <code>isolatedContext</code>:</strong> Call <code>new_page</code> with <code>isolatedContext: "audit-1"</code> for GDPR checks, abort/allow-origin network mocks (<code>v1.14+</code>), and clean auth flows.</li>
-        <li><strong>Playwright <code>v1.66</code> Setup:</strong> Install <code>npm i -D @playwright/test</code> (Chromium 160 / Node 20+ / Bun) with <code>npx playwright install</code>; supports <code>connectOverCDP('extension://chrome')</code>.</li>
+        <li><strong>Playwright <code>v1.66.1</code> Setup:</strong> Install <code>npm i -D @playwright/test</code> (<strong>Node 22/24/26</strong> or Bun; Chromium 161) + <code>npx playwright install</code>; supports <code>connectOverCDP('extension://chrome')</code>.</li>
       </ul>
       <pre class="code-block" style="font-size:7.0pt; line-height:1.33; margin:2px 0 0 0;"><code>npx playwright test -g "checkout flow" --trace on</code></pre>
     </div>
@@ -230,7 +230,7 @@
         <td>Pass <code>pageId</code> for tabs, OR <code>serviceWorkerId</code> (omitting <code>pageId</code>) for extensions. Fails on <code>HttpOnly</code> cookies.</td>
       </tr>
       <tr>
-        <td><strong>Playwright <code>1.66</code></strong><br/><span style="color:#64748b;font-size:7pt;"><code>npx playwright test</code></span></td>
+        <td><strong>Playwright <code>1.66.1</code></strong><br/><span style="color:#64748b;font-size:7pt;"><code>npx playwright test</code></span></td>
         <td>Deterministic assertions, WebMCP, diffs &amp; traces</td>
         <td>CI regression suites, <code>getByRole</code> + <code>locator.within()</code>, <code>toHaveScreenshot()</code>, WebMCP, and Next.js <code>instant()</code>.</td>
         <td>Runs on Node or Bun; supports <code>onlyFailures</code> reports and targeted <code>-g</code> filters during fast edit loops.</td>
@@ -644,7 +644,7 @@ Object.values(r.audits).filter(a=&gt;a.score!==null&amp;&amp;a.score&lt;1)
     <div class="card">
       <div class="card-title"><span class="num-badge">1</span> Five Non-Negotiable Playwright Rules</div>
       <ol style="font-size:7.9pt; margin:2px 0 0 0;">
-        <li><strong>Headless by default:</strong> Run <code>npx playwright test</code> headless on Node 20+ or Bun (<code>v1.66+</code>); pass <code>--headed</code> only when explicitly requested.</li>
+        <li><strong>Headless by default:</strong> Run <code>npx playwright test</code> headless on <strong>Node 22+</strong> or Bun (<code>v1.66.1</code>); pass <code>--headed</code> only when explicitly requested.</li>
         <li><strong>Targeted runs:</strong> Iterate fast with a file path or <code>-g "user logs in"</code> instead of running the whole suite on small edits.</li>
         <li><strong>Smart Retries &amp; Screencast (<code>1.66</code>):</strong> Use error-based conditional <code>retries</code>, <code>retryStrategy: "deferred" | "isolated"</code>, and built-in Chromium AV1 <code>.mp4</code> screencasts.</li>
         <li><strong>User-facing locators:</strong> Prefer <code>getByRole</code>, <code>getByLabel</code>, <code>locator.within()</code> (<code>v1.64+</code>), and <code>getByTestId</code> over brittle CSS or XPath.</li>
@@ -696,15 +696,15 @@ await expect(page.getByTestId("hero-card")).toHaveScreenshot();
     Never pass both <code>pageId</code> and <code>serviceWorkerId</code> in the same <code>evaluate_script</code> call. Pass <code>pageId</code> when inspecting a tab's DOM, and pass <code>serviceWorkerId</code> (omitting <code>pageId</code>) when inspecting extension background state.
   </div>
 
-  <h3>Playwright <code>v1.66</code> (Dec 2026) Production Upgrades Worth Enabling Immediately</h3>
+  <h3>Playwright <code>v1.66.1</code> (Dec 17, 2026) Production Upgrades &amp; Breaking Notes</h3>
   <div class="grid-3" style="gap:9px;">
     <div class="card" style="padding:8px 10px;">
       <div class="card-title" style="font-size:8.8pt;"><span class="num-badge">1</span> Error-Filtered Retries</div>
-      <p style="font-size:7.75pt; margin:0;">Set conditional <code>retries</code> rules with <code>retryStrategy: 'deferred' | 'isolated'</code> so transient network blips retry cleanly while deterministic code errors fail immediately.</p>
+      <p style="font-size:7.75pt; margin:0;">Conditional <code>retries: [{count, condition}]</code> + <code>retryStrategy: 'deferred' | 'isolated'</code> retry network blips while failing code bugs fast (4 breaking changes incl. RFC 6265 cookie paths).</p>
     </div>
     <div class="card" style="padding:8px 10px;">
       <div class="card-title" style="font-size:8.8pt;"><span class="num-badge amber">2</span> Per-Project WebServers</div>
-      <p style="font-size:7.75pt; margin:0;">Spin up separate <code>webServer</code> blocks per test project alongside <code>locateOnlyVisible</code> defaults and <code>--rpc-timeout</code> stability controls in DevTools MCP.</p>
+      <p style="font-size:7.75pt; margin:0;">Project <code>webServer</code>s start only when that project runs; note <code>[required]</code> &amp; relative links in AI-mode aria snapshots and async <code>locator.waitForFunction</code>.</p>
     </div>
     <div class="card" style="padding:8px 10px;">
       <div class="card-title" style="font-size:8.8pt;"><span class="num-badge teal">3</span> Built-In AV1 Videos &amp; WebMCP</div>
@@ -1081,7 +1081,7 @@ export default defineConfig({
 
   <div class="callout" style="margin:0; padding:8px 12px;">
     <div class="callout-title">Final Takeaway: Measure With DevTools, Lock With Playwright</div>
-    Teams get flaky AI engineering when agents guess from pixels alone. Pair <strong>Chrome DevTools MCP</strong> (<code>v1.17</code>) to read live structure and performance timing, patch only the verified bottleneck, and commit a clean <strong>Playwright</strong> (<code>v1.66</code>) test so the bug never comes back.
+    Teams get flaky AI engineering when agents guess from pixels alone. Pair <strong>Chrome DevTools MCP</strong> (<code>v1.17</code>) to read live structure and performance timing, patch only the verified bottleneck, and commit a clean <strong>Playwright</strong> (<code>v1.66.1</code>) test so the bug never comes back.
   </div>
 
   <div class="page-footer">
