@@ -10,7 +10,7 @@
 <!-- ==================== PAGE 1: COVER ==================== -->
 <section class="page cover">
   <div class="cover-top">
-    <div class="brand-pill">T3 Code &bull; Complete Field Guide &bull; v0.1.17 (Dec 2026)</div>
+    <div class="brand-pill">T3 Code &bull; Complete Field Guide &bull; v0.1.18 (Jan 2027)</div>
     <h1>T3 Code <span>Complete Field Guide</span></h1>
     <p class="cover-sub">
       The 12-page visual handbook to running every coding agent you already own through one open-source control plane—covering installation, providers, parallel Git worktrees, the composer, permission modes, diff reviews, and V2 migration.
@@ -32,7 +32,7 @@
   <div class="cover-bottom">
     <div class="cover-stat">
       <div class="cover-stat-title">Control Plane, Not a Harness</div>
-      <div class="cover-stat-desc">Drives Claude Code, Codex, Grok Build, Antigravity, OpenCode, Kiro, Pi, Muse Code, fx, and ACP agents using your own subscriptions and API keys.</div>
+      <div class="cover-stat-desc">Drives Claude Code, Codex, built-in <strong>GitHub Copilot</strong>, Grok Build, Antigravity, OpenCode, Kiro, Pi, Muse Code, fx &amp; ACP with your own logins.</div>
     </div>
     <div class="cover-stat">
       <div class="cover-stat-title">One Host, Every Client</div>
@@ -54,7 +54,7 @@
 
   <h2 class="page-title">The T3 Code Mental Model: Host, Clients &amp; Harnesses</h2>
   <p class="page-lead">
-    T3 Code (MIT, 108k+ GitHub stars, v0.1.17) is one clean dashboard for all the AI coding tools already on your computer. It never resells tokens&mdash;you keep your existing logins and supervise every agent from desktop, web, or phone.
+    T3 Code (MIT, 108k+ stars, <strong>v0.1.18</strong> Dec 26, 2026: 2,398 changes) is one clean dashboard for every AI coding tool on your computer. It never resells tokens&mdash;you keep your existing logins and supervise every agent from desktop, web, or phone.
   </p>
 
   <h3>Quick Navigation</h3>
@@ -340,9 +340,9 @@ irm https://t3.codes/install.ps1 | iex
         <td>fx Full access requires fx 0.0.14+.</td>
       </tr>
       <tr>
-        <td><strong>ACP Registry</strong></td>
-        <td><strong>Settings &rarr; Providers &rarr; Add provider &rarr; Show more</strong></td>
-        <td>Adds GitHub Copilot and any ACP-compatible agent.</td>
+        <td><strong>GitHub Copilot &amp; ACP</strong></td>
+        <td><strong>Built-in Copilot (v0.1.18+)</strong> or <strong>Settings &rarr; Providers &rarr; Show more</strong></td>
+        <td>Native Copilot adds forks, rewinds &amp; quota tracking; ACP adds any compatible agent.</td>
       </tr>
     </tbody>
   </table>
@@ -737,8 +737,8 @@ T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serv
       </tr>
       <tr>
         <td><code>/</code> &amp; <code>$</code></td>
-        <td><strong>Commands &amp; skills</strong></td>
-        <td>Provider commands start the message; T3 commands (<code>/model</code>, <code>/compact</code>, <code>/clear</code>) &amp; <code>$</code> skills work on any line. Run <strong>Restart agent session</strong> after adding skills/MCPs.</td>
+        <td><strong>Commands, <code>/secret</code> &amp; skills</strong></td>
+        <td>Use <strong><code>/secret</code> (v0.1.18)</strong> for masked keys or 1Password refs (never paste raw keys!). MCP command servers now start on demand to cut idle RAM.</td>
       </tr>
     </tbody>
   </table>
@@ -908,7 +908,7 @@ T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serv
 
   <div class="callout amber" style="margin-top: 5px;">
     <div class="callout-title">Built-In PR Push Hooks vs. Direct Shell Pushes</div>
-    Below Full access (including Plan mode), T3 Code&rsquo;s built-in PR tool names the branch and local Git hook commands before pushing&mdash;declining cancels the push. Direct shell commands (<code>git push</code>, <code>gh pr create</code>) follow provider rules. <strong>Tip (Dec 2026):</strong> Revoke saved project approvals anytime under <strong>Settings &rarr; Tools &rarr; T3 Code tools</strong>.
+    Below Full access (including Plan mode), T3 Code&rsquo;s built-in PR tool names the branch and local Git hook commands before pushing&mdash;declining cancels the push. Direct shell commands (<code>git push</code>, <code>gh pr create</code>) follow provider rules. <strong>New in v0.1.18:</strong> Win/Linux tray mode (<strong>Settings &rarr; Labs &rarr; Keep running in tray</strong>), inline chat file link edits, right-click copy to clipboard, <strong>Wrapped 2026</strong>, &amp; revoke approvals under <strong>Settings &rarr; Tools</strong>.
   </div>
 
   <div class="page-footer">
@@ -1087,7 +1087,7 @@ ORDER BY created_at, message_id;</code></pre>
       <ul style="font-size:7.7pt; margin:0;">
         <li><strong>Reclaim DB space:</strong> Run <code>t3 doctor</code> interactively, <code>t3 doctor --dry-run</code> to preview, or <code>t3 doctor --fix</code> for non-interactive maintenance. It also flags unreadable settings files.</li>
         <li><strong>Legacy DB cleanup:</strong> <code>t3 doctor</code> offers to delete legacy pre-0.1.0 <code>state.sqlite</code> only when all active projects/threads exist in V2 (<code>--fix</code> never deletes it automatically).</li>
-        <li><strong>Worktree cleanup:</strong> Enable automatic cleanup or click <strong>Delete now</strong> in <strong>Settings &rarr; Worktrees &rarr; Cleanup</strong>, or add <code>"runOnSettle": true</code> actions in <code>t3.json</code> (e.g. <code>cargo clean</code>).</li>
+        <li><strong>Checkpoint &amp; cleanup:</strong> Never wipe <code>refs/t3/orchestration-v2/checkpoints</code> or run <code>git gc --prune=now</code> on active repos (breaks turn diffs!). Clean worktrees via <strong>Settings &rarr; Worktrees &rarr; Cleanup</strong>.</li>
       </ul>
     </div>
     <div class="card">
@@ -1102,7 +1102,7 @@ ORDER BY created_at, message_id;</code></pre>
 
   <div class="callout" style="margin-top: 6px;">
     <div class="callout-title">Migrated Thread Best Practice</div>
-    Keep a dated backup of <code>~/.t3/userdata</code> before major upgrades. Because V1 and V2 databases diverge immediately after migration, avoid running an old V1 binary and a V2 binary alternately on the same machine.
+    Keep a backup of <code>~/.t3/userdata</code> before major upgrades, and avoid mixing V1 &amp; V2 binaries. After crashes, <strong>Settings &rarr; Maintenance &rarr; Continue threads after restarts</strong> resumes unfinished turns (up to 3×; waits if awaiting approval or <code>/secret</code>). <em>Note:</em> companion <strong><code>pingdotgg/t3os</code></strong> (Dec 21 Ubuntu alpha) carries passwordless-sudo risks&mdash;spare PCs only.
   </div>
 
   <div class="page-footer">
@@ -1189,7 +1189,7 @@ ORDER BY created_at, message_id;</code></pre>
   </div>
 
   <div class="page-footer">
-    <span>T3 Code Complete Field Guide &bull; v1.1 (Rebased v0.1.17, Dec 2026)</span>
+    <span>T3 Code Complete Field Guide &bull; v1.2 (Rebased v0.1.18, Jan 2027)</span>
     <span class="page-num">Page 12 of 12</span>
   </div>
 </section>
